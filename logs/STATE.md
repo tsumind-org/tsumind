@@ -28,7 +28,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > `3c6f034` (`AGENTS.md` B.1b làn bản quyền, agent duyệt qua `duyet-pr.py`). **👤 Chủ dự án duyệt tay #510** (chép cổng
 > `bao-ve-ban-quyen.mjs` chuẩn + `workflow_dispatch` cho tự kiểm - chạm chính cổng, làn bản quyền không cho qua). Gửi LO-0018 (mẫu tự
 > kiểm bỏ path workflow cổng) - bộ quy ước đã vá ở `13.46.1` ⇒ sync khi tiện. **👤 Deploy** `scripts/deploy-frontend.js` rồi đo
-> `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (Content-Type, byte khớp) ⇒ đánh `[x]` XK1. Còn chờ: #489, #396.
+> `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (Content-Type, byte khớp) ⇒ đánh `[x]` XK1. Còn chờ: #489, #396. **👤 #512** (sync bộ quy ước v13.46.1) chỉ đỏ cổng bản quyền vì tài liệu `.standards/` chứa chữ dấu hiệu ⇒ `duyet-pr.py` thoát 3, chủ dự án duyệt tay (gom cùng #510). WEB-0009 (tmylink bỏ `/en`): `/apps` không cần sửa, đã ghi kết quả. Phiếu XD-0005 tsudisk TRÙNG mã với XD-0005 sound-db (cổng 5k, tệp chưa commit nên CI chưa thấy) - phiên tsudisk không chạy, CHƯA báo: xử lý khi nhận phiếu.
 >
 > Đã gộp: #505 (UX3-n), #506 (WEB-0007 Quly Thu Chi), #507 (WEB-0008 logo Tsu Tmy LINK), #480, #427. **Chưa deploy** ⇒ `/apps` +
 > hoạ tiết lên `tsumind.com` ở lần deploy kế (👤 `scripts/deploy-frontend.js`).
