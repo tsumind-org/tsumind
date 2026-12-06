@@ -16,6 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (06/12/2026, UX3-a 5.1)** - thêm trên khối "06/12/2026, HD-0044 XONG".
+>
+> UX3-a 5.1 = PR #516 (`RoleGate` console + 401/403 + đường dẫn vụn), đo thật bằng phiên dev giả MEMBER/AUTHOR. Phase kế: **UX3-a 5.2a**
+> (mega-menu + `UserMenu`) → 5.2b (bảng lệnh, Drawer, E2E 390 px) → 5.3 (`apps/id` Settings) - chi tiết checklist ở PLAN UX3.
+> Bẫy: `pkill -f "next dev ..."` trong cùng lệnh shell tự giết shell (exit 144) - dừng dev bằng PID/`ss -ltnp`. `next dev` sửa
+> `next-env.d.ts` - đừng commit.
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (06/12/2026, HD-0044 XONG)** - thêm trên khối "05/12/2026 khuya, sau #504".
 >
 > Gộp qua làn C ADR-0024 (rà độc lập opus từng PR): #396 (workflow contributors hằng tuần), #512 (bộ quy ước v13.47.0), #510 (cổng bản
