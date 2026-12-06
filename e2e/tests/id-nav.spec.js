@@ -1,5 +1,5 @@
 // @ts-check
-// Phiếu 20261203-LO1: từ cổng `id.`, logo + Trang chủ/Ứng dụng/Blog/Tài liệu phải đi THẲNG tới site chính - không ở lại
+// Phiếu 20261203-LO1: từ cổng `id.`, logo + mega-menu/Ứng dụng/Blog/Tài liệu phải đi THẲNG tới site chính - không ở lại
 // cổng (`/` của cổng chuyển sang /settings/security) và không đi vòng 307 qua proxy của cổng.
 const { test, expect } = require('@playwright/test');
 const { loadTopology, publicUrl } = require('../../scripts/topology/load');
@@ -11,11 +11,20 @@ const ID = (process.env.E2E_ID_URL || publicUrl(topo, 'id')).replace(/\/+$/, '')
 
 const TARGETS = [
   ['logo', (page) => page.getByRole('link', { name: 'TsuMIND trang chủ' }), '/'],
+  // "Trang chủ" rời NAV từ UX3-a 5.2a (logo là lối về). Mega-menu Hệ sinh thái thay chỗ: phải mở bằng bấm trước.
   [
-    'Trang chủ',
+    'Hệ sinh thái › Xem tất cả ứng dụng',
+    (page) => page.locator('#tsu-eco-menu').getByRole('link', { name: 'Xem tất cả ứng dụng' }),
+    '/apps',
+    // Nút là React (`useDisclosure`): bấm trước khi hydrate thì không có gì xảy ra ⇒ bấm lại tới khi khối hiện.
     (page) =>
-      page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Trang chủ' }),
-    '/',
+      expect(async () => {
+        await page
+          .getByRole('navigation', { name: 'Chính' })
+          .getByRole('button', { name: 'Hệ sinh thái' })
+          .click();
+        await expect(page.locator('#tsu-eco-menu')).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 15000 }),
   ],
   [
     'Ứng dụng',
@@ -40,13 +49,14 @@ for (const [start, needLogin] of [
   ['/login', false],
   ['/settings/security', true],
 ]) {
-  for (const [name, locate, path] of TARGETS) {
+  for (const [name, locate, path, open] of TARGETS) {
     test(`cổng id ${start}: bấm ${name} ⇒ ${MAIN}${path} không qua chuyển hướng`, async ({
       page,
     }) => {
       if (needLogin) await signIn(page, MAIN, 'alice');
       await page.goto(`${ID}${start}`, { waitUntil: 'domcontentloaded' });
       expect(new URL(page.url()).pathname).toBe(start);
+      if (open) await open(page);
       const link = locate(page);
       await expect(link).toHaveAttribute('href', `${MAIN}${path}`);
       // Phản hồi điều hướng ĐẦU TIÊN sau cú bấm phải đến từ site chính và không phải 3xx: vòng 307 qua proxy của
