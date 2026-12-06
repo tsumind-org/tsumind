@@ -4,7 +4,7 @@
 - **Loại**: HD - đổi hợp đồng dùng chung
 - **Từ**: tsumind-standards (phiên điều phối) - **Đến**: tsudev
 - **Thời điểm**: 06/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (06/12/2026)
 - **Ưu tiên / hạn**: vừa - làm trong phiên kế của repo
 
 ## 1. Bối cảnh
@@ -33,5 +33,5 @@ Lưu ý: nếu `duyet-pr.py` trên máy vẫn thoát 3 với làn bản quyền 
 
 ## 4. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: sync v13.47.0 (#512); B.1b `AGENTS.md` (#509); cổng bản quyền + 2 workflow chép nguyên văn mẫu 13.46.1/13.47.0, `check-standards.sh` 5d hết lệch (#510); dòng bản quyền `tsudev` ⇒ `TsuMIND` ở chân trang, NOTICE, tệp nhãn hiệu, tài liệu (#489, giữ lịch sử + dữ liệu test, không đổi Apache-2.0); #504, #396 gộp; mọi PR làn C có rà độc lập opus. Ghi chú "chờ chủ dự án duyệt" trong STATE thay bằng tóm tắt ADR-0024.
+- **Ngày**: 06/12/2026
