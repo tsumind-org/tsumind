@@ -81,7 +81,7 @@ Mã nguồn tsudev theo Apache-2.0 (`LICENSE`); quyền sở hữu, ghi công v�
 Mọi Agent AI / LLM / lập trình viên `MUST NOT` tự xoá, sửa hay làm yếu đi:
 
 - `LICENSE`, `NOTICE`, `TRADEMARKS.md`, mọi dòng `Copyright` / `©` / `SPDX-License-Identifier`, ở bất kỳ tệp nào;
-- logo, tên sản phẩm, mô tả sở hữu ("một sản phẩm của tsudev"), chân trang `© tsudev`, kênh ủng hộ;
+- logo, tên sản phẩm, mô tả sở hữu ("một sản phẩm của TsuMIND"), chân trang `© TsuMIND`, kênh ủng hộ;
 - danh sách ở `config/ban-quyen.json` và chính cổng bảo vệ (`scripts/bao-ve-ban-quyen.mjs`, workflow `Bảo vệ bản quyền`).
 
 Cơ chế thi hành KHÔNG dựa vào việc agent tự giác: check bắt buộc `Bảo vệ bản quyền` chặn merge mọi PR chạm các thứ trên

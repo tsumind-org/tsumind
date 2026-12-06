@@ -156,7 +156,7 @@ nguồn là hiện trạng; TSD là đích đến.
 - **Giao diện: đen tuyền + XANH LOGO (16/11/2026, thay tím), bố cục kiểu supabase.com; CHỈ Sáng · Tối · Hệ thống** (chủ dự án chốt
   10/11/2026 cho TOÀN hệ sinh thái - chế độ Ấm đã BỎ, đừng dựng lại; `warm` cũ trong localStorage đọc thành
   `light`). `data-theme` trên `<html>` chỉ là `dark` (mặc định, `:root` trần, nền `#0A0A0A` - KHÔNG `#000`) hoặc
-  `light`. Bộ chọn 3 nút nằm ở CHÂN TRANG cạnh `© tsudev` (`ThemeToggle.tsx`), không ở header. Đổi script chống
+  `light`. Bộ chọn 3 nút nằm ở CHÂN TRANG cạnh `© TsuMIND` (`ThemeToggle.tsx`), không ở header. Đổi script chống
   nháy ở `_document.tsx` ⇒ cập nhật `THEME_SCRIPT_HASH` trong `proxy.ts` (`test/csp.test.ts` bắt). Bảng màu
   KHÔNG treo vào `prefers-color-scheme`; "Hệ thống" được giải trong JavaScript trước khi vẽ, có test canh.
   Chữ trên nút xanh ở chế độ Tối là MỰC ĐEN (xanh lơ logo không đạt AA dưới chữ trắng) - đừng đổi thành trắng.
