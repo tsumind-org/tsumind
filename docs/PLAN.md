@@ -3,12 +3,58 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
-## Phase DP-0002 - Định danh tiếng Anh: sync bộ quy ước `13.20.0` + team `maintainers` (phiếu `20261204_DP-0002.tsumind`, NAMING_CONVENTION 20)
+## Phase XK1 - Xoay khoá ký bản kê + toàn bộ bí mật nhóm A (phiếu XK-0001, chủ dự án uỷ quyền 05/12/2026)
+
+Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/bảo mật tốt nhất. Quyết định: XOAY (không ký tuyên bố bằng khoá có thể đã lộ).
+
+- [x] Nhóm A (XK-0001 mục 3): `EDGE_SIGNING_KEY*`, `INTERNAL_*`, `NEXTAUTH_SECRET`, token cron qua `_PREV` bằng API tầng 1 (PR #498,
+      `scripts/xoay-bi-mat.sh`); đo đầu-cuối + log Render sạch; `NEWSROOM_TICK_TOKEN` gỡ; tệp cũ đã huỷ (05/12)
+- [ ] Khoá bản kê: [x] sinh `tsu-versions-2026b` [x] JWKS công bố cả hai (`VERSIONS_SIGNING_KEYS_NEXT`) [x] phiếu HD-0029 (tsucwico,
+      tsutmylink, tsuguard, tsudisk) - [ ] khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
+- [x] Khoá bản phát hành: [x] chủ dự án chạy `scripts/xoay-khoa-phat-hanh.sh` (05/12) ⇒ ký bằng `tsu-2026-12-97f5c9`, JWKS có cả kid cũ
+      `tsu-2026-08-efdb94` (RETIRED); [x] đo Neon 05/12: `ProjectRelease` 0 dòng ⇒ không bản nào cần ký lại; [x] script thêm
+      `--go-kid <kid>` (từ chối kid đang ký / còn bản ký bằng kid) [x] chủ dự án chạy `--go-kid tsu-2026-08-efdb94` 05/12
+      (RETIRED xoá, deploy `dep-dc9qbq0u01pc73b0vjjg` live); [x] JWKS phát hành trên tsumind.com + tsudev.com chỉ còn `tsu-2026-12-97f5c9`
+- [ ] Ký `docs/key-continuity/tsumind.json` theo khuôn `v: 2` (XD-0007 ĐÓNG, bộ quy ước `13.42.0` phương án A):
+      [x] sync `13.42.0` [x] `tsumind.json` v2 (2 khoá cũ `compromised_suspected`: bản kê `retiring` tới 31/12, phát hành `retired`
+      05/12; khoá mới `replaces`; `trust_anchors` https + sigstore; `--nhap` đạt khuôn + vân tay) [x] workflow `ky-tuyen-bo.yml`
+      (Ed25519 khoá mới + Sigstore keyless, CHỈ khoá mới) - [x] 👤 Environment `production` (chỉ `main`; duyệt: chủ dự án + `tsumind-tsudev` theo ADR-0022, 05/12) +
+      secret `KC_VERSIONS_SIGNING_KEY`/`KC_RELEASE_SIGNING_KEY` [x] #503 gộp `9dcdc59` [x] chạy workflow (run 47504816553, 05/12,
+      tự kiểm `--sigstore` đạt; 2 chữ ký Ed25519 khoá mới kiểm lại ở máy đạt) [x] chép artifact vào `public/.well-known/tsumind/key-continuity/` + mục `/security` [x] CI cài cosign + `keyContinuity.test.ts` chạy `--sigstore` [ ] deploy + đo 2 tên miền (Content-Type, byte khớp)
+      [ ] thêm neo `pinned-in-app` khi app ghim khoá mới ĐÃ phát hành (HD-0029)
+- [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật) - [ ] khoá bản kê cũ sau khi app thay xong
+- [ ] Phase sau (XK-0001 còn lại): nhóm B `NEON_API_KEY`, nhóm C (OAuth GitHub/Google, Telegram), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
+
+## Phase TM11 - `tsudev.com` ⇒ `tsumind.com` 301 toàn site (chủ dự án uỷ quyền 05/12/2026)
+
+- [ ] Kiểm kê nơi gọi tên cũ: OAuth callback (Google/GitHub), passkey rpID + Related Origin Requests, OIDC issuer/redirect của app
+      (sounddb, qulythuchi...), JWKS/bản kê app ghim, `install.*`, Turnstile, Access - chuyển sang tên mới + đo 200 TRƯỚC - [x] 05/12: đo 24h lưu lượng nhóm miễn (Analytics) + quét mã các repo; `tsumind.com` đã phục vụ đủ, khác duy nhất `issuer` OIDC
+- [x] Phiếu `HD-0027` (05/12) cho qulythuchi, sound-db, tsucwico, tsuswico, tsusync, tsutramon - chờ họ phát hành bản gọi tên mới
+      (05/12 tối: phiếu con sound-db bị sót ở lần gửi đầu ⇒ đã gửi bù; 6/6 phiếu con còn MỞ, chưa repo nào chuyển xong)
+- [ ] Bỏ `LEGACY_EXEMPT` dần theo nhóm khi bên gọi đã chuyển; cuối cùng 301 giữ đường dẫn cho mọi đường TRỪ
+      `/.well-known/webauthn` (05/12: passkey rpID `tsudev.com` chỉ dùng được trên tên mới nhờ Related Origin Requests - trình duyệt tải
+      tệp này tại CHÍNH rpID cũ; giữ 200 tới khi mọi passkey cũ đã đăng ký lại, đo bằng truy vấn đếm passkey theo rpID)
+- [ ] 👤 OAuth GitHub/Google: callback `https://tsumind.com/api/auth/callback/{github,google}` đã đăng ký ở OAuth App chưa (nhóm C, XK-0001)
+- [ ] KHÔNG chuyển hướng `pkg.tsudev.com` (apt/dnf đã cài - WEB-0005); giữ đăng ký tên miền `tsudev.com` vĩnh viễn
+- [ ] Hết `TMNC-EXCEPTION` tạm tới TM11 ⇒ `check-naming` full giảm tương ứng (TM7 B7)
+
+## Phase DP-0005 - Tuyên bố liên tục khoá ký: nơi công bố + cổng CI (phiếu `20261204_DP-0005.tsudev`, hạn 18/12/2026)
+
+- [x] Sync bộ quy ước `13.37.0` (05/12)
+- [x] Thư mục tĩnh `/.well-known/tsumind/key-continuity/` (`_headers`, `.prettierignore` giữ nguyên byte)
+- [x] Cổng: `apps/frontend-main/test/keyContinuity.test.ts` chạy `kiem-lien-tuc-khoa.py` cho mọi tệp + đối chiếu `/security`
+- [x] `/security`: mục tuyên bố theo sản phẩm; kho gói Linux (WEB-0006) lên đầu tiên
+- [ ] `tsumind.json` - đã xoay (XK1), ký + công bố theo mục "Ký `docs/key-continuity/tsumind.json`" của Phase XK1
+- [ ] Nhận phiếu `WEB` của các sản phẩm còn lại
+
+Nghiệm thu: sau deploy, `curl -I` cả hai tên miền trả 200 + đúng Content-Type; `kiem-lien-tuc-khoa.py` thoát 0 trên tệp tải về.
+
+## Phase DP-0002 - Định danh tiếng Anh: sync bộ quy ước `13.20.0` + team `maintainers` (phiếu `20261204_DP-0002.tsumind`, NAMING_CONVENTION 20) - XONG 04/12/2026
 
 - [x] Sync `13.15.0` ⇒ `13.20.0` (gộp `13.16.0` TM12), `scripts/sync-standards.sh` theo bản trung tâm; tokens + màu nhấn sinh lại không lệch; cổng ĐẠT 15 lưu ý
 - [x] CODEOWNERS `@tsumind-org/chu-so-huu` ⇒ `@tsumind-org/maintainers` + `doi_ten_duoc_phep` trong `config/ban-quyen.json` (nhánh `chore/dp-0002-codeowners-maintainers`, chủ dự án duyệt)
-- [ ] 👤 Đổi tên ruleset `main - bảo vệ nhánh chính` (id 27323681) ⇒ `main-protection` (dòng `!` chủ dự án)
-- [ ] Sau gộp: `gh api repos/tsumind-org/tsumind/codeowners/errors` = 0
+- [x] 👤 Đổi tên ruleset `main - bảo vệ nhánh chính` (id 27323681) ⇒ `main-protection` (chủ dự án chạy 04/12, luật không đổi)
+- [x] Sau gộp (#485 `1a5eb1e`, #486 `12ed629`): `codeowners/errors` = 0 trên `main`
 
 Nghiệm thu: phiếu DP-0002 mục 2.
 
@@ -61,7 +107,12 @@ Hạn: sync trong 7 ngày (tới 10/12/2026). Làm SAU khi HD9B gộp.
 - [x] B4 + B8: gói `@tsumind/*`, `TSUMIND_*`, `com.tsumind.*` (#434, phiếu `20261201-TM7P`)
 - [ ] B7 cổng `NAMING_STRICT=1` trong CI - CHỈ bật khi `check-naming` full = 0 (sau B4, B9)
   - [x] B7a (03/12, nhánh `chore/tm7-ten-san-pham-viet-lien`): tên sản phẩm viết liền `TsuCwico`/`TsuSwico`/`TsuContact`/`TsuTramon`/`TsuLink` (NAMING_CONVENTION 3.4, chủ dự án chốt 27/11) ⇒ `check-naming` mặc định = 0 trên tệp git theo dõi (còn 23 dòng ở 2 tệp đặc tả gốc `20261127-*.md` chưa theo dõi); CI job Lint chạy `npm run naming:check` (`NAMING_STRICT=1`, chế độ mặc định)
-  - [ ] Full còn 1846 dòng (03/12): frontend-main 277, auth-service 241, packages/ui 155, content 78, console 57 - phần lớn tên miền `tsudev.com`/định danh cầu nối giữ tới TM11 ⇒ gắn `TMNC-EXCEPTION` hoặc đổi theo TM7b B9
+  - [x] B7b (04/12, nhánh `chore/tm7-b7-naming-full`): dữ liệu giả `@tsudev.local`/`tsudev.test` ⇒ `tsumind`; chữ hiển thị QrApprove, trang OWNER ⇒ TsuMIND/OWNER (dòng `© tsudev` tách PR riêng - cổng bản quyền cần chủ dự án Approve); allowlist nhóm "hợp đồng vĩnh viễn" theo NỘI DUNG (scope OIDC, GUC/hàm Postgres, khoá localStorage, Play `tsudev_pro`, `/.well-known/tsudev`, kho APT/RPM, tên hạ tầng D-07) + 2 đặc tả gốc ⇒ full 1819 → 1353. Test + lint + typecheck xanh; chưa đẩy
+  - [x] B9a (04/12, #490 `10a77d6`): đo website sản phẩm - Lotus Share + 5 game khai canonical `*.tsumind.com` ⇒ `website` tên mới, tên cũ vào `oldWebsites` (thêm trường cho `EcoGame`, gói kho vẫn ghép theo homepage cũ); compass, nuicam3d (canonical cũ), sound, contact, pkg (tên mới chưa sống) GIỮ. Nội dung tài liệu hệ sinh thái (`scripts/noi-dung-he-sinh-thai.js`, chưa áp lên production) đổi chữ TsuMIND + URL mới; bài blog 12/11 giữ nguyên văn. Full 1358 → 1340. Chưa làm (việc riêng): `packages/brand/build-eco-icons.js` (tệp thương hiệu), `scripts/he-sinh-thai/metadata.json` (khoá tên repo cũ, `--apply` ghi lên org)
+  - [x] B9b (04/12, nhánh `chore/tm7-b9-ten-mien`): chữ/chú thích "website là tsudev.com" ⇒ `tsumind.com` (~100 tệp mã, test, README, .env*.example, security.txt thêm Canonical tên mới); GIỮ: chú thích sự cố lịch sử, migration ghi rpID cũ, `oidc.ts`/`passkey.ts`/`siteUrls.ts` auth-service (cầu nối), Access `console.tsudev.com`, miền thư `INTERNAL_MAIL_DOMAIN`, `ALLOWED_HOSTS` (gắn `TMNC-EXCEPTION`); email giả ⇒ `@tsumind.com`; allowlist nhóm TẠM tới TM11 (đường `legacyExempt` trên tên cũ, route Worker, tệp cầu nối) + TẠM tới TM10 (hộp thư `@tsudev.com`) ⇒ full 1340 → 1053; CORS R2 ⇒ `console.tsumind.com` (lỗi thật từ TM5b, đã áp production 04/12)
+  - [ ] Còn 1053 (đo 04/12): `docs/` (~280), `ecosystem.ts`/`pkgCatalog.generated.ts`/`metadata.json`/`build-eco-icons.js` (website + kho gói chưa sống tên mới - TM9), cầu nối auth-service (gắn `TMNC-EXCEPTION`), `.github/` + `data/ung-ho.json`, `release-tag.js`, `deploy-frontend.js` (tệp bảo vệ - PR riêng, chủ dự án Approve), `install.*` (B10), `trust.json` (HSTS preload/SSL Labs đo cho tên cũ - cần đo tên mới), cùng chữ `tsudev` không kèm `.com`
+  - [ ] (cũ) Còn 1340: tên miền `tsudev.com` (B9/TM11 ⇒ gom một chỗ + `TMNC-EXCEPTION`), tên repo cũ bất khả xâm phạm, winget `tsudev.cwico` (B10), chữ hiển thị/chú thích `tsudev` còn sót (vd. `scripts/noi-dung-he-sinh-thai.js`, `install.ps1/sh` thông báo), `.github/workflows/ci.yml:243` (tệp nhạy cảm, PR riêng)
+  - [ ] (cũ) Full còn 1846 dòng (03/12): frontend-main 277, auth-service 241, packages/ui 155, content 78, console 57 - phần lớn tên miền `tsudev.com`/định danh cầu nối giữ tới TM11 ⇒ gắn `TMNC-EXCEPTION` hoặc đổi theo TM7b B9
 
 Nghiệm thu: phiếu TM7 mục 6.
 
@@ -181,6 +232,40 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 - [ ] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đo production sau UX2-b)
 
 Nghiệm thu mỗi mục: tiêu chí ở phiếu 65 / TDD 23 + `budget:js` + axe 0 critical/serious hai chế độ + 390 px không cuộn ngang.
+
+## Phase UX3-n - Hoạ tiết theo thể loại thay nền gradient (chủ dự án yêu cầu + uỷ quyền agent chọn phương án, 05/12/2026)
+
+Thứ tự đã chốt (agent chọn theo uỷ quyền 05/12): **UX3-n → UX3-a..d (gồm `/settings/profile`) → Phase TEAM**.
+Lý do: UX3-n nhỏ, thấy ngay và tạo ra hệ hoạ tiết dùng lại cho cả site; UX3-a..d theo TDD v2 đã đo lỗi thật; TEAM cần migration + ADR.
+
+- [x] Bỏ `linear-gradient` ở `HomeShowcase.tsx` (4 thẻ + băng chuyền trò chơi) và `EcoIcon.tsx` (nền phẳng `tint[0]` + hoạ tiết `tint[1]`)
+- [x] Hệ hoạ tiết SVG theo thể loại, vẽ bằng token (không hex, không ảnh ngoài ⇒ không đụng CSP/`budget:js`): Ứng dụng = lưới
+      mạch, Tài liệu = dòng kẻ giấy, Blog = vân chữ/dấu ngoặc kép, Trò chơi = lưới điểm ảnh; độ đậm thấp, một nền liền mạch.
+      Chốt kỹ thuật: `.tsu-pt` ở globals.css - ô lặp SVG data URI làm MASK trên nền token, vẽ ở `::before` của chính thẻ cha
+      (bản đầu là component SVG nội tuyến: +0,9 KB JS mỗi trang ⇒ trượt `budget:js`, bỏ)
+- [x] Dùng chung cho thẻ app `/apps` (`EcoAppCard`) theo danh mục `ecosystem.ts` (`tsu-pt-<category>`, độ đậm ×0,35 vì `--text-muted` Tối)
+- [x] `prefers-reduced-motion` tắt hiệu ứng chuyển động của hoạ tiết (trượt một ô bằng `mask-position` khi rê chuột)
+- [x] Ảnh trước-sau 390/1366 Sáng + Tối vào `docs/thiet-ke/anh/` (`ux3-n-*.webp`; ảnh "trước" chụp từ tsumind.com = `main` `9dcdc59`)
+
+Nghiệm thu: `contrast.test.ts` (chữ trên nền hoạ tiết đạt AA hai chế độ), axe 0 critical/serious, 390 px không cuộn ngang, `budget:js` không tăng.
+
+Đo 05/12/2026: `test/categoryPattern.test.ts` (đọc `--pt-a`/`--pt-k` từ CSS, đo chữ trên nền phủ hoạ tiết tối đa hai chế độ - 25 test xanh,
+tăng `--pt-a` mạch in lên 0,4 ⇒ 3 test đỏ); axe 0 critical/serious (`/`, `/apps` × 390/1366 × Sáng/Tối); 390 px không cuộn ngang;
+`budget:js` `/` 157,7 KB, `/apps` 154,4 KB = đúng `main` (byte gzip chênh +10/+11 B do tên lớp).
+
+## Phase TEAM - Trang Đội ngũ + hồ sơ công khai người đóng góp (chủ dự án yêu cầu 05/12/2026; sau P7)
+
+Quyết định agent (uỷ quyền 05/12; bảo mật/riêng tư đặt trước): hồ sơ công khai **chỉ tự bật (opt-in, mặc định tắt)** và chỉ cho
+AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - không mở cho mọi tài khoản (giữ tinh thần LG-02, chống spam/mạo danh).
+
+- [ ] ADR của repo `docs/adr/0008-ho-so-cong-khai.md` (khác ADR-0008 bộ quy ước): sửa LG-02 + mục "Không làm" của TDD v2 (bỏ loại trừ `/authors/[username]`, đặt tên `/people/[username]`; `/author*` cũ đã 308 sang `/studio`)
+- [ ] Migration (Neon TRƯỚC merge): cờ `profilePublic`, liên kết GitHub đã xác minh qua OAuth (không tự khai), trường giới thiệu/liên kết
+- [ ] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
+      các app đã đóng góp (theo `ecosystem.ts`), liên kết; ISR như trang đọc công khai
+- [ ] `/settings/profile`: công tắc "Hiện hồ sơ công khai" + xem trước thẻ hồ sơ
+- [ ] Hồ sơ tắt/không đủ điều kiện ⇒ 404 (không lộ sự tồn tại tài khoản); `noindex` khi chưa có nội dung
+
+Nghiệm thu: E2E bật/tắt hồ sơ, test 404 cho hồ sơ tắt, axe 0 critical/serious, ISR giữ cache khi backend lỗi.
 
 ## Phase LO1 - Cổng `id.`: điều hướng về `tsumind.com` (phiếu `20261203-LO1`, từ tsutmylink)
 

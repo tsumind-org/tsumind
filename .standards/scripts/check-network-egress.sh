@@ -121,6 +121,9 @@ NEUTRAL = {
     "www.gnu.org", "gnu.org", "spdx.org", "www.mozilla.org", "creativecommons.org", "schema.org",
     "localhost", "127.0.0.1", "0.0.0.0", "[::1]",
 }
+# URL lược đồ trên máy chủ chuyển hướng CHUNG: miễn theo URL đầy đủ, KHÔNG miễn cả máy chủ (phiếu KN-0004 - dòng
+# `# yaml-language-server: $schema=...` đầu manifest winget tự sinh; `aka.ms/<khác>` vẫn trượt).
+NEUTRAL_URL = re.compile(r"https://aka\.ms/winget-manifest\.[A-Za-z]+\.\d+(?:\.\d+){0,3}\.schema\.json(?![\w./?#-])")
 NEUTRAL_SUFFIX = ("example", "invalid", "test", "localhost", "example.com", "example.org", "example.net")  # so theo nhãn, không theo chuỗi
 
 def is_private_ip(h):
@@ -169,6 +172,7 @@ def files():
 
 # phần userinfo@ (https://user:tok@host, https://x:${TOKEN}@host) bỏ qua trước khi tách host - RFC 3986 3.2.1
 URL_RE = re.compile(r"\b(?:https?|wss?)://(?:[\w.~%!$&()*+,;=:{}-]*@)?(\[[0-9a-fA-F:]+\]|[A-Za-z0-9._-]+)")
+INTERP_RE = re.compile(r"\$\{|\{\{?|\$\(|#\{|\$[A-Za-z_]|%[sd]|\{[A-Za-z_]")  # nội suy chuỗi ngay sau phần máy chủ
 SDK_RE = {
     "package.json": re.compile(r'"(firebase|@firebase/[^"]+|@sentry/[^"]+|@amplitude/[^"]+|amplitude-js|mixpanel[^"]*|@supabase/[^"]+|'
                                r'posthog[^"]*|@segment/[^"]+|react-ga[^"]*|@vercel/analytics|onesignal[^"]*|appcenter[^"]*|'
@@ -250,7 +254,18 @@ for rel in files():
             for mt in URL_RE.finditer(ln):
                 if XMLNS_BEFORE.search(ln[:mt.start()]):
                     continue
+                if NEUTRAL_URL.match(ln, mt.start()):
+                    continue
                 h = mt.group(1).strip(".")
+                if INTERP_RE.match(ln, mt.end()):
+                    # https://sub.${DOMAIN}: phần trước nội suy chỉ là tiền tố, KHÔNG phải máy chủ (LES-20261204-2132-0ef3).
+                    # Đạt khi có máy chủ đã khai bắt đầu bằng đúng tiền tố đó; còn lại báo - không nới cổng cho máy chủ động.
+                    pre = mt.group(1).lower()
+                    if pre.endswith(".") and any(a.startswith(pre) for a in allowed):
+                        continue
+                    viol.append(f"{rel}:{n}: máy chủ động '{mt.group(1)}{ln[mt.end():mt.end() + 12]}...' không xác minh được - "
+                                "viết hằng chuỗi đầy đủ của miền đã khai trong network-egress.json")
+                    continue
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
 
