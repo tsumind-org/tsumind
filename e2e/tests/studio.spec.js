@@ -9,6 +9,7 @@ const { signIn } = require('./helpers/login');
 // Lưu) → gửi duyệt. Khẳng định trên Markdown máy chủ đã lưu, không chỉ trên DOM:
 // trình soạn hiện bảng mà Markdown mất bảng thì bài công khai vẫn hỏng.
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
+const CONSOLE = process.env.E2E_CONSOLE_URL || publicUrl(loadTopology(), 'console');
 
 // axe-core nạp từ node_modules và tiêm vào trang - không qua CDN (CSP của site
 // chặn script ngoài, và CI không nên phụ thuộc mạng ngoài cho một phép đo).
@@ -60,27 +61,27 @@ const savedMarkdown = async (page, slug) => {
 
 /** Đặt con trỏ ở cuối đoạn văn ĐẦU TIÊN của trình soạn. */
 const caretToEndOfFirstParagraph = async (page) => {
+  // Đặt con trỏ qua API của TipTap (gắn ở `.ProseMirror`.editor), KHÔNG qua vùng chọn DOM:
+  // ProseMirror nhận vùng chọn DOM qua `selectionchange` bất đồng bộ, nên ở CI phím Enter
+  // kế tiếp có lúc vẫn chạy với con trỏ cũ trong ô bảng (#393 hai lần, #398 hai lần liền).
   await page.evaluate(() => {
-    const root = document.querySelector('.ProseMirror');
-    const p = root.querySelector(':scope > p');
-    root.focus();
-    const r = document.createRange();
-    r.selectNodeContents(p);
-    r.collapse(false);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
+    const ed = document.querySelector('.ProseMirror').editor;
+    const end = ed.state.doc.firstChild.nodeSize - 1;
+    ed.chain().focus().setTextSelection(end).run();
   });
-  // Chờ ProseMirror nhận vùng chọn: đoạn chứa con trỏ phải là đoạn đầu.
+  // Chờ TRẠNG THÁI của trình soạn (không chỉ DOM): con trỏ ở cuối đoạn đầu.
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const n = window.getSelection().anchorNode;
-        const el = n && (n.nodeType === 1 ? n : n.parentElement);
-        return el?.closest('td, th') ? 'cell' : el?.closest('.ProseMirror > p') ? 'p1' : 'other';
+        const ed = document.querySelector('.ProseMirror').editor;
+        const { $from, empty } = ed.state.selection;
+        const first = ed.state.doc.firstChild;
+        return empty && $from.parent === first && $from.parentOffset === first.content.size
+          ? 'p1-end'
+          : 'other';
       })
     )
-    .toBe('p1');
+    .toBe('p1-end');
 };
 
 /** Gõ `/<lọc>` ở đoạn trống hiện tại rồi chọn khối có nhãn `label`. Lọc KHÔNG có
@@ -106,7 +107,7 @@ test('Studio: viết → menu / chèn hộp ghi chú + bảng → tự lưu → 
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true });
   const page = await ctx.newPage();
   await signIn(page, MAIN, 'bob');
-  await page.goto(`${MAIN}/studio/posts/new`, { waitUntil: 'networkidle' });
+  await page.goto(`${CONSOLE}/studio/posts/new`, { waitUntil: 'networkidle' });
 
   await page.fill('#title', title);
   const editor = page.getByRole('textbox', { name: 'Nội dung' });
@@ -122,7 +123,7 @@ test('Studio: viết → menu / chèn hộp ghi chú + bảng → tự lưu → 
   // Mở lại bài vừa tạo: lần lưu đầu đổi URL rồi trình soạn nạp lại nội dung từ máy
   // chủ - phím gõ trong khoảnh khắc đó bị nuốt (đo ở máy dev: "E2E.g"). Người thật
   // không gõ trong 100 ms đó; test thì có.
-  await page.goto(`${MAIN}/studio/posts/${slug}`, { waitUntil: 'networkidle' });
+  await page.goto(`${CONSOLE}/studio/posts/${slug}`, { waitUntil: 'networkidle' });
   await expect(page.locator('#title')).toHaveValue(title, { timeout: 20000 });
   await expect(editor.getByText('Đoạn mở đầu E2E.')).toBeVisible();
 
@@ -187,7 +188,7 @@ for (const theme of THEMES) {
     await signIn(page, MAIN, 'bob');
 
     for (const path of ['/studio', '/studio/posts', '/studio/docs', '/studio/posts/new']) {
-      await page.goto(`${MAIN}${path}`, { waitUntil: 'networkidle' });
+      await page.goto(`${CONSOLE}${path}`, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       // Trang đã vẽ nội dung đăng nhập (không phải khung chờ phiên).
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

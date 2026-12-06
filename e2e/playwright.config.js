@@ -20,10 +20,19 @@ const reuseExisting = process.env.E2E_NO_WEBSERVER === '1';
 // sau chạy được, không chứng minh cửa trước chạy được.
 const IDENTITY_SECRET =
   process.env.INTERNAL_IDENTITY_SECRET || 'e2e-identity-secret-du-dai-cho-hmac-256!!';
+// Vùng ký của trạm điều hành (CP3): backend chỉ nhận route điều hành ký bằng khoá này - E2E chạy đúng hình trạng
+// production, trang quản trị đi qua console.
+const CONSOLE_SECRET =
+  process.env.INTERNAL_IDENTITY_SECRET_CONSOLE || 'e2e-console-identity-secret-du-dai-cho-hmac!!';
+// Vùng ký của cổng xác thực id. (CP4): Worker cổng không giữ khoá vùng main.
+const ID_SECRET =
+  process.env.INTERNAL_IDENTITY_SECRET_ID || 'e2e-id-gateway-identity-secret-du-dai-cho-hmac!';
 
 const webServerEnv = {
   ...process.env,
   INTERNAL_IDENTITY_SECRET: IDENTITY_SECRET,
+  INTERNAL_IDENTITY_SECRET_CONSOLE: CONSOLE_SECRET,
+  INTERNAL_IDENTITY_SECRET_ID: ID_SECRET,
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || 'e2e-placeholder-secret',
   // Thứ đang được kiểm chính là nó: thiếu biến này thì cookie phiên bó vào
   // tsudev.localhost và forum.tsudev.localhost sẽ không thấy.
@@ -51,7 +60,12 @@ const server = (id) => ({
   command: `npm --workspace ${node(topo, id).workspace} run dev`,
   url: useProxy ? internalUrl(topo, id) : publicUrl(topo, id),
   cwd: ROOT,
-  env: { ...webServerEnv, NEXTAUTH_URL: publicUrl(topo, id) },
+  // CP4: cổng `id.` giữ provider mật khẩu/passkey/QR (NEXTAUTH_ZONE=id); tsumind.com/login chuyển 308 sang đó.
+  env: {
+    ...webServerEnv,
+    NEXTAUTH_URL: publicUrl(topo, id),
+    ...(id === 'id' ? { NEXTAUTH_ZONE: 'id' } : {}),
+  },
   reuseExistingServer: reuseServers,
   timeout: 120 * 1000,
 });
@@ -73,12 +87,24 @@ const backend = (id) => ({
   cwd: ROOT,
   // KHÔNG còn AUTH_DEV_BYPASS: service kiểm khẳng định có chữ ký của BFF, và
   // hai bên phải dùng CÙNG một khoá.
-  env: { ...process.env, BIND_HOST: '127.0.0.1', INTERNAL_IDENTITY_SECRET: IDENTITY_SECRET },
+  env: {
+    ...process.env,
+    BIND_HOST: '127.0.0.1',
+    INTERNAL_IDENTITY_SECRET: IDENTITY_SECRET,
+    INTERNAL_IDENTITY_SECRET_CONSOLE: CONSOLE_SECRET,
+    INTERNAL_IDENTITY_SECRET_ID: ID_SECRET,
+  },
   reuseExistingServer: reuseServers,
   timeout: 60 * 1000,
 });
 
-const servers = [backend('content'), backend('identity'), server('main')];
+const servers = [
+  backend('content'),
+  backend('identity'),
+  server('main'),
+  server('console'),
+  server('id'),
+];
 if (useProxy) servers.push(proxyServer());
 
 module.exports = defineConfig({
@@ -102,7 +128,7 @@ module.exports = defineConfig({
       // bốn service, không cần MinIO.
       name: 'app',
       testMatch:
-        /(smoke|invite|release-security|react-hooks-7|cms|vi-ime|qr-login|studio)\.spec\.js/,
+        /(smoke|invite|release-security|react-hooks-7|cms|vi-ime|qr-login|studio|eco-cards|id-nav)\.spec\.js/,
     },
     {
       // Cần MinIO + storage-service ⇒ chỉ chạy khi có full stack

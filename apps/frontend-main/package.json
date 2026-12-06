@@ -14,19 +14,11 @@
     "test": "NODE_ENV=test jest --runInBand"
   },
   "dependencies": {
-    "@simplewebauthn/browser": "14.0.0",
-    "@tiptap/extension-image": "3.33.1",
-    "@tiptap/extension-list": "3.33.1",
-    "@tiptap/extension-table": "3.33.1",
-    "@tiptap/markdown": "3.33.1",
-    "@tiptap/pm": "3.33.1",
-    "@tiptap/react": "3.33.1",
-    "@tiptap/starter-kit": "3.33.1",
-    "@tsudev/identity-token": "*",
-    "@tsudev/search": "*",
-    "@tsudev/types": "*",
+    "@tsumind/identity-token": "*",
+    "@tsumind/search": "*",
+    "@tsumind/types": "*",
     "dotenv": "^18.0.10",
-    "marked": "17.0.6",
+    "marked": "18.3.0",
     "next": "16.4.6",
     "next-auth": "^4.24.15",
     "qrcode-generator": "^2.0.4",
@@ -34,12 +26,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.17",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/postcss": "^4.3.5",
-    "fast-check": "^4.10.2",
-    "postcss": "^8.5.32",
+    "fast-check": "^4.11.0",
+    "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
-    "wrangler": "^4.161.0"
+    "wrangler": "^4.169.1"
   },
   "jest": {
     "preset": "ts-jest",

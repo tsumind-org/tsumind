@@ -14,7 +14,7 @@
 // hành). Nếu sau này đăng ký hộ kinh doanh/doanh nghiệp thì cập nhật ở đây, các
 // trang tự đổi theo.
 export const OPERATOR = {
-  name: 'TsuDEV',
+  name: 'TsuMIND',
   legalName: 'Nguyễn Trang Tình Sử',
   taxCode: '8536310833',
   address: 'An Giang, Việt Nam',
@@ -29,16 +29,29 @@ export const OPERATOR = {
 };
 
 // Ngày ban hành/hiệu lực của chính các văn bản này trên tsudev - không phải
-// ngày hiệu lực của luật.
+// ngày hiệu lực của luật. Dùng cho /privacy, /rules.
 export const DOC_DATES = {
   effective: '05/11/2026',
   updated: '05/11/2026',
 };
 
+/** Ngày của /terms - tách riêng từ PRO3 (25/11/2026: thêm mục Gói TsuMIND Pro). */
+export const TERMS_DOC_DATES = {
+  effective: '05/11/2026',
+  updated: '26/11/2026',
+};
+
+// /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7
+// (phiếu SYN1, 26/11/2026) - tách khỏi DOC_DATES để /rules không đổi ngày theo.
+export const PRIVACY_DOC_DATES = {
+  effective: '05/11/2026',
+  updated: '26/11/2026',
+};
+
 /** Ngày của /chinh-sach-thanh-toan (văn bản ban hành riêng, phiếu DK2). */
 export const PAYMENT_DOC_DATES = {
   effective: '24/11/2026',
-  updated: '24/11/2026',
+  updated: '26/11/2026',
 };
 
 // Cơ sở pháp lý được viện dẫn trong cả ba văn bản. Rà lại mỗi khi luật thay đổi:

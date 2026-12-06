@@ -9,6 +9,31 @@ Ba lớp riêng biệt, hay bị lẫn:
 Xác thực do **codebase tự quản lý**: không có nhà cung cấp danh tính ngoài, không
 có origin `auth.*`, không có biến issuer/client-id/client-secret nào cần đặt.
 
+## 0. Cổng xác thực `id.tsudev.com` (CP4a, 27/11/2026)
+
+Chuẩn tsudev-standards v9 `AUTH_AND_ACCOUNT` mục 2.1 "một cổng đăng nhập" + ADR-0005. Mọi trang nhận thông tin đăng
+nhập hoặc quản lý tài khoản nằm ở Worker `tsudev-id` (`apps/id`): `/login`, `/signup`, quên/đặt lại mật khẩu, xác minh
+email, đổi email, thu hồi phiên, `/settings/security`, `/settings/profile`, trang đồng ý OIDC `/oidc/interaction/<uid>`.
+
+- tsudev.com chuyển 308 các đường đó sang cổng (`apps/frontend-main/next.config.js` `ID_PAGES`, giữ vô thời hạn);
+  `npm run check:public-bundle` chặn bản dựng của main có lại trang nào trong số đó.
+- **Bất biến**: issuer `https://tsudev.com/oidc`, rpID passkey `tsudev.com` (passkey cũ chạy ở `id.` vì `expectedOrigin`
+  là danh sách main + id - `services/auth-service/src/passkey.ts`), URL app đã ghim.
+- NextAuth dùng CHUNG một module, tách theo `NEXTAUTH_ZONE`: `id` có mật khẩu, passkey, QR; main chỉ còn Google/GitHub.
+  CP4a giữ cookie phiên `next-auth.session-token` Domain `.tsudev.com` (cùng `NEXTAUTH_SECRET`) để main và console đọc
+  được phiên - không ai bị đăng xuất. CP4b đổi sang cookie `__Host-` của cổng + main/console thành RP OIDC.
+- **Cầu OAuth** `tsudev.com/oauth-start` (không ô nhập): callback Google/GitHub còn đăng ký ở tsudev.com, nên nút ở cổng
+  đi qua NextAuth của main. Gỡ ở CP4b khi 👤 đổi callback sang `id.`.
+- **Đồng ý OIDC**: cổng đọc tóm tắt THEO UID (`GET /api/identity/oidc-summary/:uid`); Cho phép/Từ chối là FORM POST về
+  `tsudev.com/oidc/interaction/<uid>/confirm` để cookie `_interaction` (host tsudev.com) đi kèm - biết uid thôi không
+  hoàn tất được luồng của trình duyệt khác. `pages/api/oidc-consent.ts` kiểm Origin (main/id), trả 303.
+- Đích quay về sau đăng nhập: chỉ đường tương đối hoặc ba origin của hệ (`safeReturn`, callback `redirect` của NextAuth).
+- Link trong thư tài khoản trỏ cổng (`services/auth-service/src/siteUrls.ts` `idUrl()`, suy `id.<host main>` nếu không
+  đặt `ID_URL` - production không cần biến Render mới).
+- Khẳng định danh tính của cổng ký bằng vùng RIÊNG `id` (`INTERNAL_IDENTITY_SECRET_ID`, `aud` `tsudev-services:id`):
+  quyền ngang main, không qua route điều hành (`requireConsoleZone`), Worker cổng không giữ khoá vùng main. Backend
+  thiếu biến đó ⇒ khẳng định vùng id 401 (test `services/auth-service/test/idZone.test.ts`).
+
 ## 1. Phiên trình duyệt - NextAuth
 
 `apps/frontend-main/pages/api/auth/[...nextauth].ts`.
@@ -79,7 +104,7 @@ và Render. Lệch nhau ⇒ mọi đường ghi đã xác thực trả 401.
 `AUTHOR` < `MODERATOR` < `ADMIN` < `OWNER`. `VIP` còn trong enum (Postgres không
 `DROP VALUE`) nhưng không cấp được nữa - nó là vé vào Con dấu tín nhiệm, đã gỡ.
 
-`requireRole(role)` từ `@tsudev/auth` **fail closed**, không có biến môi trường
+`requireRole(role)` từ `@tsumind/auth` **fail closed**, không có biến môi trường
 nào tắt được. Lỗi DB cho 503, không phải "cho qua". Claim `role` trong khẳng
 định KHÔNG nâng được quyền - có test canh.
 
@@ -132,7 +157,7 @@ quanh chính cơ chế đó.
 
 ### Khu quản trị bắt buộc TOTP (G6)
 
-Mọi route quản trị gọi `requireSecondFactor()` (`@tsudev/auth`) SAU khi kiểm vai
+Mọi route quản trị gọi `requireSecondFactor()` (`@tsumind/auth`) SAU khi kiểm vai
 trò: tài khoản chưa có TOTP **đã xác nhận** (`TotpCredential.confirmedAt`) ⇒ 403
 `{ code: 'MFA_REQUIRED' }`, lỗi DB ⇒ 503 (fail closed). Frontend bắt mã này và chỉ
 người dùng sang `/settings/security`.
@@ -150,7 +175,7 @@ ADMIN/OWNER chưa có 2FA tự khoá mình ngoài.
 ### Giới hạn tần suất theo tài khoản
 
 Ngoài hai trục chống dò mật khẩu ở bảng trên, mỗi service có bộ đếm trong bộ nhớ
-(`@tsudev/ratelimit`, cửa sổ 60 giây). Khoá là `sub` của khẳng định danh tính khi
+(`@tsumind/ratelimit`, cửa sổ 60 giây). Khoá là `sub` của khẳng định danh tính khi
 request có danh tính, không thì IP do BFF đặt (lấy từ `CF-Connecting-IP`). Cần vì
 BFF được miễn giới hạn theo IP (mọi người dùng chung IP egress của Worker) - trước
 đây một tài khoản đã đăng nhập gọi được đường ghi không giới hạn.
@@ -177,7 +202,7 @@ sánh miễn phí. Kiểm ở BFF sẽ tốn một truy vấn Workers → Neon c
 
 Tài khoản có từ trước khi mật khẩu được giữ trong DB thì không có `passwordHash`. Đường tự phục hồi là
 "quên mật khẩu", nhưng nó chỉ chạy khi tài khoản có email **thật** - mà
-`resolveUser()` tạo tài khoản với `<username>@tsudev.local`, tên miền không nhận
+`resolveUser()` tạo tài khoản với `<username>@tsumind.local`, tên miền không nhận
 được thư.
 
 Cho những tài khoản đó:
@@ -212,6 +237,23 @@ nằm trong `ps` và trong lịch sử shell.
   không passkey, không liên kết khác) · `oauth/link` (CHỈ BFF gọi từ callback; KHÔNG có trong `ALLOWED` của proxy
   `/api/account`). Cặp đã thuộc người khác ⇒ 409 `oauth_linked_elsewhere`, không bao giờ chuyển chủ.
 
+### Rào chắn đường tạo / liên kết tài khoản (ACC1, 26/11/2026)
+
+- **Tự liên kết theo email** (`oauth/upsert` nhánh 3, đăng nhập OAuth lần đầu bằng email trùng tài khoản sẵn có, nhà
+  cung cấp khai `emailVerified`) CHỈ còn cho tài khoản MEMBER chưa có TOTP/passkey. Vai trò từ AUTHOR trở lên, hoặc đã
+  bật TOTP/passkey ⇒ 409 `oauth_link_required` (BFF hiện `OAuthAccountNotLinked`: "đăng nhập theo cách cũ rồi liên kết
+  trong cài đặt"), ghi sự kiện `oauth_autolink_blocked` và gửi thư cảnh báo cho chủ tài khoản.
+- **Liên kết khi đã đăng nhập đòi step-up** (tài khoản có TOTP): trang Bảo mật gọi `oauth/link-check` qua `useStepUp`
+  (401 `STEP_UP_REQUIRED` ⇒ hộp nhập mã) TRƯỚC khi rời trang; token đi trong cookie `tsu-link-intent` (ký chung HMAC) và
+  `oauth/link` kiểm LẠI - ranh giới thi hành ở auth-service. Chặng ở nhà cung cấp quá 5 phút ⇒ `link_error=step_up_required`.
+- **Email trùng theo hộp thư Gmail** (`services/auth-service/src/emailCanon.ts`): `gmail.com`/`googlemail.com` bỏ dấu
+  chấm và `+nhãn` khi KIỂM TRÙNG ở đăng ký (im lặng + thư), OAuth tạo mới (409 `email_taken`), `useradmin/create`
+  (409) và đổi email. Cột `email` đã lưu không đổi, không migration. Domain khác chỉ hạ chữ thường.
+- **Seed** (`packages/db/prisma/seed.js`) từ chối `NODE_ENV=production` và mọi host DB ngoài loopback
+  (`packages/db/prisma/localOnly.js`, không cờ vượt) - cùng chốt với `db:seed:dev`.
+- Chỉ ba chỗ `prisma.user.create` ở mã production (register, oauth/upsert, useradmin/create), mỗi chỗ kiểm trùng email
+  chuẩn hoá trước - `test/acc1AccountSafety.test.ts` canh; thêm chỗ thứ tư thì test đỏ.
+
 ## 6. Xác thực tài khoản theo NĐ 147/2024 - vì sao KHÔNG thu số điện thoại
 
 Quyết định 05/11/2026 (chủ dự án giao agent chọn phương án): tài khoản xác thực
@@ -219,7 +261,7 @@ bằng **email**; site **không** thu số điện thoại hay số định danh
 
 Điểm e khoản 3 Điều 23 Nghị định 147/2024/NĐ-CP buộc xác thực bằng số điện thoại
 di động Việt Nam (hoặc số định danh) - nhưng đó là nghĩa vụ của bên **cung cấp
-dịch vụ mạng xã hội**. TsuDEV hiện không phải: người dùng không đăng hay trao đổi
+dịch vụ mạng xã hội**. TsuMIND hiện không phải: người dùng không đăng hay trao đổi
 thông tin với nhau, nội dung công khai chỉ do tài khoản AUTHOR đăng, và AUTHOR chỉ
 OWNER cấp được (§3). Thu số điện thoại khi không có nghĩa vụ thì ngược nguyên tắc
 tối thiểu hoá dữ liệu của Luật BVDLCN 91/2025, thêm dữ liệu D2 phải bảo vệ, và
@@ -269,6 +311,14 @@ trong `next.config.js`, `test/oidcRewrites.test.ts` canh). Trang đồng ý: `pa
 | Đổi `sessionVersion` ⇒ mọi trạng thái OIDC của người đó bị xoá (trigger Postgres)       | như trên + migration `20261114140000` |
 | Khoá ký ES256 riêng `OIDC_SIGNING_JWK`; thiếu ⇒ `/oidc` trả 503, KHÔNG chặn khởi động   | `src/oidc.ts`                         |
 
+**Trạng thái tài khoản cho app (LG3-a, chuẩn `AUTH_AND_ACCOUNT` 9.2/10/14.4.4).** Userinfo/ID token (scope
+`openid`) và JWS quyền lợi (`/ent/me`, `/ent/rp/:sub`) mang `status` + `status_reason`, suy ra ở MỘT chỗ
+`src/accountStatus.ts` từ cột sẵn có: hẹn xoá ⇒ `pending_deletion`; vô hiệu hoá mềm ⇒ `restricted` +
+`account_deactivated`; `lockedUntil` còn hạn ⇒ `locked`; chưa xác minh quá 7 ngày ⇒ `restricted` +
+`account_restricted`; chưa xác minh trong hạn ⇒ `active` + `account_unverified`; JWS cho `sub` không còn ⇒ `deleted`.
+`suspended` (khoá do vi phạm) có trong kiểu nhưng CHƯA có cột - thêm cột cần migration (👤 Neon) và trang quản trị.
+App KHÔNG tự suy luận vi phạm ở máy khách.
+
 `oidc-provider` là ESM thuần nên test chạy bằng `node --test` trên `dist/` (Jest không nạp được `import()` động);
 `npm --workspace services/auth-service test` chạy cả hai.
 
@@ -293,12 +343,15 @@ production.
 
 ## Biến môi trường
 
-| Biến                       | Bắt buộc ở production | Ghi chú                                     |
-| -------------------------- | --------------------- | ------------------------------------------- |
-| `NEXTAUTH_SECRET`          | ✔                     |                                             |
-| `INTERNAL_IDENTITY_SECRET` | ✔ (≥32 ký tự)         | phải GIỐNG NHAU ở frontend và backend       |
-| `TOTP_ENCRYPTION_KEY`      | ✔ (≥32 ký tự)         | đổi = mọi thiết bị 2FA hỏng                 |
-| `RESEND_API_KEY`           | ✔                     | thiếu ⇒ không gửi được thư đặt lại mật khẩu |
-| `NEXT_PUBLIC_MAIN_URL`     | ✔                     | liên kết trong thư và RP ID của passkey     |
-| `GITHUB_*` / `GOOGLE_*`    | -                     | thiếu ⇒ provider không xuất hiện            |
-| `INTERNAL_API_TOKEN`       | -                     | cổng chặn `/api` của content/storage/auth   |
+| Biến                          | Bắt buộc ở production | Ghi chú                                                                                    |
+| ----------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `NEXTAUTH_SECRET`             | ✔                     |                                                                                            |
+| `INTERNAL_IDENTITY_SECRET`    | ✔ (≥32 ký tự)         | phải GIỐNG NHAU ở frontend và backend                                                      |
+| `TOTP_ENCRYPTION_KEY`         | ✔ (≥32 ký tự)         | đổi = mọi thiết bị 2FA hỏng                                                                |
+| `RESEND_API_KEY`              | ✔                     | thiếu ⇒ không gửi được thư đặt lại mật khẩu                                                |
+| `NEXT_PUBLIC_MAIN_URL`        | ✔                     | liên kết trong thư và RP ID của passkey (`tsumind.com` từ TM5b)                            |
+| `SITE_URL`                    | - (render.yaml đặt)   | issuer OIDC + kênh quyền lợi; thiếu ⇒ `NEXT_PUBLIC_MAIN_URL`                               |
+| `OIDC_ALT_MAIN_URLS`          | -                     | issuer phụ theo host (TM5b: `https://tsudev.com`, gỡ ở TM11)                               |
+| `MAIL_FROM` / `MAIL_REPLY_TO` | -                     | `TsuMIND <no-reply@tsumind.com>` / `contact@tsumind.com` (Resend chỉ xác minh tsumind.com) |
+| `GITHUB_*` / `GOOGLE_*`       | -                     | thiếu ⇒ provider không xuất hiện                                                           |
+| `INTERNAL_API_TOKEN`          | -                     | cổng chặn `/api` của content/storage/auth                                                  |

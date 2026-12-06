@@ -44,8 +44,16 @@
     "services/auth-service": {
       "entry": ["scripts/**/*.js", "test/**/*.{ts,mjs,js}", "src/password.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.js"]
+    },
+    "apps/console": {
+      "entry": ["open-next.config.ts", "scripts/**/*.js", "test/**/*.ts"],
+      "ignoreDependencies": ["tailwindcss"]
+    },
+    "apps/id": {
+      "entry": ["open-next.config.ts", "scripts/**/*.js", "test/**/*.ts"],
+      "ignoreDependencies": ["tailwindcss"]
     }
   },
-  "ignoreBinaries": ["jest"],
+  "ignoreBinaries": ["jest", "gpg", "cosign"],
   "tags": ["-testonly"]
 }

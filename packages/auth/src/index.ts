@@ -1,10 +1,17 @@
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { prisma } from '@tsudev/db';
+import { prisma } from '@tsumind/db';
 import type { User } from '@prisma/client';
-import { hasAtLeastRole } from '@tsudev/types';
-import type { Role } from '@tsudev/types';
-import { readSecret, verifyIdentity, SECRET_ENV, MIN_SECRET_LEN } from '@tsudev/identity-token';
+import { hasAtLeastRole } from '@tsumind/types';
+import type { Role } from '@tsumind/types';
+import {
+  readSecret,
+  readSecrets,
+  verifyIdentityAny,
+  SECRET_ENV,
+  MIN_SECRET_LEN,
+} from '@tsumind/identity-token';
+import { isEdgeSigned } from './edge';
 
 export type { Role };
 
@@ -30,13 +37,15 @@ declare global {
     role?: string;
     /** Xem `IdentityClaims.sv` - đối chiếu với User.sessionVersion. */
     sv?: number;
+    /** Vùng đã ký khẳng định (`main` = tsumind.com, `console` = console.tsumind.com). Xem `requireConsole()`. */
+    zone?: 'main' | 'console' | 'id';
   };
 }
 
 /**
  * Middleware xác thực.
  *
- * Kiểm KHẲNG ĐỊNH DANH TÍNH do BFF ký (xem @tsudev/identity-token) - tsudev
+ * Kiểm KHẲNG ĐỊNH DANH TÍNH do BFF ký (xem @tsumind/identity-token) - tsudev
  * không dùng nhà cung cấp danh tính ngoài nào. Người dùng không bao giờ giữ token này; BFF ký lại cho từng
  * request từ phiên next-auth, với hạn dùng 120 giây.
  *
@@ -47,8 +56,18 @@ declare global {
  * chính sự khác biệt giữa hai môi trường mới là thứ đã giấu lỗi đó suốt.
  *
  * `service` chỉ dùng cho tiền tố log.
+ *
+ * TẠM KHOÁ (LG3, AUTH_AND_ACCOUNT 9.2 + 10): người gọi có `User.suspendedAt` thì mọi
+ * request KHÔNG thuộc `opts.suspendedMayUse` bị 403 `account_suspended`. Mặc định chỉ
+ * GET/HEAD/OPTIONS đi qua (xem hồ sơ, đọc nội dung, xuất dữ liệu). Chặn ở ĐÂY chứ không
+ * ở từng route: một route ghi mới quên kiểm là lỗ hổng im lặng, còn chặn nhầm thì ồn ào.
+ * Chỉ tra DB khi request bị coi là ghi - đường đọc không tốn thêm truy vấn nào.
  */
-export function createAuthMiddleware(service: string): RequestHandler {
+export function createAuthMiddleware(
+  service: string,
+  opts: { suspendedMayUse?: (req: Request) => boolean } = {}
+): RequestHandler {
+  const mayUse = opts.suspendedMayUse ?? isReadMethod;
   return async function authenticate(req: Request, res: Response, next: NextFunction) {
     const secret = readSecret(process.env);
     if (!secret) {
@@ -65,7 +84,14 @@ export function createAuthMiddleware(service: string): RequestHandler {
       return res.status(401).json({ error: 'Missing or invalid Authorization header' });
     }
 
-    const claims = await verifyIdentity(authHeader.slice(7), secret);
+    // Vùng `main` trước (đa số lượt), rồi `id` (cổng, CP4) và `console` nếu có khoá riêng. Khoá + `aud` khác nhau nên
+    // một khẳng định không bao giờ khớp hai vùng; `zone` lấy từ VÙNG KIỂM ĐƯỢC, không từ payload.
+    const raw = authHeader.slice(7);
+    // `readSecrets` = khoá hiện hành + `_PREV` khi đang xoay (XK1).
+    const claims =
+      (await verifyIdentityAny(raw, readSecrets(process.env, 'main'), 'main')) ??
+      (await verifyIdentityAny(raw, readSecrets(process.env, 'id'), 'id')) ??
+      (await verifyIdentityAny(raw, readSecrets(process.env, 'console'), 'console'));
     if (!claims) {
       return res.status(401).json({ error: 'Invalid token' });
     }
@@ -75,9 +101,39 @@ export function createAuthMiddleware(service: string): RequestHandler {
       preferred_username: claims.sub,
       role: claims.role,
       sv: claims.sv,
+      zone: claims.zone,
     };
+    if (mayUse(req)) return next();
+    try {
+      if (await isSuspended(claims.sub)) {
+        return res.status(403).json({
+          error: ACCOUNT_SUSPENDED,
+          code: ACCOUNT_SUSPENDED,
+          message: ACCOUNT_SUSPENDED_MESSAGE,
+        });
+      }
+    } catch (e) {
+      // Lỗi DB không được biến thành "cho qua".
+      console.error(`[${service}] kiểm tạm khoá lỗi:`, e instanceof Error ? e.message : e);
+      return res.status(503).json({ error: 'Không kiểm tra được trạng thái tài khoản' });
+    }
     return next();
   };
+}
+
+/** Mã lý do máy đọc được (AUTH_AND_ACCOUNT mục 10) - cùng mã với `status_reason` của IdP. */
+export const ACCOUNT_SUSPENDED = 'account_suspended';
+export const ACCOUNT_SUSPENDED_MESSAGE =
+  'Tài khoản đang bị tạm khoá nên không thực hiện được thao tác này. Bạn vẫn xem được nội dung và hồ sơ của mình.';
+
+/** GET/HEAD/OPTIONS - nhóm mặc định vẫn dùng được khi bị tạm khoá. */
+export const isReadMethod = (req: Request): boolean =>
+  req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
+
+/** `username` (= `sub` của khẳng định) có đang bị tạm khoá không. NÉM khi lỗi DB. */
+async function isSuspended(username: string): Promise<boolean> {
+  const u = await prisma.user.findUnique({ where: { username }, select: { suspendedAt: true } });
+  return Boolean(u?.suspendedAt);
 }
 
 /**
@@ -96,7 +152,7 @@ export async function resolveUser(req: Request): Promise<User | null> {
     update: {},
     create: {
       username,
-      email: `${username}@tsudev.local`,
+      email: `${username}@tsumind.local`,
       displayName: username,
       role: 'MEMBER',
     },
@@ -140,7 +196,7 @@ function sessionIsCurrent(req: Request, user: User): boolean {
  * `REQUIRE_ROLE_ENFORCEMENT` mặc định TẮT, nghĩa là mọi route "được bảo vệ" đều
  * mở ở mọi môi trường - trong khi mã nguồn đọc vào thì trông như đã có bảo vệ.
  *
- * `role` là union `Role` (từ @tsudev/types) chứ không phải string tự do: gõ sai
+ * `role` là union `Role` (từ @tsumind/types) chứ không phải string tự do: gõ sai
  * là lỗi biên dịch, không phải một cổng lặng lẽ cho qua.
  */
 export function requireRole(role: Role): RequestHandler {
@@ -228,11 +284,29 @@ export async function requireSecondFactor(user: Pick<User, 'id'>, res: Response)
  */
 export function internalTokenMatches(req: Request, expected: string): boolean {
   if (!expected) return false;
-  const got = req.get('x-internal-token');
+  // CP2: chữ ký biên `X-Tsu-Edge` hợp lệ (edgeGuard gắn TRƯỚC cổng này ở mọi service) là bằng chứng mạnh hơn.
+  if (isEdgeSigned(req)) return true;
+  // XK1: `INTERNAL_API_TOKEN_PREV` chỉ có tác dụng khi khoá hiện hành có (đã kiểm `expected` ở trên).
+  return tokenMatchesAny(req.get('x-internal-token'), [
+    expected,
+    process.env.INTERNAL_API_TOKEN_PREV,
+  ]);
+}
+
+/**
+ * `got` có khớp MỘT trong `expected` không - so THỜI GIAN HẰNG trên SHA-256 (cùng lý do như trên). Phần tử rỗng/thiếu
+ * bị bỏ qua; mảng không còn phần tử nào ⇒ false (fail closed). Dùng cho token tĩnh có `_PREV` lúc xoay (XK1).
+ * So hết mọi phần tử, không dừng ở phần tử khớp đầu - thời gian không lộ khoá nào khớp.
+ */
+export function tokenMatchesAny(got: unknown, expected: Array<string | undefined>): boolean {
   if (typeof got !== 'string' || !got) return false;
   const a = createHash('sha256').update(got).digest();
-  const b = createHash('sha256').update(expected).digest();
-  return timingSafeEqual(a, b);
+  let ok = false;
+  for (const e of expected) {
+    if (!e) continue;
+    if (timingSafeEqual(a, createHash('sha256').update(e).digest())) ok = true;
+  }
+  return ok;
 }
 
 // ---------------------------------------------------------------------------
@@ -351,3 +425,7 @@ export function requireStepUp(
   });
   return false;
 }
+
+// CP1: khoá origin `X-Tsu-Edge` - xem edge.ts.
+export * from './edge';
+export * from './console';

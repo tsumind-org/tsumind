@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { signIn } from 'next-auth/react';
-import { Badge, Button } from '@tsudev/ui';
+import { startOAuth } from '../lib/oauthBridge';
+import { Badge, Button } from '@tsumind/ui';
 
 import { formatDateVN } from '../lib/format';
 import { useLoader } from '../lib/useLoader';
@@ -11,7 +11,7 @@ import { useLoader } from '../lib/useLoader';
  * gỡ Google/GitHub. Danh sách nhà cung cấp lấy từ CHÍNH `GET /api/v1/auth/providers` -
  * nguồn mà RP cũng dùng - nên chỉ nhà cung cấp IdP đang bật mới có nút.
  *
- * Liên kết: POST /api/account-link (cookie ý định ký, 10 phút) rồi `signIn(provider)`; callback
+ * Liên kết: POST /api/account-link (cookie ý định ký, 10 phút) rồi `startOAuth(provider)`; callback
  * gắn tài khoản vào phiên HIỆN TẠI và quay về đây với `?linked=` hoặc `?link_error=`.
  */
 
@@ -25,10 +25,12 @@ type Linked = { provider: string; createdAt: string };
 
 const LINK_ERRORS: Record<string, string> = {
   oauth_linked_elsewhere:
-    'Tài khoản này đã gắn với một tài khoản TsuDEV khác. Đăng nhập tài khoản đó và gỡ liên kết trước.',
+    'Tài khoản này đã gắn với một tài khoản TsuMIND khác. Đăng nhập tài khoản đó và gỡ liên kết trước.',
   oauth_provider_already_linked:
     'Tài khoản của bạn đã liên kết một tài khoản khác của nhà cung cấp này.',
   unauthenticated: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại rồi thử lại.',
+  step_up_required:
+    'Xác thực lại bằng mã TOTP đã hết hạn (5 phút) trước khi liên kết xong. Hãy thử lại.',
 };
 
 const UNLINK_ERRORS: Record<string, string> = {
@@ -84,19 +86,31 @@ export function LinkedAccounts({
     void router.replace('/settings/security#lien-ket', undefined, { shallow: true });
   }, [linkedQ, errorQ, router, setMsg]);
 
-  const link = async (id: string) => {
+  const link = async (id: string, name: string) => {
     setBusy(id);
+    // ACC1: thêm lối vào là đổi "chìa khoá" ⇒ tài khoản có TOTP xác thực lại TRƯỚC khi rời
+    // trang; token đi kèm cookie ý định và auth-service kiểm lại lúc liên kết.
+    let stepUpToken = '';
+    const check = await stepUp.run(`Liên kết ${name}`, (token) => {
+      stepUpToken = token ?? '';
+      return post('oauth/link-check', token ? { stepUp: token } : {});
+    });
+    if (!check || !check.ok) {
+      setBusy('');
+      if (check) setMsg({ kind: 'error', text: 'Không bắt đầu liên kết được. Hãy thử lại.' });
+      return;
+    }
     const res = await fetch('/api/account-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: id }),
+      body: JSON.stringify({ provider: id, stepUp: stepUpToken }),
     }).catch(() => null);
     if (!res?.ok) {
       setBusy('');
       setMsg({ kind: 'error', text: 'Không bắt đầu liên kết được. Hãy thử lại.' });
       return;
     }
-    await signIn(id, { callbackUrl: '/settings/security#lien-ket' });
+    await startOAuth(id, '/settings/security#lien-ket');
   };
 
   const unlink = async (id: string, name: string) => {
@@ -148,7 +162,11 @@ export function LinkedAccounts({
                 Gỡ liên kết
               </Button>
             ) : (
-              <Button variant="secondary" onClick={() => link(p.id)} disabled={busy === p.id}>
+              <Button
+                variant="secondary"
+                onClick={() => link(p.id, p.name)}
+                disabled={busy === p.id}
+              >
                 {busy === p.id ? 'Đang chuyển…' : `Liên kết ${p.name}`}
               </Button>
             )}

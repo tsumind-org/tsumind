@@ -1,11 +1,20 @@
 import React from 'react';
-import { Icon, Badge, ECO_CATEGORY_LABEL, PRODUCT_PRIMARY } from '@tsudev/ui';
-import type { EcoApp } from '@tsudev/ui';
+import {
+  Icon,
+  Badge,
+  Logo,
+  ECO_CATEGORY_LABEL,
+  PRODUCT_PRIMARY,
+  ecoAuthorship,
+  ecoContributorsLabel,
+} from '@tsumind/ui';
+import type { EcoApp } from '@tsumind/ui';
 import EcoIcon from './EcoIcon';
 import InstallCommands from './InstallCommands';
 import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
 import PlatformRow from './PlatformRow';
+import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
 
 /**
  * Thẻ một app của hệ sinh thái (danh sách /apps và khối trang chủ).
@@ -21,6 +30,14 @@ import PlatformRow from './PlatformRow';
  * Bố cục thống nhất mọi thẻ sản phẩm (app lẫn trò chơi): đầu thẻ → mô tả → lệnh cài →
  * nút → hàng biểu tượng nền tảng ở ĐÁY thẻ (chủ dự án yêu cầu 13/11/2026), nên các thẻ
  * cùng hàng lưới có hàng nền tảng thẳng hàng nhau.
+ *
+ * Nhãn OPEN / PRIVATE là DẢI CHÉO GÓC trên phải (`EcoRibbon`, phiếu ECO1-a + ECO2): theo `visibility` của
+ * repo GitHub trong bản chụp `contributors.json` (không gọi GitHub lúc chạy). Dưới tên app là dòng tác giả
+ * (`AuthorLine` + `AuthorBadges`, Phase UX3-m). Thẻ PRIVATE không có nút GitHub/Releases trỏ repo nguồn -
+ * `withGithub()` ở ecosystem.ts đã bỏ liên kết đó, test ecosystem.test.ts canh.
+ *
+ * Nền thẻ mang hoạ tiết theo danh mục (`tsu-pt tsu-pt-<category>`, Phase UX3-n): vẽ bằng CSS ở `::before`,
+ * mờ dần từ góc trên phải - xem khối HOẠ TIẾT THEO THỂ LOẠI ở globals.css.
  */
 type Props = {
   app: EcoApp;
@@ -34,6 +51,66 @@ type Props = {
 };
 
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+/**
+ * Dòng tác giả (Phase UX3-m, phiếu 20261203-LO1 mục 2C): "Tác giả" + ẢNH chữ TSUMIND của logo (không
+ * gạch chân, đổi bản theo chế độ qua `.tsu-logo-dark/-light`: Tối chữ sáng, Sáng màu gốc; `alt="TsuMIND"`).
+ * Đi kèm `AuthorBadges`: "Tự phát triển" khi 0 người đóng góp ngoài, ngược lại "N người đóng góp" có icon nhóm người.
+ * Nhãn dùng cặp `-ink/-tint` của Badge (contrast.test.ts canh AA cả hai chế độ) - không cắm mã màu.
+ */
+export function AuthorLine() {
+  return (
+    <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-fg-muted" data-author-row="">
+      Tác giả
+      <Logo variant="wordmark" size={11} />
+    </p>
+  );
+}
+
+/**
+ * Hàng nhãn dưới đầu thẻ, CHIẾM CẢ BỀ RỘNG thẻ (không nằm trong cột tên - cột đó hẹp vì biểu tượng + ô chọn,
+ * nhãn trong đó chồng ba tầng ở mọi bề rộng, đo 03/12): nhãn tác giả trước, rồi `children` (danh mục).
+ */
+export function AuthorBadges({
+  app,
+  children,
+}: {
+  app: Pick<EcoApp, 'contributors'>;
+  children?: React.ReactNode;
+}) {
+  const who = ecoAuthorship(app);
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5" data-author-badges="">
+      {who.selfDeveloped ? (
+        <Badge tone="success" icon={<Icon name="check" size={12} />}>
+          Tự phát triển
+        </Badge>
+      ) : (
+        <Badge tone="info" icon={<Icon name="users" size={12} />}>
+          {ecoContributorsLabel(who.contributors)}
+        </Badge>
+      )}
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Ghi chú trên khối lệnh cài: kiến trúc gói APT/DNF, và với nền tảng tạm dừng (ADR-0009) nói rõ gói hiện có là
+ * bản cuối - lệnh vẫn hiện vì gói còn trong kho (phiếu 20261202-WEB1 mục 3), nhưng người cài phải biết nó không
+ * nhận bản mới.
+ */
+export function installNote(app: EcoApp): string | undefined {
+  const paused = (p: EcoApp['platforms'][number]) => app.pausedPlatforms.includes(p);
+  const notes: string[] = [];
+  if (app.pkgArch)
+    notes.push(
+      `Gói APT/DNF: ${app.pkgArch}${paused('linux') ? ' - tạm dừng phát triển, không nhận bản mới' : ''}`
+    );
+  if (app.brew && paused('apple'))
+    notes.push('Homebrew (macOS): tạm dừng phát triển, không nhận bản mới');
+  return notes.length ? notes.join(' · ') : undefined;
+}
 
 /**
  * Dải màu chính của TỪNG sản phẩm ở mép trên thẻ (tsudev-standards v5.0.0, phiếu STD50 mục MAY):
@@ -64,11 +141,12 @@ export default function EcoAppCard({
       data-selected={selectable ? Boolean(selected) : undefined}
       data-product-accent={accent ? app.id : undefined}
       style={accent}
-      className={`tsu-glow-card ${accent ? 'tsu-sp-accent ' : ''}flex min-w-0 flex-col rounded-lg border bg-surface p-5 transition-colors ${
+      className={`tsu-glow-card tsu-pt tsu-pt-${app.category} ${accent ? 'tsu-sp-accent ' : ''}relative flex min-w-0 flex-col rounded-lg border bg-surface p-5 transition-colors ${
         selectable ? 'cursor-pointer' : ''
       } ${selected ? 'border-primary ring-1 ring-primary' : 'border-line'}`}
     >
-      <div className="flex items-start gap-4">
+      <EcoRibbon open={app.openSource} />
+      <div className="flex items-start gap-4 pr-12">
         <EcoIcon
           name={app.name}
           logo={app.logo}
@@ -79,10 +157,8 @@ export default function EcoAppCard({
         />
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-fg text-base leading-snug">{app.name}</h3>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
-            <Badge tone="outline">{app.openSource ? 'Mã nguồn mở' : 'Độc quyền'}</Badge>
-          </div>
+          <AuthorLine />
+          <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
         </div>
         {selectable && (
           <SelectCircle
@@ -92,6 +168,9 @@ export default function EcoAppCard({
           />
         )}
       </div>
+      <AuthorBadges app={app}>
+        <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
+      </AuthorBadges>
 
       {/* Mô tả giãn (flex-1): phần trống dồn xuống dưới để nút và hàng nền tảng các thẻ
           cùng hàng thẳng nhau. Dòng "Dựa trên…" đã bỏ khỏi thẻ (chủ dự án 19/11/2026);
@@ -100,13 +179,7 @@ export default function EcoAppCard({
         <p className="text-sm text-fg-secondary">{app.tagline}</p>
       </div>
 
-      {!hideInstall && (
-        <InstallCommands
-          name={app.name}
-          item={app}
-          note={app.pkgArch && `Gói APT/DNF: ${app.pkgArch}`}
-        />
-      )}
+      {!hideInstall && <InstallCommands name={app.name} item={app} note={installNote(app)} />}
 
       <div className="mt-4 flex flex-wrap gap-2">
         {app.website && (
@@ -150,7 +223,11 @@ export default function EcoAppCard({
           ))}
       </div>
 
-      <PlatformRow platforms={app.platforms} />
+      <PlatformRow
+        platforms={app.platforms}
+        paused={app.pausedPlatforms}
+        other={app.otherPlatforms}
+      />
     </article>
   );
 }

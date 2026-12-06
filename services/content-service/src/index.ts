@@ -14,18 +14,23 @@ try {
 }
 import express from 'express'
 import type { ErrorRequestHandler, NextFunction, Request, RequestHandler, Response } from 'express'
-import { prisma } from '@tsudev/db'
+import { prisma } from '@tsumind/db'
 import {
+  requireConsole,
   createAuthMiddleware,
+  edgeGuard,
+  edgeStats,
   internalTokenMatches,
   lookupUser,
   requireSecondFactor,
   requireStepUp,
-} from '@tsudev/auth'
-import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsudev/ratelimit'
+  tokenMatchesAny,
+} from '@tsumind/auth'
+import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsumind/ratelimit'
 import type { Doc, Post, Prisma, Project, ProjectRelease, User } from '@prisma/client'
-import { hasAtLeastRole, emailUsable, pageMeta, parsePaging, MAX_PAGE_SIZE } from '@tsudev/types'
+import { hasAtLeastRole, emailUsable, pageMeta, parsePaging, MAX_PAGE_SIZE } from '@tsumind/types'
 import * as releaseSigning from './releaseSigning'
+import * as versions from './versionsManifest'
 import * as anNinh from './releaseSecurity'
 import {
   store as objectStore,
@@ -35,7 +40,7 @@ import {
   tenTepTrongKho,
 } from './objectStore'
 import { createHash, randomBytes, timingSafeEqual } from 'crypto'
-import { buildDocSearch, buildPostSearch, buildSnippet, viNormalizeText } from '@tsudev/search'
+import { buildDocSearch, buildPostSearch, buildSnippet, viNormalizeText } from '@tsumind/search'
 import {
   editedStatus,
   effectiveStatus,
@@ -68,6 +73,8 @@ try {
   /* observability không bắt buộc */
 }
 const app = express()
+// CP1: khoá origin `X-Tsu-Edge` - ĐẦU TIÊN, trước mọi thứ (xem @tsumind/auth edge.ts).
+app.use(edgeGuard())
 app.use(express.json({ limit: '1mb' }))
 
 // Header bảo mật cho mọi phản hồi của service. Ba service đều phục vụ cho bên
@@ -127,6 +134,28 @@ app.get('/.well-known/tsudev-release-jwks.json', (req, res) => {
   res.json(releaseSigning.jwks())
 })
 
+// INT1-a: bản kê phiên bản có chữ ký (APP_INTEGRITY 2.1) - công khai, ngoài /api như JWKS.
+// Trả CHUỖI đã ký nguyên văn (res.send, không res.json): chữ ký phủ đúng từng byte.
+const sendVersions =
+  (part: 'body' | 'sig'): RequestHandler =>
+  async (_req, res, next) => {
+    try {
+      const m = await versions.current()
+      if (!m) return res.status(503).json({ error: 'versions_unavailable' })
+      res.setHeader('Cache-Control', 'public, max-age=300')
+      res.type(part === 'body' ? 'application/json' : 'text/plain')
+      return res.send(part === 'body' ? m.body : m.sig)
+    } catch (e) {
+      return next(e)
+    }
+  }
+app.get('/.well-known/tsudev/versions.json', sendVersions('body'))
+app.get('/.well-known/tsudev/versions.json.sig', sendVersions('sig'))
+app.get('/.well-known/tsudev/versions-jwks.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600')
+  res.json(versions.jwks())
+})
+
 // Ba service backend nằm trên URL Render CÔNG KHAI - không giấu sau mạng nội bộ
 // được, vì frontend-main chạy trên Cloudflare Workers, ngoài mạng Render. Cổng
 // chặn này là lớp bù: chỉ ai biết INTERNAL_API_TOKEN mới gọi được /api.
@@ -139,7 +168,7 @@ const INTERNAL_TOKEN = process.env.INTERNAL_API_TOKEN || ''
 // Giới hạn tần suất cho lưu lượng TRỰC TIẾP (không mang internal token tin cậy).
 // Lưu lượng qua BFF của Next mang token đúng được MIỄN TRỪ: BFF không chuyển IP
 // client xuống, nên giới hạn theo IP mà không miễn trừ sẽ gộp cả site vào một xô
-// (xem @tsudev/ratelimit). Đặt TRƯỚC cổng token để chặn dội request không hợp lệ
+// (xem @tsumind/ratelimit). Đặt TRƯỚC cổng token để chặn dội request không hợp lệ
 // rẻ tiền. Ngưỡng chỉnh được qua env cho vận hành và test.
 const directLimit = createRateLimit({
   name: 'content-direct',
@@ -200,6 +229,19 @@ const optionalAuth: RequestHandler = (req, res, next) => {
   return auth(req, res, next)
 }
 app.use('/api', optionalAuth)
+
+// CỔNG VÙNG ĐIỀU HÀNH (CP3, ADR-0005 L5): đường ghi của Studio và quản trị chỉ nhận khẳng định danh tính do Worker
+// `console.` ký - Worker công khai bị chiếm không đăng, duyệt hay phát hành được gì. Gắn theo TIỀN TỐ để route mới
+// tự nằm sau cổng; cổng quyền (vai trò từ DB + 2FA) vẫn nằm trong từng route.
+// Giới hạn tần suất cho bề mặt điều hành (CP3), đặt TRƯỚC cổng xác thực/vùng: đếm theo tài khoản (`sub` của khẳng
+// định), không có thì theo IP. Ngưỡng rộng cho người điều hành thật, đủ chặn dội request.
+const consoleRateLimit = createRateLimit({
+  name: 'content-console',
+  windowMs: 60_000,
+  max: Number(process.env.RATE_LIMIT_CONSOLE_MAX) || 300,
+  keyOf: identityKey,
+})
+app.use(['/api/admin', '/api/author'], consoleRateLimit, requireConsole('content-service'))
 
 // ---------------- Blog ----------------
 //
@@ -666,7 +708,7 @@ const COPYRIGHT_STATUSES = new Set(['NONE', 'PENDING', 'REGISTERED'])
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 async function requireAdmin(req: Request, res: Response): Promise<User | null> {
-  // lookupUser() của @tsudev/auth: tra cứu chứ KHÔNG tạo (đường ghi phải khớp
+  // lookupUser() của @tsumind/auth: tra cứu chứ KHÔNG tạo (đường ghi phải khớp
   // một User có thật), và nó cũng đối chiếu sessionVersion để một phiên đã bị
   // thu hồi không đi qua được. Trước đây đây là bản `actingUser` cục bộ - bản
   // thứ ba của cùng một hàm, và là bản duy nhất bỏ sót phép so sánh đó.
@@ -680,7 +722,7 @@ async function requireAdmin(req: Request, res: Response): Promise<User | null> {
     return null
   }
   // Ép 2FA (G6): ADMIN chưa có TOTP đã xác nhận ⇒ 403
-  // MFA_REQUIRED (passkey KHÔNG tính - xem hasConfirmedTotp); lỗi DB ⇒ 503. Kiểm ở @tsudev/auth, dùng chung với requireOwner.
+  // MFA_REQUIRED (passkey KHÔNG tính - xem hasConfirmedTotp); lỗi DB ⇒ 503. Kiểm ở @tsumind/auth, dùng chung với requireOwner.
   if (!(await requireSecondFactor(user, res))) return null
   return user
 }
@@ -1633,6 +1675,17 @@ app.post(
   })
 )
 
+/// CP1: bộ đếm khoá origin `X-Tsu-Edge` (lượt không qua biên theo lý do/tiền tố/loại UA) - bằng chứng để chuyển
+/// `EDGE_MODE=chan`. Bộ đếm nằm trong bộ nhớ tiến trình (`since` = lần khởi động); log Render giữ dòng đầu mỗi khoá.
+app.get(
+  '/api/admin/edge-stats',
+  asyncHandler(async (req, res) => {
+    if (!(await requireAdmin(req, res))) return
+    res.setHeader('Cache-Control', 'no-store')
+    res.json(edgeStats())
+  })
+)
+
 // ---------------------------------------------------------------------------
 // TRUNG TÂM AN NINH PHÁT HÀNH (docs/security-plan.md §3, B3)
 //
@@ -1876,12 +1929,10 @@ app.post(
 /// closed - không có chế độ "để trống là mở"). Nằm ngoài /api/admin vì không có
 /// người dùng nào đứng sau.
 const INTEGRITY_TOKEN = process.env.RELEASE_INTEGRITY_TOKEN || ''
-const khopTokenKiem = (got: unknown): boolean => {
-  if (!INTEGRITY_TOKEN || typeof got !== 'string' || !got) return false
-  const a = createHash('sha256').update(got).digest()
-  const b = createHash('sha256').update(INTEGRITY_TOKEN).digest()
-  return timingSafeEqual(a, b)
-}
+// `_PREV`: xoay không gián đoạn (XK1) - chỉ có tác dụng khi khoá hiện hành có.
+const khopTokenKiem = (got: unknown): boolean =>
+  Boolean(INTEGRITY_TOKEN) &&
+  tokenMatchesAny(got, [INTEGRITY_TOKEN, process.env.RELEASE_INTEGRITY_TOKEN_PREV])
 app.post(
   '/api/internal/releases/integrity',
   asyncHandler(async (req, res) => {
@@ -1919,14 +1970,10 @@ app.post(
   '/api/internal/post-views',
   asyncHandler(async (req, res) => {
     if (!VIEWS_TOKEN) return res.status(503).json({ error: 'POST_VIEWS_TOKEN chưa cấu hình' })
-    const got = req.get('x-post-views-token')
-    const khop =
-      typeof got === 'string' &&
-      got.length > 0 &&
-      timingSafeEqual(
-        createHash('sha256').update(got).digest(),
-        createHash('sha256').update(VIEWS_TOKEN).digest()
-      )
+    const khop = tokenMatchesAny(req.get('x-post-views-token'), [
+      VIEWS_TOKEN,
+      process.env.POST_VIEWS_TOKEN_PREV,
+    ])
     if (!khop) return res.status(401).json({ error: 'sai hoặc thiếu x-post-views-token' })
 
     const items = (req.body as { items?: unknown } | undefined)?.items
@@ -2086,7 +2133,7 @@ async function requireAuthor(req: Request, res: Response): Promise<User | null> 
  * requireAuthor + email ĐỦ DÙNG. Dùng cho đường GHI Post (tạo/sửa/xoá): chưa xác
  * minh mà đã quá ân hạn thì chặn. Đường ĐỌC (list/get) vẫn dùng requireAuthor -
  * xem được bản nháp của mình dù chưa xác minh là vô hại. Ngưỡng ân hạn sống một
- * chỗ ở @tsudev/types, khớp với cổng nâng vai trò ở auth-service.
+ * chỗ ở @tsumind/types, khớp với cổng nâng vai trò ở auth-service.
  */
 async function requireVerifiedAuthor(req: Request, res: Response): Promise<User | null> {
   const me = await requireAuthor(req, res)
@@ -2097,7 +2144,7 @@ async function requireVerifiedAuthor(req: Request, res: Response): Promise<User 
   }
   // P1.2: từ AUTHOR trở lên, đường GHI đòi TOTP đã xác nhận (trước 14/11/2026 chỉ
   // ADMIN). Một tài khoản đăng bài bị chiếm bằng mật khẩu lộ là trang công khai
-  // của tsudev.com bị viết hộ. Đường ĐỌC (xem nháp của mình) không chặn - để trang
+  // của tsumind.com bị viết hộ. Đường ĐỌC (xem nháp của mình) không chặn - để trang
   // /author vẫn mở được và chỉ đường bật 2FA. 403 `MFA_REQUIRED`, lỗi DB ⇒ 503.
   if (!(await requireSecondFactor(me, res))) return null
   return me
@@ -3425,6 +3472,132 @@ app.post(
       changed: targets.map((t) => t.slug),
       skipped: unique.filter((x) => !targets.some((t) => t.slug === x)),
     })
+  })
+)
+
+// ---------------- INT1-a: nâng `latest` của một kênh ----------------
+//
+// HAI route, mỗi route MỘT cổng (khuôn của /api/internal/releases/integrity - không rẽ nhánh
+// xác thực theo header): pipeline phát hành các repo gọi `/api/pipeline/versions/...` với
+// `x-versions-token` = `VERSIONS_RAISE_TOKEN` (token RIÊNG: lộ nó chỉ nâng được phiên bản mà
+// vẫn phải qua chốt chặn đo URL; thiếu cấu hình ⇒ 503); ADMIN gọi `/api/admin/versions/...`
+// qua BFF (requireAdmin: vai trò từ DB + 2FA). Chốt chặn theo kênh
+// (MUST): máy chủ tự GET `url` - 404/không thấy phiên bản ⇒ 409, KHÔNG nâng. Không hạ
+// phiên bản (409 `version_not_newer`): hạ là mở khoá lại bản cũ đã bị chặn vì lý do nào đó.
+// Mỗi lần nâng ghi TrustAuditLog (ai, từ đâu lên đâu, url, IP) - bất biến.
+const VERSIONS_RAISE_TOKEN = process.env.VERSIONS_RAISE_TOKEN || ''
+const khopTokenPhienBan = (got: unknown): boolean => {
+  if (VERSIONS_RAISE_TOKEN.length < 32 || typeof got !== 'string' || !got) return false
+  const a = createHash('sha256').update(got).digest()
+  const b = createHash('sha256').update(VERSIONS_RAISE_TOKEN).digest()
+  return timingSafeEqual(a, b)
+}
+
+// Giới hạn RIÊNG cho hai route này (ngoài directLimit/accountLimit chung của /api): mỗi lượt
+// nâng làm máy chủ gọi ra ngoài tới 12 request đo URL.
+const versionsLimit = createRateLimit({
+  name: 'versions-admin',
+  windowMs: 60_000,
+  max: Number(process.env.RATE_LIMIT_VERSIONS_MAX) || 30,
+  keyOf: peerIp,
+})
+
+app.get(
+  '/api/admin/versions',
+  versionsLimit,
+  asyncHandler(async (req, res) => {
+    if (!(await requireAdmin(req, res))) return
+    const rows = await prisma.appVersionChannel.findMany({
+      orderBy: [{ product: 'asc' }, { channel: 'asc' }],
+    })
+    return res.json({ data: rows, kid: versions.keyId() })
+  })
+)
+
+/** Phần chung của hai route nâng - người gọi ĐÃ được xác thực trước khi tới đây. */
+async function nangPhienBan(
+  req: FlatParamsRequest,
+  res: Response,
+  actor: { id: string; name: string }
+) {
+  const { product, channel } = req.params
+  const latest = typeof req.body?.latest === 'string' ? req.body.latest.trim() : ''
+  const url = typeof req.body?.url === 'string' ? req.body.url.trim() : ''
+  if (!product || !versions.PRODUCT_RE.test(product)) {
+    return res.status(400).json({ error: 'invalid_product' })
+  }
+  if (!channel || !versions.CHANNEL_RE.test(channel)) {
+    return res.status(400).json({ error: 'invalid_channel' })
+  }
+  if (!versions.VERSION_RE.test(latest)) return res.status(400).json({ error: 'invalid_latest' })
+  if (!url && channel !== 'web') return res.status(400).json({ error: 'url_required' })
+  if (url.length > 500) return res.status(400).json({ error: 'invalid_url' })
+
+  const prev = await prisma.appVersionChannel.findUnique({
+    where: { product_channel: { product, channel } },
+  })
+  if (prev && versions.compareCore(latest, prev.latest) < 0) {
+    return res.status(409).json({ error: 'version_not_newer', current: prev.latest })
+  }
+
+  // Luôn chạy (kênh `web` không có url thì verifyDownload tự trả đạt) - không có nhánh nào
+  // của dữ liệu người gọi bỏ qua được chốt chặn.
+  const v = await versions.verifyDownload(url, latest, channel)
+  if (!v.ok) return res.status(409).json({ error: 'download_unverified', reason: v.reason })
+
+  const now = new Date()
+  const data = { url: url || null, verifiedAt: now, raisedBy: actor.name }
+  // Cùng giao dịch: `latest` và lịch sử (nguồn của `recent`, APP_INTEGRITY 2.6) không bao giờ lệch nhau.
+  const [row] = await prisma.$transaction([
+    prisma.appVersionChannel.upsert({
+      where: { product_channel: { product, channel } },
+      create: { product, channel, latest, ...data },
+      update: { latest, ...data },
+    }),
+    prisma.appVersionHistory.upsert({
+      where: { product_channel_version: { product, channel, version: latest } },
+      create: { product, channel, version: latest, ...data },
+      update: data,
+    }),
+  ])
+  await prisma.trustAuditLog.create({
+    data: {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'versions.raise',
+      targetType: 'AppVersionChannel',
+      targetId: `${product}/${channel}`,
+      targetLabel: `${product}/${channel}`,
+      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url || '-'} | ip: ${peerIp(req)}`,
+    },
+  })
+  versions.invalidate()
+  return res.json({ data: row })
+}
+
+app.post(
+  '/api/admin/versions/:product/:channel',
+  versionsLimit,
+  asyncHandler(async (req, res) => {
+    const admin = await requireAdmin(req, res)
+    if (!admin) return
+    return nangPhienBan(req, res, { id: admin.id, name: admin.username })
+  })
+)
+
+app.post(
+  // Tiền tố RIÊNG của pipeline (CP3) để bản dựng công khai không phải biết đường `/api/internal`. Đường cũ
+  // `/api/internal/versions` đã gỡ ở CP4 sau một nhịp chạy song song.
+  '/api/pipeline/versions/:product/:channel',
+  versionsLimit,
+  asyncHandler(async (req, res) => {
+    if (!VERSIONS_RAISE_TOKEN) {
+      return res.status(503).json({ error: 'VERSIONS_RAISE_TOKEN chưa cấu hình' })
+    }
+    if (!khopTokenPhienBan(req.get('x-versions-token'))) {
+      return res.status(401).json({ error: 'invalid_versions_token' })
+    }
+    return nangPhienBan(req, res, { id: 'pipeline', name: 'pipeline' })
   })
 )
 

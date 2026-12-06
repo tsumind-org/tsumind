@@ -20,15 +20,15 @@ process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
 // Hai biến dưới chỉ cần cho khối "ép 2FA" (bật TOTP + đăng ký passkey).
 process.env.TOTP_ENCRYPTION_KEY = 'khoa-ma-hoa-totp-du-dai-cho-test-0123456789'
-process.env.NEXT_PUBLIC_MAIN_URL ||= 'https://tsudev.test'
+process.env.NEXT_PUBLIC_MAIN_URL ||= 'https://tsumind.test'
 delete process.env.INTERNAL_API_TOKEN
 
 const request = require('supertest')
-const { prisma } = require('@tsudev/db')
-const { signIdentity } = require('@tsudev/identity-token')
+const { prisma } = require('@tsumind/db')
+const { signIdentity } = require('@tsumind/identity-token')
 const { app } = require('../src/index')
 const { totpCode } = require('../src/totp')
-const { issueStepUp } = require('@tsudev/auth')
+const { issueStepUp } = require('@tsumind/auth')
 
 const OWNER = 'test-ua-owner'
 const ADMIN = 'test-ua-admin'
@@ -79,7 +79,7 @@ beforeEach(async () => {
       prisma.user.create({
         data: {
           username,
-          email: `${username}@tsudev.local`,
+          email: `${username}@tsumind.local`,
           displayName: username,
           role,
           // Ép 2FA (G6): requireOwner đòi TOTP đã xác nhận (passkey không tính).
@@ -163,7 +163,7 @@ describe('liệt kê & tạo', () => {
   test('OWNER tạo tài khoản AUTHOR, email đặt sẵn xác minh, không lộ passwordHash', async () => {
     const res = await post('create', OWNER, {
       username: 'test-ua-new',
-      email: 'test-ua-new@tsudev.com',
+      email: 'test-ua-new@tsumind.com',
       displayName: 'Tác giả mới',
       password: PW,
       role: 'AUTHOR',
@@ -179,7 +179,7 @@ describe('liệt kê & tạo', () => {
   test('KHÔNG tạo được tài khoản OWNER dù thân request khai role=OWNER', async () => {
     const res = await post('create', OWNER, {
       username: 'test-ua-evil',
-      email: 'test-ua-evil@tsudev.com',
+      email: 'test-ua-evil@tsumind.com',
       password: PW,
       role: 'OWNER',
     })
@@ -193,7 +193,7 @@ describe('liệt kê & tạo', () => {
   test('VIP không còn cấp được - gỡ cùng Con dấu', async () => {
     const res = await post('create', OWNER, {
       username: 'test-ua-vip',
-      email: 'test-ua-vip@tsudev.com',
+      email: 'test-ua-vip@tsumind.com',
       password: PW,
       role: 'VIP',
     })
@@ -202,7 +202,7 @@ describe('liệt kê & tạo', () => {
   }, 20000)
 
   test('tên/email trùng bị 409', async () => {
-    const dup = { email: 'x@tsudev.com', password: PW, role: 'MEMBER' }
+    const dup = { email: 'x@tsumind.com', password: PW, role: 'MEMBER' }
     expect((await post('create', OWNER, { ...dup, username: OWNER })).body.error).toBe(
       'username_taken'
     )
@@ -211,7 +211,7 @@ describe('liệt kê & tạo', () => {
         await post('create', OWNER, {
           ...dup,
           username: 'test-ua-ok',
-          email: `${OWNER}@tsudev.local`,
+          email: `${OWNER}@tsumind.local`,
         })
       ).body.error
     ).toBe('email_taken')
@@ -254,7 +254,7 @@ describe('phân quyền, thu hồi, xoá', () => {
     const owner2 = await prisma.user.create({
       data: {
         username: 'test-ua-owner2',
-        email: 'test-ua-owner2@tsudev.local',
+        email: 'test-ua-owner2@tsumind.local',
         displayName: 'Owner 2',
         role: 'OWNER',
       },
@@ -329,7 +329,7 @@ describe('ép 2FA cho OWNER', () => {
 
   beforeEach(async () => {
     const u = await prisma.user.create({
-      data: { username: BARE, email: `${BARE}@tsudev.local`, displayName: BARE, role: 'OWNER' },
+      data: { username: BARE, email: `${BARE}@tsumind.local`, displayName: BARE, role: 'OWNER' },
     })
     bareId = u.id
   })
@@ -403,5 +403,96 @@ describe('ép 2FA cho OWNER', () => {
     const res = await self('passkey/register-options')
     expect(res.status).toBe(200)
     expect(res.body.challengeId).toBeTruthy()
+  }, 20000)
+})
+
+// LG3 / AUTH_AND_ACCOUNT 9.2 + 10: tạm khoá do quản trị. Ba bất biến hỏng im lặng nếu mất:
+//  1. Chỉ OWNER, có step-up, có lý do; không tự khoá mình, không khoá OWNER khác.
+//  2. Mỗi lần đặt/gỡ ghi TrustAuditLog đủ "từ gì sang gì, lý do, IP" (thời điểm = createdAt).
+//  3. Tài khoản bị tạm khoá: đường ghi đã xác thực ⇒ 403 `account_suspended`; đường đọc vẫn
+//     chạy (xem hồ sơ của mình), và gỡ khoá là chạy lại ngay - không cần đăng nhập lại.
+describe('tạm khoá tài khoản (useradmin/suspend)', () => {
+  const memberId = async () => (await prisma.user.findUnique({ where: { username: MEMBER } }))!.id
+
+  test('OWNER tạm khoá + gỡ khoá MEMBER, nhật ký ghi đủ từ-sang, lý do, IP', async () => {
+    const id = await memberId()
+    const res = await request(app)
+      .post('/api/identity/useradmin/suspend')
+      .set(await asUser(OWNER))
+      .set('CF-Connecting-IP', '203.0.113.7')
+      .send({ id, suspended: true, reason: 'Spam bình luận', stepUp: await stepUpFor(OWNER) })
+    expect(res.status).toBe(200)
+    expect(res.body.suspendedAt).toBeTruthy()
+    expect(res.body.suspendedReason).toBe('Spam bình luận')
+    expect(res.body).not.toHaveProperty('passwordHash')
+
+    const un = await post('suspend', OWNER, {
+      id,
+      suspended: false,
+      reason: 'Đã xác minh',
+      stepUp: await stepUpFor(OWNER),
+    })
+    expect(un.status).toBe(200)
+    expect(un.body.suspendedAt).toBeNull()
+
+    const logs = await prisma.trustAuditLog.findMany({
+      where: { targetId: id, action: { in: ['user.suspend', 'user.unsuspend'] } },
+      orderBy: { createdAt: 'asc' },
+    })
+    expect(logs.map((l: { action: string }) => l.action)).toEqual([
+      'user.suspend',
+      'user.unsuspend',
+    ])
+    expect(logs[0].note).toMatch(/-> suspended \| lý do: Spam bình luận \| ip: /)
+    expect(logs[1].note).toMatch(/^suspended -> \w+ \| lý do: Đã xác minh \| ip: /)
+  }, 20000)
+
+  test('thiếu lý do 400, thiếu step-up 401, khoá lại khi đang khoá 409, ADMIN 403', async () => {
+    const id = await memberId()
+    expect((await post('suspend', OWNER, { id, suspended: true })).body.error).toBe(
+      'reason_required'
+    )
+    const noStep = await post('suspend', OWNER, { id, suspended: true, reason: 'x' })
+    expect(noStep.status).toBe(401)
+    expect(noStep.body.code).toBe('STEP_UP_REQUIRED')
+    expect((await prisma.user.findUnique({ where: { id } }))!.suspendedAt).toBeNull()
+
+    expect((await post('suspend', OWNER, { id, suspended: false, reason: 'x' })).status).toBe(409)
+    expect((await post('suspend', ADMIN, { id, suspended: true, reason: 'x' })).status).toBe(403)
+  }, 20000)
+
+  test('không tự khoá mình, không khoá OWNER khác', async () => {
+    const ownerId = (await prisma.user.findUnique({ where: { username: OWNER } }))!.id
+    const self = await post('suspend', OWNER, { id: ownerId, suspended: true, reason: 'x' })
+    expect(self.body.error).toBe('cannot_change_self')
+    const owner2 = await prisma.user.create({
+      data: { username: 'test-ua-owner3', email: 'test-ua-owner3@tsumind.local', role: 'OWNER' },
+    })
+    const other = await post('suspend', OWNER, { id: owner2.id, suspended: true, reason: 'x' })
+    expect(other.body.error).toBe('cannot_target_owner')
+  }, 20000)
+
+  test('bị tạm khoá: ghi ⇒ 403 account_suspended, đọc hồ sơ vẫn 200; gỡ khoá là chạy lại', async () => {
+    const id = await memberId()
+    await prisma.user.update({ where: { id }, data: { suspendedAt: new Date() } })
+    const blocked = await request(app)
+      .post('/api/identity/profile/update')
+      .set(await asUser(MEMBER))
+      .send({ displayName: 'Tên mới' })
+    expect(blocked.status).toBe(403)
+    expect(blocked.body.code).toBe('account_suspended')
+
+    const read = await request(app)
+      .post('/api/identity/profile/get')
+      .set(await asUser(MEMBER))
+      .send({})
+    expect(read.status).toBe(200)
+
+    await prisma.user.update({ where: { id }, data: { suspendedAt: null } })
+    const after = await request(app)
+      .post('/api/identity/profile/update')
+      .set(await asUser(MEMBER))
+      .send({ displayName: 'Tên mới' })
+    expect(after.body.code).not.toBe('account_suspended')
   }, 20000)
 })

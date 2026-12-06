@@ -97,12 +97,20 @@ const {
   PutBucketCorsCommand,
 } = require('@aws-sdk/client-s3')
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { prisma } from '@tsudev/db'
-import { createAuthMiddleware, internalTokenMatches, requireRole } from '@tsudev/auth'
-import { pageMeta, parsePaging } from '@tsudev/types'
-import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsudev/ratelimit'
+import { prisma } from '@tsumind/db'
+import {
+  createAuthMiddleware,
+  edgeGuard,
+  internalTokenMatches,
+  requireConsole,
+  requireRole,
+} from '@tsumind/auth'
+import { pageMeta, parsePaging } from '@tsumind/types'
+import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsumind/ratelimit'
 
 const app = express()
+// CP1: khoá origin `X-Tsu-Edge` - ĐẦU TIÊN (xem @tsumind/auth edge.ts).
+app.use(edgeGuard())
 const port = process.env.PORT || process.env.PORT_STORAGE_SERVICE || 4002
 // Mặc định 0.0.0.0 - đừng đổi: bind loopback bên trong container là tự cắt liên
 // lạc giữa các container. Máy dev đặt BIND_HOST=127.0.0.1 qua .env (topology).
@@ -206,6 +214,16 @@ async function generatePresign(cmd: Parameters<typeof getSignedUrl>[1]) {
 // Xác thực dùng chung. Trước đây mỗi service giữ một bản authMiddleware gần
 // trùng nhau, và CLAUDE.md phải cảnh báo "đổi hành vi xác thực phải sửa cả ba".
 const auth = createAuthMiddleware('storage')
+// CP3 (ADR-0005 L5): xin URL tải lên / tải tệp là đường GHI vào kho dùng chung ⇒ chỉ nhận vùng `console`.
+const consoleOnly = requireConsole('storage-service')
+// Giới hạn tần suất cho bề mặt điều hành (CP3), đặt TRƯỚC cổng xác thực/vùng: đếm theo tài khoản (`sub` của khẳng
+// định), không có thì theo IP. Ngưỡng rộng cho người điều hành thật, đủ chặn dội request.
+const consoleRateLimit = createRateLimit({
+  name: 'storage-console',
+  windowMs: 60_000,
+  max: Number(process.env.RATE_LIMIT_CONSOLE_MAX) || 300,
+  keyOf: identityKey,
+})
 
 async function ensureBucket() {
   try {
@@ -253,7 +271,7 @@ const INTERNAL_TOKEN = process.env.INTERNAL_API_TOKEN || ''
 // Presign là đích lạm dụng đắt nhất của service này (ký URL ghi vào object
 // storage). Lưu lượng qua BFF mang token đúng được MIỄN TRỪ - BFF không chuyển
 // IP client xuống nên giới hạn không miễn trừ sẽ gộp cả site vào một xô (xem
-// @tsudev/ratelimit). Ngưỡng chặt hơn content, chỉnh được qua env.
+// @tsumind/ratelimit). Ngưỡng chặt hơn content, chỉnh được qua env.
 const directLimit = createRateLimit({
   name: 'storage-direct',
   // IP NGANG HÀNG (phần tử cuối XFF): phần tử đầu do người gửi tự đặt được.
@@ -320,7 +338,9 @@ app.get(
 // PowerShell/curl quoting issues when sending JSON bodies.
 app.get(
   '/api/presign',
+  consoleRateLimit,
   auth,
+  consoleOnly,
   requireRole('MEMBER'),
   asyncHandler(async (req, res) => {
     const contentType = qStr(req.query.contentType) || 'application/octet-stream'
@@ -340,7 +360,9 @@ app.get(
 
 app.post(
   '/api/presign',
+  consoleRateLimit,
   auth,
+  consoleOnly,
   requireRole('MEMBER'),
   asyncHandler(async (req, res) => {
     const { fileName, contentType } = req.body || {}
@@ -362,7 +384,9 @@ app.post(
 // Server-side upload fallback: accept raw binary bodies and upload to S3
 app.post(
   '/api/upload',
+  consoleRateLimit,
   auth,
+  consoleOnly,
   requireRole('MEMBER'),
   express.raw({ type: '*/*', limit: '100mb' }),
   asyncHandler(async (req, res) => {

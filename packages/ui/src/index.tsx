@@ -17,34 +17,58 @@ import { SectionHeading } from './components/SectionHeading';
 import { Avatar } from './components/Avatar';
 import { Stat } from './components/Stat';
 import { ThemeToggle } from './components/ThemeToggle';
+import { ProThemePicker } from './components/ProThemePicker';
 import { Icon, PLATFORM_CHIP_CLASS, platformChipClass, platformInkClass } from './components/Icon';
 import { TableOfContents } from './components/TableOfContents';
 import { RecordFooter } from './components/RecordFooter';
 import { usePageSize, pageAfterResize } from './lib/usePageSize';
-import { MAIN_URL } from './lib/siteUrls';
+import { CONSOLE_URL, ID_URL, LEGACY_MAIN_URLS, MAIN_URL } from './lib/siteUrls';
+import { NavBaseProvider, useNavBase, withBase } from './lib/navBase';
 import {
   ECOSYSTEM_APPS,
   ECO_GAMES,
   ECO_PLATFORM_LABEL,
+  ECO_PAUSED_LABEL,
+  ADR0009_PAUSED,
+  ADR0009_CONTINUING,
+  ECO_NA_LABEL,
+  ECO_SOON_LABEL,
   ECO_CATEGORY_LABEL,
   installCommands,
   installPlan,
   guessInstallTarget,
   INSTALL_TARGETS,
   PKG_REPO,
+  ecoAuthorLine,
+  ecoAuthorship,
+  ecoContributorsLabel,
 } from './lib/ecosystem';
 
 export {
+  NavBaseProvider,
+  useNavBase,
+  withBase,
+  CONSOLE_URL,
+  ID_URL,
+  LEGACY_MAIN_URLS,
   MAIN_URL,
   ECOSYSTEM_APPS,
   ECO_GAMES,
   ECO_PLATFORM_LABEL,
+  ECO_PAUSED_LABEL,
+  ADR0009_PAUSED,
+  ADR0009_CONTINUING,
+  ECO_NA_LABEL,
+  ECO_SOON_LABEL,
   ECO_CATEGORY_LABEL,
   installCommands,
   installPlan,
   guessInstallTarget,
   INSTALL_TARGETS,
   PKG_REPO,
+  ecoAuthorLine,
+  ecoAuthorship,
+  ecoContributorsLabel,
   SiteHeader,
   SiteFooter,
   Button,
@@ -64,6 +88,7 @@ export {
   Avatar,
   Stat,
   ThemeToggle,
+  ProThemePicker,
   Icon,
   PLATFORM_CHIP_CLASS,
   platformChipClass,
@@ -74,8 +99,29 @@ export {
   pageAfterResize,
 };
 
-export { BADGE_CACHE_KEY, readBadgeCache, writeBadgeCache, fetchOwnBadge } from './lib/badgeCache';
+export {
+  BADGE_CACHE_KEY,
+  readBadgeCache,
+  writeBadgeCache,
+  fetchOwnBadge,
+  fetchOwnStatus,
+} from './lib/badgeCache';
+export {
+  PRO_THEME_KEY,
+  PRO_OK_KEY,
+  PRO_THEMES,
+  PRO_THEME_IDS,
+  isProThemeId,
+  readProTheme,
+  setProTheme,
+  setProEntitled,
+} from './lib/proTheme';
+export type { ProThemeId } from './lib/proTheme';
 
+export { AppGateModal } from './components/AppGateModal';
+export type { AppGateModalProps } from './components/AppGateModal';
+export { GATE_TEXT, gateCopy, compareVersions, xTsuApp, gateFromResponse } from './lib/appGate';
+export type { GateKind, GateLang, GateCopy, GateVerdict } from './lib/appGate';
 export default Layout;
 
 // Kiểu của prop cũng là một phần hợp đồng công khai của design system. Không
@@ -85,8 +131,10 @@ export type { BadgeTone } from './components/Badge';
 export type { TsuBadgeValue } from './components/TsuBadge';
 export type {
   EcoApp,
+  EcoAuthorship,
   EcoGame,
   EcoPlatform,
+  EcoOtherPlatform,
   EcoCategory,
   Installable,
   InstallTarget,

@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { Badge, Button, Layout, TsuBadge, writeBadgeCache } from '@tsudev/ui';
-import type { BadgeTone } from '@tsudev/ui';
+import { Badge, Button, ID_URL, Layout, MAIN_URL, TsuBadge, writeBadgeCache } from '@tsumind/ui';
+import type { BadgeTone } from '@tsumind/ui';
 import Seo from '../../components/Seo';
 import { Notice } from '../../components/AuthShell';
 import ProRenewalBanner from '../../components/ProRenewalBanner';
@@ -71,7 +71,11 @@ export default function BadgeSettings() {
         <div className="mx-auto max-w-md">
           <h1 className="mb-4 text-xl font-semibold text-fg">Huy hiệu và Pro</h1>
           <Notice kind="error">Bạn cần đăng nhập để mở trang này.</Notice>
-          <Button as="a" href="/login?callbackUrl=/settings/badge" className="mt-4 w-full">
+          <Button
+            as="a"
+            href={`${ID_URL}/login?callbackUrl=${encodeURIComponent(`${MAIN_URL}/settings/badge`)}`}
+            className="mt-4 w-full"
+          >
             Đăng nhập
           </Button>
         </div>
@@ -99,7 +103,7 @@ export default function BadgeSettings() {
     setMe((m) => (m ? { ...m, badgeDisplay: r.data.badgeDisplay, badge: r.data.badge } : m));
     setMsg({
       kind: 'ok',
-      text: 'Đã lưu - mọi ứng dụng TsuDEV nhận lựa chọn này ở lần làm mới quyền lợi kế tiếp.',
+      text: 'Đã lưu - mọi ứng dụng TsuMIND nhận lựa chọn này ở lần làm mới quyền lợi kế tiếp.',
     });
   };
 
@@ -109,7 +113,7 @@ export default function BadgeSettings() {
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-semibold text-fg">Huy hiệu và Pro</h1>
         <p className="mt-1 text-sm text-fg-muted">
-          Quyền lợi gắn với tài khoản, dùng chung cho mọi ứng dụng TsuDEV.
+          Quyền lợi gắn với tài khoản, dùng chung cho mọi ứng dụng TsuMIND.
         </p>
 
         {msg && (
@@ -131,7 +135,7 @@ export default function BadgeSettings() {
             <p className="mt-2 text-sm text-fg-muted">Đang tải…</p>
           ) : (
             <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
-              <dt className="text-fg-secondary">TsuDEV Pro</dt>
+              <dt className="text-fg-secondary">TsuMIND Pro</dt>
               <dd className="text-fg">
                 {pro ? (
                   <>Pro tới {formatDateVN(me.proUntil)}</>

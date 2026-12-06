@@ -1,3 +1,33 @@
+// Trạm điều hành (config/topology.json). Biến được nội suy LÚC BUILD; thiếu nó ở bản dựng production thì dùng tên
+// miền thật chứ không rơi về URL dev. Không `require` script topology: image Docker của app không có `scripts/`.
+const CONSOLE_URL = (
+  process.env.NEXT_PUBLIC_CONSOLE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://console.tsumind.com'
+    : 'http://console.tsudev.localhost:8080')
+).replace(/\/+$/, '');
+
+// Cổng xác thực (CP4) - cùng cách suy như trên.
+const ID_URL = (
+  process.env.NEXT_PUBLIC_ID_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://id.tsumind.com'
+    : 'http://id.tsudev.localhost:8080')
+).replace(/\/+$/, '');
+
+/** Trang đã dời sang cổng `id.` (CP4). Test `idGatewaySplit.test.ts` canh: không trang nào ở đây còn tồn tại. */
+const ID_PAGES = [
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/confirm-email-change',
+  '/revoke-sessions',
+  '/settings/security',
+  '/settings/profile',
+];
+
 /** @type {import('next').NextConfig} */
 
 // CSP KHÔNG đặt ở đây. Nó cần NONCE mỗi request (để Cloudflare Bot Fight Mode gắn
@@ -43,17 +73,37 @@ const nextConfig = {
       { source: '/dieu-khoan', destination: '/terms', permanent: true },
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },
-      // IA-02 (UX1-a): khu soạn bài đổi tên /author → /studio. 308 (permanent) giữ
-      // query; GIỮ VÔ THỜI HẠN - bookmark và liên kết trong thư cũ trỏ vào đây.
-      // Thẻ Tài liệu cũ (`?tab=docs`) nay là trang riêng - phải đứng TRƯỚC luật chung.
+      // CP3 (ADR-0005): điều hành và Studio chỉ còn ở trạm điều hành - Worker này không giữ mã của chúng. 308
+      // (permanent) giữ query; GIỮ VÔ THỜI HẠN - bookmark và liên kết trong thư cũ trỏ vào đây.
+      { source: '/admin', destination: `${CONSOLE_URL}/`, permanent: true },
+      { source: '/admin/:path*', destination: `${CONSOLE_URL}/:path*`, permanent: true },
+      { source: '/studio', destination: `${CONSOLE_URL}/studio`, permanent: true },
+      { source: '/studio/:path*', destination: `${CONSOLE_URL}/studio/:path*`, permanent: true },
+      // IA-02 (UX1-a): đường cũ /author. Thẻ Tài liệu cũ (`?tab=docs`) là trang riêng - phải đứng TRƯỚC luật chung.
       {
         source: '/author',
         has: [{ type: 'query', key: 'tab', value: 'docs' }],
-        destination: '/studio/docs',
+        destination: `${CONSOLE_URL}/studio/docs`,
         permanent: true,
       },
-      { source: '/author', destination: '/studio', permanent: true },
-      { source: '/author/:path*', destination: '/studio/:path*', permanent: true },
+      { source: '/author', destination: `${CONSOLE_URL}/studio`, permanent: true },
+      { source: '/author/:path*', destination: `${CONSOLE_URL}/studio/:path*`, permanent: true },
+      // CP4 (ADR-0005, chuẩn "một cổng đăng nhập"): mọi trang đăng nhập/đăng ký/khôi phục/tài khoản chỉ còn ở cổng
+      // `id.`. 308 giữ query (`callbackUrl`, `token` trong link thư cũ); GIỮ VÔ THỜI HẠN. `/oidc/interaction/<uid>`
+      // cũng sang cổng (luồng đang dở lúc deploy); `/confirm` của nó vẫn ở đây (rewrite bên dưới, cần cookie).
+      ...ID_PAGES.map((p) => ({ source: p, destination: `${ID_URL}${p}`, permanent: true })),
+      {
+        source: '/oidc/interaction/:uid([A-Za-z0-9_-]{1,64})',
+        destination: `${ID_URL}/oidc/interaction/:uid`,
+        permanent: true,
+      },
+      // QR đăng nhập (CROSS_DEVICE_LOGIN T9): mã QR VẪN in `https://tsudev.com/x/<id>` - bộ quét trong app ghim tiền tố
+      // đó. Trang + provider `qr` ở cổng; trình duyệt giữ `#<k>` qua 308 nên bí mật không vào log máy chủ.
+      {
+        source: '/x/:id([A-Za-z0-9_-]{1,64})',
+        destination: `${ID_URL}/x/:id`,
+        permanent: true,
+      },
     ];
   },
 
@@ -67,6 +117,14 @@ const nextConfig = {
       ],
       afterFiles: [
         { source: '/.well-known/tsudev-release-jwks.json', destination: '/api/releases/jwks' },
+        // TM5b (ADR-0006): Related Origin Requests cho passkey rpID cũ - phục vụ ở tên cũ (đường miễn trừ).
+        { source: '/.well-known/webauthn', destination: '/api/well-known/webauthn' },
+        // INT1-a: bản kê phiên bản có chữ ký + khoá công khai (pipeline nâng qua /api/versions/raise/*).
+        {
+          source:
+            '/.well-known/tsudev/:file(versions\\.json|versions\\.json\\.sig|versions-jwks\\.json)',
+          destination: '/api/versions/:file',
+        },
         // issuer https://tsudev.com/oidc → route proxy (đọc địa chỉ service lúc chạy).
         // 🔴 afterFiles được xét TRƯỚC trang có tham số động (`[uid]`) - chỉ sau trang TĨNH.
         // Bản `/oidc/:path*` trần nuốt luôn `/oidc/interaction/<uid>` sang provider ⇒ 404
@@ -113,7 +171,7 @@ const nextConfig = {
           // tabnabbing và rò trạng thái qua XS-Leaks). Đăng nhập OAuth đi bằng
           // chuyển hướng toàn trang, không bằng cửa sổ bật - nên không vỡ gì.
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-          // Tài nguyên của tsudev.com chỉ được NHÚNG bởi chính hệ *.tsudev.com
+          // Tài nguyên của tsumind.com chỉ được NHÚNG bởi chính hệ *.tsudev.com
           // (logo, ảnh đại diện ở các site con). Site ngoài nhúng thì trình duyệt
           // chặn - không ai dựng lại được giao diện tsudev bằng tài nguyên thật.
           { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
@@ -137,10 +195,11 @@ const nextConfig = {
   // hai bản next-auth là hai SessionContext, `useSession()` trả undefined lúc prerender.
   // Kiểm khi đụng lại: `find . -path '*/node_modules/react/package.json'` phải ra
   // ĐÚNG một dòng ngoài `.open-next/`.
-  transpilePackages: ['@tsudev/ui', 'next-auth'],
+  transpilePackages: ['@tsumind/ui', 'next-auth'],
 };
 
 module.exports = nextConfig;
+module.exports.ID_PAGES = ID_PAGES;
 
 // Không gọi initOpenNextCloudflareForDev() ở đây - nó dựng proxy wrangler
 // dev cho Cloudflare bindings (R2/KV) mà app này chưa dùng trực tiếp, và

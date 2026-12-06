@@ -16,6 +16,11 @@
    Màu nhấn, bo góc (--radius-control) và font tiêu đề (--font-display) của tsudev
    đến từ .standards/tokens/products/tsudev.json - KHÔNG khai lại ở repo này. */
 @import '../../../.standards/tokens/products.css' layer(base);
+/* Chủ đề giao diện Pro (Q2, DESIGN_SYSTEM.md mục 1.3): lớp thứ ba, nạp SAU products.css - cùng
+   độ đặc hiệu với khối data-product nên THỨ TỰ này là chốt. Chỉ có hiệu lực khi <html> mang
+   data-pro-theme (đặt bởi script ở _document.tsx khi tài khoản có Pro); tương phản cao của hệ
+   điều hành luôn thắng (khối @media trong tệp). */
+@import '../../../.standards/tokens/pro-themes.css' layer(base);
 /* Font TỰ HOST. Đừng thay bằng @import từ fonts.googleapis.com - đã thử và nó
    IM LẶNG KHÔNG NẠP GÌ trong nhiều tháng.
 
@@ -27,7 +32,7 @@
    `'unsafe-inline'` chỉ cho phép \3c style> nội tuyến và thuộc tính style= - nó
    KHÔNG cho phép stylesheet từ host ngoài. Và `font-src` không có
    fonts.gstatic.com. Nên bản @import cũ bị chặn hai lần, không báo lỗi, và mọi
-   người xem tsudev.com bằng font dự phòng của máy họ: Windows ra Segoe UI,
+   người xem tsumind.com bằng font dự phòng của máy họ: Windows ra Segoe UI,
    Android ra Roboto, macOS ra SF Pro. Mỗi thiết bị một font.
 
    Lỗi đó không bộ test nào bắt được vì dev và E2E chạy http://localhost không có
@@ -448,7 +453,7 @@
   display: none;
 }
 
-/* Hoạ tiết chữ ký `quang-sang` của TsuDEV (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4;
+/* Hoạ tiết chữ ký `quang-sang` của TsuMIND (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4;
    `.standards/tokens/products/tsudev.json` motif): quầng sáng ở ĐỈNH hero, TĨNH, vẽ bằng `--glow` và
    `--accent` của chính sản phẩm. Độ phủ ≤ 15%: `--glow` mang alpha 0.10/0.14, `--accent` pha tối đa 12%
    - chữ đè lên giữ nguyên tương phản. `test/quangSang.test.ts` canh cả hai điều đó (và cấm animation).
@@ -503,6 +508,115 @@
 .tsu-sp-accent:hover,
 .tsu-sp-accent:focus-within {
   border-color: color-mix(in srgb, var(--sp) 60%, var(--border));
+}
+
+/* Nhãn OPEN / PRIVATE góc TRÊN PHẢI của thẻ app/trò chơi (ECO1-a; ECO2 25/11/2026 - tsudev-standards
+   PRODUCT_POLICY 3.7.7): OPEN = repo GitHub công khai, PRIVATE = repo riêng tư (suy từ bản chụp
+   `visibility`, không khai tay). Tam giác PHỦ KÍN tới sát góc thẻ (clip-path), chữ chạy chéo 45°. Khung tự
+   cắt nên thẻ không phải overflow:hidden - focus ring và quầng bóng của thẻ giữ nguyên; góc bo theo thẻ.
+   Vị trí tuyệt đối, kích thước cố định ⇒ không gây CLS; không hoạt ảnh, không JS. Hàng đầu thẻ chừa `pr-12`.
+   Hình học: cạnh 5.5rem, tâm dải chữ cách góc 2.5rem theo đường chéo ⇒ mép trong dải chữ rộng ~3.9rem
+   (đủ "PRIVATE"), mép ngoài 3.06rem < cạnh huyền 3.89rem.
+   Kính bóng: nền = chuyển sắc -from → -to + viền sáng -rim dọc cạnh huyền; `::after` phủ ánh sáng mặt trên
+   (--ribbon-gloss, mạnh nhất ở góc rồi tắt dần); dải chữ có hai đường sáng/tối mảnh như mép kính và
+   text-shadow nhẹ. Chữ TRẮNG đạt 4.5:1 tại MỌI điểm SAU khi trộn lớp bóng (contrast.test.ts) - đừng tăng
+   alpha lớp bóng hay thêm vệt sáng lướt qua chữ mà không đo lại. */
+.tsu-ribbon {
+  --rb-from: var(--ribbon-open-from);
+  --rb-to: var(--ribbon-open-to);
+  --rb-rim: var(--ribbon-open-rim);
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5.5rem;
+  height: 5.5rem;
+  overflow: hidden;
+  pointer-events: none;
+  border-top-right-radius: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  color: var(--ribbon-open-ink);
+  /* Lớp trên: viền sáng 1.5px nằm ngay trong cạnh huyền (đường chéo của ô vuông = 50% theo hướng
+     "to top right"). Lớp dưới: chuyển sắc dọc theo dải, đậm dần về phía cạnh huyền. */
+  background:
+    linear-gradient(
+      to top right,
+      transparent 50%,
+      var(--rb-rim) 50%,
+      var(--rb-rim) calc(50% + 1.5px),
+      transparent calc(50% + 1.5px)
+    ),
+    linear-gradient(225deg, var(--rb-from) 25%, var(--rb-to) 75%);
+}
+.tsu-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(225deg, var(--ribbon-gloss) 0%, transparent 55%);
+}
+.tsu-ribbon__band {
+  position: absolute;
+  z-index: 1;
+  top: 1.205rem;
+  right: -1.732rem;
+  width: 7rem;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  height: 1.125rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.tsu-ribbon--open .tsu-ribbon__band::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 0.25rem solid transparent;
+  border-right: 0.25rem solid transparent;
+  border-bottom: 0.375rem solid currentColor;
+}
+.tsu-ribbon--private {
+  --rb-from: var(--ribbon-private-from);
+  --rb-to: var(--ribbon-private-to);
+  --rb-rim: var(--ribbon-private-rim);
+  color: var(--ribbon-private-ink);
+}
+/* Trợ năng (ACCESSIBILITY.md, PRODUCT_POLICY 3.7.7): người xin giảm trong suốt / tăng tương phản nhận nền
+   ĐẶC màu đậm, chữ trắng, không kính, không bóng chữ. Nhãn không có chuyển động nên reduced-motion không
+   phải tắt gì - giữ như vậy. Chế độ màu cưỡng bức: nền hệ thống + chữ + viền CanvasText. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tsu-ribbon {
+    background: var(--rb-to);
+  }
+  .tsu-ribbon::after {
+    display: none;
+  }
+  .tsu-ribbon__band {
+    box-shadow: none;
+    text-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  .tsu-ribbon {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .tsu-ribbon::after {
+    display: none;
+  }
+  .tsu-ribbon__band {
+    box-shadow: none;
+    text-shadow: none;
+    border-block: 1px solid CanvasText;
+  }
 }
 
 /* Hoạ tiết lưới mờ dần về cuối khối - dùng cùng .tsu-grid. */
@@ -875,17 +989,153 @@ html:not([data-auth-author]) .tsu-auth-author {
 }
 
 /* ============================================================
+   HOẠ TIẾT THEO THỂ LOẠI (Phase UX3-n, 05/12/2026) - thay mọi nền dải chuyển sắc
+   ============================================================
+   Thêm `tsu-pt tsu-pt-<loại>` vào CHÍNH phần tử cha (đã `position: relative`); loại = tên hình, hoặc danh
+   mục `ecosystem.ts` (system/files/network/utility); thẻ trang chủ `.tsu-sc-<tone>.tsu-pt` tự chọn. Hoạ tiết
+   vẽ ở `::before` (lề đỏ giấy kẻ dòng ở `::after`), KHÔNG thêm phần tử, KHÔNG JavaScript: ô lặp là SVG data
+   URI làm MASK, màu là nền token `--pt-color` (nơi gọi đổi được - vd. `tint` sản phẩm) ⇒ không mã hex,
+   không ảnh ngoài (CSP `img-src` đã có `data:`), `budget:js` không đổi (đo byte gzip 05/12/2026).
+   Độ đậm = `--pt-a` (tối đa) × `--pt-k`; `--pt-fade` là mặt nạ mờ dần về phía chữ. test/categoryPattern.test.ts
+   đọc ĐÚNG các số này từ tệp này rồi đo chữ trên nền đã phủ hoạ tiết ở cả hai chế độ (WCAG AA).
+   Trượt chậm một ô khi rê chuột (`mask-position`, không tràn khỏi thẻ); đứng yên dưới `prefers-reduced-motion`. */
+.tsu-pt {
+  --pt-fade: linear-gradient(#000, #000);
+  isolation: isolate;
+}
+.tsu-pt::before,
+.tsu-pt-ruled::after,
+.tsu-pt-files::after,
+.tsu-sc-docs.tsu-pt::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.tsu-pt::before {
+  inset: 0;
+  background-color: color-mix(
+    in srgb,
+    var(--pt-color) calc(var(--pt-a) * var(--pt-k, 1) * 100%),
+    transparent
+  );
+  mask-image: var(--pt-tile), var(--pt-fade);
+  mask-size:
+    var(--pt-step) var(--pt-step),
+    100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-position:
+    0 0,
+    0 0;
+  mask-composite: intersect;
+  -webkit-mask-image: var(--pt-tile), var(--pt-fade);
+  -webkit-mask-size:
+    var(--pt-step) var(--pt-step),
+    100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  -webkit-mask-position:
+    0 0,
+    0 0;
+  -webkit-mask-composite: source-in;
+}
+/* lưới mạch in - đường dẫn gấp khúc + chân hàn (Ứng dụng / Hệ thống) */
+.tsu-pt-circuit,
+.tsu-pt-system,
+.tsu-sc-apps.tsu-pt {
+  --pt-color: var(--primary);
+  --pt-a: 0.24;
+  --pt-step: 32px;
+  --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M0 8.5h8l4 4v8h12M20.5 0v6M28.5 20v12' fill='none' stroke='black'/%3E%3Ccircle cx='20.5' cy='7.5' r='1.6'/%3E%3Ccircle cx='28.5' cy='20.5' r='1.6'/%3E%3C/svg%3E");
+}
+/* giấy kẻ dòng + lề đỏ trang vở (Tài liệu / Tệp) */
+.tsu-pt-ruled,
+.tsu-pt-files,
+.tsu-sc-docs.tsu-pt {
+  --pt-color: var(--success);
+  --pt-a: 0.2;
+  --pt-step: 28px;
+  --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 27.5h28' stroke='black'/%3E%3C/svg%3E");
+}
+/* vân chữ - sọc chéo mảnh kiểu giấy báo (Blog; dấu ngoặc kép lớn ở .tsu-sc-blog::after) */
+.tsu-pt-quote,
+.tsu-sc-blog.tsu-pt {
+  --pt-color: var(--accent);
+  --pt-a: 0.16;
+  --pt-step: 12px;
+  --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 12L12 0M-3 3l6-6M9 15l6-6' stroke='black'/%3E%3C/svg%3E");
+}
+/* lưới điểm ảnh - bàn cờ ô vuông (Trò chơi / Tiện ích) */
+.tsu-pt-pixel,
+.tsu-pt-utility,
+.tsu-sc-games.tsu-pt {
+  --pt-color: var(--warning);
+  --pt-a: 0.12;
+  --pt-step: 22px;
+  --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect width='11' height='11'/%3E%3Crect x='11' y='11' width='11' height='11'/%3E%3C/svg%3E");
+}
+/* các nút mạng nối nhau (Mạng & chia sẻ) */
+.tsu-pt-nodes,
+.tsu-pt-network {
+  --pt-color: var(--accent);
+  --pt-a: 0.26;
+  --pt-step: 24px;
+  --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 12h12M12 12v12' stroke='black'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3C/svg%3E");
+}
+/* Lề đỏ của giấy kẻ dòng: nét riêng, không lặp, chung mặt nạ mờ dần. */
+.tsu-pt-ruled::after,
+.tsu-pt-files::after,
+.tsu-sc-docs.tsu-pt::after {
+  --pt-margin-a: 0.22;
+  top: 0;
+  bottom: 0;
+  left: 47px;
+  width: 1px;
+  background: color-mix(
+    in srgb,
+    var(--danger) calc(var(--pt-margin-a) * var(--pt-k, 1) * 100%),
+    transparent
+  );
+  mask-image: var(--pt-fade);
+  -webkit-mask-image: var(--pt-fade);
+}
+.tsu-pt:is(:hover, :focus-within)::before {
+  animation: tsu-pt-pan 9s linear infinite;
+}
+@keyframes tsu-pt-pan {
+  to {
+    mask-position:
+      var(--pt-step) var(--pt-step),
+      0 0;
+    -webkit-mask-position:
+      var(--pt-step) var(--pt-step),
+      0 0;
+  }
+}
+/* Thẻ /apps: chữ phụ --text-muted ở chế độ Tối chỉ chịu lớp phủ xanh lá/vàng ≤ 9% (đo 05/12/2026) ⇒
+   ~1/3 độ đậm, và chỉ đậm ở góc trên phải, tan hết trước phần chữ chính. */
+.tsu-glow-card.tsu-pt {
+  --pt-k: 0.35;
+  --pt-fade: radial-gradient(circle at 100% 0%, #000 0, transparent 60%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsu-pt::before {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
    KHỐI ZICZAC "Có thể thứ bạn cần tìm đang ở đây" (components/HomeShowcase.tsx, 19/11/2026)
    ============================================================
    Mỗi thẻ một sắc riêng `--sc` lấy từ token vai trò (không hex) ⇒ đúng ở cả Sáng và Tối.
    25/11/2026 (chủ dự án): bỏ nền quầng chuyển sắc loang - thay bằng nền PHẲNG pha 4% sắc thẻ +
-   HOẠ TIẾT HÌNH HỌC theo đúng thể loại, vẽ thuần CSS (không ảnh, không tải thêm byte):
-     - apps  : lưới chấm - hàng biểu tượng của một trình khởi chạy ứng dụng;
+   HOẠ TIẾT HÌNH HỌC theo đúng thể loại - từ 05/12/2026 (UX3-n) là `.tsu-pt` (mask SVG, không JS):
+     - apps  : lưới mạch in - đường dẫn + chân hàn;
      - docs  : giấy kẻ dòng + lề đỏ của trang vở - tài liệu;
      - blog  : sọc chéo mảnh kiểu giấy báo + dấu ngoặc kép lớn - bài viết;
      - games : bàn cờ điểm ảnh - trò chơi.
-   Hoạ tiết nằm ở ::before, mờ dần về phía chữ (mask) nên chữ luôn đứng trên nền phẳng; độ đậm
-   ≤ 18% sắc thẻ, chữ vẫn là --text-* nên độ tương phản do bảng màu chung bảo đảm. */
+   Hoạ tiết mờ dần về phía chữ (`--pt-fade` của `.tsu-sc.tsu-pt`); độ đậm tối đa `--pt-a` được
+   test/categoryPattern.test.ts đo cùng chữ --text-* ở cả hai chế độ. */
 .tsu-sc {
   --sc: var(--primary);
   isolation: isolate;
@@ -895,51 +1145,24 @@ html:not([data-auth-author]) .tsu-auth-author {
     box-shadow var(--motion-base) var(--motion-easing),
     translate var(--motion-base) var(--motion-easing);
 }
-.tsu-sc::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--sc-pattern);
-  background-size: var(--sc-size, auto);
-  mask-image: linear-gradient(to var(--sc-side, right), transparent 15%, #000 75%);
-  -webkit-mask-image: linear-gradient(to var(--sc-side, right), transparent 15%, #000 75%);
+/* Hoạ tiết theo thể loại (Phase UX3-n): `.tsu-pt` (khối HOẠ TIẾT THEO THỂ LOẠI) - mạch in, giấy kẻ dòng, vân chữ,
+   điểm ảnh. Mờ dần về phía chữ (mask) nên chữ luôn đứng trên nền gần phẳng; test/categoryPattern.test.ts đo
+   chữ trên nền đã phủ hoạ tiết ở độ đậm tối đa. */
+.tsu-sc.tsu-pt {
+  --pt-color: var(--sc);
+  --pt-fade: linear-gradient(to var(--sc-side, right), transparent 15%, #000 75%);
 }
 .tsu-sc[data-side='left'] {
   --sc-side: left;
 }
 .tsu-sc-apps {
   --sc: var(--primary);
-  --sc-pattern: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--sc) 30%, transparent) 1.3px,
-    transparent 1.8px
-  );
-  --sc-size: 18px 18px;
 }
 .tsu-sc-docs {
   --sc: var(--success);
-  --sc-pattern:
-    linear-gradient(
-      to right,
-      transparent 47px,
-      color-mix(in srgb, var(--danger) 22%, transparent) 47px 48px,
-      transparent 48px
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 27px,
-      color-mix(in srgb, var(--sc) 18%, transparent) 27px 28px
-    );
 }
 .tsu-sc-blog {
   --sc: var(--accent);
-  --sc-pattern: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--sc) 14%, transparent) 0 1px,
-    transparent 1px 12px
-  );
 }
 .tsu-sc-blog::after {
   content: '\201C';
@@ -957,13 +1180,6 @@ html:not([data-auth-author]) .tsu-auth-author {
 }
 .tsu-sc-games {
   --sc: var(--warning);
-  --sc-pattern: conic-gradient(
-    color-mix(in srgb, var(--sc) 12%, transparent) 25%,
-    transparent 0 50%,
-    color-mix(in srgb, var(--sc) 12%, transparent) 0 75%,
-    transparent 0
-  );
-  --sc-size: 22px 22px;
 }
 .tsu-sc:hover,
 .tsu-sc:focus-within {
@@ -995,12 +1211,16 @@ html:not([data-auth-author]) .tsu-auth-author {
   outline-offset: 3px;
 }
 
-/* Trượt vào từ phía thẻ lệch về - chỉ khi useScrollReveal đã bật (xem khối SCROLL-REVEAL). */
-[data-reveal='on'] .reveal.reveal-from-left {
-  transform: translateX(-40px);
-}
-[data-reveal='on'] .reveal.reveal-from-right {
-  transform: translateX(40px);
+/* Trượt vào từ phía thẻ lệch về - chỉ khi useScrollReveal đã bật (xem khối SCROLL-REVEAL), và CHỈ từ
+   768px: ở màn hẹp thẻ rộng 100%, dịch ngang 40px đẩy bề rộng tài liệu ⇒ trang chủ cuộn ngang ở 390px
+   (đo 25/11/2026, e2e/tests/eco-cards.spec.js). Màn hẹp dùng kiểu trượt từ dưới lên mặc định của .reveal. */
+@media (min-width: 768px) {
+  [data-reveal='on'] .reveal.reveal-from-left {
+    transform: translateX(-40px);
+  }
+  [data-reveal='on'] .reveal.reveal-from-right {
+    transform: translateX(40px);
+  }
 }
 [data-reveal='on'] .reveal.reveal-from-left.is-in,
 [data-reveal='on'] .reveal.reveal-from-right.is-in {
@@ -1344,4 +1564,11 @@ html:not([data-auth-author]) .tsu-auth-author {
       0 0 / 22px 22px;
   mask-image: linear-gradient(to bottom, transparent 0%, #000 85%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 85%);
+}
+
+/* Logo ngang TsuMIND hai bản (Logo.tsx): mặc định Tối (`:root` trần) hiện chữ sáng,
+   `data-theme="light"` hiện bản chữ Midnight Navy. */
+[data-theme='light'] .tsu-logo-dark,
+:root:not([data-theme='light']) .tsu-logo-light {
+  display: none;
 }

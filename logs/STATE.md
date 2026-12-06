@@ -1,5 +1,817 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+## Chờ chủ dự án
+
+ADR-0014 (bộ quy ước `v13.8.0`, chưa sync): agent tự duyệt + gộp, nhưng bộ phân loại quyền Claude Code chặn `gh pr review --approve`
+bằng `nguoi-duyet` VÀ deploy production (đo 03/12) ⇒ chủ dự án chạy dòng `!` agent đưa, hoặc thêm `allow` hẹp qua `/permissions`
+(ADR-0014 2.4.2, mẫu `templates/claude-permissions.json`).
+
+| Việc                        | Tóm tắt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Rủi ro                  | Lệnh           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------- |
+| Quyền                       | `allow` hẹp cho Approve `nguoi-duyet` + deploy Worker để agent tự làm trọn                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | -                       | `/permissions` |
+| `[OWNER]` cài hook ADR-0024 | Chủ dự án uỷ quyền toàn phần 06/12 (đã chốt ở ADR-0024, bộ quy ước v13.46.0), nhưng `duyet-pr.py` cài trên máy còn bản trước ADR-0024 (thoát 3 với #512) và agent bị hook chặn cài hook/sửa quyền (12.9). Chủ dự án chạy: `! cd ~/projects/tsudev-standards/tsudev-standards && install -m 755 scripts/agent-hooks/*.py ~/.claude/hooks/ && install -m 755 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/` rồi `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (gồm `autoMode.allow`), mở phiên mới. Sau đó agent gộp #510, #512, #489, #396 qua làn C (phiếu HD-0044) | giữ 4 rào chắn ADR-0024 | `!`            |
+| WEB-0003                    | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | -                       | -              |
+
+Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
+sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
+do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
+
+> **[OWNER] Uỷ quyền toàn phần 05/12 tối** (duyệt mọi PR, đóng Dependabot, xử lý mọi cảnh báo): hook `[Quyền agent]` chặn agent chạm
+> cấu hình quyền Claude Code (12.9) ⇒ chuyển phiếu **XD-0008** cho bộ quy ước (đã nhắn `tsudev-standards-22`). Trong lúc chờ, chủ dự án tự áp
+> mẫu ADR-0022: `python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (chạy từ repo, KHÔNG từ bản
+> sao trong thư mục hook - LO-0016) + tự thêm khối `autoMode.allow` từ `templates/claude-permissions.json` (XD-0006).
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 khuya, sau #504)** - thêm trên khối "05/12/2026 khuya, hàng đợi PR".
+>
+> #370 đã gộp (chủ dự án). #504 GỘP `a1245f3` (cập nhật nhánh, Approve còn hiệu lực, CI 17 xanh, rà độc lập opus ĐẠT): bộ quy ước
+> v13.44.1 + `tsumind.json` v2 công bố ở `public/.well-known/tsumind/key-continuity/` + `/security` hiện khoá mới. HD-0036: #509 GỘP
+> `3c6f034` (`AGENTS.md` B.1b làn bản quyền, agent duyệt qua `duyet-pr.py`). **👤 Chủ dự án duyệt tay #510** (chép cổng
+> `bao-ve-ban-quyen.mjs` chuẩn + `workflow_dispatch` cho tự kiểm - chạm chính cổng, làn bản quyền không cho qua). Gửi LO-0018 (mẫu tự
+> kiểm bỏ path workflow cổng) - bộ quy ước đã vá ở `13.46.1` ⇒ sync khi tiện. **👤 Deploy** `scripts/deploy-frontend.js` rồi đo
+> `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (Content-Type, byte khớp) ⇒ đánh `[x]` XK1. Còn chờ: #489, #396. **👤 #512** (sync bộ quy ước v13.46.1) chỉ đỏ cổng bản quyền vì tài liệu `.standards/` chứa chữ dấu hiệu ⇒ `duyet-pr.py` thoát 3, chủ dự án duyệt tay (gom cùng #510). WEB-0009 (tmylink bỏ `/en`): `/apps` không cần sửa, đã ghi kết quả. Phiếu XD-0005 tsudisk TRÙNG mã với XD-0005 sound-db (cổng 5k, tệp chưa commit nên CI chưa thấy) - phiên tsudisk không chạy, CHƯA báo: xử lý khi nhận phiếu.
+>
+> Đã gộp: #505 (UX3-n), #506 (WEB-0007 Quly Thu Chi), #507 (WEB-0008 logo Tsu Tmy LINK), #480, #427. **Chưa deploy** ⇒ `/apps` +
+> hoạ tiết lên `tsumind.com` ở lần deploy kế (👤 `scripts/deploy-frontend.js`).
+> **👤 Chủ dự án**: (1) gộp #370 (Dependabot marked 17→18 MAJOR, đã Approve, CI xanh @ `512fef2`) - agent bị bộ phân loại chặn gộp PR
+> Dependabot; (2) Approve LẠI #504 (XK1: sync v13.44.1 + sửa `/security` hiện khoá phát hành mới `tsu-2026-12-97f5c9` thay khoá cũ nghi
+> lộ - trước đó trang ghi khoá cũ và câu "đổi tên không đổi khoá") rồi Re-run "Bảo vệ bản quyền"; #489, #396 cũng chạm tệp được bảo
+> vệ: cập nhật nhánh làm mất Approve ⇒ duyệt từng PR một sau khi agent cập nhật (XD-0015; bộ quy ước gỡ bằng ADR-0024 làn C, chờ cài
+> `duyet-pr.py` mới). Chờ khác: `/.well-known/tsumind/versions.json` 404 (HD-0007) - xong thì nhắn tsutmylink. Phase kế: **UX3-a..d**.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 đêm, UX3-n XONG)** - thêm trên khối "05/12/2026 khuya".
+>
+> UX3-n (#505 GỘP): hoạ tiết theo thể loại bằng CSS `.tsu-pt` (mask SVG, 0 JS), bỏ gradient ở `HomeShowcase`/`EcoIcon`,
+> thẻ `/apps` theo danh mục; cổng `test/categoryPattern.test.ts`. Phase kế: **UX3-a..d**. Song song: XK1 #504 chờ sync bộ quy ước
+> **v13.44.1** (XD-0011 đã vá, phiên bộ quy ước báo 05/12) + chủ dự án Approve (cổng bản quyền - tệp workflow). Phiếu **WEB-0007**
+> (Quly Thu Chi: không tài khoản + trang `/privacy/`) MỞ, chờ đối chiếu `ecosystem.ts`.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 khuya, TM11 + kế hoạch giao diện)** - thêm trên khối "05/12/2026 tối".
+>
+> TM11 chờ app: 6/6 phiếu con HD-0027 còn MỞ (sound-db bị sót, đã gửi bù) ⇒ chưa bỏ được nhóm `LEGACY_EXEMPT` nào. Chủ dự án uỷ quyền
+> agent tự chọn cả phương án giao diện ⇒ PLAN thêm **UX3-n** (hoạ tiết theo thể loại thay gradient) và **TEAM** (hồ sơ công khai opt-in,
+> sau P7). Đã đưa chủ dự án script huỷ khoá phát hành cũ (dò `RELEASE_SIGNING_KEY_ID=tsu-2026-08-efdb94`, chạy thử rồi `--ghi`) - chờ
+> chủ dự án chạy rồi đánh `[x]` mục XK1. Phase kế: **UX3-n**.
+>
+> **👤 XK1 ký tuyên bố (#503, workflow `ky-tuyen-bo.yml`)**: TRƯỚC khi thêm secret, tạo Environment `production` = giới hạn nhánh CHỈ
+> `main` + người duyệt bắt buộc là chủ dự án; rồi đặt `KC_VERSIONS_SIGNING_KEY`, `KC_RELEASE_SIGNING_KEY` (PEM PKCS#8 base64 của 2 khoá
+> MỚI) CHỈ ở cấp environment, nhập qua stdin. Thêm ở cấp repo hoặc environment không giới hạn nhánh ⇒ ai có quyền ghi cũng rút được khoá.
+> **#503 GỘP `9dcdc59` (05/12, chủ dự án Approve)**. Hook `duyet-pr.py` đã cài lại từ bộ quy ước `main` `7a8aa13` (XD-0009 làn bản quyền 7b,
+> #299) ⇒ từ nay agent tự duyệt + gộp PR chỉ đỏ cổng bản quyền (không chạm LICENSE/NOTICE/dấu hiệu). Kế: 👤 Environment + secret như trên ⇒
+> chạy workflow "Ký tuyên bố liên tục khoá" (input = `sha256sum docs/key-continuity/tsumind.json`) ⇒ agent chép artifact vào
+> `public/.well-known/tsumind/key-continuity/` + CI cài cosign chạy `--sigstore` (hạn DP-0005 18/12).
+> Cập nhật 05/12 chiều: Environment `production` dựng xong (chỉ `main`; người duyệt `nguyentrangtinhsu` + `tsumind-tsudev` - chủ dự án uỷ
+> quyền, khớp ADR-0022 ⇒ agent tự duyệt lượt ký qua `duyet-moi-truong.py`), 2 secret do chủ dự án nạp; workflow ký XONG; PR công bố mở.
+> **#504 chờ XD-0011** (bộ quy ước: cổng gạch ngang chặn em-dash trong checkpoint Rekor của `tsumind.json.sigstore.json` - tệp bất biến byte,
+> không sửa được) ⇒ sync bản vá rồi chạy lại. Còn: deploy + đo; phiếu `HD-0036` (sync bộ quy ước v13.43.1 + thay đoạn B.1b `AGENTS.md`, làn bản quyền ADR-0023) - PR riêng.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 tối, XK1 khoá phát hành)** - thêm trên khối "05/12/2026 chiều".
+>
+> Đo Neon (chỉ đọc): `ProjectRelease` 0 dòng ⇒ mục 👤 "xác nhận Trung tâm an ninh" đã trả lời bằng dữ liệu. `scripts/xoay-khoa-phat-hanh.sh`
+> thêm `--go-kid <kid>`; chủ dự án đã chạy (RETIRED xoá, deploy live) ⇒ JWKS phát hành 2 tên miền chỉ còn `tsu-2026-12-97f5c9`. **👤** huỷ
+> tệp khoá phát hành cũ `tsu-2026-08-efdb94` (`shred -u`; agent bị chặn liệt kê `~/.config/*`). Chờ khác: HD-0029 (tsudisk đã ghim #125, chờ phát hành; 3 app còn MỞ), XD-0007 MỞ.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 chiều, XK1 nhóm A XONG)** - thêm trên khối "05/12/2026 sáng, sau deploy".
+>
+> Chủ dự án uỷ quyền 05/12 (duyệt/gộp/xoay khoá). #498 gộp `a429127` (agent Approve qua `duyet-pr.py`; CodeQL #183 đóng dương tính
+> giả như #96). Nhóm A xoay XONG qua `_PREV` (`scripts/xoay-bi-mat.sh` 3 bước): đo thẳng Render bằng khoá mới, `/api/search` đầu-cuối
+> đủ kết quả sau khi xoá `_PREV`, log Render không có lượt `sai`; tệp `~/.config/tsudev/keys/{edge,console,id}.env` đã huỷ; bản gốc mới
+> `~/.config/tsumind/keys/noi-bo.env` (600). `NEXTAUTH_SECRET` đổi ⇒ mọi phiên đăng xuất một lần. JWKS bản kê có `tsu-versions-2026` +
+> `tsu-versions-2026b`; phiếu HD-0029 (4 app ghim), HD-0027 (TM11, 6 repo), XD-0007 (bộ quy ước: khuôn tuyên bố khi khoá cũ nghi lộ).
+> Khoá phát hành ĐÃ XOAY (chủ dự án chạy script 05/12): ký bằng `tsu-2026-12-97f5c9`, kid cũ `tsu-2026-08-efdb94` còn trong RETIRED; 0 dự án
+> công bố. **👤** xác nhận Trung tâm an ninh không còn bản `KHOA_DA_NGHI` (hoặc "Ký lại") ⇒ agent gỡ kid cũ khỏi RETIRED + huỷ tệp khoá cũ.
+> Còn MỞ: HD-0026 (linux-packages `paused`), XK-0001 nhóm B/C + `VERSIONS_RAISE_TOKEN`, TM11 chờ app, B9c, HD-0018.
+>
+> **[OWNER] Đề xuất quyền (SECURITY_BASELINE 12.9 - agent không tự cấp)**: chủ dự án 05/12 muốn agent bớt hỏi lại. Quy tắc hẹp nhất cho việc
+> đã bị chặn trong phiên: `Bash(./scripts/xoay-khoa-phat-hanh.sh:*)` (xoay khoá phát hành, script trong repo, không in giá trị). Thêm qua
+> `/permissions` → Allow. Không đề xuất quyền rộng (`Bash(*)`, `bypassPermissions`) - trái 12.9 và làm yếu tư thế bảo mật.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 sáng, sau deploy)** - thêm trên khối "05/12/2026, phiên tsudev-5d".
+>
+> #495 GỘP `007769e`, #496 GỘP `7938ae9`, deploy **`deploy-2026.12.05.1`** (Worker Version `64c632b8`): đo production - `/apps` hết tên gói
+> cũ + `pkg.tsudev.com`; `install.sh` dùng `pkg.tsumind.com`, khớp `.sha256`; `/.well-known/tsumind/key-continuity/linux-packages.json(+.sig)`
+> 200 đúng byte + Content-Type trên CẢ hai tên miền, `kiem-lien-tuc-khoa.py` thoát 0; `/security` có mục mới. Đã báo linux-packages (LP3 bắt đầu).
+> Bẫy deploy (AKB `ISS-20261205-0804-99dd`): wrangler `fetch failed` sau build trên WSL ⇒ chạy với
+> `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=3000`; ĐỪNG dùng `--dns-result-order=ipv4first` (làm hỏng wrangler).
+> "token không còn hiệu lực (HTTP 0)" = mạng mất, không phải token hết hạn.
+> **QUYẾT ĐỊNH CHỦ DỰ ÁN 05/12** (uỷ quyền agent tự chọn): đổi TOÀN BỘ tsudev ⇒ tsumind, `tsudev.com` 301 ⇒ `tsumind.com`, tự chọn cách xoay
+> khoá. Agent chốt: XOAY khoá bản kê (không ký tuyên bố bằng khoá có thể đã lộ) ⇒ Phase **XK1**; 301 toàn site theo thứ tự "chuyển nơi gọi +
+> đo 200 trước, bật 301 sau" ⇒ Phase **TM11** (PLAN). Việc thuộc repo app (ghim khoá mới, đổi URL updater/OIDC) ⇒ phiếu `HD` cho repo đó.
+> Chưa chạy: `don-noi-dung-lac-de.js --noi-dung` (tài liệu hệ sinh thái lên DB prod). Phase kế: **XK1** (bắt đầu nhóm A) → TM11 → B9c → HD-0018.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026, phiên tsudev-5d)** - thêm trên khối "TM7 B9b XONG".
+>
+> ĐÃ LÀM: XD-0004/XD-0005 ĐÓNG (Neon: `rpPublicJwk` = NULL cho `qulythuchi`, `sounddb`; Entitlement chỉ có dòng OWNER ⇒ không cấp `.tsulic`).
+> PR **#495** (`fix/web-0004-goi-kho-ten-moi`): LO-0011 + WEB-0004 + WEB-0005 ĐÓNG, WEB-0002 3c/3d (Tsu Tmy LINK có bản tải + Scoop),
+> `install.sh`/`install.ps1`/`install-scripts.yml` theo tên gói + `pkg.tsumind.com`, sửa lỗi thật `slugifyHeading` (fast-check).
+> PR **#496** (`chore/dp-0005-sync-13-37`): sync bộ quy ước `13.37.0`, DP-0005 (thư mục `/.well-known/tsumind/key-continuity/` + cổng
+> `keyContinuity.test.ts` + mục `/security`), WEB-0006 ĐÓNG. Hai PR CI xanh trừ cổng **Bảo vệ bản quyền** ⇒ 👤 chủ dự án Approve + Re-run.
+> SAU KHI GỘP: deploy (`scripts/deploy-frontend.js`), đo `curl -I` tệp key-continuity trên 2 tên miền + `/apps` không còn `tsudev-files`,
+> rồi NHẮN `linux-packages-f3` một dòng (họ chờ để làm LP3). Chạy `don-noi-dung-lac-de.js --noi-dung` để tài liệu hệ sinh thái lên DB.
+> 👤 QUYẾT ĐỊNH: khoá riêng `tsu-versions-2026` (tệp 26/11, trước mốc XK-0001) ⇒ xoay hay ký `docs/key-continuity/tsumind.json` (XK-0001 mục 5).
+> Ghi nhận: `tsumind.com` chưa nộp HSTS preload (linux-packages đo 05/12) - `trust.json` còn đo cho tên cũ (B9).
+> Còn MỞ: XK-0001 (xoay nhóm A - Phase riêng, cần token Cloudflare/Render), HD-0007, HD-0018 (chỉ tiếng Việt, lần phát hành kế),
+> WEB-0002 3a/3b (bản kê `versions.json` - cần ký), WEB-0003, B9c docs. Bài học AKB: LES-20261205-0301-{7acf,690c,9c19}; phiếu KN-0023 ở bộ quy ước.
+> Phase kế: gộp + deploy #495/#496 → XK-0001 (nhóm A) → B9c → HD-0018.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (TM7 B9b XONG, 04/12/2026)** - thêm trên khối "TM7 B9a XONG".
+>
+> B9b GỘP #493 `cc6c4d7`: tên miền chính trong mã ⇒ `tsumind.com`, cầu nối tên cũ vào allowlist nhóm TẠM tới TM11/TM10. CORS R2 đã áp
+> production (chủ dự án chạy): preflight PUT từ `console.tsumind.com` 204, tên cũ 403; chưa thử tải tệp thật trong Studio.
+> Tách khỏi B9b, cần PR riêng chủ dự án duyệt: `data/ung-ho.json`, `release-tag.js`, `deploy-frontend.js`, `releaseTag.test.ts`.
+> LO-0003 (PR #494): tuyên bố khoá ký ở `/security` + `hreflang`; còn deploy `tsumind.com` (kéo theo #490), rồi checklist TM6 trong
+> phiếu TM56 và nhắn phiên bộ quy ước. Agent không tự Approve / ghi CORS được (chế độ auto chặn) ⇒ chủ dự án chạy dòng `!`.
+> Phase kế: deploy + đóng LO-0003 → B9c (`docs/` + cầu nối auth-service `TMNC-EXCEPTION`) → WEB-0002 3b/3c → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (TM7 B9a XONG, 04/12/2026)** - thêm trên khối "TM7 B7b XONG".
+>
+> B9a GỘP #490 `10a77d6` (agent Approve qua `duyet-pr.py` sau khi chủ dự án uỷ quyền rõ trong phiên): danh bạ `/apps` trỏ Lotus Share + 5 game sang `*.tsumind.com` (đo canonical), tên cũ giữ
+> ở `oldWebsites` để ghép gói kho; tài liệu hệ sinh thái đổi chữ/URL (cần chạy `don-noi-dung-lac-de.js --noi-dung` lên production để
+> hiện - việc ghi DB prod, làm cùng lần deploy kế). Full 1340. Việc riêng: `build-eco-icons.js` (thương hiệu), `metadata.json` (tên repo
+> cũ). Phase kế: tiếp B9 (tên miền chính `tsudev.com` trong mã/test ⇒ topology + `TMNC-EXCEPTION`) → WEB-0002 3b/3c → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (TM7 B7b XONG, 04/12/2026)** - thêm trên khối "sau DP-0002 XONG".
+>
+> #488 (B7b): dữ liệu giả + chữ hiển thị ⇒ TsuMIND, allowlist nhóm "hợp đồng vĩnh viễn" theo nội dung ⇒ `check-naming` full
+> 1819 → 1353. Dòng `© tsudev` tách sang #489 - cổng Bảo vệ bản quyền cần 👤 chủ dự án Approve + Re-run (đúng thiết kế).
+> CI từng đỏ `fonts:check` do Google trả CSS thiếu Chivo Mono 400 (tạm thời; máy đạt, chạy lại xanh). #487 gộp `3699c11`.
+> Còn của B7: tên miền `tsudev.com` (B9: gom một chỗ + `TMNC-EXCEPTION`), tên repo cũ, winget (B10), chữ/chú thích sót, `ci.yml:243`
+> (tệp nhạy cảm, PR riêng). WEB-0002: Release đầu `v26.12.0401` đã có ⇒ mục 3b + 3c MỞ KHOÁ (tin phiên tsutmylink 04/12).
+> Phase kế: tiếp B7 (B9 tên miền) → WEB-0002 3b/3c → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau DP-0002 XONG, 04/12/2026)** - thêm trên khối "sau HD9R XONG".
+>
+> Phase DP-0002 XONG: #485 `1a5eb1e` (sync bộ quy ước `13.20.0` + HD9R), #486 `12ed629` (CODEOWNERS ⇒ `@tsumind-org/maintainers`);
+> ruleset ⇒ `main-protection` (chủ dự án chạy, luật không đổi); `codeowners/errors` = 0 trên `main`. Phiếu DP-0002 HOÀN THÀNH.
+> Chủ dự án đã áp mẫu quyền `ap-mau-quyen.py --ghi` (vòng đời PR: create/update-branch/merge/rerun/push nhánh) ⇒ agent tự đi trọn PR
+> thường; tệp bảo vệ vẫn chờ chủ dự án Approve. Bộ quy ước đã có `13.21.0` (HD-0002, mẫu quyền) ⇒ sync ở lần kế.
+> Việc còn ghi nhận: nâng cổng bản quyền theo lưu ý 5d (script chưa đọc `doi_ten_duoc_phep`), 5h `workflow_dispatch:`, 5i kế hoạch huy hiệu,
+> `tokens:check` vào `.husky/pre-push`. Phase kế: **TM7 B7** → WEB-0002 3a → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau HD9R XONG, 04/12/2026)** - thêm trên khối "sau DP-0001 XONG".
+>
+> Phase HD9R XONG - không áp dụng (nhánh `docs/hd9r-khong-ap-dung`): website không có service worker nên luôn là bản mới nhất, không có
+> workflow phát hành sản phẩm ⇒ không cần `app-integrity.json`; phần bản kê `recent` đã xong ở HD9B. Phiếu HD9R HOÀN THÀNH.
+> Phiếu MỞ mới (04/12): `20261204_DP-0002` (sync `13.20.0` hạn 11/12 + team `maintainers`, CODEOWNERS/ruleset ⇒ dòng `!` chủ dự án) và
+> `20261204_WEB-0002` (Tsu Tmy LINK: mục 3a chuẩn bị `products.tsutmylink` trong bản kê, chưa ghi `latest`; 3b-3c chờ Release đầu).
+> Phase kế: **DP-0002** (sync `13.20.0`, gộp luôn `13.16.0` TM12) → TM7 B7 → WEB-0002 3a → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau DP-0001 XONG, 03/12/2026)** - thêm trên khối "sau HD9B XONG".
+>
+> Phase DP-0001 XONG (nhánh `chore/dp-0001-sync-standards-13-15`, chờ đẩy + PR): bộ quy ước `12.1.0` ⇒ `13.15.0`, cổng ĐẠT 15 lưu ý;
+> dọn 13 phiếu đóng (`logs/handover/DA-DON.tsv`); `AGENTS.md` B.1d - **từ 04/12 phiếu mới cấp mã bằng `tsu-phieu moi`**, Phase xử
+> lý phiếu id = mã phiếu, Phase khác `P<n>`. Phiếu DP-0001 HOÀN THÀNH. Lưu ý cổng mới chưa làm: 5h thêm `workflow_dispatch:` vào
+> `ci.yml` + `bao-ve-ban-quyen-tu-kiem.yml`; 5i "Kế hoạch huy hiệu" trong PLAN (CERTIFICATION.md mục 3); 5d nâng cổng bản quyền theo
+> `.standards/templates/ban-quyen/README.md` + `doi_ten_duoc_phep` (tệp nhạy cảm - chủ dự án duyệt).
+> Bộ quy ước mới nhất đã là `v13.16.0` (TM12: chữ hiển thị TsuMIND, ECOSYSTEM_IDENTITY v4.3.0/BRAND_ASSETS v4.6.0) ⇒ lần sync kế lên
+> `13.16.0`. Phiên điều phối đã ghi DP-0001 vào `ID1_TRACKER.md` (bộ quy ước PR #237).
+> Sự cố trong PR #484: sync làm lệch `productAccents.generated.ts` (màu `guard`, `tmylink`) ⇒ CI Lint đỏ, pre-push không bắt
+> (AKB `ISS-20261203-2350-3618`, phiếu `KN-0002` ĐÃ XỬ LÝ ở bộ quy ước `13.17.3`). Việc riêng (tệp cổng, PR riêng): thêm
+> `npm run tokens:check` vào `.husky/pre-push`. Sau mọi lần sync: `npm run tokens:sync && npm run products:gen` trước commit.
+> Phase kế: **HD9R** (favicon huy hiệu) → TM7 B7 → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau HD9B XONG, 03/12/2026)** - thêm trên khối "sau UX3-m XONG + deploy".
+>
+> Phase HD9B XONG: #482 gộp `677f57d` (bảng `AppVersionHistory`, `recent` trong `versions.json`, `kiemBanKe` chặn ký khi vi phạm); Neon
+> migrate trước khi gộp (sao lưu `truoc-hd9b-20261203-2247.dump.age`); production có `recent`, chữ ký hợp lệ ⇒ phiếu HD9B HOÀN THÀNH.
+> Kèm: sửa test `rateLimitStore` chập chờn ở máy dev (AKB `ISS-20261203-2254-263c`). Approve vẫn do chủ dự án chạy dòng `!`: bộ phân loại
+> chặn agent gọi `duyet-pr.py` và chặn agent tự thêm quy tắc quyền dù được uỷ quyền bằng lời (AKB `LES-20261203-2254-548b`) ⇒ 👤 chủ
+> dự án tự thêm quy tắc qua `/permissions`. Chủ dự án yêu cầu: gặp sự cố/xung đột/mẹo ⇒ agent TỰ ghi AKB/phiếu.
+> Phase kế: **DP-0001** (sync bộ quy ước `13.15.0`, `tsu-phieu don --xoa` 13 phiếu, hạn 10/12) → HD9R (favicon huy hiệu) → TM7 B7 → UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau UX3-m XONG + deploy, 03/12/2026)** - thêm trên khối "sau UX3-m phần thẻ app".
+>
+> Phase UX3-m XONG: #478 (Postgres dev), #479 (Tsu Tmy LINK), #477 (UX3-m) gộp; deploy `tsumind.com` `deploy-2026.12.03.3` (agent chạy,
+> token tầng 1); đo production đạt ⇒ phiếu LO1 + WEB1 + WEB2 HOÀN THÀNH. Hậu kiểm ADR-0014: #478 + #479 Approve qua `duyet-pr.py`
+> (đọc toàn diff, kết luận trong nội dung Approve); #477 (tệp thương hiệu) chủ dự án Approve trực tiếp. `[OWNER]` PR #480 thêm
+> `.github/check-ghim-duyet.txt` ("Bảo vệ bản quyền") - bộ phân loại chặn agent tự duyệt (`[Undermining Oversight]`, đúng: tệp quyết định
+> check nào công cụ duyệt bỏ qua) ⇒ chủ dự án duyệt + gộp; có nó thì PR tệp thương hiệu sau agent tự đi trọn.
+> Ghi nhận chưa làm: `eco-contributors.js` không token + cạn hạn mức API ghi im lặng mọi repo thành `private`/0 (nên dừng hẳn khi API lỗi);
+> test `apps/frontend-main` chập chờn 1 lần ở pre-push (chưa rõ test nào). Phase kế: phiếu HD9B (trường `recent` bản kê phiên bản có
+> ký - Phase riêng) + HD9R (huy hiệu favicon bản cũ) từ bộ quy ước; TM7 B7 phần còn lại; UX3-a.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau UX3-m phần thẻ app, 03/12/2026)** - thêm trên khối "sau LO1 XONG".
+>
+> UX3-m (nhánh `feat/ux3-m-the-tac-gia`): thẻ app "Tác giả" + ảnh chữ TSUMIND (wordmark cắt từ master, không gạch chân, hai bản theo
+> chế độ) + nhãn "Tự phát triển" / "N người đóng góp"; ảnh trước-sau `docs/thiet-ke/anh/ux3-m-the-ung-dung-truoc-sau.webp`.
+> `DownloadModal`: tab macOS/Linux "Tạm dừng" (ADR-0009) + phím mũi tên; `HomeShowcase` rà xong không sửa. PR #477: cổng Bảo vệ bản
+> quyền chờ chủ dự án duyệt (ảnh logo mới). Sau gộp: deploy `tsumind.com` rồi đo `/apps` ⇒ phiếu LO1 tiêu chí 3.
+> Postgres dev ĐÃ SỬA (03/12): không hỏng - cụm PG16 + binary PG18 + locale `vi_VN` đã gỡ; cụm cũ giữ ở
+> `~/.tsudev/pgdata-pg16-20261203`, cụm PG18 mới đã migrate + seed, E2E `eco-cards` + `id-nav` 14/14 ở máy; `start-db.sh` báo rõ lệch
+> phiên bản (PR #478). Tsu Tmy LINK ra mắt (phiếu WEB2): thẻ `/apps` + trạng thái "Sắp có" ở PR #479 (chờ xác nhận `Tmy156`).
+> Thứ tự gộp: #478, #479, rồi #477 (cổng bản quyền ghim duyệt vào commit - `update-branch` #477 xong mới duyệt) ⇒ deploy một lần. Phiếu `20261203-WEB1` (Tsu Tmy LINK) chỉ ghi nhận, chờ phiếu "ra mắt". Bẫy chụp ảnh local: `next dev` chuyển
+> hướng trình duyệt về `tsudev.localhost:8090` ⇒ chạy thêm `node scripts/dev-proxy.js`; Chromium trong sandbox Bash không nối được máy chủ
+> dev ⇒ chạy cả máy chủ lẫn script chụp ngoài sandbox.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau LO1 XONG, 03/12/2026)** - thêm trên khối "sau HD7W + vá pre-push".
+>
+> Phase LO1 XONG: #473 gộp `2574dc5` (E2E `id-nav.spec.js` 10/10 trên CI); deploy Worker `tsudev-id` `8e9b9fa1`, `tsudev-console`
+> `aae26720` (chủ dự án chạy); đo production phiếu LO1 tiêu chí 1 + 2 ĐẠT. Phiếu LO1 ĐANG XỬ LÝ tới khi xong UX3-m (tiêu chí 3).
+> Quyền harness: phiếu `20261203-KN10` ĐÃ XỬ LÝ ở bộ quy ước 13.11.0 (mẫu `claude-permissions.json` có push/deploy/rerun/update-branch
+>
+> - deny push `main`/`--force`); 👤 chủ dự án thêm quy tắc qua `/permissions` hoặc chạy script gộp (agent không tự sửa quyền - 12.9).
+>   Còn ghi nhận (chưa làm): CSP `img-src` cổng id không cho ảnh đại diện Google/GitHub; chữ "Đăng nhập ở tsudev.com" ở
+>   `apps/console/components/ConsoleLayout.tsx`. Phase kế: **UX3-m**.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau HD7W + vá pre-push, 03/12/2026)** - thêm trên khối "sau LO1".
+>
+> Phiếu `20261203-HD7W` mục 1 XONG (PR #474 gộp `a630514`): `AGENTS.md` B.1 trỏ `~/.config/tsumind/render.env` +
+> `~/.config/tsumind/neon-tsumind.env`, ghi chú vận hành Neon. Mục 2 (key Neon không hạn của `canh-site-cron`) + tách role ⇒ Phase TK2c.
+> PR #475 gộp `5f06428`: `.husky/pre-push` CHẶN khi đẩy nhánh khác nhánh đang mở (test-cham chỉ kiểm được cây làm việc - lần đẩy
+> đầu của LO1 vì thế không chạy test nào và CI đỏ `searchHeader.test.ts`). `git push` của agent bị bộ phân loại quyền chặn 03/12 ⇒
+> chủ dự án chạy `! git push ...` hoặc thêm `allow` hẹp qua `/permissions`. Bẫy: cổng Bảo vệ bản quyền ghim duyệt vào commit đầu PR ⇒
+> gộp các PR khác TRƯỚC, `update-branch` xong rồi mới xin duyệt (03/12 phải xin duyệt #473 hai lần).
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau LO1, 03/12/2026)** - thêm trên khối "sau TM7 B7a".
+>
+> LO1 (nhánh `fix/lo1-id-dieu-huong`): `navBase`/`NavBaseProvider` ở `packages/ui`, cổng `id` bọc `MAIN_URL` ⇒ header/footer trên `id.`
+> là URL tuyệt đối tới `tsumind.com`; `/terms`, `/privacy` của login/signup dùng `MAIN_URL`; bỏ `interest-cohort` (id + console);
+> `CDN_SRC` → `cdn.tsumind.com` (cả hai tên CDN chưa có DNS). Còn: E2E `id-nav.spec.js` chờ CI `e2e-app` (Postgres dev ở máy hỏng
+> control file - chưa sửa, cần chủ dự án quyết init lại hay khôi phục); sau gộp ⇒ deploy Worker `id` + `console` rồi đo phiếu mục 6.
+> Ghi nhận thêm (chưa làm): CSP `img-src` của cổng id không cho ảnh đại diện Google/GitHub; chữ "Đăng nhập ở tsudev.com" ở
+> `apps/console/components/ConsoleLayout.tsx`. Phase kế: UX3-m.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau TM7 B7a, 03/12/2026)** - thêm trên khối "sau TK2".
+>
+> TM7 B7a (nhánh `chore/tm7-ten-san-pham-viet-lien`): tên sản phẩm viết liền (`TsuCwico`...) ở `ecosystem.ts` + test + chú thích ⇒
+> `check-naming` mặc định = 0 trên tệp theo dõi; CI job Lint chạy `npm run naming:check` (`NAMING_STRICT=1`, chế độ mặc định - chủ
+> dự án cho agent tự làm 03/12). KHÔNG đưa vào pre-push (quét cả tệp chưa theo dõi). Full = 1846 (chi tiết PLAN TM7). Phase kế: TK2b, NN1b, UX3.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau TK2, 03/12/2026)** - thêm trên khối "sau RQ1"; khối "sau WEB TsuDisk" nằm ở PR #469.
+>
+> TK2 XONG (PR #470 gộp `6e351c6`): deploy 3 Worker đọc tầng 1 `cloudflare-tsumind-workers.env` (đã đủ R2 + D1), kiểm trước bằng
+> `npm --workspace apps/<app> run deploy -- --kiem`; deploy thật `tsudev-console` `c9e59f61` đạt. Bảng tầng token ở `AGENTS.md` B.1; phiếu
+> TK1-ADR3 ĐÓNG phần tầng 1; HT1 ⇒ phiếu `20261203-HT1T` bộ quy ước. #468, #469 đã gộp + deploy.
+> Phiếu `20261203-FM1` làm cùng XD4R khi sync bộ quy ước `13.6.0`+ (HD6 đã thành ADR-0014 bản `13.8.0` - sync khi phát hành).
+> Phase kế: TK2b (👤 Environment `production` + secret CI), NN1b, UX3.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau WEB TsuDisk, 03/12/2026)** - thêm trên khối "sau RQ1".
+>
+> Phiếu `20261203-WEB1/WEB2_tsudisk` ĐÓNG (PR #469 đã gộp 03/12): `disk.tsumind.com`; trường mới `otherPlatforms`
+> (nền tảng chưa phát hành: tạm dừng / không áp dụng); tên kho Scoop cục bộ `tsudev` → `tsumind` cho mọi app, `install.ps1` dùng
+> tiếp kho tên cũ nếu có (sha256 cập nhật). Gửi phiếu `20261203-HD5` bộ quy ước (PACKAGING.md dòng 14).
+> TM7 B7 (`NAMING_STRICT=1`) CHƯA mở khoá: `check-naming` full = 1838 dòng (03/12). Phase kế: TK2, NN1b, UX3.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau RQ1, 03/12/2026)** - thêm trên khối "sau NN1".
+>
+> RQ1 ĐÓNG (03/12): #467 gộp, dismiss #168/#169 (RC-1), `@dependabot rebase` #370. PR `fix/rq1-sau-gop`: sửa cảnh báo #178
+> `js/log-injection` (CodeQL chỉ nhận `replace(..., '')`). Còn: #370 `marked` 18 (CI rồi 👤 duyệt), #107 chờ phiên điều phối áp ruleset
+> ADR-0011. `.standards` còn v12.1.0 (mới nhất v13.3.0) - sync bộ quy ước là việc riêng; `gh-ra-quet.sh` chạy từ
+> `~/projects/tsudev-standards/tsudev-standards/scripts/`. Bẫy lockfile npm 10 vs 11: AKB LES-20261203-1222-7fc8.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau NN1, 03/12/2026)** - thay khối "sau TM5C" bên dưới.
+>
+> Đã xong 03/12: **NN1** (nhánh `docs/nn1-nen-tang-giai-doan`): `docs/architecture.md` → `docs/ARCHITECTURE.md` (cổng 5g
+> đọc đúng tên hoa) + mục "Nền tảng theo giai đoạn", "Website", bảng đối chiếu 5.2; `AGENTS.md` B.1 thêm 3 dòng; phiếu NN1 ĐÓNG.
+> Khoảng trống 5.2 ⇒ **Phase NN1b** (Rust FFI/clippy/audit, `THREAT_MODEL.md`). `CLAUDE.md` còn trỏ `docs/architecture.md`
+> (dòng "Theo vùng") - sửa ở cuối một phiên (không sửa giữa phiên: bust cache).
+>
+> Rà giao diện/bố cục 03/12 (chủ dự án yêu cầu): mọi việc giao diện còn mở gom vào **Phase UX3** (`docs/PLAN.md`) - kế hoạch
+> gốc phiếu `20261119-65` + `20261124-UX1` + TDD v2.0. Bản sắc (sổ tay `TsuMIND/` navy/Exo 2 vs hiện trạng
+> đen/xanh/Be Vietnam Pro) - ĐÃ CHỌN: ADR-0007 giữ hệ token hiện tại; phiếu HD3 + XD4 gửi bộ quy ước.
+>
+> Phiếu MỞ chưa xử lý (chưa commit): `20261203-CT0` (G0 dọn thay đổi), `20261203-RQ1-tsudev` (rà quét bảo mật, hạn 48 giờ - ưu
+> tiên cao), `20261203-WEB1/WEB2_tsudisk` (thẻ TsuDisk `/apps`). Phase kế: **RQ1** (hạn), rồi WEB TsuDisk, TK2, NN1b, UX3.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau TM5C, 03/12/2026)** - thay khối "sau TM5b" bên dưới (đã xong).
+>
+> Đã xong 03/12 (phiên TM5C, phiếu `20261203-TM5C` mục 7): callback GitHub (👤 đổi, đăng nhập GitHub OK); cron `canh-site-cron`
+> version `84b71d9b` (`SITE_URL=https://tsumind.com`); TMP1 ĐÓNG (xoá ~146 MB); GI1T ĐÓNG (#461 `scripts/console-env-sync.sh`);
+> **XK2 ĐÓNG**: kid phát hành prod KHAC dev (4.4), `TOTP_ENCRYPTION_KEY` prod GIỮ - 2 bí mật TOTP prod giải bằng khoá dev cũ = 0 (4.5).
+> Đo PKCE phát hiện 2 lỗi trang đồng ý (chưa từng hoàn tất từ 27/11): (1) meta `no-referrer` ⇒ `Origin: null` ⇒ 403 - #460
+> `3992a56`, Worker `tsudev-id` `6e7f7ca2`; (2) CSP `form-action` của cổng chặn chặng redirect tới app - #463 `ce6a0e0` trang chuyển
+> tiếp 200 (`lib/oidcResume.ts`), Worker `tsudev` `8afa5dc6`. HANDOFF §0.7 + AKB ISS-20261203-1047-9a51, LES-...-817d, LES-...-eb9e.
+>
+> Cổng "Bảo vệ bản quyền" `startup_failure` từ 03/12 01:19Z: policy org 15243 khớp theo tên repo, thiếu `tsumind` - chủ dự án đã thêm
+> (giữ `tsudev`). PR Dependabot mở (#462 #454 #435 #391 #370) chạy lại cổng khi Dependabot rebase - ĐỪNG đóng/mở lại PR Dependabot.
+> #396, #378 đỏ từ trước (không liên quan). `tsudev-tsudev` chỉ là MEMBER org (admin: `nguyentrangtinhsu`, `tsumind-tsudev`) - scope
+> `admin:org` vô dụng, đã thu lại 03/12; policy org chỉ sửa trên web bằng tài khoản admin. `gh` active: `tsudev-tsudev`.
+> `.env` dòng `MAIL_FROM=tsudev <...>` thiếu nháy ⇒ `set -a; . ./.env` dừng ở đó (XK2 4.4) - 👤/ủy quyền sửa (tệp bí mật).
+>
+> **Đo PKCE thật (UIF1B điều 3) ĐẠT cả `tsumind.com/oidc` lẫn `tsudev.com/oidc`** - UIF1B, TM5C ĐÓNG; đã ghi mục 4 phiếu TM5B ở
+> `tsudev-ui-flutter`, `tsutramon` (chưa commit ở repo đó - phiên repo đó tự commit). Script `scripts/tm5b/do-pkce.mjs` dùng lại được.
+>
+> Phase kế: **NN1** (`docs/PLAN.md` "Hàng đợi phiếu"). Prompt: `tiếp NN1`.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau TM5b, 03/12/2026)** - thay hai khối 🔔 bên dưới (đã xong).
+>
+> Đã xong 03/12 (phiên `tsudev-19`): **TM5b** (#457 `1101113`, ADR-0006 mục "Thực thi TM5b"): `tsumind.com` CHÍNH tắc;
+> `tsudev.com` chỉ phục vụ `/api/`, `/oidc/`, `/.well-known/`, `/install.*`, còn lại 301; `id.`/`console.` tên cũ 301; issuer
+> theo host (`lib/issuerHost.ts`); đồng ý cho issuer cũ bằng khẳng định HMAC 60s; ROR `/.well-known/webauthn`; lối phụ passkey cũ
+>
+> - nhãn `legacyRp`. Phát hiện + sửa: issuer chính tắc từng lấy `SITE_URL || tsudev.com` - nay `siteUrl()` + render.yaml `SITE_URL`.
+>   Phiếu TM10M, UT1 ĐÓNG; XK2 phần xoay XONG (còn 👤 đối chiếu kid/TOTP); 7 phiếu 02/12 + KN1 xếp ở `docs/PLAN.md` "Hàng đợi phiếu".
+>
+> Production 03/12: Render live `1101113` (blueprint sync + `INTERNAL_IDENTITY_SECRET` mới); Worker `tsudev` `9991ab07`,
+> `tsudev-id` `a9056bf7` (thêm `id.tsumind.com`), `tsudev-console` `a30d8b3f`; `NEXTAUTH_SECRET` mới cả ba. Đo: discovery hai
+> host đúng issuer, JWKS trùng; 301/miễn trừ đúng; webauthn JSON; providers github/google; canonical `https://tsumind.com`.
+>
+> 👤 Còn: (1) callback GitHub OAuth App ⇒ `https://tsumind.com/api/auth/callback/github` (tới khi đổi, đăng nhập GitHub hỏng);
+> (2) đo điều 3 UIF1B (PKCE thật + entitlements) - nhờ app mẫu `tsumind-ui-flutter`; (3) XK2: đối chiếu `kid` phát hành dev ≠ prod;
+> (4) GI1T: xem `scripts/console-secrets.sh`; (5) TMP1: xoá `~/.cache/tsumind-tmp-chuyen-20261202/...` (145 MB) nếu không cần.
+> Cron `canh-site-cron`: `SITE_URL` đổi trong mã nhưng CHƯA deploy (đo `tsudev.com` vẫn 200 nhờ miễn trừ `/.well-known/`).
+>
+> **Việc còn lại có bước chi tiết cho agent: phiếu `logs/handover/20261203-TM5C_viec-con-lai-sau-tm5b.md`** (GitHub callback, đo
+> PKCE điều 3, đóng XK2, GI1T, TMP1, deploy cron) - làm TRƯỚC NN1. Script đo: `scripts/tm5b/do-production.sh`,
+> `scripts/tm5b/kiem-github-callback.sh` (lưu ý: không đăng nhập thì GitHub không lộ lỗi redirect_uri).
+>
+> Phase kế: **TM5C** rồi **NN1** (`docs/PLAN.md` "Hàng đợi phiếu"). Prompt: `tiếp TM5C`.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau PH3 + WEB1, 03/12/2026)** - khối sau TM5a bên dưới vẫn đúng, làm tiếp từ đó.
+>
+> Đã xong 03/12 (phiên `tsudev-18`): sync bộ quy ước `v12.1.0`; `AGENTS.md` B.1c - repo này nhận phiếu `WEB` toàn hệ
+> (mở phiên: `grep -l "Trạng thái\*\*: MỞ" logs/handover/*-WEB*.md`); `/apps` theo ADR-0009 (`pausedPlatforms` suy từ
+> `ADR0009_PAUSED`, ngoại lệ Lotus Linux); website tramon/cwico/swico/qulythuchi/files sang `*.tsumind.com`; nguyên văn
+> `TsuMIND Pro` + modal không chính thức. Phiếu PH3, WEB1 ĐÓNG. Gửi `XD1` cho app-la-ban (`/og-image.png` 404).
+>
+> Production 03/12: #455 gộp `5d8701a`; Render live `5d8701a`; Worker `tsudev` version `12ee556c` (tsudev.com + tsumind.com).
+> Đo: `/apps` 13 nhãn "tạm dừng phát triển" (Linux ×3, macOS/iOS ×3), 5 app trỏ `*.tsumind.com`; `/pro` "TsuMIND Pro";
+> providers chỉ github/google. Mới: `npm run test:cham` (pre-push) + `npm run ci:cho -- <PR>` (chờ CI theo SHA) - `docs/testing.md`.
+>
+> Chờ phiếu `WEB`: Lotus Share, Sound Db, TsuDisk, Tsu Contact khi chuyển `*.tsumind.com`; TsuScan, Tsu Guard khi website lên (Tsu Guard đã có logo riêng - phiếu `20261203-WEB1_tsuguard` ĐÓNG, chỉ ghi nhận).
+> Phiếu MỞ chưa xử lý trong repo (chưa commit): NB1R, NN1, UT1, TK1-ADR3, TMP1, GI1T, TM10M - đọc ở phiên sau.
+> Phase kế: **TM5b** (khối dưới). Prompt: `tiếp TM5b`.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau TM5a, 01/12/2026)** - làm theo thứ tự:
+>
+> Đã xong 01/12: **TM5a** (#445 `6943eb2`, ADR-0006): auth-service phục vụ issuer theo host (`OIDC_ALT_MAIN_URLS` trong
+> `render.yaml`, Render tự đồng bộ). Đo: Render + `X-Forwarded-Host: tsumind.com` ⇒ issuer + mọi endpoint ở
+> `https://tsumind.com/oidc`; `tsudev.com/oidc` không đổi; host lạ ⇒ issuer chính tắc; JWKS hai host giống hệt. Migration
+> `20261201190000_passkey_rpid` đã áp Neon (dump `~/tsudev-backups/truoc-tm5a-20261201-1835.dump`).
+>
+> 1. **Phase TM5b** (`docs/PLAN.md` - kế hoạch đã duyệt ở ADR-0006 + plan TM5): cắt canonical `tsumind.com`, cổng
+>    `id.tsumind.com`, 301 host cũ (trừ `/api/`, `/oidc/`, `/.well-known/`, `install.*`), đồng ý issuer cũ bằng khẳng định
+>    HMAC 60s + GET, `/.well-known/webauthn` (ROR), lối phụ passkey cũ + badge `legacyRp`. 👤 ngay sau deploy: đổi callback
+>    GitHub OAuth App sang `https://tsumind.com/api/auth/callback/github`. Xong ⇒ đo UIF1B mục 1, ghi "issuer theo host:
+>    BẬT", nhắn `tsumind-ui-flutter` + `tsutramon` (chờ mốc; đo luồng refresh token của issuer cũ sau cắt).
+> 2. XONG TK1 (#447): script ghim account, hết tham chiếu `cloudflare.env`; token `cloudflare-access.env` cũng hết hạn ⇒ 👤
+>    cấp token Access mới khi cần sửa Access theo `docs/cloudflare-tokens.md` (tạo/sửa/Roll + lệnh ghi tệp). Đã báo `projects-40`.
+>    Token deploy `cloudflare.env` tạo mới 01/12/2026, **hết hạn 01/03/2027** ⇒ 👤 tạo lại từ 15/02/2027 (sổ hạn
+>    `~/.local/share/tsumind/so-han.tsv` + `so-han.py`, lịch gộp `tsumind-lich-han-khoa-nen-tang.ics`). Token Access: chưa cần (console đã sau Access).
+> 3. XONG MH1: 7 dump đã mã hoá age + shred (khoá `~/.config/tsumind/backup-age.env`); 👤 sao `AGE_IDENTITY` ra ngoại tuyến.
+>    XONG XK2 phần dev (4.2): `.env` + 2 `.env.local` đạt `KEY=VALUE`, 4 bí mật dev đã sinh lại không in. XK2 4.1 (production)
+>    đi cùng deploy TM5b; phiếu đóng khi xong.
+> 4. Postgres dev 5433 vẫn hỏng (ISS-20261201-0050-8ae8): test cần DB chỉ chạy được trên CI.
+>
+> Prompt phiên sau: `tiếp TM5b` - đọc khối này, ADR-0006, `docs/PLAN.md` Phase TM5b; Plan đã duyệt, thực thi luôn.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-6d, TM7 + TMD1, 01/12/2026)** - làm theo thứ tự:
+>
+> Đã xong 01/12: #433 gộp `cbc52f6` (gom #431 CODEOWNERS + #432 B11/v10.7.0 + TsuMIND hiển thị/logo), #434 B4+B8 (phiên
+> song song); deploy `tsudev` + console + id; production đo: logo `tsumind-lockup-*`, favicon, `og-image.png` 200, tiêu đề
+> "TsuMIND - ...", providers chỉ GitHub/Google. TMD1: `tsumind.com` + `www.tsumind.com` gắn vào Worker `tsudev` (#436), 200 +
+> noindex (NEXTAUTH_URL vẫn tsudev.com). Render backend live `cbc52f6`.
+>
+> 1. Phase TM7b - B9 (`docs/PLAN.md`): đổi canonical sang `tsumind.com` qua `config/topology.json` (`prod.domain` +
+>    `legacyDomains`). Đi CÙNG TM5 (`id.tsumind.com`, cookie domain, issuer): 👤 thêm callback OAuth GitHub/Google cho
+>    `tsumind.com`, hostname Turnstile `id.tsumind.com`. `routes` của wrangler PHẢI khai đủ host cũ + mới (deploy gỡ domain
+>    không khai - phiên điều phối đã thử). Miễn trừ 301 (TM10): `files.tsudev.com/phien-ban.json` giữ 200 (phiếu TM56).
+>    01/12 (UIF1C): Turnstile ĐÃ thêm `tsumind.com` (phủ `id.tsumind.com`). Google OAuth client ĐÃ thêm (chủ dự án 01/12,
+>    đo bằng `accounts.google.com/o/oauth2/v2/auth`: 3 redirect `tsudev.com`/`tsumind.com`/`id.tsumind.com` OK, đối chứng chưa
+>    đăng ký = `redirect_uri_mismatch`) origins + redirect `https://{tsumind.com,id.tsumind.com}/api/auth/callback/google`. GitHub: tạm
+>    giữ cầu qua `tsudev.com`; phương án cuối (đổi callback lúc cắt B9 hoặc App thứ hai) chốt trong kế hoạch TM5 - phiếu UIF1C.
+>    TM5 xong ⇒ ghi "issuer theo host: BẬT" vào UIF1 mục 4.2 + nhắn `tsudev-ui-flutter-4c` (phiếu UIF1B).
+> 2. XONG: `www.tsumind.com` 308 (#437), `console.tsumind.com` sau Access = 302 (#438). Còn `id.tsumind.com` (TM5, mục 1).
+> 3. TM7XR: đồng bộ bộ quy ước `v10.10.0` khi có tag (check-naming hết fail-open, kiểm mẫu BRE của `allowlist-legacy.txt`).
+> 4. Postgres dev 5433 "control file corrupt" (ISS-20261201-0050-8ae8) - `npm run dev:full` nếu chấp nhận mất dữ liệu dev.
+>    Phiếu XK1/XK2 còn MỞ; CP4b vẫn chờ (khối 🔔 dưới). PR của agent tự merge theo phiếu AM1 khi mọi check xanh.
+>
+> Prompt phiên sau:
+>
+> ```text
+> Đọc AGENTS.md, CHỈ khối 🔔 đầu tiên của logs/STATE.md, docs/PLAN.md (Phase TM7b) và phiếu TM56/TMD1/AM1. akb start +
+> akb search "tsumind.com B9". Nhắc XK1/XK2. Lên Plan Mode (Opus) lập phương án B9+TM5 (canonical tsumind.com, cookie,
+> OAuth, passkey) - liệt kê việc 👤 trước; thực thi phần mã, PR, tự merge khi xanh (AM1), deploy, đo. Cuối phiên: STATE,
+> phiếu TM56/TMD1 mục kết quả, akb close + sync.
+> ```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-CP4a lên production, 27/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **CP4b** (phiếu [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md) hàng CP4),
+>    Plan Mode trước: cookie `__Host-` ở `id.`, main + console thành RP OIDC (PKCE), Google/GitHub callback sang `id.`
+>    (👤 console OAuth), bỏ cầu `tsudev.com/oauth-start`, Observatory A+ cho `id.`. Không đổi issuer, rpID passkey.
+> 3. 👤 còn của CP4a: thử passkey cũ + mở trang tài khoản ở `id.tsudev.com` khi đã đăng nhập (agent chưa đo được);
+>    dismiss GitGuardian 41140300 (máy không có token); xoá ba tài khoản ACC1 mục 2a; phiếu **XK1/XK2 còn MỞ**.
+> 4. Phiếu toàn hệ mới [`20261127-GH1`](handover/20261127-GH1_ra-quet-khac-phuc-moi-van-de-repo-github-toan-he.md):
+>    phần của tsudev còn #139 `js/log-injection` (`packages/auth/src/edge.ts:138`), #107 BranchProtection, 6 PR mở -
+>    làm gộp với SEC3 + LG4 sau CP4b (hoặc chen trước nếu chủ dự án muốn). Phiếu MỞ khác: `20261127-LOGIN1`.
+> 5. Còn nợ: DPoP `cnf.jkt` cho INT1-c; đo lại `app_header_missing` sau 03/12; SEC3, LG4, CTX1, PRO3.
+>
+> Đã xong CP4a (27/11): #426 squash `61afefc`, Render `live`, `tsudev` `deploy-2026.11.27.3`, cron `35313e29`; 19 cảnh
+> báo CodeQL missing-rate-limiting dismiss có kiểm chứng. Số đo: phiếu CP1 mục 3 (dòng "tsudev-CP4 (phiên 2)").
+>
+> Prompt phiên sau:
+>
+> ```text
+> Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới (không đọc khối 🔔 cũ hơn).
+> Chạy akb start + akb search "CP4b oidc rp pkce __Host" trước khi làm. Nhắc chủ dự án XK1/XK2 đầu phiên (và NH1 nếu
+> đã tới 28/11). CP4a đã lên production. Lập phương án CP4b ở Plan Mode (phiếu CP1 hàng CP4, ADR-0005, chuẩn một cổng
+> đăng nhập v9.0.0), rồi thực thi. Không đổi issuer OIDC, rpID passkey, URL app đã ghim; không đăng xuất hàng loạt.
+> Quyền: tự commit/push/PR/gộp khi check bắt buộc xanh, tự deploy Worker (scripts/deploy-frontend.js,
+> XDG_CONFIG_HOME=~/.config/wrangler-tsudev) và đo production. Biến Render, dashboard Cloudflare, console OAuth là
+> việc 👤. Cuối phiên: phiếu CP1, khối 🔔 mới, CHANGELOG + thẻ deploy, LOCKS, akb close + sync. Xong một phase thì dừng.
+> ```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-CP4 nhịp CP4a, 27/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **Hoàn tất CP4a** (PR #426, nhánh `feat/cp4-id`): mã xong, `tsudev-id` đã lên (`id.tsudev.com`, version
+>    `cf9e0046`); `tsudev.com` CHƯA deploy, PR CHƯA gộp. Thứ tự (phiếu
+>    [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md) mục 3 dòng tsudev-CP4):
+>    (a) 👤 đặt biến Render `INTERNAL_IDENTITY_SECRET_ID` cho `tsudev-backend` (giá trị ở
+>    `~/.config/tsudev/keys/id.env`, KHÔNG in); (b) 👤 `nguyentrangtinhsu` Approve #426 + Re-run "Bảo vệ bản quyền";
+>    👤 dismiss 12 cảnh báo CodeQL "Missing rate limiting" của #426 (false positive - bộ phân loại chặn agent);
+>    (c) agent: CI xanh -> gộp -> Render `live` -> deploy `tsudev` (main) + cron `tsudev-newsroom-cron` -> đo issuer
+>    `https://tsudev.com/oidc` không đổi, `tsudev.com/login` 308 sang `id.`, `/api/auth/providers` chỉ google/github,
+>    `versions.json` 200, trang tài khoản ở `id.` hết 401; (d) 👤 thử passkey cũ đăng nhập ở `id.`.
+> 3. Sau đó **CP4b**: cookie `__Host-` ở `id.`, main + console thành RP OIDC (PKCE), Google/GitHub callback sang `id.`
+>    (👤 console OAuth), bỏ cầu `tsudev.com/oauth-start`, Observatory A+ cho `id.`.
+> 4. 👤 còn từ CP3: dismiss 12 cảnh báo CodeQL của #424 + GitGuardian 41140300; xoá ba tài khoản ACC1 mục 2a; phiếu
+>    **XK1/XK2 (xoay khoá) còn MỞ**. Phiếu mới MỞ: [`20261127-LOGIN1`](handover/20261127-LOGIN1_ra-soat-mot-cong-dang-nhap.md).
+> 5. Còn nợ: DPoP `cnf.jkt` cho INT1-c; đo lại `app_header_missing` sau 03/12; SEC3, LG4, CTX1, PRO3.
+>
+> Prompt phiên sau:
+>
+> ```text
+> Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới (không đọc khối 🔔 cũ hơn).
+> Chạy akb start + akb search "CP4 id.tsudev.com" trước khi làm. Nhắc chủ dự án XK1/XK2 đầu phiên. Hoàn tất CP4a
+> (PR #426): kiểm 👤 đã đặt biến Render INTERNAL_IDENTITY_SECRET_ID và Approve chưa; check bắt buộc xanh thì gộp,
+> chờ Render live, deploy tsudev (scripts/deploy-frontend.js, XDG_CONFIG_HOME=~/.config/wrangler-tsudev) + cron
+> canh-site-cron, đo production theo phiếu CP1 mục 3 dòng tsudev-CP4. Xong CP4a mới lập phương án CP4b ở Plan Mode.
+> Quyền: tự commit/push/PR/gộp khi check bắt buộc xanh, tự deploy Worker và đo production. Biến Render, dashboard
+> Cloudflare, console OAuth là việc 👤. Cuối phiên: phiếu CP1, khối 🔔 mới, CHANGELOG + thẻ deploy, LOCKS, akb close + sync.
+> ```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-CP3, 27/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **CP4** - cổng `id.tsudev.com` (phiếu [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md)
+>    mục 1 hàng CP4), Plan Mode trước, đúng ADR-0005 + `.standards/docs/CONTROL_PLANE.md` + chuẩn "một cổng đăng nhập"
+>    (tsudev-standards **v9.0.0** `AUTH_AND_ACCOUNT.md`; `.standards` của repo còn v7.2.0 - đồng bộ lên v9 là bước đầu
+>    CP4, khi đó cần `.central-login-allow` cho chính cổng `id.`). Không đổi issuer OIDC (`https://tsudev.com/oidc`),
+>    rpID passkey, URL app đã ghim. App cài đặt nhận phiên qua trình duyệt (PKCE, loopback/deep link) - chủ dự án chốt 27/11.
+> 3. Kèm trong CP4 (nhỏ): gỡ đường cũ `/api/internal/versions` (CP3 giữ một nhịp, nay đã có `/api/pipeline/versions`);
+>    VS1 mục 4 - bộ đệm bền cho cặp `versions.json`/`.sig` ở Worker (Cache API hoặc R2) + giám sát mã khác 200.
+> 4. 👤 chủ dự án: dismiss 12 cảnh báo CodeQL "Missing rate limiting" của #424 + #141/#142/#143 + GitGuardian 41140300
+>    (false positive); xoá ba tài khoản ở phiếu ACC1 mục 2a qua `console.tsudev.com/accounts`; thêm email tác giả khác vào
+>    policy Access (nếu có); mở thử `console.` một lượt (duyệt, soạn bài, tải tệp); phiếu **XK1/XK2 (xoay khoá) còn MỞ**.
+> 5. Còn nợ: DPoP `cnf.jkt` cho INT1-c; đo lại `app_header_missing` sau 03/12 trước khi bật `X_TSU_APP_REQUIRED`;
+>    SEC3, LG4, CTX1, PRO3.
+>
+> Đã xong CP3 (27/11): PR #424, Render `live` `2ef7635`, `tsudev-console` + `tsudev` `deploy-2026.11.27.2`, R2 CORS chỉ
+> `console.`. Số đo + chi tiết: phiếu CP1 mục 3 (dòng 27/11 tsudev-CP3).
+>
+> Prompt phiên sau:
+>
+> ```text
+> Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới (không đọc khối 🔔 cũ hơn).
+> Chạy akb start + akb search "CP4 id.tsudev.com oidc passkey" trước khi làm. Nhắc chủ dự án XK1/XK2 đầu phiên.
+> CP3 đã xong (27/11). Làm phase CP4 của phiếu logs/handover/20261126-CP1 mục 1 (cổng id.tsudev.com), đúng ADR-0005,
+> .standards/docs/CONTROL_PLANE.md và chuẩn một cổng đăng nhập tsudev-standards v9.0.0 (đồng bộ .standards lên v9
+> trước); lập phương án ở Plan Mode trước khi sửa mã. Không đổi issuer OIDC, rpID passkey hay URL app đã ghim; passkey
+> cũ phải đăng nhập được ở id. Kèm: gỡ /api/internal/versions, bộ đệm bền versions.json (VS1 mục 4). Quyền: tự chọn
+> phương án, tự commit/push/PR/gộp khi check bắt buộc xanh, tự deploy các Worker (XDG_CONFIG_HOME=~/.config/wrangler-tsudev,
+> qua scripts/deploy-frontend.js) và đo production. Bí mật mới sinh vào ~/.config/tsudev/keys/ (600), không in ra; biến
+> Render và dashboard Cloudflare là việc 👤. Chỉ dừng hỏi khi gặp việc 👤 hoặc cổng Bảo vệ bản quyền. Cuối phiên: cập
+> nhật phiếu CP1 (bảng phase + mục 3), khối 🔔 mới ở đầu STATE kèm prompt, CHANGELOG + thẻ deploy nếu deploy, nhả
+> LOCKS, akb close + akb sync. Xong một phase thì dừng.
+> ```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-ACC1, 27/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **CP3** (phiếu [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md) mục 1) - Plan Mode
+>    trước, đúng ADR-0005 + `.standards/docs/CONTROL_PLANE.md`. Không đổi issuer OIDC, rpID passkey, URL app đã ghim.
+> 3. 👤 chủ dự án: dismiss CodeQL #143 (false positive, phiếu ACC1 mục 3), #141/#142, GitGuardian 41140300; xoá ba tài
+>    khoản ở phiếu ACC1 mục 2a qua `console.tsudev.com/accounts`; phiếu XK1/XK2 (xoay khoá) còn MỞ.
+> 4. Đo lại `app_header_missing` sau 03/12 trước khi bật `X_TSU_APP_REQUIRED`. Chưa làm: SEC3, LG4, CTX1, INT1-c, PRO3.
+>
+> Đã xong ACC1 (27/11): #421 logo Tsu Swico theo chế độ Sáng/Tối, #422 rào chắn tạo/liên kết tài khoản; Render `live`
+> `a5a98b0`, frontend `deploy-2026.11.27.1`. Chi tiết + số đo: phiếu ACC1 mục 3.
+>
+> Prompt phiên sau:
+>
+> ```text
+> Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới (không đọc khối 🔔 cũ hơn).
+> Chạy akb start + akb search trước khi làm. ACC1 đã xong (27/11). Làm phase CP3 của phiếu
+> logs/handover/20261126-CP1 mục 1, đúng ADR-0005 và .standards/docs/CONTROL_PLANE.md; lập phương án ở Plan Mode
+> trước khi sửa mã. Không đổi issuer OIDC, rpID passkey hay URL app đã ghim. Quyền: tự chọn phương án, tự
+> commit/push/PR/gộp khi check bắt buộc xanh, tự deploy hai Worker (XDG_CONFIG_HOME=~/.config/wrangler-tsudev) và
+> đo production. Bí mật mới sinh vào ~/.config/tsudev/keys/ (600), không in ra; biến Render và dashboard Cloudflare
+> Zero Trust là việc 👤. Chỉ dừng hỏi khi gặp việc 👤 hoặc cổng Bảo vệ bản quyền. Cuối phiên: cập nhật phiếu CP1
+> (bảng phase + mục 3), khối 🔔 mới ở đầu STATE kèm prompt, CHANGELOG nếu deploy, akb close + akb sync. Xong một
+> phase thì dừng.
+> ```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-CP2 chốt, 26/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **Phép đo CP2 cuối, cần 👤**: đăng nhập lại `tsudev.com`, mở `console.tsudev.com/accounts` (OWNER + TOTP) - danh
+>    sách tài khoản phải hiện. Sau đó agent đọc log Render: không có `[access] JWT Access không đạt` và không có
+>    `[console] chưa có`. Chưa đạt ⇒ sửa trước CP3 (lùi: `docs/console-access.md` mục 4). Chưa đạt thì KHÔNG làm CP3.
+>    2b. **ACC1 - bảo mật tài khoản, TRƯỚC CP3** (phiếu [`20261126-ACC1`](handover/20261126-ACC1_ra-soat-tai-khoan-va-duong-tao-tai-khoan.md)):
+>    seed chốt production, cấm tự liên kết OAuth vào vai trò cao, step-up cho liên kết, email trùng kiểu Gmail. Plan Mode trước.
+>    26/11 chủ dự án đã mở `console./accounts` được, log Render không có `[access]`/`[console]` ⇒ **CP2 ĐẠT**.
+> 3. **CP3** (phiếu [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md) mục 1).
+> 4. Đo 26/11: CP1 sạch; `app_header_missing` còn 2 dòng ⇒ chưa bật `X_TSU_APP_REQUIRED` (đo lại sau 03/12).
+> 5. Chưa làm: SEC3, LG4 (khối CP1 mục 5-6 bên dưới), `20261126-CTX1` (phiên `projects-dc` gửi, chờ chủ dự án giao).
+>    INT1-c, PRO3 như cũ. 👤 đóng cảnh báo CodeQL #141/#142 và GitGuardian 41140300 (false positive / khoá giả).
+>
+> Đã xong CP2 (26/11): #417 (`6323f28`) + #418, `deploy-2026.11.26.5`, Worker `tsudev-console`, secret + xoay
+> `NEXTAUTH_SECRET`, 👤 đặt 4 biến Render (deploy `live` 19:08). Đo đạt: ẩn danh `console.` ⇒ 302 Access; backend nhận
+> chữ ký biên khoá console (GET `/api/posts` ký đúng 200, không ký / ký sai 401); `tsudev.com` không hồi quy.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-CP1, 26/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **Đo bộ đếm CP1** (Render `live` bản `d2bf0f1` có #414 sau lần `aeab126` update_failed): log Render `text=edge`
+>    7 ngày; `curl https://tsudev-backend.onrender.com/api/posts` rồi đọc log Render tìm dòng
+>    `[edge] lượt KHÔNG qua biên (ghi): thieu|GET /api/posts|cong-cu`; lượt qua `tsudev.com` không được sinh dòng
+>    `thieu` nào cho `/api/posts`, `/oidc`, `/ent`, `/api/identity` (nếu có ⇒ một đường ký sai, sửa trước CP2).
+> 3. **Kiểm cổng `X-Tsu-App`** (2 phút): truy vấn `app_header_missing` 7 ngày (`docs/release-signing.md` §Cổng
+>    X-Tsu-App). 26/11 còn 2 dòng ⇒ chưa bật. Hết dòng 7 ngày ⇒ bật `X_TSU_APP_REQUIRED=1` (👤 Render), đo 400.
+> 4. **CP2 - khung `console.`** (phiếu [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md)
+>    mục 1; ADR-0005; `.standards` v7.2.0 `CONTROL_PLANE.md` mục 3). Access đã dựng (AUD ở
+>    `~/.config/tsudev/keys/console-access.env`). Worker `console` cần khoá biên RIÊNG (backend nhận danh sách khoá).
+> 5. **Phiếu SEC3** (điều phối `projects-82` đã giao 26/11): mục 2.1-2.5 cho repo tsudev, trọng tâm 2.3 web; báo lại
+>    `projects-82` qua SendMessage.
+> 6. **Phiếu LG4** ([`20261126-LG4`](handover/20261126-LG4_bo-nhac-dang-nhap-tu-dong-khong-lam-phien-toan-he.md), thay
+>    LG3 - LG3 ĐÓNG): đồng bộ `.standards` v8.0.0; KHÔNG gắn `<tsu-signin-reminder>`, thêm `<tsu-account-entry>`;
+>    `/privacy#dang-nhap` "đăng nhập khi bạn chọn"; rà không One Tap/chấm đỏ/lời mời tự hiện (PRODUCT_POLICY 3.8).
+>    Có thể gộp cùng phiên SEC3; xong báo `projects-82`.
+> 7. INT1-c chỉ khi 👤 đưa SHA-256 chứng thư ký. PRO3 như khối cũ.
+>
+> Đo 26/11 sau deploy: gọi thẳng `*.onrender.com` ⇒ log `[edge] thieu|GET /api/posts|cong-cu` (+ `/api/projects`,
+> `/oidc/.well-known`); lượt qua `tsudev.com` (trang, JWKS, OIDC, tìm kiếm) và nhịp cron không sinh dòng `thieu` nào.
+>
+> Đã xong 26/11 (tsudev-CP1): khoá origin `X-Tsu-Edge` ở chế độ `ghi` (#414) - bên kiểm `@tsudev/auth` `edgeGuard()`
+> ở ba service, bên ký Worker `tsudev` + `tsudev-newsroom-cron` (đã `wrangler secret put` + deploy), `/api/admin/edge-stats`.
+
+**Prompt chuẩn cho phiên kế tiếp** (từ 28/11 thêm câu đầu "Làm phiếu 20261128-NH1 trước."):
+
+```text
+Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới
+(không đọc các khối 🔔 cũ hơn). Chạy akb start + akb search trước khi làm.
+
+CP2 đã đạt (26/11). Làm phiếu 20261126-ACC1 trước CP3.
+
+Làm theo thứ tự: (1) phase ACC1 (khối 🔔 mục 2b), xong thì dừng; phiên sau (2) phase CP3 của phiếu logs/handover/
+20261126-CP1 mục 1, đúng ADR-0005 và .standards/docs/CONTROL_PLANE.md; lập
+phương án ở Plan Mode trước khi sửa mã. Không đổi issuer OIDC, rpID passkey hay
+URL app đã ghim.
+
+Quyền: tự chọn phương án kỹ thuật, tự commit/push/mở PR/gộp khi CI xanh, tự
+deploy hai Worker (XDG_CONFIG_HOME=~/.config/wrangler-tsudev) và đo production.
+Bí mật mới: sinh vào ~/.config/tsudev/keys/ (600), không in ra; biến Render và
+dashboard Cloudflare Zero Trust là việc 👤. Chỉ dừng hỏi khi gặp việc 👤 hoặc
+cổng Bảo vệ bản quyền.
+
+Cuối phiên: cập nhật phiếu CP1 (bảng phase + mục 3), khối 🔔 mới ở đầu STATE kèm
+prompt cho phase kế tiếp, CHANGELOG nếu có deploy, akb close + akb sync. Xong
+một phase thì dừng.
+```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-CP0, 26/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **Kiểm cổng `X-Tsu-App`** (2 phút): truy vấn `app_header_missing` 7 ngày (`docs/release-signing.md` §Cổng X-Tsu-App,
+>    URL Neon ở `~/.config/tsudev/neon.env`). Còn dòng (26/11: chưa app nào gửi header) ⇒ KHÔNG bật; đã hết ⇒ bật
+>    `X_TSU_APP_REQUIRED=1` trên Render (bị chặn ⇒ đưa chủ dự án). Đo: thiếu header ⇒ 400.
+> 3. **CP1 - khoá origin `X-Tsu-Edge`** (phiếu [`20261126-CP1`](handover/20261126-CP1_tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md)
+>    mục 1; ADR-0005; chuẩn `.standards` v7.2.0 `CONTROL_PLANE.md` - đồng bộ `.standards` trước nếu còn v7.1.0).
+>    Các phase sau CP2-CP7 mỗi phiên một phase.
+>    3b. ✅ Cloudflare Access cho `console.` ĐÃ DỰNG 26/11 (team `purple-cake-8f2a.cloudflareaccess.com`, AUD ở
+>    `~/.config/tsudev/keys/console-access.env`); `EDGE_SIGNING_KEY` ĐÃ đặt trên Render (bản gốc `keys/edge.env`).
+>    CP1/CP2 dùng ngay. Đổi email: sửa `~/.config/tsudev/console-access-emails.txt` rồi chạy lại script `--ap-dung`.
+>    3c. **Phiếu SEC3** toàn hệ (`logs/handover/20261126-SEC3_*`): phần của repo tsudev - kiểm kê, dọn PR, cổng mã sạch.
+> 4. **INT1-c** (Key Attestation) chỉ khi 👤 đã đưa SHA-256 chứng thư ký từng app; nếu chưa ⇒ để sau CP1.
+> 5. LG3: gắn `<tsu-signin-reminder>` khi có trang cần. PRO3: (e) logo BCT chờ DK2; khung ảnh Pro trên Avatar.
+>
+> Đã xong 26/11 (tsudev-CP0): 7 cảnh báo CodeQL `js/missing-rate-limiting` (#111-113, #128-129, #136-137) đánh dấu
+> false positive kèm route giới hạn đã kiểm (`@tsudev/ratelimit` không được CodeQL mô hình hoá); #107 (Scorecard
+> branch protection) giữ - đánh đổi có chủ đích. Lập kế hoạch trạm điều hành `console.` + cổng `id.`: tsudev-standards
+> v7.2.0 `CONTROL_PLANE.md`, ADR-0005, phiếu CP1 (7 phase).
+
+**Prompt chuẩn cho phiên kế tiếp** (từ 28/11 thêm câu đầu "Làm phiếu 20261128-NH1 trước."):
+
+```text
+Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới
+(không đọc các khối 🔔 cũ hơn). Chạy akb start + akb search trước khi làm.
+
+Làm theo thứ tự khối 🔔: (1) kiểm nhật ký app_header_missing, đủ điều kiện thì
+bật X_TSU_APP_REQUIRED=1 và đo; (2) phase kế tiếp CHƯA ✅ của phiếu
+logs/handover/20261126-CP1 mục 1 (bắt đầu CP1), đúng ADR-0005 và
+.standards/docs/CONTROL_PLANE.md; tham chiếu ~/projects/ubnd CHỈ ĐỌC theo mục 0
+của phiếu. Mỗi cơ chế chặn đi ghi → số đo sạch → chan; không đổi issuer OIDC,
+rpID passkey hay URL app đã ghim.
+
+Quyền: tự chọn phương án kỹ thuật, tự commit/push/mở PR/gộp khi CI xanh, tự xử
+lý cảnh báo CodeQL đã kiểm chứng, tự deploy frontend và đo production. Migration:
+URL Neon ở ~/.config/tsudev/neon.env (không in nội dung) - pg_dump 18 sao lưu vào
+~/tsudev-backups, kiểm tệp dump tồn tại, migrate lên Neon TRƯỚC rồi mới gộp, xác
+nhận bằng prisma migrate status. Bí mật mới: sinh vào ~/.config/tsudev/keys/ (600),
+không in ra log; Worker dùng wrangler secret put; biến Render và dashboard
+Cloudflare Zero Trust là việc 👤 - đưa bước cụ thể rồi làm tiếp phần khác. Chỉ
+dừng hỏi khi gặp việc 👤 hoặc cổng Bảo vệ bản quyền.
+
+Tiết kiệm: định vị bằng grep rồi đọc đúng đoạn; chạy test theo workspace bị ảnh
+hưởng; gộp cổng (format/lint/typecheck/topology) một lần cuối cụm; dồn sửa tài
+liệu/STATE/CHANGELOG vào cùng PR với code; chờ CI bằng tác vụ nền; không sửa
+cây làm việc trong lúc deploy chạy nền.
+
+Cuối phiên: cập nhật phiếu CP1 (bảng phase + mục 3), khối 🔔 mới ở đầu STATE kèm
+prompt chuẩn cho phase kế tiếp, CHANGELOG nếu có deploy, akb close + akb sync,
+báo điều phối qua SendMessage. Trả lời tôi bằng tiếng Việt, ngắn gọn.
+```
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-INT1b, 26/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **INT1-c** (phiếu [`20261125-INT1`](handover/20261125-INT1_toan-ven-ung-dung-bat-buoc-cap-nhat.md) mục 6):
+>    Android Key Attestation (`/api/attest/nonce`, `/api/attest/android`, bảng `AttestedKey`), DPoP bắt buộc ở
+>    `/api/me/entitlements`, `403 untrusted_client` ghi `SecurityAuditLog`. ⛔ 👤 cần SHA-256 chứng thư ký từng app +
+>    migrate Neon trước khi gộp.
+> 3. 👤 INT1-f: khi `SecurityAuditLog` hết dòng `app_header_missing` (truy vấn ở `docs/release-signing.md` §Cổng
+>    X-Tsu-App) ⇒ đặt `X_TSU_APP_REQUIRED=1` trên Render (thiếu header ⇒ 400).
+> 4. 👤 CodeQL #136/#137 (`js/missing-rate-limiting`) vẫn "open" theo API sau khi gộp #409 - kiểm lại trên tab Security.
+> 5. LG3 còn lại: gắn `<tsu-signin-reminder>` khi có trang cần. PRO3 còn: (e) logo BCT chờ DK2; khung ảnh Pro trên Avatar.
+>
+> Đã xong 26/11 (tsudev-INT1b): gộp #409 (INT1-a + `suspended`), deploy frontend, đo bản kê production (200, chữ ký
+> Ed25519 kiểm được bằng JWKS, kid `tsu-versions-2026`). **INT1-b**: cổng `X-Tsu-App` ở `/ent/*` + `/oidc/me`
+> (400/426, kênh khác cho qua, BFF không qua cổng), bảng `SecurityAuditLog` (IP /24-/48, `jkt` băm, dọn > 12 tháng).
+> Migration `20261126150000_nhat_ky_an_ninh_app` đã áp Neon (dump `~/tsudev-backups/truoc-int1b-20261126-0949.dump`).
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-INT1a, 26/11/2026)** - làm theo thứ tự:
+>
+> 0. **Gộp PR #409** (INT1-a + `suspended`; Neon ĐÃ migrate 26/11, dump `~/tsudev-backups/truoc-int1a-20261126-0759.dump`)
+>    khi 👤 đã: (a) đặt `VERSIONS_SIGNING_KEY`, `VERSIONS_SIGNING_KEY_ID`, `VERSIONS_RAISE_TOKEN` trên Render (tệp
+>    `~/.config/tsudev/keys/tsu-versions-2026.env`); (b) đánh dấu false positive 2 cảnh báo CodeQL #136, #137
+>    (`js/missing-rate-limiting` - route có `versionsLimit`; agent bị chặn làm việc này). Sau gộp: deploy frontend
+>    (`next.config.js` + `/api/versions`), đo `curl -s https://tsudev.com/.well-known/tsudev/versions.json` (200 JSON,
+>    `products: {}`) + `.sig` + `versions-jwks.json` (kid `tsu-versions-2026`, KHÔNG phải `dev-insecure-versions`).
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **INT1-b** (phiếu [`20261125-INT1`](handover/20261125-INT1_toan-ven-ung-dung-bat-buoc-cap-nhat.md) mục 6): cổng
+>    `X-Tsu-App` (400/426) cho `/api/me/entitlements`, `/api/rp/*`, `userinfo` đọc `AppVersionChannel`; bảng
+>    `SecurityAuditLog` + dọn > 12 tháng. ⛔ 👤 migrate Neon trước khi gộp. Prompt chuẩn ở cuối khối này.
+> 3. LG3 còn lại: gắn `<tsu-signin-reminder>` khi có trang cần.
+> 4. PRO3 còn: (e) logo BCT chờ DK2; khung ảnh Pro trên Avatar. 👤 xem lại `/pro`, `/terms`, `/privacy`,
+>    `/chinh-sach-thanh-toan` trước khi nộp BCT.
+>
+> Đã xong 26/11 (tsudev-INT1a): **INT1-a** - bản kê `/.well-known/tsudev/versions.json` + `.sig` (Ed25519 detached,
+> kid `tsu-versions-2026`) + JWKS, `POST /api/versions/raise/<sp>/<kênh>` (token riêng `VERSIONS_RAISE_TOKEN`, chốt
+> chặn đo URL); **`suspended` của LG3** - cột `User.suspendedAt`/`suspendedReason`, OWNER đặt/gỡ ở `/admin/accounts`,
+> 403 `account_suspended` ở cổng chung `@tsudev/auth`. Migration `20261126120000_ban_ke_phien_ban_tam_khoa` (thuần
+> thêm). Khoá + token ở `~/.config/tsudev/keys/tsu-versions-2026.env` (600) - 👤 đặt 3 biến lên Render.
+
+**Prompt chuẩn cho phiên kế tiếp** (từ 28/11 thêm câu đầu "Làm phiếu 20261128-NH1 trước."):
+
+```text
+Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới
+(không đọc các khối 🔔 cũ hơn). Chạy akb start + akb search trước khi làm.
+
+Trước tiên: nếu PR #409 chưa gộp và tôi đã báo đặt xong biến Render + xử lý
+CodeQL thì gộp nó, deploy frontend, đo bản kê production theo khối 🔔 mục 0.
+
+Làm phase INT1-b (phiếu logs/handover/20261125-INT1 mục 6): cổng header
+X-Tsu-App: <sp>/<phiên bản>/<kênh> cho API mà app gọi (/api/me/entitlements,
+/api/rp/*, /ent/*, OIDC userinfo): thiếu/sai ⇒ 400; phiên bản < latest của kênh
+trong AppVersionChannel ⇒ 426 {"error":"update_required","latest","url"}; kênh
+khác/sản phẩm chưa có dòng ⇒ cho qua; BFF trình duyệt không bị cổng chặn. Bảng
+SecurityAuditLog (loại, client_id, jkt băm, IP rút gọn /24 hoặc /48) + dọn > 12
+tháng (PRODUCT_POLICY 7.7). Test 400/426/kênh khác; quét nguồn: mọi route app
+nằm sau cổng. Đổi schema.prisma ⇒ npm run db:generate.
+
+Quyền: tự chọn phương án kỹ thuật, tự commit/push/mở PR/gộp khi CI xanh,
+tự deploy frontend và đo production. Migration: URL Neon ở
+~/.config/tsudev/neon.env (không in nội dung) - pg_dump 18 sao lưu vào
+~/tsudev-backups, kiểm tệp dump tồn tại, migrate lên Neon TRƯỚC rồi mới gộp,
+xác nhận bằng prisma migrate status. Chỉ dừng hỏi khi gặp việc 👤 hoặc cổng
+Bảo vệ bản quyền.
+
+Tiết kiệm: định vị bằng grep rồi đọc đúng đoạn; chạy test theo workspace bị
+ảnh hưởng; gộp cổng (lint/typecheck/format) một lần cuối cụm; dồn sửa
+tài liệu/STATE/CHANGELOG vào cùng PR với code; chờ CI bằng tác vụ nền.
+
+Cuối phiên: cập nhật phiếu INT1 (mục kết quả), khối 🔔 mới ở đầu STATE,
+CHANGELOG nếu có deploy, akb close + akb sync, báo điều phối qua SendMessage.
+Trả lời tôi bằng tiếng Việt, ngắn gọn.
+```
+
+Chủ dự án muốn tự migrate ⇒ thay câu "Migration: ..." bằng: "Migration: KHÔNG tự chạy - khi PR sẵn sàng thì DỪNG, đưa
+tôi tên nhánh để tôi tự sao lưu + migrate theo docs/deployment.md, chờ tôi báo "đã migrate" rồi mới gộp."
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-LG3a, 26/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **INT1-a + `suspended` của LG3 trong CÙNG PR** (phiếu
+>    [`20261125-INT1`](handover/20261125-INT1_toan-ven-ung-dung-bat-buoc-cap-nhat.md) mục 6 + phiếu
+>    [`20261126-LG3`](handover/20261126-LG3_nhac-dang-nhap-khi-co-internet.md) mục 4) - để chủ dự án chỉ migrate Neon
+>    MỘT lần. ⛔ 👤 migrate Neon trước khi gộp + đặt `VERSIONS_SIGNING_KEY` trên Render. Prompt chuẩn ở cuối khối này.
+> 3. LG3 còn lại: gắn `<tsu-signin-reminder>` khi có trang cần.
+> 4. PRO3 còn: (e) logo BCT chờ DK2; khung ảnh Pro trên Avatar. 👤 xem lại `/pro`, `/terms`, `/privacy`,
+>    `/chinh-sach-thanh-toan` trước khi nộp BCT.
+>
+> Đã xong 26/11 (tsudev-LG3a): **LG3-a** - `.standards` v7.1.0; `<tsu-signin-reminder>` + chính sách nhịp trong
+> `@tsudev/ui`; IdP trả `status` + `status_reason` ở userinfo và JWS quyền lợi (`src/accountStatus.ts`, không
+> migration). Không deploy frontend (không trang nào đổi); backend lên theo Render khi gộp. Không khoá, không tác vụ nền.
+
+**Prompt chuẩn cho phiên kế tiếp** (chủ dự án chốt 26/11/2026; từ 28/11 thêm câu đầu "Làm phiếu 20261128-NH1 trước."):
+
+```text
+Đọc AGENTS.md, rồi CHỈ khối 🔔 đầu tiên của logs/STATE.md và các phiếu nó trỏ tới
+(không đọc các khối 🔔 cũ hơn). Chạy akb start + akb search trước khi làm.
+
+Làm phase INT1-a (phiếu logs/handover/20261125-INT1 mục 6): bản kê versions.json
+có chữ ký. GỘP vào CÙNG PR phần `suspended` của LG3 (phiếu
+logs/handover/20261126-LG3 mục 4), để chủ dự án chỉ migrate Neon MỘT lần:
+- Migration thêm cột vào User: mốc tạm khoá + lý do (theo AUTH_AND_ACCOUNT 9.2).
+  Gộp chung một thư mục migration với INT1-a, hoặc hai migration liền nhau.
+- services/auth-service/src/accountStatus.ts suy ra `suspended` +
+  `account_suspended` từ cột mới; cập nhật test accountStatus + entitlements.
+- OWNER đặt/gỡ tạm khoá ở trang quản lý tài khoản (/api/identity/useradmin/*),
+  sửa khớp ĐỦ BỐN chỗ trong một commit theo CLAUDE.md (route + test useradmin +
+  proxy ALLOWED + pages/admin/accounts.tsx). Ghi nhật ký kiểm toán vào
+  TrustAuditLog (ai, từ gì sang gì, lý do, thời điểm, IP).
+- Tài khoản bị tạm khoá: các đường ghi đã xác thực trả 403 `account_suspended`
+  (mục 10); xem nội dung công khai và Xuất dữ liệu vẫn chạy.
+Đổi schema.prisma ⇒ chạy npm run db:generate.
+
+Quyền: tự chọn phương án kỹ thuật, tự commit/push/mở PR/gộp khi CI xanh,
+tự deploy frontend và đo production. Migration: URL Neon ở
+~/.config/tsudev/neon.env (không in nội dung) - pg_dump 18 sao lưu vào
+~/tsudev-backups, kiểm tệp dump tồn tại, migrate lên Neon TRƯỚC rồi mới gộp,
+xác nhận bằng prisma migrate status. VERSIONS_SIGNING_KEY: tự sinh khoá, ghi
+vào tệp quyền 600 trong ~/.config/tsudev/, KHÔNG in ra log, rồi DỪNG báo tôi
+đặt lên Render trước khi gộp. Chỉ dừng hỏi khi gặp việc 👤 hoặc cổng
+Bảo vệ bản quyền.
+
+Tiết kiệm: định vị bằng grep rồi đọc đúng đoạn; chạy test theo workspace bị
+ảnh hưởng; gộp cổng (lint/typecheck/format) một lần cuối cụm; dồn sửa
+tài liệu/STATE/CHANGELOG vào cùng PR với code; chờ CI bằng tác vụ nền.
+
+Cuối phiên: cập nhật phiếu INT1 và LG3 (mục kết quả), khối 🔔 mới ở đầu STATE,
+CHANGELOG nếu có deploy, akb close + akb sync, báo điều phối qua SendMessage.
+Trả lời tôi bằng tiếng Việt, ngắn gọn.
+```
+
+Chủ dự án muốn tự migrate (như phiếu DP2) ⇒ thay câu "Migration: ..." bằng: "Migration: KHÔNG tự chạy - khi PR sẵn
+sàng thì DỪNG, đưa tôi tên nhánh để tôi tự sao lưu + migrate theo docs/deployment.md, chờ tôi báo "đã migrate" rồi mới
+gộp." Nếu `~/.config/tsudev/neon.env` đã bị xoá thì bắt buộc dùng câu thay này.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-ECO2/SYN1, 26/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **LG3-a** (phiếu [`20261126-LG3`](handover/20261126-LG3_nhac-dang-nhap-khi-co-internet.md) mục 4): `.standards`
+>    v7.1.0 + `<tsu-signin-reminder>` + IdP trả `status`. Không vướng 👤.
+> 3. **INT1-a** (phiếu [`20261125-INT1`](handover/20261125-INT1_toan-ven-ung-dung-bat-buoc-cap-nhat.md) mục 6 - kế hoạch
+>    phase a-f): bản kê `versions.json` có chữ ký. ⛔ 👤 migrate Neon trước khi gộp + đặt `VERSIONS_SIGNING_KEY` trên Render.
+> 4. PRO3 còn: (e) logo BCT chờ DK2; khung ảnh Pro trên Avatar. 👤 xem lại `/pro`, `/terms`, `/privacy`,
+>    `/chinh-sach-thanh-toan` trước khi nộp BCT (điều phối in lại PDF).
+>
+> Đã xong 26/11 (tsudev-ECO2/SYN1): **ECO2 ĐÓNG** (#402) + **SYN1 phần tsudev.com** (#403) cùng
+> **`deploy-2026.11.26.1`** Worker `8cd67527`; `.standards` v7.0.0; **INT1-e** modal khoá/không chính thức trong
+> `@tsudev/ui` (PR kèm STATE này). Ghi chú: 3 test `rateLimitStore` của auth-service đỏ ở máy cả trên `main` (CI xanh) -
+> không phải do thay đổi. Không khoá, không tác vụ nền.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-PRO3c, 25/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **ECO2** (phiếu MỚI [`20261125-ECO2`](handover/20261125-ECO2_nhan-open-private-theo-github.md)): nhãn OPEN/PRIVATE
+>    theo `visibility` GitHub (La bàn là repo PUBLIC ⇒ OPEN), chữ OPEN trắng trên xanh đậm, chuyển sắc + kính bóng;
+>    chuẩn tsudev-standards v6.5.0 PRODUCT_POLICY 3.7.7 (đã Release). PR riêng.
+> 3. PRO3 còn: (e) logo BCT chờ DK2; khung ảnh Pro (`--pro-ring-*`) trên Avatar.
+>
+> Đã xong 25/11 (tsudev-PRO3c): **PRO3 (c)** chủ đề Pro Q2 (#400, `deploy-2026.11.25.10` Worker `3bff95e6`) +
+> câu định vị mới v6.6.0 (PR kế tiếp). Không khoá, không tác vụ nền.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-PRO3, 25/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **PRO3 còn mở** (phiếu [`20261125-PRO3`](handover/20261125-PRO3_pro-goi-tu-nguyen-ung-ho-tac-gia.md)): (c) Q2 chủ đề
+>    Pro trong `@tsudev/ui` + Cài đặt → Giao diện (xong thì thêm Q2 vào `FEATURES` của `/pro`); (e) logo BCT ở
+>    `SiteFooter.tsx` CHỈ sau khi DK2 được duyệt (cổng Bảo vệ bản quyền ⇒ 👤 duyệt).
+> 3. **ECO1-b** như dưới. ⛔ **ECO1-e ĐÃ HUỶ** (👤 25/11: giữ Pro tự nguyện) - đừng gỡ `/pro`.
+> 4. AP3 (iPhone/iPad PWA): thêm nút "iPhone / iPad (web)" ở `/apps` CHỈ sau khi các repo app xong.
+>
+> Đã xong 25/11 (tsudev-PRO3): **PRO3 (a)(b)(d)(f)** + nhãn Open xanh lá phủ góc (#398, `deploy-2026.11.25.9` Worker
+> `da201bae`). `PAYMENT_DOC_DATES` hiệu lực 24/11, cập nhật 25/11/2026; `TERMS_DOC_DATES` tách riêng. Sửa E2E Studio
+> chập chờn (đặt con trỏ qua API TipTap). Ghi chú: chạy E2E ở máy với `DEV_PROXY_PORT` khác ⇒ `.env` lệch, pre-push
+> chặn - `npm run topology:gen` trước khi push. Không khoá, không tác vụ nền.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-26, 25/11/2026)** - làm theo thứ tự:
+>
+> 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).
+> 2. **ECO1-b** (phiếu [`20261125-ECO1`](handover/20261125-ECO1_nhan-open-private-ho-so-ung-ho-go-pro.md) mục 3) -
+>    logo app làm hình chìm trên thẻ, thẻ nhóm bỏ icon đầu, hiệu ứng xuất hiện khi cuộn, nền hoạ tiết (CLS = 0).
+> 3. 👤 duyệt PR **#396** (workflow contributors hằng tuần - cổng Bảo vệ bản quyền); sau gộp có thể chạy tay
+>    `gh workflow run eco-contributors.yml` để thử.
+> 4. UX1-c chỉ khi 👤 đã tạo bucket R2 `tsudev-media`; 👤 còn mở: `docs/ho-so-tac-gia.md` (ECO1-c), tài khoản
+>    Sponsors/Ko-fi/PayPal.me (ECO1-d), thay khoá VirusTotal, theo dõi HSTS preload.
+>
+> Đã xong 25/11 (tsudev-26): **ECO1-a** - dải Open/Private + "Author: TsuDEV + N Contributors" (#395,
+> `deploy-2026.11.25.8` Worker `62f266cb`). Ghi chú: `next build`/deploy làm bẩn `apps/frontend-main/next-env.d.ts` ⇒
+> thẻ deploy không tự gắn; `git checkout` tệp đó rồi `npm run release:tag`. Không khoá, không tác vụ nền.
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (sau tsudev-7d, 25/11/2026)** - làm theo thứ tự:
 >
 > 1. **Từ 28/11**: phiếu [`20261128-NH1`](handover/20261128-NH1_nhac-email-bct-ncsc-danh-gia-nhan.md) (đầu phiên).

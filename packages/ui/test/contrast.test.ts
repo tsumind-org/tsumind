@@ -126,6 +126,8 @@ const PAIRS: Array<[string, string, number, string]> = [
   ['--badge-donor-ink', '--badge-donor-bg', 4.5, 'chữ Ủng hộ trên nền huy hiệu'],
   ['--badge-donor-border', '--bg-base', 3, 'viền huy hiệu Ủng hộ trên nền trang'],
   ['--badge-donor-border', '--bg-surface', 3, 'viền huy hiệu Ủng hộ trên card'],
+  // Nhãn OPEN/PRIVATE (ECO2) có nền CHUYỂN SẮC + lớp kính bóng - không đo được bằng một cặp hex,
+  // xem khối `nhãn OPEN/PRIVATE` ở cuối tệp.
 
   // Khối "không tải được nội dung" của EmptyState đặt chữ THƯỜNG (không phải
   // nhãn) lên nền tint cảnh báo. Cặp này khác bốn cặp -ink/-tint ngay trên: ở
@@ -289,4 +291,141 @@ test('hai chế độ có nền trang khác nhau', () => {
   const base = (s: string) => tokensIn(s)['--bg-base'];
   const [light, dark] = [":root[data-theme='light']", ":root[data-theme='dark']"].map(base);
   expect(new Set([light, dark]).size).toBe(2);
+});
+
+/**
+ * Chủ đề giao diện Pro (Q2, PRO3 (c), .standards DESIGN_SYSTEM.md mục 1.3): "Chủ đề Pro vẫn đạt
+ * tương phản WCAG như bảng chính" (PRODUCT_POLICY 3.7.1). Đọc THẲNG `.standards/tokens/pro-themes.css`
+ * (thứ globals.css nạp) và đo bằng ĐÚNG bộ PAIRS ở trên: bảng của chế độ + lớp chủ đề chồng lên
+ * (khối trần `:root[data-pro-theme]` là bản Sáng, khối `[data-theme="dark"]` chồng thêm ở Tối) -
+ * chủ đề ngả cả nền/viền nên mọi cặp đều có thể đổi. Bộ quy ước đã đo bằng ngưỡng của nó, nhưng
+ * web có vài ngưỡng chặt hơn (icon 4.5:1, đầu chữ chuyển sắc hero 4.5:1): trượt ở đây thì báo
+ * tsudev-standards, đừng hạ ngưỡng.
+ */
+const PRO_CSS = readFileSync(
+  join(__dirname, '..', '..', '..', '.standards', 'tokens', 'pro-themes.css'),
+  'utf8'
+).replace(/\/\*[\s\S]*?\*\//g, '');
+
+function proBlock(sel: string): Record<string, string> {
+  for (const m of PRO_CSS.matchAll(/(?:^|\n)([^{}]+)\{([^{}]*)\}/g)) {
+    if ((m[1] as string).trim() !== sel) continue;
+    const out: Record<string, string> = {};
+    for (const v of (m[2] as string).matchAll(/(--[\w-]+):\s*([^;]+);/g))
+      out[v[1] as string] = (v[2] as string).trim();
+    return out;
+  }
+  throw new Error(`Không tìm thấy khối "${sel}" trong pro-themes.css`);
+}
+
+const PRO_IDS = [...PRO_CSS.matchAll(/:root\[data-pro-theme="([a-z0-9-]+)"\]\s*\{/g)].map(
+  (m) => m[1] as string
+);
+
+// Khung ảnh đại diện Pro (`--pro-ring-*`) là thành phần đồ hoạ: 3:1 trên mọi nền ổn định.
+const PRO_RING_PAIRS: Array<[string, string, number, string]> = [
+  ['--pro-ring-start', '--bg-base', 3, 'đầu khung ảnh trên nền trang'],
+  ['--pro-ring-start', '--bg-surface', 3, 'đầu khung ảnh trên card'],
+  ['--pro-ring-start', '--bg-subtle', 3, 'đầu khung ảnh trên khối lồng'],
+  ['--pro-ring-end', '--bg-base', 3, 'cuối khung ảnh trên nền trang'],
+  ['--pro-ring-end', '--bg-surface', 3, 'cuối khung ảnh trên card'],
+  ['--pro-ring-end', '--bg-subtle', 3, 'cuối khung ảnh trên khối lồng'],
+];
+
+test('có chủ đề Pro để đo (bộ đọc CSS không trượt)', () => {
+  expect(PRO_IDS.length).toBeGreaterThanOrEqual(5);
+});
+
+describe.each(
+  PRO_IDS.flatMap((id) => [
+    [id, 'Sáng', ":root[data-theme='light']", false] as const,
+    [id, 'Tối', ":root[data-theme='dark']", true] as const,
+  ])
+)('tương phản - chủ đề Pro %s, chế độ %s', (id, _label, selector, dark) => {
+  const t: Record<string, string> = {
+    ...tokensIn(selector),
+    ...proBlock(`:root[data-pro-theme="${id}"]`),
+    ...(dark ? proBlock(`:root[data-pro-theme="${id}"][data-theme="dark"]`) : {}),
+  };
+
+  test.each([...PAIRS, ...PRO_RING_PAIRS])('%s trên %s ≥ %s:1 (%s)', (fg, bg, min) => {
+    expect(t[fg]).toBeDefined();
+    expect(t[bg]).toBeDefined();
+    const ratio = contrast(t[fg] as string, t[bg] as string);
+    expect({
+      theme: id,
+      pair: `${fg}/${bg}`,
+      ok: ratio >= min,
+      ratio: Number(ratio.toFixed(2)),
+    }).toMatchObject({ ok: true });
+  });
+
+  test('bốn tầng bề mặt vẫn phân biệt được', () => {
+    const l = (n: string) => luminance(t[n] as string);
+    for (const [a, b] of [
+      ['--bg-base', '--bg-surface'],
+      ['--bg-base', '--bg-subtle'],
+      ['--bg-subtle', '--bg-hover'],
+    ])
+      expect(Math.abs(l(a!) - l(b!))).toBeGreaterThanOrEqual(0.001);
+  });
+});
+
+/** Trộn `fg` (rgba) lên nền đặc `bg` (hex) - lớp kính bóng phủ trên chuyển sắc. */
+function blendRgba(rgba: string, bg: string): string {
+  const m = /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)/.exec(rgba);
+  if (!m) throw new Error(`không đọc được ${rgba}`);
+  const a = Number(m[4]);
+  const h = bg.replace('#', '');
+  return (
+    '#' +
+    [1, 2, 3]
+      .map((i) => {
+        const b = parseInt(h.slice((i - 1) * 2, (i - 1) * 2 + 2), 16);
+        const v = Math.round(Number(m[i]) * a + b * (1 - a));
+        return v.toString(16).padStart(2, '0');
+      })
+      .join('')
+  );
+}
+
+/**
+ * Nhãn OPEN/PRIVATE (phiếu ECO2, tsudev-standards PRODUCT_POLICY 3.7.7): chữ phải đạt 4.5:1 trên MỌI
+ * điểm của nền. Nền là chuyển sắc -from → -to rồi phủ lớp bóng `--ribbon-gloss` (mạnh nhất ở mép trên).
+ * Nội suy sRGB giữa hai điểm đổi đơn điệu từng kênh ⇒ độ chói đơn điệu ⇒ điểm tệ nhất là một trong hai
+ * đầu; đo cả hai đầu SAU KHI trộn lớp bóng ở alpha cao nhất (điểm sáng nhất có thể có).
+ */
+describe.each([
+  ['Tối (mặc định)', ':root'],
+  ['Sáng', ":root[data-theme='light']"],
+  ['Tối', ":root[data-theme='dark']"],
+])('nhãn OPEN/PRIVATE - chế độ %s', (_label, selector) => {
+  const t = tokensIn(selector);
+  test.each(['open', 'private'])('chữ %s ≥ 4.5:1 trên mọi điểm chuyển sắc đã phủ kính', (kind) => {
+    const ink = t[`--ribbon-${kind}-ink`] as string;
+    const gloss = t['--ribbon-gloss'] as string;
+    expect(ink.toLowerCase()).toBe('#ffffff');
+    for (const stop of ['from', 'to']) {
+      const bg = t[`--ribbon-${kind}-${stop}`] as string;
+      expect(contrast(ink, bg)).toBeGreaterThanOrEqual(4.5);
+      const lit = blendRgba(gloss, bg);
+      expect({ stop, lit, ratio: Number(contrast(ink, lit).toFixed(2)) }).toEqual({
+        stop,
+        lit,
+        ratio: expect.any(Number),
+      });
+      expect(contrast(ink, lit)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  // Ranh giới đồ hoạ của nhãn (WCAG 1.4.11): hoặc cả hai đầu chuyển sắc tách khỏi nền thẻ, hoặc viền
+  // sáng -rim dọc cạnh huyền làm việc đó (chế độ Tối - nền đậm cần cho chữ trắng thì chìm vào thẻ tối).
+  test.each(['open', 'private'])('nhãn %s tách khỏi nền thẻ ≥ 3:1', (kind) => {
+    const surface = t['--bg-surface'] as string;
+    const fill = Math.min(
+      contrast(t[`--ribbon-${kind}-from`] as string, surface),
+      contrast(t[`--ribbon-${kind}-to`] as string, surface)
+    );
+    const rim = contrast(t[`--ribbon-${kind}-rim`] as string, surface);
+    expect(Math.max(fill, rim)).toBeGreaterThanOrEqual(3);
+  });
 });

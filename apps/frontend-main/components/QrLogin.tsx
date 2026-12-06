@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { signIn } from 'next-auth/react';
-import { Button, Input } from '@tsudev/ui';
+import { Button, Input, MAIN_URL } from '@tsumind/ui';
 
 import { Notice } from './AuthShell';
 import { QrSvg } from './QrSvg';
@@ -62,7 +62,7 @@ export function QrLogin({ callbackUrl }: { callbackUrl: string }) {
     }
     const id = String(r.data.id);
     session.current = { id, at: Date.now() };
-    setQr(`${window.location.origin}/x/${id}?f=k#${String(r.data.k)}`);
+    setQr(`${MAIN_URL}/x/${id}?f=k#${String(r.data.k)}`);
     setCode('');
     setPhase('qr');
   }, []);
@@ -121,8 +121,8 @@ export function QrLogin({ callbackUrl }: { callbackUrl: string }) {
             )}
           </div>
           <p className="text-sm text-fg-muted">
-            Trên điện thoại <strong>đã đăng nhập</strong> TsuDEV, mở camera hoặc app TsuDEV và quét
-            mã này.
+            Trên điện thoại <strong>đã đăng nhập</strong> TsuMIND, mở camera hoặc app TsuMIND và
+            quét mã này.
           </p>
         </>
       )}

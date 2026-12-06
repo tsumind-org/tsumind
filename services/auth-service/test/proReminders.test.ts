@@ -1,4 +1,4 @@
-// PRO2 2.4 - thư nhắc gia hạn TsuDEV Pro (PRODUCT_POLICY 7.2 + 7.6).
+// PRO2 2.4 - thư nhắc gia hạn TsuMIND Pro (PRODUCT_POLICY 7.2 + 7.6).
 //
 // Những cách hỏng mà site vẫn "chạy":
 //  1. Cron chạy hai lần trong ngày (hoặc hai lượt chồng nhau) ⇒ người dùng nhận hai thư cùng mốc.
@@ -10,7 +10,7 @@
 //  7. Câu chữ trôi khỏi nguyên văn bộ quy ước.
 process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
-process.env.SITE_URL = 'https://tsudev.test'
+process.env.SITE_URL = 'https://tsumind.test'
 process.env.RESEND_API_KEY = 'test-resend'
 process.env.INTERNAL_API_TOKEN = 'test-internal-token'
 process.env.RATE_LIMIT_PRO_REMINDER_MAX = '1000'
@@ -20,7 +20,7 @@ export {}
 const fs = require('fs')
 const path = require('path')
 const request = require('supertest')
-const { prisma } = require('@tsudev/db')
+const { prisma } = require('@tsumind/db')
 const pr = require('../src/proReminders')
 const { app } = require('../src/index')
 
@@ -69,7 +69,7 @@ const mk = async (
   const u = await prisma.user.create({
     data: {
       username: `${P}${name}`,
-      email: `${P}${name}@tsudev.local`,
+      email: `${P}${name}@tsumind.local`,
       role: 'MEMBER',
       emailVerifiedAt: o.verified === false ? null : new Date(NOW - 100 * DAY),
     },
@@ -99,10 +99,9 @@ describe('dueKind - cửa sổ mốc', () => {
     [0, 'expired'],
     [7 * DAY - 1, 'expired'],
     [7 * DAY, null],
-    [60 * DAY, 'purge30'],
-    [67 * DAY, null],
-    [83 * DAY, 'purge7'],
-    [90 * DAY, null],
+    // Mốc "trước khi xoá bản sao đám mây" đã bỏ (PRODUCT_POLICY v2.0.0 mục 7).
+    [60 * DAY, null],
+    [83 * DAY, null],
   ])('lệch %d ms ⇒ %s', (d, k) => {
     expect(pr.dueKind(pu, NOW + d)).toBe(k)
   })
@@ -117,12 +116,8 @@ describe('runReminders', () => {
     await mk('xa', NOW + 30 * DAY)
     await pr.runReminders(NOW)
     const first = mine(sent)
-    expect(first.map((m) => m.to.replace(P, '').split('@')[0]).sort()).toEqual([
-      'a7',
-      'het',
-      'x30',
-      'x7',
-    ])
+    // Hết kỳ lâu rồi (x30, x7) ⇒ không còn thư nào: không còn bản sao đám mây để báo xoá.
+    expect(first.map((m) => m.to.replace(P, '').split('@')[0]).sort()).toEqual(['a7', 'het'])
     sent = []
     await pr.runReminders(NOW + 3600_000)
     expect(mine(sent)).toHaveLength(0)
@@ -133,15 +128,24 @@ describe('runReminders', () => {
     const u = await mk('chu', pu)
     await pr.runReminders(NOW)
     const m = mine(sent)[0] as Sent
-    expect(m.subject).toBe('Gia hạn TsuDEV Pro')
+    expect(m.subject).toBe('Gia hạn TsuMIND Pro')
     expect(m.html).toContain('hết hạn sau 4 ngày (ngày 18/01/2027)')
-    expect(m.html).toContain('https://tsudev.test/pro"')
+    expect(m.html).toContain('https://tsumind.test/pro"')
     const link = pr.unsubscribeUrl(u.id)
     expect(m.html).toContain(link.replace(/&/g, '&amp;'))
     expect(m.headers?.['List-Unsubscribe']).toBe(
-      `<https://tsudev.test/api/pro/huy-nhac?${link.split('?')[1]}>`
+      `<https://tsumind.test/api/pro/huy-nhac?${link.split('?')[1]}>`
     )
     expect(m.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click')
+  })
+
+  it('không thư nào nhắc tới đồng bộ/đám mây (SYN1)', async () => {
+    await mk('sy7', NOW + 3 * DAY)
+    await mk('syhet', NOW - DAY)
+    await pr.runReminders(NOW)
+    const m = mine(sent)
+    expect(m).toHaveLength(2)
+    for (const x of m) expect(x.html).not.toMatch(/đồng bộ|đám mây/i)
   })
 
   it('không gửi: chưa xác minh email, đã huỷ nhận, bị thu hồi', async () => {

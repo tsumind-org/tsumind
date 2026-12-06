@@ -1,5 +1,5 @@
 /**
- * Worker canh site: giữ ấm Render + đo nội dung thật của tsudev.com hai lần/ngày.
+ * Worker canh site: giữ ấm Render + đo nội dung thật của tsumind.com hai lần/ngày.
  *
  * (Thư mục từng tên `newsroom-cron` - nhịp đập của Toà soạn Agent AI, gỡ
  * 29/10/2026. Đổi tên thư mục 05/11/2026; tên Worker trên Cloudflare giữ nguyên,
@@ -64,8 +64,10 @@
  */
 
 import { doNoiDung, thanhDong } from './demNoiDung';
+import { fetchCoKy } from './edge';
 import { danhGiaNeon, type NeonProject } from './hanMuc';
 import { dienGiai, goiKiemToanVen } from './kiemToanVen';
+import { kiemPhienBan } from './kiemPhienBan';
 import { gopLuotXem, type D1Like } from './luotXem';
 import { GIO_NHAC_UTC, goiNhacPro } from './nhacPro';
 
@@ -75,7 +77,7 @@ const CRON_DEM_NOI_DUNG = '23 1,13 * * *';
 export interface Env {
   /** URL gốc của backend trên Render, ví dụ https://tsudev-backend.onrender.com */
   BACKEND_URL: string;
-  /** Địa chỉ công khai của site, ví dụ https://tsudev.com */
+  /** Địa chỉ công khai của site, ví dụ https://tsumind.com */
   SITE_URL: string;
   /** Bot Telegram để báo động. Đặt bằng `wrangler secret put`. Thiếu = chỉ log. */
   TELEGRAM_BOT_TOKEN?: string;
@@ -96,6 +98,8 @@ export interface Env {
   RELEASE_INTEGRITY_TOKEN?: string;
   /** Chỉ cần nếu backend bật cổng `/api` bằng INTERNAL_API_TOKEN. */
   INTERNAL_API_TOKEN?: string;
+  /** CP1: khoá chữ ký biên `X-Tsu-Edge` (cùng giá trị với Render) - `wrangler secret put EDGE_SIGNING_KEY`. */
+  EDGE_SIGNING_KEY?: string;
   /** D1 `tsudev-luot-xem` - lượt xem bài chờ gộp (luotXem.ts). */
   VIEWS_DB?: D1Like;
   /** Gác `POST /api/internal/post-views`. PHẢI GIỐNG Render. `npm run secret-views`. */
@@ -143,7 +147,7 @@ async function keepWarm(env: Env): Promise<void> {
  * chạy - đúng điều đợt này ra đời để chấm dứt.
  */
 async function baoDong(env: Env, tieuDe: string, than: string): Promise<void> {
-  const text = `🚨 *TsuDEV* - ${tieuDe}\n\n${than}`;
+  const text = `🚨 *TsuMIND* - ${tieuDe}\n\n${than}`;
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
     console.error('[cron] CHƯA cấu hình Telegram - báo động chỉ nằm ở log này:\n' + text);
     return;
@@ -256,10 +260,13 @@ async function canhHanMucNeon(env: Env): Promise<void> {
 
 /** Gộp lượt xem bài D1 → Neon - chỉ ở nhịp thưa (route chạm database). */
 async function gopLuotXemBai(env: Env): Promise<void> {
-  const kq = await gopLuotXem(env.VIEWS_DB, env.BACKEND_URL, {
-    views: env.POST_VIEWS_TOKEN,
-    internal: env.INTERNAL_API_TOKEN,
-  });
+  const kq = await gopLuotXem(
+    env.VIEWS_DB,
+    env.BACKEND_URL,
+    { views: env.POST_VIEWS_TOKEN, internal: env.INTERNAL_API_TOKEN },
+    new Date(),
+    fetchCoKy(env.EDGE_SIGNING_KEY)
+  );
   if (!kq.chay) console.error(`[cron] lượt xem: BỎ QUA - ${kq.lyDo}`);
   else if (!kq.ok) console.error(`[cron] lượt xem: HỎNG - ${kq.lyDo} (dòng còn nằm ở D1)`);
   else console.log(`[cron] lượt xem: ${kq.dong} nhóm, ghi ${kq.ghi}, bỏ qua ${kq.boQua}`);
@@ -267,20 +274,40 @@ async function gopLuotXemBai(env: Env): Promise<void> {
 
 /** Lượt kiểm toàn vẹn - chỉ ở nhịp thưa (route chạm database + R2). */
 async function kiemToanVenPhatHanh(env: Env): Promise<void> {
-  const kq = await goiKiemToanVen(env.BACKEND_URL, {
-    integrity: env.RELEASE_INTEGRITY_TOKEN,
-    internal: env.INTERNAL_API_TOKEN,
-  });
+  const kq = await goiKiemToanVen(
+    env.BACKEND_URL,
+    { integrity: env.RELEASE_INTEGRITY_TOKEN, internal: env.INTERNAL_API_TOKEN },
+    fetchCoKy(env.EDGE_SIGNING_KEY)
+  );
   const { log, baoDong: noiDung } = dienGiai(kq);
   if (kq.chay && kq.ok && !noiDung) console.log(log);
   else console.error(log);
   if (noiDung) await baoDong(env, 'Toàn vẹn bản phát hành', noiDung);
 }
 
+/** Bản kê phiên bản app đã cài ghim phải 200 (VS1 mục 4). */
+async function canhPhienBan(env: Env): Promise<void> {
+  const kq = await kiemPhienBan(env.SITE_URL);
+  if (!kq.chay) console.error(`[cron] bản kê phiên bản: BỎ QUA - ${kq.lyDo}`);
+  else if (kq.ok) console.log('[cron] bản kê phiên bản: 200');
+  else {
+    console.error(`[cron] bản kê phiên bản: HỎNG - ${kq.lyDo}`);
+    await baoDong(
+      env,
+      'Bản kê phiên bản',
+      `/.well-known/tsudev/versions.json khác 200: ${kq.lyDo}`
+    );
+  }
+}
+
 /** Thư nhắc gia hạn Pro (PRO2 2.4) - chỉ lượt sáng của nhịp thưa. */
 async function nhacGiaHanPro(env: Env, luc: number): Promise<void> {
   if (new Date(luc).getUTCHours() !== GIO_NHAC_UTC) return;
-  const kq = await goiNhacPro(env.BACKEND_URL, env.INTERNAL_API_TOKEN);
+  const kq = await goiNhacPro(
+    env.BACKEND_URL,
+    env.INTERNAL_API_TOKEN,
+    fetchCoKy(env.EDGE_SIGNING_KEY)
+  );
   if (!kq.chay) console.error(`[cron] thư nhắc Pro: BỎ QUA - ${kq.lyDo}`);
   else if (!kq.ok) {
     console.error(`[cron] thư nhắc Pro: HỎNG - ${kq.lyDo}`);
@@ -309,6 +336,7 @@ export default {
             kiemToanVenPhatHanh(env),
             gopLuotXemBai(env),
             nhacGiaHanPro(env, event.scheduledTime),
+            canhPhienBan(env),
           ])
         : keepWarm(env)
     );

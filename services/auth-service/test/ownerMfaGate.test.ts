@@ -17,14 +17,14 @@ export {}
 process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
 process.env.TOTP_ENCRYPTION_KEY = 'khoa-ma-hoa-totp-du-dai-cho-test-0123456789'
-process.env.NEXT_PUBLIC_MAIN_URL ||= 'https://tsudev.test'
+process.env.NEXT_PUBLIC_MAIN_URL ||= 'https://tsumind.test'
 delete process.env.INTERNAL_API_TOKEN
 
 const fs = require('fs')
 const path = require('path')
 const request = require('supertest')
-const { prisma } = require('@tsudev/db')
-const { signIdentity } = require('@tsudev/identity-token')
+const { prisma } = require('@tsumind/db')
+const { signIdentity } = require('@tsumind/identity-token')
 const { app } = require('../src/index')
 const { hashPassword } = require('../src/password')
 const { encryptSecret, generateSecret } = require('../src/totp')
@@ -64,7 +64,7 @@ beforeEach(async () => {
   startedAt = new Date()
   await prisma.user.deleteMany({ where: { username: { startsWith: P } } })
   const u = await prisma.user.create({
-    data: { username: OWNER, email: `${OWNER}@tsudev.local`, displayName: OWNER, role: 'OWNER' },
+    data: { username: OWNER, email: `${OWNER}@tsumind.local`, displayName: OWNER, role: 'OWNER' },
   })
   ownerId = u.id
 })
@@ -146,11 +146,12 @@ describe('đường tự bật 2FA KHÔNG bị ép', () => {
 
   test('không route useradmin/alias nào gắn qua Router con', () => {
     const src: string = fs.readFileSync(path.join(__dirname, '../src/index.ts'), 'utf8')
-    // app.use('/api/identity/useradmin', auth) là middleware xác thực - được phép.
+    // app.use('/api/identity/useradmin', auth) là middleware xác thực, consoleGate là cổng vùng ký (CP2/CP3) -
+    // được phép.
     // Thứ bị cấm là gắn một Router (route của nó không hiện ở router gốc).
     const mounts = src.match(/\.use\(\s*'\/api\/identity\/(?:useradmin|alias)[^)]*\)/g) ?? []
     expect(mounts.length).toBeGreaterThan(0)
-    for (const m of mounts) expect(m).toMatch(/,\s*auth\)$/)
+    for (const m of mounts) expect(m).toMatch(/,\s*(?:auth|consoleGate)\)$/)
   })
 })
 

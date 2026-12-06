@@ -19,6 +19,7 @@ import { usernameFromToken } from '../../../lib/identity';
 import { LINK_INTENT_COOKIE, verifyLinkIntent } from '../../../lib/linkIntent';
 import { XD_TICKET_COOKIE, readCookie } from '../../../lib/crossDevice';
 import type { JWT } from 'next-auth/jwt';
+import { CONSOLE_URL, ID_URL, MAIN_URL } from '@tsumind/ui';
 
 /**
  * Xác thực do codebase tự quản lý.
@@ -76,7 +77,7 @@ async function verifyWithIdentityService(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...internalHeaders(),
+      ...internalHeaders('POST', `${IDENTITY}/api/identity/verify-credentials`),
       // Giới hạn tần suất theo IP nằm ở auth-service; nó cần IP THẬT của người
       // dùng, không phải IP của tiến trình Next. Quốc gia đi cùng đường.
       ...fwd,
@@ -135,7 +136,10 @@ const passkeyProvider = CredentialsProvider({
     }
     const res = await fetch(`${IDENTITY}/api/identity/passkey/login-verify`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...internalHeaders() },
+      headers: {
+        'Content-Type': 'application/json',
+        ...internalHeaders('POST', `${IDENTITY}/api/identity/passkey/login-verify`),
+      },
       body: JSON.stringify({ challengeId: credentials.challengeId, response: parsed }),
     });
     if (!res.ok) return null;
@@ -172,7 +176,7 @@ const qrProvider = CredentialsProvider({
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...internalHeaders(),
+        ...internalHeaders('POST', `${IDENTITY}/api/identity/xd/redeem`),
         ...callerHeaders(req as unknown as NextApiRequest),
       },
       body: JSON.stringify({ ticket }),
@@ -195,7 +199,35 @@ const qrProvider = CredentialsProvider({
   },
 });
 
-const providers: Provider[] = [
+/**
+ * CP4 - một nguồn, hai bản dựng: tệp này chạy ở Worker `tsudev` (tsumind.com) VÀ Worker cổng `tsudev-id`
+ * (`apps/id` tái xuất nguyên văn), phân biệt bằng `NEXTAUTH_ZONE`.
+ *
+ * - `id`: giữ mọi lối nhập thông tin đăng nhập - mật khẩu, passkey, QR. Chuẩn "một cổng đăng nhập"
+ *   (AUTH_AND_ACCOUNT mục 2.1): đây là nơi DUY NHẤT nhận chúng.
+ * - còn lại (tsumind.com): KHÔNG còn provider nhận mật khẩu/passkey/QR. Chỉ giữ Google/GitHub vì callback đã đăng ký
+ *   ở hai nhà cung cấp vẫn là tsumind.com (cầu `oauth-start`, lib/oauthBridge.ts) - chuyển sang cổng ở CP4b (👤).
+ *
+ * Cả hai cấp CÙNG cookie phiên (`.tsumind.com`, cùng NEXTAUTH_SECRET) ở CP4a nên đăng nhập ở cổng là đăng nhập
+ * tsumind.com + console; `test/idGatewaySplit.test.ts` canh sự phân chia này.
+ */
+export const NEXTAUTH_ZONE: 'id' | 'main' = process.env.NEXTAUTH_ZONE === 'id' ? 'id' : 'main';
+
+/** Origin được phép làm đích quay về sau đăng nhập/đăng xuất (chống open redirect). */
+export const RETURN_ORIGINS: readonly string[] = [MAIN_URL, CONSOLE_URL, ID_URL];
+
+export function safeRedirect(url: string, baseUrl: string): string {
+  if (url.startsWith('/')) return `${baseUrl}${url}`;
+  try {
+    const u = new URL(url);
+    if (u.origin === new URL(baseUrl).origin || RETURN_ORIGINS.includes(u.origin)) return u.href;
+  } catch {
+    // rơi xuống mặc định
+  }
+  return baseUrl;
+}
+
+const localProviders: Provider[] = [
   CredentialsProvider({
     id: 'credentials',
     name: 'Mật khẩu',
@@ -228,14 +260,23 @@ const providers: Provider[] = [
   qrProvider,
 ];
 
+const providers: Provider[] = NEXTAUTH_ZONE === 'id' ? [...localProviders] : [];
+
 // Nhà cung cấp bên thứ ba: chỉ thêm khi ĐÃ cấu hình đủ. next-auth vẫn dựng ra
 // một provider khi thiếu biến - chỉ là nó không bao giờ đăng nhập được, và
 // người dùng thấy một nút bấm không làm gì cả.
+//
+// Phạm vi GHIM TƯỜNG MINH (PRODUCT_POLICY 7.7, phiếu SYN1): đăng nhập bên thứ ba
+// chỉ để định danh - KHÔNG xin quyền đọc repo, Drive, ảnh, danh bạ... Ghim ở đây
+// để một bản next-auth mới đổi mặc định cũng không nới được; `test/oauthScopes.test.ts` canh.
+export const GITHUB_SCOPE = 'read:user user:email';
+export const GOOGLE_SCOPE = 'openid email profile';
 if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
   providers.push(
     GitHubProvider({
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      authorization: { params: { scope: GITHUB_SCOPE } },
     })
   );
 }
@@ -244,6 +285,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      authorization: { params: { scope: GOOGLE_SCOPE } },
     })
   );
 }
@@ -264,7 +306,7 @@ async function freshSessionState(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...internalHeaders(),
+        ...internalHeaders('POST', `${IDENTITY}/api/identity/session-state`),
         ...(await identityHeaders(token)),
       },
       body: '{}',
@@ -302,7 +344,11 @@ async function upsertOAuthUser(
       method: 'POST',
       // `fwd` là BẮT BUỘC, không phải trang trí: endpoint này ghi dấu vết đăng
       // nhập, nên thiếu header ở đây là ghi IP của Render vào hồ sơ người dùng.
-      headers: { 'Content-Type': 'application/json', ...internalHeaders(), ...fwd },
+      headers: {
+        'Content-Type': 'application/json',
+        ...internalHeaders('POST', `${IDENTITY}/api/identity/oauth/upsert`),
+        ...fwd,
+      },
       body: JSON.stringify({
         provider,
         providerAccountId,
@@ -374,7 +420,7 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: 'jwt' },
   pages: {
-    // Trang đăng nhập của chính site, không phải trang mặc định của next-auth.
+    // Trang đăng nhập của cổng (tsumind.com/login chuyển 308 sang `id.`), không phải trang mặc định của next-auth.
     signIn: '/login',
     error: '/login',
   },
@@ -384,6 +430,7 @@ export const authOptions: NextAuthOptions = {
     // HTTP (hiện chưa ai). Đường thật đi qua `export default` bên dưới, nơi có
     // `req` để lấy IP + quốc gia.
     signIn: (params) => oauthSignIn(params, {}),
+    redirect: async ({ url, baseUrl }) => safeRedirect(url, baseUrl),
     async jwt({ token, user, trigger }) {
       // `user` chỉ có mặt ở lần đăng nhập đầu; các lần sau token đã mang sẵn.
       if (user) {
@@ -428,7 +475,7 @@ export const authOptions: NextAuthOptions = {
         //   cookies: { ...defaultCookies(secure), ...authOptions.cookies }
         // Khai `sessionToken` là thay thế TRỌN GÓI mặc định, kể cả
         // `httpOnly: true` nằm bên trong `options`. Trước dòng này, cookie phiên
-        // của tsudev.com ĐỌC ĐƯỢC BẰNG JAVASCRIPT - nghĩa là bất kỳ lỗ XSS nào
+        // của tsumind.com ĐỌC ĐƯỢC BẰNG JAVASCRIPT - nghĩa là bất kỳ lỗ XSS nào
         // cũng nâng cấp thành chiếm tài khoản.
         httpOnly: true,
         domain: process.env.NEXTAUTH_COOKIE_DOMAIN || process.env.COOKIE_DOMAIN || undefined,
@@ -455,7 +502,7 @@ type SignInParams = Parameters<NonNullable<NonNullable<NextAuthOptions['callback
 async function oauthSignIn(
   { user, account, profile }: SignInParams,
   fwd: Record<string, string>,
-  link: { provider: string; token: JWT } | null = null
+  link: { provider: string; token: JWT; stepUp: string } | null = null
 ): Promise<boolean | string> {
   if (
     !account ||
@@ -469,7 +516,12 @@ async function oauthSignIn(
   // Trả về chuỗi URL ⇒ next-auth chuyển hướng mà KHÔNG đổi phiên - người dùng ở lại đúng
   // tài khoản của mình, kể cả khi email bên thứ ba khác hẳn.
   if (link && link.provider === account.provider) {
-    const code = await linkOAuthAccount(link.token, account.provider, account.providerAccountId);
+    const code = await linkOAuthAccount(
+      link.token,
+      account.provider,
+      account.providerAccountId,
+      link.stepUp
+    );
     return code === 'ok'
       ? `/settings/security?linked=${account.provider}#lien-ket`
       : `/settings/security?link_error=${code}#lien-ket`;
@@ -508,20 +560,23 @@ async function oauthSignIn(
 async function linkOAuthAccount(
   token: JWT,
   provider: string,
-  providerAccountId: string
+  providerAccountId: string,
+  stepUp = ''
 ): Promise<string> {
   try {
     const res = await fetch(`${IDENTITY}/api/identity/oauth/link`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...internalHeaders(),
+        ...internalHeaders('POST', `${IDENTITY}/api/identity/oauth/link`),
         ...(await identityHeaders(token)),
       },
-      body: JSON.stringify({ provider, providerAccountId }),
+      body: JSON.stringify({ provider, providerAccountId, ...(stepUp ? { stepUp } : {}) }),
     });
     if (res.ok) return 'ok';
-    const body = (await res.json().catch(() => ({}))) as { error?: unknown };
+    const body = (await res.json().catch(() => ({}))) as { error?: unknown; code?: unknown };
+    // ACC1: auth-service đòi step-up (token thiếu hoặc quá 5 phút) - mã chữ hoa, ánh xạ riêng.
+    if (body.code === 'STEP_UP_REQUIRED') return 'step_up_required';
     return typeof body.error === 'string' && /^[a-z_]{1,40}$/.test(body.error)
       ? body.error
       : 'link_failed';
@@ -535,7 +590,9 @@ async function linkOAuthAccount(
  * đang đăng nhập đúng người ghi trong cookie. Thiếu một điều kiện ⇒ null ⇒ luồng đăng
  * nhập thường, như trước STD43.
  */
-async function linkContext(req: NextApiRequest): Promise<{ provider: string; token: JWT } | null> {
+async function linkContext(
+  req: NextApiRequest
+): Promise<{ provider: string; token: JWT; stepUp: string } | null> {
   const parts = Array.isArray(req.query.nextauth) ? req.query.nextauth : [];
   if (parts[0] !== 'callback') return null;
   const raw = req.cookies?.[LINK_INTENT_COOKIE];
@@ -544,7 +601,7 @@ async function linkContext(req: NextApiRequest): Promise<{ provider: string; tok
   if (!intent || parts[1] !== intent.provider) return null;
   const token = await readSessionToken(req);
   if (!token || usernameFromToken(token) !== intent.username) return null;
-  return { provider: intent.provider, token };
+  return { provider: intent.provider, token, stepUp: intent.stepUp };
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

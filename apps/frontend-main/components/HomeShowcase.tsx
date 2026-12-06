@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ECOSYSTEM_APPS, ECO_GAMES, Icon } from '@tsudev/ui';
-import type { IconName } from '@tsudev/ui';
+import { ECOSYSTEM_APPS, ECO_GAMES, Icon } from '@tsumind/ui';
+import type { IconName } from '@tsumind/ui';
 import type { Post } from '../lib/types';
 
 /**
@@ -104,17 +104,15 @@ function GameCarousel() {
       aria-roledescription="băng chuyền"
       aria-label="Các trò chơi đang có"
     >
-      {/* Nền: logo của trò đang chọn phóng to + làm mờ, chồng dải màu riêng của trò. Mọi
-          lớp đều vẽ sẵn và chỉ đổi độ mờ ⇒ chuyển cảnh mượt, không tải lại ảnh. */}
+      {/* Nền: màu PHẲNG của trò + lưới điểm ảnh vẽ bằng màu thứ hai của trò (Phase UX3-n bỏ dải chuyển
+          sắc), chồng logo phóng to + làm mờ. Mọi lớp vẽ sẵn và chỉ đổi độ mờ ⇒ chuyển cảnh mượt. */}
       {games.map((x, k) => (
         <div
           key={x.id}
           aria-hidden="true"
-          className="tsu-sc-slide absolute inset-0"
+          className="tsu-sc-slide tsu-pt tsu-pt-pixel absolute inset-0"
           data-on={k === i ? 'true' : 'false'}
-          style={{
-            background: `linear-gradient(135deg, ${x.tint[0]}, ${x.tint[1]})`,
-          }}
+          style={{ backgroundColor: x.tint[0], ['--pt-color' as string]: x.tint[1] }}
         >
           {x.logo && (
             <img
@@ -228,18 +226,34 @@ function AppsVisual() {
   return (
     <div className="flex h-full min-h-72 items-center justify-center p-8" aria-hidden="true">
       <div className="grid grid-cols-4 gap-3 md:gap-4">
-        {withLogo.map((a, k) => (
-          <img
-            key={a.id}
-            src={a.logo}
-            alt=""
-            loading="lazy"
-            width={64}
-            height={64}
-            className="tsu-sc-float h-14 w-14 rounded-xl shadow-lg ring-1 ring-line md:h-16 md:w-16"
-            style={{ animationDelay: `${(k % 4) * 0.4 + Math.floor(k / 4) * 0.2}s` }}
-          />
-        ))}
+        {/* Logo vector nền trong suốt (TsuSwico, Disk, SoundDB, Contact) có HAI bản: `logo` nét
+            trắng cho nền Tối, `logoLight` nét tối cho nền Sáng. Vẽ cả hai, `.tsu-eco-dark`/`.tsu-eco-light`
+            chỉ hiện bản hợp với `data-theme` - đúng như modal ở /apps (EcoIcon). Trước 26/11/2026 khối
+            này chỉ vẽ `logo` nên ở chế độ Sáng logo trắng chìm vào nền (chủ dự án báo). */}
+        {withLogo.flatMap((a, k) => {
+          const delay = { animationDelay: `${(k % 4) * 0.4 + Math.floor(k / 4) * 0.2}s` };
+          const base =
+            'tsu-sc-float h-14 w-14 rounded-xl shadow-lg ring-1 ring-line md:h-16 md:w-16';
+          const variants: [string, string][] = a.logoLight
+            ? [
+                [a.logo!, 'tsu-eco-dark'],
+                [a.logoLight, 'tsu-eco-light'],
+              ]
+            : [[a.logo!, '']];
+          return variants.map(([src, cls]) => (
+            <img
+              key={`${a.id}${cls}`}
+              src={src}
+              alt=""
+              loading="lazy"
+              width={64}
+              height={64}
+              data-eco-logo={a.name}
+              className={`${cls} ${base}`.trim()}
+              style={delay}
+            />
+          ));
+        })}
       </div>
     </div>
   );
@@ -302,7 +316,7 @@ export default function HomeShowcase({ posts }: { posts: Post[] }) {
           <article
             key={it.tone}
             data-side={right ? 'left' : undefined}
-            className={`tsu-sc tsu-sc-${it.tone} reveal ${right ? 'reveal-from-right md:ml-auto' : 'reveal-from-left'} group relative w-full overflow-hidden rounded-2xl border border-line md:w-[88%]`}
+            className={`tsu-sc tsu-pt tsu-sc-${it.tone} reveal ${right ? 'reveal-from-right md:ml-auto' : 'reveal-from-left'} group relative w-full overflow-hidden rounded-2xl border border-line md:w-[88%]`}
           >
             <div className={`grid md:grid-cols-2 ${right ? 'md:[&>*:first-child]:order-2' : ''}`}>
               <div className="relative flex flex-col justify-center p-7 md:p-10">

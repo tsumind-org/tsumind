@@ -5,7 +5,7 @@ tsudev.com phát hành file cài đặt của các app tự phát triển. Mỗi
 Ed25519 mà người tải tự kiểm được offline. Kế hoạch gốc: `refactor-tsudev-2026-q4.md`
 §4, §6.6, §7.3.
 
-## Luồng của trang quản trị (`/admin/projects` → "Bản phát hành")
+## Luồng của trang quản trị (`console.tsudev.com/projects` → "Bản phát hành")
 
 ```
 chọn tệp ─► POST /api/admin/projects/:slug/releases/upload-url   (URL presign PUT, 30 phút)
@@ -78,7 +78,7 @@ nền tảng mới ⇒ 422, không ghi gì; hợp lệ ⇒ xoá sha256/dung lư�
 niêm phong lại (chữ ký phủ cả nền tảng). Trước khi vá, một "bản WINDOWS" trỏ vào
 tệp `.apk` công bố được với chữ ký hợp lệ.
 
-## Trung tâm an ninh (`/admin/release-security`, 06/11/2026)
+## Trung tâm an ninh (`console.tsudev.com/release-security`, 06/11/2026)
 
 Trạng thái an ninh của mỗi bản do máy chủ tính (`src/releaseSecurity.ts`). Điều
 kiện CÔNG KHAI duy nhất (`CONG_KHAI`): chưa xoá, đã công bố, **chưa thu hồi**,
@@ -134,7 +134,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X OPTIONS \
 ## Khoá ký và xoay khoá
 
 Vòng khoá: `services/content-service/src/releaseSigning.ts`, Ed25519 qua
-`@tsudev/trust-crypto` (Rust→WASM). Khoá công khai:
+`@tsumind/trust-crypto` (Rust→WASM). Khoá công khai:
 `https://tsudev.com/.well-known/tsudev-release-jwks.json`.
 
 | biến                           | nội dung                                           |
@@ -169,3 +169,84 @@ sha256sum app-1.0.0.apk                     # Windows: certutil -hashfile app-1.
 Chữ ký là JWS compact (`alg: EdDSA`, header có `kid`) - mục "Xem chữ ký" trong
 modal tải về. Kiểm bằng bất kỳ thư viện JOSE nào với khoá cùng `kid` trong JWKS,
 rồi so `payload.sha256` với kết quả `sha256sum`.
+
+## Bản kê phiên bản có chữ ký (INT1-a, 26/11/2026)
+
+Chuẩn: `.standards/docs/APP_INTEGRITY.md` mục 2.1. Mã: `services/content-service/src/versionsManifest.ts`,
+proxy `apps/frontend-main/pages/api/versions/[...path].ts`, bảng `AppVersionChannel`.
+
+| Đường                                                          | Việc                                                                  |
+| -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET https://tsudev.com/.well-known/tsudev/versions.json`      | bản kê (byte đã ký, cache 300 s)                                      |
+| `GET https://tsudev.com/.well-known/tsudev/versions.json.sig`  | chữ ký tách của đúng các byte trên                                    |
+| `GET https://tsudev.com/.well-known/tsudev/versions-jwks.json` | khoá công khai `tsu-versions-2026` (app ghim lúc dựng)                |
+| `POST https://tsudev.com/api/versions/raise/<sản phẩm>/<kênh>` | pipeline nâng `latest` - header `x-versions-token`                    |
+| `GET/POST /api/admin/versions[/<sản phẩm>/<kênh>]` (backend)   | ADMIN (vai trò từ DB + 2FA) xem/nâng                                  |
+| `POST /api/pipeline/versions/<sản phẩm>/<kênh>` (backend)      | đích của proxy pipeline; chỉ `x-versions-token`, thiếu cấu hình ⇒ 503 |
+
+**Định dạng `.sig`**: JWS compact tách nội dung (RFC 7515 phụ lục F) `<b64url(header)>..<b64url(chữ ký)>`, header
+`{"alg":"EdDSA","kid":"tsu-versions-2026"}`. App kiểm Ed25519 trên `b64url(header) + "." + b64url(byte versions.json)`
+
+- trên byte TẢI VỀ, không parse rồi serialize lại. `expires_at` = `issued_at` + 7 ngày; bản kê dựng lại khi có lượt
+  nâng hoặc sau 1 ngày, nên bản đang phát còn ≥ 6 ngày và `issued_at` chỉ tăng.
+
+**Nâng `latest`** (body `{"latest":"26.11.2601","url":"https://github.com/tsumind-org/<repo>/releases/latest"}`):
+
+1. `latest` phải là bản chính thức `YY.M.DDNN`; không hạ phiên bản (409 `version_not_newer`).
+2. Chốt chặn theo kênh: máy chủ GET thật `url` (chỉ https, chỉ host phát hành: GitHub, Play, Microsoft Store, App
+   Store, `tsudev.com` - khớp chính xác, dựng lại URL từ host hằng số; chuyển hướng theo tay, tối đa 5 chặng). Chặng cuối phải 200; kênh không phải cửa hàng
+   (`github`, `winget`, `scoop`...) thì phiên bản phải có trong URL ở một chặng (thẻ `v26.11.2601` hay tên tệp).
+   Không đạt ⇒ 409 `download_unverified`, KHÔNG nâng. Kênh cửa hàng (`play`, `msstore`, `appstore`, `web`) chỉ đo
+   được "trang còn sống" - pipeline của kênh đó PHẢI tự xác nhận bản đã qua duyệt (API cửa hàng) trước khi gọi.
+3. Mỗi lượt nâng ghi `TrustAuditLog` (`versions.raise`, từ đâu lên đâu, url, IP) - bất biến.
+
+Ví dụ bước cuối của workflow phát hành (secret `TSU_VERSIONS_TOKEN` = `VERSIONS_RAISE_TOKEN`):
+
+```bash
+curl -fsS -X POST "https://tsudev.com/api/versions/raise/<ma-san-pham>/github" \
+  -H "x-versions-token: $TSU_VERSIONS_TOKEN" -H 'content-type: application/json' \
+  -d "{\"latest\":\"$VERSION\",\"url\":\"https://github.com/tsumind-org/<repo>/releases/tag/v$VERSION\"}"
+```
+
+**Khoá**: `VERSIONS_SIGNING_KEY` (PEM PKCS#8 base64) + `VERSIONS_SIGNING_KEY_ID` + `VERSIONS_SIGNING_KEYS_RETIRED`, KHÔNG
+dùng chung `RELEASE_SIGNING_KEY` (lộ một khoá không được cho phép giả cả bản cài lẫn lệnh khoá app). Thiếu ở production
+⇒ ba đường bản kê trả 503 nhưng backend VẪN khởi động (khác khoá bản phát hành: thiếu bản kê thì app giữ bản đệm,
+không ai bị chặn). Bản gốc: `~/.config/tsudev/keys/tsu-versions-2026.env` (quyền 600) - sao lưu cùng chỗ với
+`RELEASE_SIGNING_KEY`. Xoay khoá (XK1, 05/12/2026): đặt khoá CÔNG KHAI kế tiếp vào `VERSIONS_SIGNING_KEYS_NEXT` (`kid:<base64 PEM>`) ⇒ JWKS công bố
+cả hai, máy chủ vẫn ký bằng khoá hiện hành; phát bản app ghim CẢ khoá mới; rồi đổi `VERSIONS_SIGNING_KEY(_ID)` sang khoá mới,
+chuyển khoá cũ vào `..._RETIRED`, bỏ `..._NEXT`.
+
+**Bí mật nội bộ dùng chung Worker ↔ Render** (`INTERNAL_IDENTITY_SECRET(_ID|_CONSOLE)`, `INTERNAL_API_TOKEN`,
+`EDGE_SIGNING_KEY`, `POST_VIEWS_TOKEN`, `RELEASE_INTEGRITY_TOKEN`): bên kiểm (Render) nhận thêm `<TÊN>_PREV`. Thứ tự xoay:
+Render đặt `<TÊN>_PREV` = cũ + `<TÊN>` = mới ⇒ Worker đặt `<TÊN>` = mới ⇒ đo ⇒ xoá `_PREV` ở Render. `_PREV` một mình không
+bật được xác thực (test `services/content-service/test/xoayPrev.test.ts`).
+
+## Cổng `X-Tsu-App` và nhật ký an ninh (INT1-b, 26/11/2026)
+
+Chuẩn: `.standards/docs/APP_INTEGRITY.md` mục 2.1 + 4, `PRODUCT_POLICY.md` 7.7. Mã:
+`services/auth-service/src/appVersionGate.ts`, `securityAudit.ts`, bảng `SecurityAuditLog`.
+
+Mọi API mà app gọi - `/api/me/entitlements`, `/api/rp/entitlements/*`, `/api/xd/*` (tức `/ent/*` của auth-service, trừ
+`/ent/reminders` của cron) và OIDC userinfo `/oidc/me` - đi qua cổng header `X-Tsu-App: <ma-san-pham>/<phiên bản>/<kênh>`:
+
+| Lượt gọi                                                                 | Kết quả                                                  |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Sai định dạng (kể cả gửi hai lần)                                        | `400 {"error":"app_header_invalid"}`                     |
+| Thiếu header, `X_TSU_APP_REQUIRED=1`                                     | `400 {"error":"app_header_required"}`                    |
+| Thiếu header, cờ chưa bật                                                | cho qua + nhật ký `app_header_missing`                   |
+| Phiên bản < `latest` của đúng (sản phẩm, kênh) trong `AppVersionChannel` | `426 {"error":"update_required","latest":"…","url":"…"}` |
+| Kênh khác, sản phẩm chưa có dòng, bằng/mới hơn `latest`                  | cho qua                                                  |
+
+- Bản thử của chính `latest` (`26.11.2601-beta.1`) là CŨ hơn `26.11.2601`. Cổng đệm bảng 60 giây trong tiến trình -
+  nâng `latest` có hiệu lực ở cổng chậm nhất 1 phút. Đọc bảng lỗi ⇒ cho qua (không khoá người dùng vì DB chập chờn).
+- BFF trình duyệt đi `/api/identity/*`, không qua cổng. Proxy Next (`lib/entitlementProxy.ts`, `pages/api/oidc/[...path].ts`)
+  PHẢI chuyển header `x-tsu-app`; `services/auth-service/test/appVersionGate.test.ts` quét nguồn canh cả thứ tự mount.
+- **Vì sao thiếu header chưa bị 400 ngay**: bản app đã cài hôm nay (tsudisk, tsuswico, máy chủ RP của qulythuchi...) chưa
+  gửi header; 400 cho chúng là khoá người dùng khi chưa có bản để cập nhật. Chủ dự án bật `X_TSU_APP_REQUIRED=1` trên
+  Render ở INT1-f, sau khi truy vấn dưới đây không còn dòng mới:
+  `SELECT "clientId", count(*) FROM "SecurityAuditLog" WHERE type='app_header_missing' AND "createdAt" > now()-interval '7 days' GROUP BY 1;`
+
+**`SecurityAuditLog`**: `type` (`update_required`, `app_header_invalid`, `app_header_missing`; INT1-c thêm
+`untrusted_client`), `clientId` (từ access token nếu có), `jktHash` (SHA-256 của thumbprint khoá DPoP - không lưu
+thumbprint gốc), `ipPrefix` (`/24` IPv4, `/48` IPv6 - không lưu IP thô), `product`/`version`/`channel`, `path`. Cùng
+(loại, mạng, app, đường dẫn) chỉ ghi một dòng mỗi 60 giây. Dòng quá 12 tháng bị xoá (mỗi giờ một lần, khi có lượt ghi).

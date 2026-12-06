@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import { clientIp } from './clientIp';
-import { IDENTITY } from './services';
+import { IDENTITY, edgeHeaders } from './services';
+import { issuerHost } from './issuerHost';
 
 /**
  * PRO-B (ADR-0002): proxy CÔNG KHAI tới máy chủ quyền lợi của auth-service (`/ent/*`).
@@ -24,6 +25,8 @@ const PASS_REQ = [
   'x-tsu-platform',
   'user-agent',
   'cf-ipcountry',
+  // INT1-b: cổng phiên bản ở auth-service (400/426) - thiếu dòng này thì MỌI app bị coi như không gửi header.
+  'x-tsu-app',
 ];
 
 export async function proxyEntitlement(
@@ -42,15 +45,19 @@ export async function proxyEntitlement(
     const v = req.headers[h];
     if (typeof v === 'string' && v.length <= 4096) headers[h] = v;
   }
+  // TM5b: `iss` của JWS quyền lợi và `htu` DPoP theo tên miền app gọi (lib/issuerHost.ts).
+  headers['x-forwarded-host'] = issuerHost(req.headers.host);
   const ip = clientIp(req.headers, req.socket?.remoteAddress);
   if (ip) headers['x-forwarded-for'] = ip;
   res.setHeader('Cache-Control', 'no-store');
   try {
     // POST: thân JSON đã được Next đọc (giới hạn mặc định 1 MB); gửi lại đúng đối tượng đó.
     if (method === 'POST') headers['content-type'] = 'application/json';
-    const up = await fetch(`${IDENTITY}${upstream}`, {
+    const url = `${IDENTITY}${upstream}`;
+    const up = await fetch(url, {
       method,
-      headers,
+      // CP1: chữ ký biên - không kèm INTERNAL_API_TOKEN (người gọi không phải BFF).
+      headers: { ...headers, ...edgeHeaders(method, url) },
       redirect: 'manual',
       ...(method === 'POST' ? { body: JSON.stringify(req.body ?? {}) } : {}),
     });

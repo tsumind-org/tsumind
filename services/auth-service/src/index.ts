@@ -10,32 +10,40 @@ try {
 } catch (e) {
   /* observability là tuỳ chọn */
 }
+import { appVersionGate } from './appVersionGate'
 import express from 'express'
 import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express'
 
-import { prisma } from '@tsudev/db'
+import { prisma } from '@tsumind/db'
 import type { Prisma } from '@prisma/client'
 import {
   createAuthMiddleware,
+  edgeGuard,
+  isReadMethod,
   hasConfirmedTotp,
   internalTokenMatches,
   issueStepUp,
   lookupUser,
   requireSecondFactor,
+  requireConsole,
   requireStepUp,
   stepUpSecret,
-} from '@tsudev/auth'
-import { parsePaging, pageMeta, ROLES } from '@tsudev/types'
-import type { Role } from '@tsudev/types'
-import { createRateLimit, identityKey, largePageRateLimit } from '@tsudev/ratelimit'
+} from '@tsumind/auth'
+import { hasAtLeastRole, parsePaging, pageMeta, ROLES } from '@tsumind/types'
+import { findEmailOwnerId } from './emailCanon'
+import type { Role } from '@tsumind/types'
+import { createRateLimit, identityKey, largePageRateLimit } from '@tsumind/ratelimit'
 import { postgresRateLimitStore } from './rateLimitStore'
+import { idUrl } from './siteUrls'
 import {
   initOidc,
   interactionDetails,
   interactionFinish,
   interactionHint,
+  interactionSummary,
   oidcHandler,
 } from './oidc'
+import { accountStatus, STATUS_SELECT } from './accountStatus'
 import {
   assertTurnstileConfig,
   LOGIN_TURNSTILE_AFTER,
@@ -62,7 +70,7 @@ import {
   MAX_CODE_ATTEMPTS,
 } from './tokens'
 import * as cfMail from './cloudflareEmail'
-import { loginOptions, loginVerify, registerOptions, registerVerify } from './passkey'
+import { loginOptions, loginVerify, registerOptions, registerVerify, rp } from './passkey'
 import * as xd from './crossDevice'
 import {
   decryptSecret,
@@ -99,9 +107,13 @@ import {
 } from './throttle'
 
 export const app = express()
+// CP1: khoá origin `X-Tsu-Edge` - ĐẦU TIÊN, trước cổng phiên bản và OIDC (xem @tsumind/auth edge.ts).
+app.use(edgeGuard())
 // P4 OIDC: gắn TRƯỚC bộ parse body - provider (Koa) tự đọc thân request ở token
 // endpoint; express.json đọc trước là provider nhận luồng rỗng. Ngoài `/api` nên
 // không qua cổng INTERNAL_API_TOKEN: đây là giao thức công khai cho site con.
+// INT1-b: cổng `X-Tsu-App` (400/426) cho userinfo - app gọi nó sau đăng nhập. Gắn TRƯỚC provider.
+app.use('/oidc/me', appVersionGate)
 app.use('/oidc', oidcHandler)
 app.use(express.json({ limit: '64kb' }))
 app.disable('x-powered-by')
@@ -120,6 +132,9 @@ app.get('/health', (req, res) => res.json({ status: 'ok', service: 'auth-service
 // PRO2 2.4: thư nhắc gia hạn - `/run` cho cron (tự kiểm INTERNAL_API_TOKEN), `/unsubscribe`
 // công khai (HMAC trong link). Gắn TRƯỚC `/ent` để không bị giới hạn tần suất của quyền lợi.
 app.use('/ent/reminders', proReminderRouter)
+// INT1-b: cổng `X-Tsu-App` (400/426) cho MỌI route app gọi dưới `/ent` - SAU `/ent/reminders`
+// (cron, không phải app), TRƯỚC mọi router khác của `/ent`. `test/appVersionGate.test.ts` canh thứ tự.
+app.use('/ent', appVersionGate)
 // QR2b: vai xác nhận QR trong app (access token OIDC scope `tsudev.xd`) - giới hạn tần suất riêng, gắn TRƯỚC `/ent`.
 app.use('/ent/xd', xdAppRouter)
 app.use('/ent', entitlementRouter)
@@ -149,7 +164,7 @@ app.use('/api', (req, res, next) => {
 // Khoá: request CÓ danh tính ⇒ theo tài khoản (`sub` của khẳng định, identityKey);
 // không có ⇒ theo IP mà BFF đặt vào X-Forwarded-For (lấy từ CF-Connecting-IP,
 // tin được vì đã qua cổng token). Bộ đếm trong bộ nhớ - một tiến trình, xem
-// @tsudev/ratelimit.
+// @tsumind/ratelimit.
 // ---------------------------------------------------------------------------
 const identityKeyOrIp = (req: Request): string =>
   typeof req.headers.authorization === 'string'
@@ -182,6 +197,7 @@ const SENSITIVE = [
   '/api/identity/totp/backup-codes',
   '/api/identity/passkey/delete',
   '/api/identity/oauth/unlink',
+  '/api/identity/oauth/link-check',
   '/api/identity/step-up',
   '/api/identity/verify/code/confirm',
   '/api/identity/verify/code/send',
@@ -293,13 +309,15 @@ app.post(
     // Email trùng thì NGƯỢC LẠI: trả về như thể đã tạo xong. Nói "email này đã
     // đăng ký" biến form đăng ký thành công cụ dò xem ai có tài khoản ở đây.
     // Người sở hữu thật vẫn biết chuyện gì xảy ra - họ nhận được thư báo.
-    const existing = await prisma.user.findUnique({ where: { email } })
+    // ACC1: trùng theo dạng chuẩn hoá Gmail (bỏ dấu chấm/`+nhãn`) cũng là trùng - cùng một
+    // hộp thư. Thư vẫn gửi tới đúng địa chỉ người vừa nhập (chính hộp thư đó).
+    const existing = await findEmailOwnerId(email)
     if (existing) {
-      const link = `${siteUrl()}/login`
+      const link = `${idUrl()}/login`
       await sendMail(
         email,
         'Có người thử đăng ký bằng email của bạn',
-        `<p>Địa chỉ này đã có tài khoản TsuDEV. Nếu bạn vừa thử đăng ký, hãy <a href="${link}">đăng nhập</a> hoặc dùng chức năng quên mật khẩu.</p>`,
+        `<p>Địa chỉ này đã có tài khoản TsuMIND. Nếu bạn vừa thử đăng ký, hãy <a href="${link}">đăng nhập</a> hoặc dùng chức năng quên mật khẩu.</p>`,
         'register_duplicate_email'
       )
       return res.status(201).json({ ok: true })
@@ -320,8 +338,8 @@ app.post(
     const token = await issueToken(user.id, 'EMAIL_VERIFY')
     await sendMail(
       email,
-      'Xác minh email cho tài khoản TsuDEV',
-      verifyEmailHtml(user.displayName || username, `${siteUrl()}/verify-email?token=${token.raw}`),
+      'Xác minh email cho tài khoản TsuMIND',
+      verifyEmailHtml(user.displayName || username, `${idUrl()}/verify-email?token=${token.raw}`),
       'verify_email'
     )
     logSecurity(user.id, 'account_created', req)
@@ -545,6 +563,12 @@ app.post(
     if (!EMAIL_RE.test(email)) return res.status(409).json({ error: 'oauth_no_email' })
 
     // 3. Email đã thuộc một tài khoản sẵn có.
+    //
+    // ACC1: email KHÁC chuỗi nhưng CÙNG hộp Gmail (dấu chấm, `+nhãn`) ⇒ từ chối, không tạo
+    // tài khoản thứ hai trên cùng hộp thư, cũng không tự liên kết (chuỗi khác nhau thì người
+    // dùng không thể biết mình đang gắn vào tài khoản nào).
+    const sameBox = await findEmailOwnerId(email)
+    if (sameBox && !sameBox.exact) return res.status(409).json({ error: 'email_taken' })
     const emailOwner = await prisma.user.findUnique({
       where: { email },
       select: {
@@ -567,6 +591,27 @@ app.post(
       // CHƯA xác minh ⇒ vẫn từ chối: một tài khoản bên thứ ba khai email của người
       // khác mà chưa chứng minh kiểm soát nó là đúng đường chiếm tài khoản.
       if (!emailVerified) return res.status(409).json({ error: 'email_taken' })
+      // ACC1: KHÔNG tự liên kết vào tài khoản "đáng giá" - vai trò từ AUTHOR trở lên, hoặc đã
+      // bật TOTP/passkey. Với các tài khoản đó, "kiểm soát hộp thư" là ít hơn hẳn thứ họ đã
+      // dựng để vào (2FA), và một lối vào mới gắn im lặng sẽ đi vòng qua chính lớp đó. Chủ tài
+      // khoản liên kết qua /settings/security (đã đăng nhập + step-up). Lỗi DB ⇒ ném, 500.
+      const [hasTotp, passkeys] = await Promise.all([
+        hasConfirmedTotp(emailOwner.id),
+        prisma.webAuthnCredential.count({ where: { userId: emailOwner.id } }),
+      ])
+      if (hasAtLeastRole(emailOwner.role, 'AUTHOR') || hasTotp || passkeys > 0) {
+        await logSecurity(emailOwner.id, 'oauth_autolink_blocked', req, { note: provider })
+        sendAlert(
+          {
+            email: emailOwner.email,
+            displayName: emailOwner.displayName,
+            username: emailOwner.username,
+          },
+          'Có người thử đăng nhập bằng tài khoản bên thứ ba chưa liên kết',
+          `Nhà cung cấp: ${provider}. Lối vào này KHÔNG được gắn vào tài khoản của bạn. Nếu là bạn, hãy đăng nhập rồi liên kết ở Cài đặt > Bảo mật.`
+        )
+        return res.status(409).json({ error: 'oauth_link_required' })
+      }
       try {
         await prisma.oAuthAccount.create({
           data: { provider, providerAccountId, userId: emailOwner.id },
@@ -674,10 +719,10 @@ app.post(
     const token = await issueToken(user.id, 'PASSWORD_RESET')
     await sendMail(
       email,
-      'Đặt lại mật khẩu TsuDEV',
+      'Đặt lại mật khẩu TsuMIND',
       resetPasswordHtml(
         user.displayName || user.username,
-        `${siteUrl()}/reset-password?token=${token.raw}`
+        `${idUrl()}/reset-password?token=${token.raw}`
       ),
       'password_reset'
     )
@@ -785,7 +830,7 @@ app.post(
     // cũ và biết đường lấy lại.
     await sendMail(
       before.email,
-      'Email tài khoản TsuDEV vừa được đổi',
+      'Email tài khoản TsuMIND vừa được đổi',
       emailChangedNoticeHtml(before.displayName || before.username, newEmail),
       'email_changed_notice'
     )
@@ -800,7 +845,29 @@ app.post(
 // tính của BFF. Các route phía trên (đăng ký, quên mật khẩu) cố ý công khai vì
 // người gọi chúng chưa có danh tính nào.
 // ---------------------------------------------------------------------------
-const auth = createAuthMiddleware('auth')
+// Tạm khoá (LG3, AUTH_AND_ACCOUNT 9.2 + 10): service này dùng POST cho cả việc ĐỌC (hộp
+// thư danh tính không đặt dữ liệu vào URL), nên nhóm "vẫn dùng được khi bị tạm khoá" phải
+// liệt kê tường minh. Ngoài danh sách = 403 `account_suspended`. Gồm: xem hồ sơ/thiết bị/
+// nhật ký của mình, làm mới phiên, đăng xuất mọi thiết bị (tự bảo vệ tài khoản), và đăng
+// nhập vào app qua OIDC (đăng nhập vẫn được - app nhận `status: suspended` từ IdP).
+// CỐ Ý chặn vô hiệu hoá/xoá tài khoản khi đang bị tạm khoá: giữ hiện trạng cho tới khi quản
+// trị xử lý xong vi phạm (dữ liệu vẫn xuất được).
+const SUSPENDED_MAY_POST = new Set([
+  '/api/identity/profile/get',
+  '/api/identity/passkey/list',
+  '/api/identity/oauth/list',
+  '/api/identity/security/posture',
+  '/api/identity/security/events',
+  '/api/identity/security/revoke-all',
+  '/api/identity/session-state',
+  '/api/identity/alias/list',
+])
+export const suspendedMayUse = (req: Request): boolean => {
+  if (isReadMethod(req)) return true
+  const path = req.originalUrl.split('?')[0] ?? ''
+  return SUSPENDED_MAY_POST.has(path) || path.startsWith('/api/identity/oidc/')
+}
+const auth = createAuthMiddleware('auth', { suspendedMayUse })
 app.use('/api/identity/totp', auth)
 // Xác thực lại cho thao tác nguy hiểm (G7).
 app.use('/api/identity/step-up', auth)
@@ -812,9 +879,20 @@ app.use('/api/identity/security', auth)
 // Vòng đời tài khoản (vô hiệu hoá / hẹn xoá).
 app.use('/api/identity/account', auth)
 app.use('/api/identity/oidc', auth)
+// CỔNG VÙNG ĐIỀU HÀNH (ADR-0005 L5): `useradmin/*`, `payadmin/*`, `alias/*` chỉ nhận khẳng định danh tính do Worker
+// `console.` ký. Cổng quyền (OWNER đọc từ DB + TOTP) vẫn nằm trong từng route.
+const consoleGate = requireConsole('auth-service')
+// Giới hạn tần suất cho bề mặt điều hành (CP3), đặt TRƯỚC cổng xác thực/vùng: đếm theo tài khoản (`sub` của khẳng
+// định), không có thì theo IP. Ngưỡng rộng cho người điều hành thật, đủ chặn dội request.
+const consoleRateLimit = createRateLimit({
+  name: 'auth-console',
+  windowMs: 60_000,
+  max: Number(process.env.RATE_LIMIT_CONSOLE_MAX) || 300,
+  keyOf: identityKey,
+})
 // PRO-B bước B3: mua Pro / ủng hộ bằng VietQR + OWNER xác nhận (paymentRoutes.ts).
 app.use('/api/identity/pay', auth, payRouter)
-app.use('/api/identity/payadmin', auth, payAdminRouter)
+app.use('/api/identity/payadmin', consoleRateLimit, auth, consoleGate, payAdminRouter)
 
 /** Số ngày ân hạn trước khi tài khoản hẹn-xoá bị purge vĩnh viễn. */
 const ACCOUNT_DELETION_GRACE_MS = 30 * 24 * 60 * 60 * 1000
@@ -901,10 +979,10 @@ app.post(
     const token = await issueToken(user.id, 'EMAIL_VERIFY')
     await sendMail(
       user.email,
-      'Xác minh email cho tài khoản TsuDEV',
+      'Xác minh email cho tài khoản TsuMIND',
       verifyEmailHtml(
         user.displayName || user.username,
-        `${siteUrl()}/verify-email?token=${token.raw}`
+        `${idUrl()}/verify-email?token=${token.raw}`
       ),
       'verify_email_resend'
     )
@@ -980,7 +1058,7 @@ app.post(
     const code = await issueVerifyCode(user.id)
     await sendMail(
       user.email,
-      'Mã xác minh tài khoản TsuDEV',
+      'Mã xác minh tài khoản TsuMIND',
       verifyCodeHtml(user.displayName || user.username, code.raw, VERIFY_CODE_TTL_MIN),
       'verify_code'
     )
@@ -1048,7 +1126,10 @@ app.post(
     if (!EMAIL_RE.test(newEmail)) return res.status(400).json({ error: 'invalid_email' })
     if (newEmail === user.email.toLowerCase()) return res.status(400).json({ error: 'same_email' })
 
-    const taken = await prisma.user.findUnique({ where: { email: newEmail }, select: { id: true } })
+    // ACC1: cùng hộp Gmail với tài khoản KHÁC cũng là trùng; với chính mình (đổi cách viết
+    // dấu chấm) thì cho qua.
+    const owner = await findEmailOwnerId(newEmail)
+    const taken = owner && owner.id !== user.id
     if (taken) {
       // KHÔNG tiết lộ rằng địa chỉ đã có người dùng. Báo cho chính địa chỉ đó
       // biết có người thử gắn nó, rồi trả về như thể đã gửi thư xác nhận - cùng
@@ -1056,7 +1137,7 @@ app.post(
       await sendMail(
         newEmail,
         'Có người thử dùng email của bạn',
-        `<p>Một tài khoản TsuDEV vừa thử đổi email sang địa chỉ này, nhưng nó đã gắn với một tài khoản khác. Nếu là bạn, hãy đăng nhập bằng tài khoản sẵn có hoặc dùng chức năng quên mật khẩu.</p>`
+        `<p>Một tài khoản TsuMIND vừa thử đổi email sang địa chỉ này, nhưng nó đã gắn với một tài khoản khác. Nếu là bạn, hãy đăng nhập bằng tài khoản sẵn có hoặc dùng chức năng quên mật khẩu.</p>`
       )
       return res.json({ ok: true })
     }
@@ -1065,11 +1146,11 @@ app.post(
     logSecurity(user.id, 'email_change_request', req, { note: `→ ${newEmail}` })
     await sendMail(
       newEmail,
-      'Xác nhận đổi email tài khoản TsuDEV',
+      'Xác nhận đổi email tài khoản TsuMIND',
       changeEmailHtml(
         user.displayName || user.username,
         newEmail,
-        `${siteUrl()}/confirm-email-change?token=${token.raw}`
+        `${idUrl()}/confirm-email-change?token=${token.raw}`
       ),
       'email_change_confirm'
     )
@@ -1078,7 +1159,7 @@ app.post(
 )
 
 // ---------------------------------------------------------------------------
-// P4 OIDC - trang đồng ý ở tsudev.com gọi qua BFF. BFF chuyển cookie `_interaction`
+// P4 OIDC - trang đồng ý ở tsumind.com gọi qua BFF. BFF chuyển cookie `_interaction`
 // của trình duyệt trong `x-oidc-cookie` (provider ký nó - không giả được) và khẳng
 // định danh tính người đang đăng nhập; service tra lại User từ DB.
 // ---------------------------------------------------------------------------
@@ -1106,6 +1187,23 @@ app.post(
       return res.json({ hint: await interactionHint(req, res) })
     } catch {
       return res.json({ hint: null })
+    }
+  })
+)
+
+// CP4: trang đồng ý ở cổng `id.` đọc tóm tắt THEO UID (cookie `_interaction` ở host tsumind.com không tới được
+// `id.`). Không cần đăng nhập - trang gọi cả lúc chưa có phiên để biết gợi ý lối đăng nhập. Nằm ngoài tiền tố
+// `/api/identity/oidc` (gác `auth`). Hoàn tất vẫn đi `finish` bên dưới, có cookie + phiên.
+app.get(
+  '/api/identity/oidc-summary/:uid',
+  asyncHandler(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    try {
+      const d = await interactionSummary(String(req.params.uid || ''))
+      if (!d) return res.status(404).json({ error: 'interaction_invalid' })
+      return res.json(d)
+    } catch {
+      return res.status(404).json({ error: 'interaction_invalid' })
     }
   })
 )
@@ -1276,7 +1374,8 @@ app.post(
 /** Công khai: xin thử thách để đăng nhập bằng passkey. */
 app.post(
   '/api/identity/passkey/login-options',
-  asyncHandler(async (req, res) => res.json(await loginOptions()))
+  // `rp`: trang hỏi rõ rpID cũ cho passkey tạo trước TM5 (chỉ nhận tên trong danh sách, passkey.ts).
+  asyncHandler(async (req, res) => res.json(await loginOptions(req.body?.rp)))
 )
 
 /** Công khai: nộp chữ ký. Trả về danh tính giống hệt verify-credentials. */
@@ -1521,10 +1620,13 @@ app.post(
       where: { userId: user.id },
       // KHÔNG trả publicKey ra ngoài: nó không bí mật, nhưng cũng không có lý do
       // gì để nó rời khỏi máy chủ.
-      select: { id: true, label: true, createdAt: true, lastUsedAt: true },
+      select: { id: true, label: true, createdAt: true, lastUsedAt: true, rpId: true },
       orderBy: { createdAt: 'desc' },
     })
-    return res.json(keys)
+    // TM5 (ADR-0006): khoá buộc vào tên miền cũ vẫn dùng được (Related Origin Requests) nhưng nên tạo lại - trang
+    // Bảo mật hiện nhãn mời, KHÔNG tự bật hộp thoại. Thêm trường, không đổi hình mảng (client cũ vẫn đọc được).
+    const canonical = rp().id
+    return res.json(keys.map((k) => ({ ...k, legacyRp: !!k.rpId && k.rpId !== canonical })))
   })
 )
 
@@ -1559,6 +1661,7 @@ app.post(
 // ---------------------------------------------------------------------------
 app.use('/api/identity/oauth/list', auth)
 app.use('/api/identity/oauth/link', auth)
+app.use('/api/identity/oauth/link-check', auth)
 app.use('/api/identity/oauth/unlink', auth)
 
 app.post(
@@ -1579,6 +1682,21 @@ app.post(
   })
 )
 
+/**
+ * ACC1: kiểm step-up TRƯỚC khi rời trang sang nhà cung cấp. Trang Bảo mật gọi nó qua
+ * `useStepUp` (401 STEP_UP_REQUIRED ⇒ hộp nhập TOTP), rồi gửi token vào cookie ý định
+ * liên kết; `oauth/link` kiểm LẠI chính token đó - ranh giới thi hành ở đây, không ở BFF.
+ */
+app.post(
+  '/api/identity/oauth/link-check',
+  asyncHandler(async (req, res) => {
+    const user = await lookupUser(req)
+    if (!user) return res.status(401).json({ error: 'unauthenticated' })
+    if (!(await stepUpIfTotp(req, res, user))) return
+    return res.json({ ok: true })
+  })
+)
+
 app.post(
   '/api/identity/oauth/link',
   asyncHandler(async (req, res) => {
@@ -1589,6 +1707,9 @@ app.post(
     if (!OAUTH_PROVIDERS.has(provider) || !providerAccountId) {
       return res.status(400).json({ error: 'invalid_request' })
     }
+    // ACC1: thêm một lối vào là đổi "chìa khoá" - cùng mức với gỡ liên kết, đổi email.
+    // Tài khoản có TOTP phải kèm token step-up còn hạn (5 phút), do BFF chuyển từ cookie ý định.
+    if (!(await stepUpIfTotp(req, res, user))) return
     const existing = await prisma.oAuthAccount.findUnique({
       where: { provider_providerAccountId: { provider, providerAccountId } },
       select: { userId: true },
@@ -1693,7 +1814,7 @@ app.post(
       hasPassword: Boolean(user.passwordHash),
       emailVerified: Boolean(user.emailVerifiedAt),
       // createdAt để giao diện đếm ngược ân hạn xác minh (emailUsable ở
-      // @tsudev/types). Không nhạy cảm - chính chủ đọc hồ sơ của mình.
+      // @tsumind/types). Không nhạy cảm - chính chủ đọc hồ sơ của mình.
       createdAt: user.createdAt.toISOString(),
     })
   })
@@ -1828,10 +1949,11 @@ app.post(
 //  3. Không thao tác được lên một tài khoản OWNER khác, và không tự hạ/tự xoá
 //     chính mình - tránh khoá cứng và tránh owner bị chính công cụ này lật.
 //
-// Đi qua proxy CÓ PHIÊN pages/api/account/[...path].ts (không phải proxy công
-// khai /api/identity). Tên action 2 đoạn vì proxy chặn path quá 2 đoạn.
+// Đi qua proxy CÓ PHIÊN của trạm điều hành, apps/console/pages/api/account/[...path].ts.
+// Tên action 2 đoạn vì proxy chặn path quá 2 đoạn.
 // ---------------------------------------------------------------------------
-app.use('/api/identity/useradmin', auth)
+app.use('/api/identity/useradmin', consoleRateLimit, auth)
+app.use('/api/identity/useradmin', consoleGate)
 
 /** Vai trò cấp được qua công cụ. OWNER và GUEST cố ý vắng mặt. */
 // VIP gỡ khỏi danh sách 04/11/2026 cùng Con dấu tín nhiệm (nó là vé vào Con dấu).
@@ -1992,7 +2114,7 @@ async function alertIfNewDevice(
       user,
       'Có đăng nhập mới từ thiết bị hoặc vị trí chưa từng thấy',
       [deviceLabel(cur.userAgent), where].filter(Boolean).join(' · '),
-      `${siteUrl()}/revoke-sessions?token=${revoke.raw}`
+      `${idUrl()}/revoke-sessions?token=${revoke.raw}`
     )
     // Ghi lại chính lượt cảnh báo này. Hai công dụng, và cái thứ hai mới là lý do
     // chính: nó đưa thiết bị vừa báo vào tập "đã thấy", nên một thiết bị mới chỉ
@@ -2229,6 +2351,8 @@ const publicUser = (u: {
   totp?: { confirmedAt: Date | null } | null
   deactivatedAt: Date | null
   deletionScheduledAt: Date | null
+  suspendedAt?: Date | null
+  suspendedReason?: string | null
 }) => ({
   id: u.id,
   username: u.username,
@@ -2254,6 +2378,8 @@ const publicUser = (u: {
   twoFactorEnabled: u.totp?.confirmedAt != null,
   deactivatedAt: u.deactivatedAt,
   deletionScheduledAt: u.deletionScheduledAt,
+  suspendedAt: u.suspendedAt ?? null,
+  suspendedReason: u.suspendedReason ?? null,
 })
 
 const USER_SELECT = {
@@ -2272,6 +2398,8 @@ const USER_SELECT = {
   passwordHash: true,
   deactivatedAt: true,
   deletionScheduledAt: true,
+  suspendedAt: true,
+  suspendedReason: true,
   oauthAccounts: { select: { provider: true } },
   _count: { select: { passkeys: true } },
   totp: { select: { confirmedAt: true } },
@@ -2510,7 +2638,7 @@ app.post(
     if (await prisma.user.findUnique({ where: { username }, select: { id: true } })) {
       return res.status(409).json({ error: 'username_taken' })
     }
-    if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) {
+    if (await findEmailOwnerId(email)) {
       return res.status(409).json({ error: 'email_taken' })
     }
 
@@ -2616,6 +2744,88 @@ app.post(
   })
 )
 
+/** Trần độ dài lý do tạm khoá (hiển thị cho chính chủ + ghi nhật ký). */
+const SUSPEND_REASON_MAX = 500
+
+/**
+ * OWNER: TẠM KHOÁ / GỠ tạm khoá (LG3, AUTH_AND_ACCOUNT 9.2 - "Quản trị viên" vào, "Quản trị
+ * viên gỡ" ra). Body `{ id, suspended: boolean, reason }`; lý do BẮT BUỘC cả khi đặt lẫn gỡ -
+ * nhật ký kiểm toán phải trả lời được "vì sao".
+ *
+ * KHÔNG thu hồi phiên: tài khoản bị tạm khoá vẫn đăng nhập, xem nội dung và xuất dữ liệu được
+ * (mục 10); cổng ở `@tsumind/auth` chặn mọi đường ghi bằng 403 `account_suspended`. App nhận
+ * `status: suspended` từ userinfo/JWS quyền lợi.
+ *
+ * Nhật ký: TrustAuditLog (bất biến, chuỗi băm, không bị dọn ⇒ giữ quá 12 tháng) ghi ai, từ
+ * trạng thái nào sang trạng thái nào, lý do, IP; thời điểm là `createdAt` do trigger đặt.
+ * Đòi step-up: cookie bị đánh cắp không được đủ để khoá hàng loạt tài khoản người khác.
+ */
+app.post(
+  '/api/identity/useradmin/suspend',
+  asyncHandler(async (req, res) => {
+    const actor = await requireOwner(req, res)
+    if (!actor) return
+
+    const id = str(req.body?.id, 60)
+    const suspended = req.body?.suspended
+    const reason = str(req.body?.reason, SUSPEND_REASON_MAX + 1).trim()
+    if (typeof suspended !== 'boolean') return res.status(400).json({ error: 'invalid_suspended' })
+    if (!reason) return res.status(400).json({ error: 'reason_required' })
+    if (reason.length > SUSPEND_REASON_MAX)
+      return res.status(400).json({ error: 'reason_too_long' })
+
+    const target = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        role: true,
+        username: true,
+        email: true,
+        displayName: true,
+        ...STATUS_SELECT,
+      },
+    })
+    if (!target) return res.status(404).json({ error: 'not_found' })
+    if (target.id === actor.id) return res.status(400).json({ error: 'cannot_change_self' })
+    if (target.role === 'OWNER') return res.status(403).json({ error: 'cannot_target_owner' })
+    if (Boolean(target.suspendedAt) === suspended) {
+      return res.status(409).json({ error: suspended ? 'already_suspended' : 'not_suspended' })
+    }
+    if (!requireStepUp(req, res, actor)) return
+
+    const now = new Date()
+    const before = accountStatus(target, now).status
+    const user = await prisma.user.update({
+      where: { id },
+      data: suspended
+        ? { suspendedAt: now, suspendedReason: reason }
+        : { suspendedAt: null, suspendedReason: null },
+      select: USER_SELECT,
+    })
+    const after = accountStatus({ ...target, suspendedAt: user.suspendedAt }, now).status
+    const ip = callerIp(req.headers as Record<string, unknown>, req.ip || '') || 'không rõ'
+    await auditUser(
+      actor,
+      suspended ? 'user.suspend' : 'user.unsuspend',
+      id,
+      target.username,
+      `${before} -> ${after} | lý do: ${reason} | ip: ${ip}`
+    )
+    logSecurity(id, suspended ? 'account_suspended' : 'account_unsuspended', req, {
+      actor,
+      note: reason,
+    })
+    sendAlert(
+      target,
+      suspended ? 'Tài khoản của bạn đang bị tạm khoá' : 'Tài khoản của bạn đã được gỡ tạm khoá',
+      suspended
+        ? `Lý do: ${reason}. Bạn vẫn đăng nhập, xem nội dung và xuất dữ liệu được; các thao tác ghi bị chặn cho tới khi quản trị gỡ khoá.`
+        : `Lý do: ${reason}.`
+    )
+    return res.json(publicUser(user))
+  })
+)
+
 /** OWNER: xoá tài khoản. Bài viết của họ còn lại (Post.authorId ON DELETE SET
  *  NULL). Nếu tài khoản có dữ liệu liên kết chặn xoá thì trả 409 thay vì nổ -
  *  owner nên thu hồi vai trò + phiên. */
@@ -2657,13 +2867,13 @@ app.post(
 // KHÔNG có `req.user` và mọi lời gọi trả 401 - kể cả của OWNER. Bản đầu của đợt
 // này đã quên đúng dòng này. May là nó hỏng ĐÓNG chứ không mở, nhưng triệu
 // chứng ("OWNER cũng bị 401") trông y hệt hỏng cấu hình danh tính.
-app.use('/api/identity/alias', auth)
+app.use('/api/identity/alias', consoleRateLimit, auth, consoleGate)
 
 // ---------------------------------------------------------------------------
 // Bí danh thư nội bộ `*@tsudev.com` (Cloudflare Email Routing).
 //
 // ⚠️ Tên route CỐ Ý chỉ có HAI đoạn (`alias/list`, không phải
-// `useradmin/alias/list`): proxy `apps/frontend-main/pages/api/account/[...path].ts`
+// `useradmin/alias/list`): proxy `apps/console/pages/api/account/[...path].ts`
 // từ chối mọi đường dẫn quá hai đoạn (`parts.length > 2`). Đặt tên ba đoạn thì
 // route sống ở đây mà trang nhận 404, và 404 đó trông y hệt "chưa làm xong".
 //
