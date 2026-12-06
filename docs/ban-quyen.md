@@ -8,7 +8,7 @@
 | Lớp                | Tệp                                              | Bảo vệ cái gì                                                                                                                         |
 | ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Giấy phép mã nguồn | `LICENSE` (Apache-2.0, nguyên văn từ apache.org) | Ai cũng dùng/sửa/phân phối được mã; đổi lại PHẢI giữ thông báo bản quyền + `NOTICE` (điều 4(d)), cấp quyền sáng chế, miễn trách nhiệm |
-| Ghi công bắt buộc  | `NOTICE`                                         | "Copyright 2026 tsudev" - xoá khỏi bản phân phối là vi phạm giấy phép                                                                 |
+| Ghi công bắt buộc  | `NOTICE`                                         | "Copyright 2026 TsuMIND" - xoá khỏi bản phân phối là vi phạm giấy phép                                                                |
 | Nhãn hiệu          | `TRADEMARKS.md`                                  | Tên tsudev, tên + logo sản phẩm KHÔNG nằm trong giấy phép (Apache-2.0 điều 6) - bản fork phải đổi tên/logo                            |
 
 Vì sao Apache-2.0 mà không "giữ toàn quyền": phần mềm không giấy phép mở thì không phải mã nguồn mở - SignPath

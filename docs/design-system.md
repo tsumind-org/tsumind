@@ -61,7 +61,7 @@ Hai tài liệu quy ước **mâu thuẫn nhau**, nên ghi rõ cách hoà giải
 
 Cách hoà giải: **mặc định là Tối**, còn "Hệ thống" là **lựa chọn người dùng tự
 bật** trong bộ chọn giao diện (ba nút Sáng / Tối / Hệ thống ở CHÂN TRANG, cạnh
-`© tsudev` - `ThemeToggle.tsx`, `role="radiogroup"`). Hệ quả về mã:
+`© TsuMIND` - `ThemeToggle.tsx`, `role="radiogroup"`). Hệ quả về mã:
 
 - Bảng màu trong `tokens.css` **không** có media query nào treo vào cài đặt hệ
   điều hành. `themeTokens.test.ts` canh điều này.

@@ -16,7 +16,7 @@ cover copyright, not trademarks (Apache-2.0 section 6 says so explicitly).
 ## You may not, without written permission
 
 - Ship a modified build, fork or service under a tsudev name or logo, or a confusingly similar one.
-- Remove or alter copyright notices, `NOTICE` files or "made by tsudev" attributions (this also breaks the license).
+- Remove or alter copyright notices, `NOTICE` files or "made by TsuMIND" attributions (this also breaks the license).
 - Suggest that tsudev endorses, sponsors or is affiliated with your product.
 - Use tsudev marks in domain names, app store listings or ads for anything that is not an official tsudev release.
 
