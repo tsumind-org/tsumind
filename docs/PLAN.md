@@ -228,8 +228,14 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         dẫn vụn trong `Layout`, một `h1`/trang; `test/roleGate.test.ts`. `AdminLayout` riêng KHÔNG cần: console đã tách app. Rà opus: 403 ở
         `/_next/data` làm `<Link>` sang khu thiếu quyền thành tải lại cả trang (chấp nhận); 2 `h1` khi bật xem trước ở
         `PostInsights.tsx:34` + `AuthorDocs.tsx:249` (có từ trước) ⇒ đổi thành `h2` ở 5.2a
-  - [ ] 5.2a: `EcosystemMenu` (mega-menu bấm-để-mở, `ECOSYSTEM_APPS` + `ECO_GAMES`, logo `<img>` - `EcoIcon` nằm ở frontend-main nên
-        không dùng được trong `packages/ui`), bỏ "Trang chủ" khỏi `NAV`, `UserMenu` theo 6.4 (vai trò bằng chữ, bỏ email, Quản trị ADMIN+)
+  - [x] 5.2a: `EcosystemMenu` (mega-menu bấm-để-mở, 4 nhóm `EcoCategory` + cột Trò chơi + "Cài bằng một lệnh" → `/apps#cai-bang-lenh`
+        vì `/install` chưa có - UX3-c), bỏ "Trang chủ" khỏi `NAV`, `UserMenu` theo 6.4 (`@username · ROLE_LABEL`, bỏ email kể cả lùi
+        tên về email, Studio AUTHOR+, Quản trị MODERATOR+ vì `/review` là khu MODERATOR), hook `useDisclosure` dùng chung, `ROLE_LABEL`
+        ở `@tsumind/types`; 2 `h1` xem trước ở console ⇒ `h2`. Logo `<img>` chỉ khi cùng origin; ở `id.`/`console.` vẽ ô glyph (CSP
+        `img-src 'self'`, không nới CSP). Tên nhóm là `<p>` + `aria-labelledby` (không `h2` trước `h1`). `budget:js` +1 KB (nặng nhất
+        160,3/170). Test `packages/ui/test/ecosystemMenu.test.ts`. Đo thật: Sáng 1900 px, Tối 1024 px, Esc trả focus, bấm ngoài đóng,
+        phiên MEMBER, cổng `id.` 0 ảnh + mọi href tuyệt đối. Tràn ngang 24 px ở `/` khổ 1024 có TỪ TRƯỚC (`reveal-from-right` của
+        `HomeShowcase`) ⇒ xử lý ở 5.2b cùng `layout-390.spec.js`
   - [ ] 5.2b: `CommandPalette` (Ctrl/⌘+K, `/`, combobox ARIA 1.2, `next/dynamic`) thay ô tìm `xl`, `/search` dùng lại combobox, `Drawer`
         di động bẫy focus, `e2e/tests/layout-390.spec.js`
   - [ ] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07)

@@ -21,7 +21,7 @@ describe('menu tài khoản ở header', () => {
     expect(menu).toContain('aria-controls="tsu-user-menu"');
   });
 
-  test('menu có đúng hai đích: Hồ sơ tài khoản và Đăng xuất', () => {
+  test('menu có Hồ sơ tài khoản và Đăng xuất (đủ mục theo vai trò: packages/ui/test/ecosystemMenu.test.ts)', () => {
     expect(menu).toContain('href={`${ID_URL}/settings/profile`}');
     expect(menu).toContain('Hồ sơ tài khoản');
     expect(menu).toMatch(/onClick=\{onLogout\}/);
@@ -32,8 +32,13 @@ describe('menu tài khoản ở header', () => {
     expect(outside).not.toMatch(/>\s*Đăng xuất\s*</);
   });
 
-  test('Esc và bấm ra ngoài đều đóng menu', () => {
-    expect(menu).toContain("e.key === 'Escape'");
-    expect(menu).toContain("addEventListener('mousedown'");
+  test('Esc và bấm ra ngoài đều đóng menu (mẫu disclosure dùng chung `useDisclosure`)', () => {
+    expect(menu).toContain('useDisclosure()');
+    const hook = readFileSync(
+      join(__dirname, '..', '..', '..', 'packages', 'ui', 'src', 'lib', 'useDisclosure.ts'),
+      'utf8'
+    );
+    expect(hook).toContain("e.key === 'Escape'");
+    expect(hook).toContain("addEventListener('mousedown'");
   });
 });

@@ -246,7 +246,7 @@ export default function AuthorDocs({
       {preview && (
         <Card className="p-6 mb-8">
           <div className="text-xs uppercase tracking-wide text-fg-muted mb-3">Xem trước</div>
-          <h1 className="text-2xl font-bold text-fg mb-2">{form.title || '(chưa có tiêu đề)'}</h1>
+          <h2 className="text-2xl font-bold text-fg mb-2">{form.title || '(chưa có tiêu đề)'}</h2>
           <div
             className="prose-tsu min-w-0"
             dangerouslySetInnerHTML={{ __html: renderMarkdown(form.contentMd || '') }}

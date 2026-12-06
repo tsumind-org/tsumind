@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { Logo } from './Logo';
 import { Avatar } from './Avatar';
-import { hasAtLeastRole } from '@tsumind/types';
+import { hasAtLeastRole, isRole, ROLE_LABEL } from '@tsumind/types';
 import { saveAuthHint } from '../lib/authHint';
 import { TsuBadge } from './TsuBadge';
 import type { TsuBadgeValue } from './TsuBadge';
@@ -10,6 +10,8 @@ import { fetchOwnStatus, readBadgeCache, writeBadgeCache } from '../lib/badgeCac
 import { setProEntitled } from '../lib/proTheme';
 import { CONSOLE_URL, ID_URL } from '../lib/siteUrls';
 import { useNavBase, withBase } from '../lib/navBase';
+import { useDisclosure } from '../lib/useDisclosure';
+import { EcosystemMenu } from './EcosystemMenu';
 // Site chính dùng href tương đối. App ở origin khác (cổng `id.`) đặt `navBase` (prop hoặc `NavBaseProvider`)
 // ⇒ mọi đường của site chính thành URL tuyệt đối (phiếu 20261203-LO1, lib/navBase.tsx).
 type NavItem = {
@@ -19,7 +21,8 @@ type NavItem = {
 };
 
 const NAV: NavItem[] = [
-  { key: 'home', path: '/', label: 'Trang chủ' },
+  // "Trang chủ" rời menu từ UX3-a 5.2a (F-08, TDD v2 mục 6.2): logo đã là lối về. "Hệ sinh thái" là mega-menu
+  // (`EcosystemMenu`) đứng TRƯỚC các mục dưới đây, không phải một mục NAV.
   // Danh bạ app của hệ sinh thái (website riêng, winget) - kiểu winstall.app.
   { key: 'apps', path: '/apps', label: 'Ứng dụng' },
   // "Dự án" (/projects) gỡ khỏi menu 13/11/2026: danh sách đó trống trên production
@@ -45,11 +48,13 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
   const { data: session, status } = useSession();
   // ⚠️ Vai trò lấy từ PHIÊN (token.role chỉ ghi ở lần đăng nhập đầu). Chỉ để dọn
   // giao diện, không phải cổng quyền.
-  const canAuthor = hasAtLeastRole(
-    (session?.user as { role?: string } | undefined)?.role,
-    'AUTHOR'
-  );
-  const userName = session?.user?.name || session?.user?.email || '';
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const canAuthor = hasAtLeastRole(role, 'AUTHOR');
+  // Lối vào Trạm điều hành: MODERATOR+ (khu thấp nhất sau Studio là `/review`, MODERATOR - apps/console/lib/areas.ts).
+  const canConsole = hasAtLeastRole(role, 'MODERATOR');
+  const roleLabel = isRole(role) ? ROLE_LABEL[role] : '';
+  // Tên hiển thị = username (callback `session` của next-auth). KHÔNG lùi về email: header không lộ email (TDD 6.4).
+  const userName = session?.user?.name || '';
   // `loading` = HTML dựng sẵn + khoảng chờ /api/auth/session. Lúc đó vẽ CẢ HAI biến
   // thể; CSS (globals.css, theo `data-auth` do script ở _document.tsx đặt trước lần
   // vẽ đầu) ẩn biến thể sai. Trước 13/11/2026 nhánh này vẽ nút "Đăng nhập" cho người
@@ -106,6 +111,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             <Logo />
           </a>
           <nav className="hidden md:flex items-center gap-1" role="navigation" aria-label="Chính">
+            <EcosystemMenu base={base} />
             {NAV.map((n) => (
               <a
                 key={n.key}
@@ -170,10 +176,11 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             <UserMenu
               pending={pending}
               name={userName}
-              email={session?.user?.email || ''}
+              roleLabel={roleLabel}
               image={session?.user?.image || undefined}
               badge={session ? badge : null}
               canAuthor={canAuthor}
+              canConsole={canConsole}
               onLogout={logout}
               base={base}
             />
@@ -257,6 +264,14 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
                   Studio - viết bài
                 </a>
               )}
+              {canConsole && (
+                <a
+                  href={`${CONSOLE_URL}/`}
+                  className="block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle"
+                >
+                  Quản trị
+                </a>
+              )}
               <a
                 href={`${ID_URL}/settings/profile`}
                 className="block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle"
@@ -292,23 +307,24 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
 type UserMenuProps = {
   pending: boolean;
   name: string;
-  email: string;
+  /** Vai trò bằng chữ (`ROLE_LABEL`). Email KHÔNG hiện ở đây - chỉ ở trang tài khoản (giảm lộ khi chia sẻ màn hình). */
+  roleLabel: string;
   image?: string;
   badge?: TsuBadgeValue | null;
   canAuthor?: boolean;
+  canConsole?: boolean;
   onLogout: () => void;
   base: string;
 };
 
 /**
- * Avatar + tên tài khoản là MỘT nút mở menu (chủ dự án yêu cầu 13/11/2026): "Hồ sơ
- * tài khoản" và "Đăng xuất". Trước đó nút "Đăng xuất" nằm trần cạnh tên, bấm nhầm
- * một lần là mất phiên.
+ * Avatar + tên tài khoản là MỘT nút mở menu (chủ dự án yêu cầu 13/11/2026; bố cục TDD v2 mục 6.4 từ UX3-a 5.2a):
+ * đầu menu là tên + `@username · vai trò bằng chữ` (KHÔNG email), rồi Studio (AUTHOR+) · Quản trị (MODERATOR+),
+ * rồi Hồ sơ · Bảo mật · Giao diện · Huy hiệu, cuối cùng Đăng xuất. Trước 13/11 nút "Đăng xuất" nằm trần cạnh tên,
+ * bấm nhầm một lần là mất phiên.
  *
- * Mẫu disclosure (nút + aria-expanded + danh sách liên kết), KHÔNG phải role="menu":
- * role menu đòi điều hướng bằng phím mũi tên và bắt trình đọc màn hình đổi chế độ,
- * trong khi đây chỉ là hai đích - Tab đi qua là đủ. Đóng khi: Esc (trả focus về nút),
- * bấm ra ngoài, focus rời khỏi khối.
+ * Mẫu disclosure (`useDisclosure`), KHÔNG `role="menu"` - lý do ở `lib/useDisclosure.ts`. Esc trả focus về nút.
+ * Mục theo vai trò đọc phiên - chỉ để dọn giao diện; cổng thật ở máy chủ (`@tsumind/auth`, đọc DB fail closed).
  *
  * Lúc `pending` (phiên chưa về) avatar là vòng tròn trơn và tên lấy từ gợi ý qua CSS
  * (`.tsu-user-name`) - không biết tên thật thì không chọn được biến thể avatar, và
@@ -317,55 +333,30 @@ type UserMenuProps = {
 const UserMenu = ({
   pending,
   name,
-  email,
+  roleLabel,
   image,
   badge,
   canAuthor,
+  canConsole,
   onLogout,
   base,
 }: UserMenuProps) => {
   const to = (path: string) => withBase(base, path);
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const btn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        btn.current?.focus();
-      }
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  const { open, toggle, box, btn, onBlur } = useDisclosure();
 
   const item =
     'flex w-full items-center gap-2.5 px-3 py-2 rounded-md text-sm text-fg-secondary text-left transition-colors hover:bg-hovered hover:text-fg';
+  const sep = 'my-1 border-t border-line';
 
   return (
-    <div
-      ref={box}
-      className={`relative${pending ? ' tsu-auth-in' : ''}`}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
-      }}
-    >
+    <div ref={box} className={`relative${pending ? ' tsu-auth-in' : ''}`} onBlur={onBlur}>
       <button
         ref={btn}
         type="button"
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls="tsu-user-menu"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         className="inline-flex items-center gap-2 h-8 pl-1 pr-2 rounded-full border border-line bg-surface text-sm text-fg-secondary transition-colors hover:border-line-strong hover:text-fg"
       >
         {pending ? (
@@ -391,79 +382,56 @@ const UserMenu = ({
       {open && (
         <div
           id="tsu-user-menu"
-          className="absolute right-0 mt-2 w-60 rounded-lg border border-line-strong bg-surface p-1.5 shadow-lg z-50"
+          className="absolute right-0 mt-2 w-64 rounded-lg border border-line-strong bg-surface p-1.5 shadow-lg z-50"
         >
-          <div className="flex items-center gap-2.5 px-3 py-2 mb-1 border-b border-line">
+          <div className="flex items-center gap-2.5 px-3 py-2">
             <Avatar name={name} src={image} size={32} />
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
                 <span className="truncate">{name}</span>
                 <TsuBadge badge={badge} />
               </p>
-              {email && email !== name && <p className="text-xs text-fg-muted truncate">{email}</p>}
+              {name && (
+                <p className="text-xs text-fg-muted truncate">
+                  @{name}
+                  {roleLabel ? ` · ${roleLabel}` : ''}
+                </p>
+              )}
             </div>
           </div>
+          {(canAuthor || canConsole) && <div className={sep} />}
           {canAuthor && (
             <a href={`${CONSOLE_URL}/studio`} className={item}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Studio - viết bài
+              <MenuIcon d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" />
+              Studio
             </a>
           )}
+          {canConsole && (
+            <a href={`${CONSOLE_URL}/`} className={item}>
+              <MenuIcon d="M4 5h16v10H4zM8 19h8M12 15v4" />
+              Quản trị
+            </a>
+          )}
+          <div className={sep} />
           <a href={`${ID_URL}/settings/profile`} className={item}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.7" />
-              <path
-                d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
+            <MenuIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
             Hồ sơ tài khoản
           </a>
+          <a href={`${ID_URL}/settings/security`} className={item}>
+            <MenuIcon d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4" />
+            Bảo mật
+          </a>
           <a href={to('/settings/appearance')} className={item}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-              <circle cx="7.5" cy="11.5" r="1.2" fill="currentColor" />
-              <circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" />
-              <circle cx="15" cy="7.8" r="1.2" fill="currentColor" />
-            </svg>
+            <MenuIcon d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3Z" />
             Giao diện
           </a>
           <a href={to('/settings/badge')} className={item}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <MenuIcon d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" />
             Huy hiệu &amp; Pro
           </a>
+          <div className={sep} />
           <button type="button" onClick={onLogout} className={item}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H3"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <MenuIcon d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H3" />
             Đăng xuất
           </button>
         </div>
@@ -471,3 +439,15 @@ const UserMenu = ({
     </div>
   );
 };
+
+const MenuIcon = ({ d }: { d: string }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d={d}
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

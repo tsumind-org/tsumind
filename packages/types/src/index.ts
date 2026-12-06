@@ -20,6 +20,20 @@ export const ROLE_RANK: Readonly<Record<Role, number>> = {
   OWNER: 6,
 };
 
+/**
+ * Tên vai trò bằng chữ Việt cho NGƯỜI ĐỌC (menu tài khoản, TDD v2 mục 6.4). Chỉ để hiển thị - quyền đọc
+ * `User.role` trong DB qua `@tsumind/auth`. VIP còn trong enum (Postgres không `DROP VALUE`) nên vẫn có nhãn.
+ */
+export const ROLE_LABEL: Readonly<Record<Role, string>> = {
+  GUEST: 'Khách',
+  MEMBER: 'Thành viên',
+  VIP: 'VIP (cũ)',
+  AUTHOR: 'Đăng bài',
+  MODERATOR: 'Điều hành',
+  ADMIN: 'Quản trị',
+  OWNER: 'Chủ sở hữu',
+};
+
 /** Thu hẹp một giá trị không rõ nguồn (DB, JWT claim) về Role. */
 export function isRole(value: unknown): value is Role {
   return typeof value === 'string' && (ROLES as readonly string[]).includes(value);

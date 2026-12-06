@@ -31,7 +31,7 @@ export function PostPreview({
           device === 'mobile' ? 'max-w-[390px]' : 'max-w-3xl'
         }`}
       >
-        <h1 className="mb-6 text-3xl font-semibold text-fg">{title || 'Tiêu đề bài'}</h1>
+        <h2 className="mb-6 text-3xl font-semibold text-fg">{title || 'Tiêu đề bài'}</h2>
         {contentMd.trim() ? (
           // eslint-disable-next-line react/no-danger -- HTML đã qua bộ lọc của renderMarkdown (SEC-06), như trang công khai
           <div className="prose-tsu min-w-0" dangerouslySetInnerHTML={{ __html: html }} />
