@@ -33,5 +33,5 @@ Lưu ý: nếu `duyet-pr.py` trên máy vẫn thoát 3 với làn bản quyền 
 
 ## 4. Kết quả (phiên nhận điền)
 
-- **Đã làm**: sync v13.47.0 (#512); B.1b `AGENTS.md` (#509); cổng bản quyền + 2 workflow chép nguyên văn mẫu 13.46.1/13.47.0, `check-standards.sh` 5d hết lệch (#510); dòng bản quyền `tsudev` ⇒ `TsuMIND` ở chân trang, NOTICE, TRADEMARKS, tài liệu (#489, giữ lịch sử + dữ liệu test, không đổi Apache-2.0); #504, #396 gộp; mọi PR làn C có rà độc lập opus. Ghi chú "chờ chủ dự án duyệt" trong STATE thay bằng tóm tắt ADR-0024.
+- **Đã làm**: sync v13.47.0 (#512); B.1b `AGENTS.md` (#509); cổng bản quyền + 2 workflow chép nguyên văn mẫu 13.46.1/13.47.0, `check-standards.sh` 5d hết lệch (#510); dòng bản quyền `tsudev` ⇒ `TsuMIND` ở chân trang, NOTICE, tệp nhãn hiệu, tài liệu (#489, giữ lịch sử + dữ liệu test, không đổi Apache-2.0); #504, #396 gộp; mọi PR làn C có rà độc lập opus. Ghi chú "chờ chủ dự án duyệt" trong STATE thay bằng tóm tắt ADR-0024.
 - **Ngày**: 06/12/2026

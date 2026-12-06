@@ -7,10 +7,10 @@ giấy phép/NOTICE/workflow/cổng/Dependabot MAJOR, bắt buộc rà độc l�
 mật, khoá ký/updater, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng). Hook bản ADR-0024 + `autoMode.allow` đã cài 06/12. Cài lại
 hook: CHỈ dòng `!` mà `ap-mau-quyen.py --kiem` in ra (v13.48.0, KN-0028 - không cài từ bản checkout cục bộ).
 
-| Việc     | Tóm tắt                                                                                                                                      | Rủi ro | Lệnh |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
-| Deploy   | `scripts/deploy-frontend.js` rồi đo `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (XK1); kèm `/apps` + © TsuMIND (#489) | -      | `!`  |
-| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main  | -      | -    |
+| Việc     | Tóm tắt                                                                                                                                                | Rủi ro | Lệnh |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ---- |
+| Deploy   | `scripts/deploy-frontend.js` rồi đo `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (XK1); kèm `/apps` + dòng chủ sở hữu mới (#489) | -      | `!`  |
+| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main            | -      | -    |
 
 Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
@@ -20,7 +20,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 >
 > Gộp qua làn C ADR-0024 (rà độc lập opus từng PR): #396 (workflow contributors hằng tuần), #512 (bộ quy ước v13.47.0), #510 (cổng bản
 > quyền chép NGUYÊN VĂN mẫu - script, test, 2 workflow; `.prettierignore` giữ khớp từng byte), #489 (dòng bản quyền `tsudev` ⇒ `TsuMIND`:
-> chân trang, NOTICE, TRADEMARKS, tài liệu; GIỮ lịch sử + dữ liệu test). `check-standards.sh` ĐẠT. Phiếu tsudisk đổi mã XD-0005 ⇒ **XD-0017**
+> chân trang, NOTICE, tệp nhãn hiệu, tài liệu; GIỮ lịch sử + dữ liệu test). `check-standards.sh` ĐẠT. Phiếu tsudisk đổi mã XD-0005 ⇒ **XD-0017**
 > (LO-0019, `tsu-phieu bi-danh --sua`) - báo phiên tsudisk khi gặp. Bẫy: sau khi gộp một PR, PR kế `behind` (strict) ⇒ Approve ghim SHA cũ
 > mất hiệu lực; `ci:cho` ngay sau `update-branch` đọc SHA cũ - chờ SHA đổi rồi mới chờ CI. Phase kế: **UX3-a** (XK1 còn lại chờ 👤/app).
 
