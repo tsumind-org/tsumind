@@ -118,7 +118,7 @@ export default function AdminSecurity() {
   return (
     <Layout>
       <Seo title="Nhật ký bảo mật" path="/security" noindex />
-      <SectionHeading eyebrow="Chủ sở hữu" title="Nhật ký bảo mật" />
+      <SectionHeading headingAs="h1" eyebrow="Chủ sở hữu" title="Nhật ký bảo mật" />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-fg-muted">
           Sự kiện bảo mật của mọi tài khoản: đăng nhập, đổi mật khẩu/email, 2FA, passkey, đổi vai

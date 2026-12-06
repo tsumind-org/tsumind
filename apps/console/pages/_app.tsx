@@ -1,6 +1,7 @@
 import '../styles/globals.css';
 import type { AppProps } from 'next/app';
 
+import { RoleGate } from '../components/RoleGate';
 import { installSanitizer } from '../lib/sanitize';
 import { ViewerProvider } from '../lib/session';
 import type { Viewer } from '../lib/server';
@@ -9,10 +10,13 @@ import type { Viewer } from '../lib/server';
 installSanitizer();
 
 // Không có SessionProvider: phiên đọc ở máy chủ cho từng trang (getServerSideProps, lib/ssr.ts).
-export default function App({ Component, pageProps }: AppProps<{ viewer?: Viewer }>) {
+// `RoleGate` gác MỌI trang theo bảng khu `lib/areas.ts` - thiếu quyền thì trang con không được gắn (AD-01).
+export default function App({ Component, pageProps, router }: AppProps<{ viewer?: Viewer }>) {
   return (
     <ViewerProvider viewer={pageProps.viewer ?? null}>
-      <Component {...pageProps} />
+      <RoleGate pathname={router.pathname}>
+        <Component {...pageProps} />
+      </RoleGate>
     </ViewerProvider>
   );
 }

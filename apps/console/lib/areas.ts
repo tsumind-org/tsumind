@@ -59,3 +59,30 @@ export const AREAS: Area[] = [
 
 export const areasFor = (role: string | undefined): Area[] =>
   AREAS.filter((a) => hasAtLeastRole(role, a.min));
+
+/**
+ * Khu chứa `pathname` (khớp tiền tố dài nhất theo từng đoạn: `/studio/posts/x` thuộc `/studio`, `/securityx` không
+ * thuộc `/security`). `/` (Tổng quan) và đường ngoài bảng ⇒ `null` = không gác ở giao diện.
+ */
+export function areaFor(pathname: string): Area | null {
+  const path = pathname.split(/[?#]/)[0] || '/';
+  let best: Area | null = null;
+  for (const a of AREAS) {
+    if (
+      (path === a.href || path.startsWith(`${a.href}/`)) &&
+      a.href.length > (best?.href.length ?? 0)
+    )
+      best = a;
+  }
+  return best;
+}
+
+/** Kết quả gác của giao diện cho một trang: `ok`, chưa đăng nhập, hoặc đã đăng nhập mà thiếu vai trò. */
+export type Gate = 'ok' | 'unauthenticated' | 'forbidden';
+
+export function gateFor(pathname: string, role: string | undefined | null): Gate {
+  const area = areaFor(pathname);
+  if (!area) return 'ok';
+  if (!role) return 'unauthenticated';
+  return hasAtLeastRole(role, area.min) ? 'ok' : 'forbidden';
+}
