@@ -16,6 +16,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (06/12/2026, UX3-a 5.2a)** - thêm trên khối "06/12/2026, UX3-a 5.1".
+>
+> UX3-a 5.2a = nhánh `feat/ux3-a-5-2a-mega-menu` (mega-menu Hệ sinh thái, `UserMenu` 6.4, `useDisclosure`, `ROLE_LABEL`). Phase kế:
+> **UX3-a 5.2b** (bảng lệnh Ctrl+K, Drawer di động, E2E 390 px + tràn ngang có sẵn ở `/` do `reveal-from-right`) → 5.3.
+> Bẫy: proxy dev nay ở cổng **8090** (không 8080). Đăng nhập `id.` dev cần bấm "Đồng ý và tiếp tục" ở hộp thoại Điều khoản (không
+> bấm thì biểu mẫu im lặng). Phiên dev giả: máy chủ node nhỏ `encode()` của `next-auth/jwt` đặt cookie `Domain=.tsudev.localhost`
+> (đọc `NEXTAUTH_SECRET` trong node, không in; `.env` không `source` được - dòng 37).
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (06/12/2026, UX3-a 5.1)** - thêm trên khối "06/12/2026, HD-0044 XONG".
 >
 > UX3-a 5.1 = PR #516 (`RoleGate` console + 401/403 + đường dẫn vụn), đo thật bằng phiên dev giả MEMBER/AUTHOR. Phase kế: **UX3-a 5.2a**
