@@ -293,7 +293,7 @@ export default function ReleaseSecurity() {
 
   return shell(
     <>
-      <SectionHeading eyebrow="Quản trị" title="An ninh phát hành" />
+      <SectionHeading headingAs="h1" eyebrow="Quản trị" title="An ninh phát hành" />
       <p className="mt-2 text-sm text-fg-muted">
         Theo dõi, kiểm tra và thu hồi mọi tệp phần mềm đang phát hành. Máy chủ băm lại tệp trong kho
         hai lần mỗi ngày; tệp lệch sha256 đã ký bị gỡ công bố tự động.
