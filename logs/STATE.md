@@ -2,24 +2,27 @@
 
 ## Chờ chủ dự án
 
-ADR-0014 (bộ quy ước `v13.8.0`, chưa sync): agent tự duyệt + gộp, nhưng bộ phân loại quyền Claude Code chặn `gh pr review --approve`
-bằng `nguoi-duyet` VÀ deploy production (đo 03/12) ⇒ chủ dự án chạy dòng `!` agent đưa, hoặc thêm `allow` hẹp qua `/permissions`
-(ADR-0014 2.4.2, mẫu `templates/claude-permissions.json`).
+ADR-0024 (bộ quy ước `v13.46.0`, repo sync `v13.47.0` ở #512): agent toàn quyền duyệt + gộp mọi PR của máy qua `duyet-pr.py` (làn C cho
+giấy phép/NOTICE/workflow/cổng/Dependabot MAJOR, bắt buộc rà độc lập opus), đóng Dependabot, xử lý cảnh báo bảo mật; GIỮ 4 rào chắn (bí
+mật, khoá ký/updater, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng). Hook bản ADR-0024 + `autoMode.allow` đã cài 06/12. Cài lại
+hook: CHỈ dòng `!` mà `ap-mau-quyen.py --kiem` in ra (v13.48.0, KN-0028 - không cài từ bản checkout cục bộ).
 
-| Việc                        | Tóm tắt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Rủi ro                  | Lệnh           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------- |
-| Quyền                       | `allow` hẹp cho Approve `nguoi-duyet` + deploy Worker để agent tự làm trọn                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | -                       | `/permissions` |
-| `[OWNER]` cài hook ADR-0024 | Chủ dự án uỷ quyền toàn phần 06/12 (đã chốt ở ADR-0024, bộ quy ước v13.46.0), nhưng `duyet-pr.py` cài trên máy còn bản trước ADR-0024 (thoát 3 với #512) và agent bị hook chặn cài hook/sửa quyền (12.9). Chủ dự án chạy: `! cd ~/projects/tsudev-standards/tsudev-standards && install -m 755 scripts/agent-hooks/*.py ~/.claude/hooks/ && install -m 755 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/` rồi `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (gồm `autoMode.allow`), mở phiên mới. Sau đó agent gộp #510, #512, #489, #396 qua làn C (phiếu HD-0044) | giữ 4 rào chắn ADR-0024 | `!`            |
-| WEB-0003                    | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | -                       | -              |
+| Việc     | Tóm tắt                                                                                                                                      | Rủi ro | Lệnh |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
+| Deploy   | `scripts/deploy-frontend.js` rồi đo `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (XK1); kèm `/apps` + © TsuMIND (#489) | -      | `!`  |
+| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main  | -      | -    |
 
 Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> **[OWNER] Uỷ quyền toàn phần 05/12 tối** (duyệt mọi PR, đóng Dependabot, xử lý mọi cảnh báo): hook `[Quyền agent]` chặn agent chạm
-> cấu hình quyền Claude Code (12.9) ⇒ chuyển phiếu **XD-0008** cho bộ quy ước (đã nhắn `tsudev-standards-22`). Trong lúc chờ, chủ dự án tự áp
-> mẫu ADR-0022: `python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (chạy từ repo, KHÔNG từ bản
-> sao trong thư mục hook - LO-0016) + tự thêm khối `autoMode.allow` từ `templates/claude-permissions.json` (XD-0006).
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (06/12/2026, HD-0044 XONG)** - thêm trên khối "05/12/2026 khuya, sau #504".
+>
+> Gộp qua làn C ADR-0024 (rà độc lập opus từng PR): #396 (workflow contributors hằng tuần), #512 (bộ quy ước v13.47.0), #510 (cổng bản
+> quyền chép NGUYÊN VĂN mẫu - script, test, 2 workflow; `.prettierignore` giữ khớp từng byte), #489 (dòng bản quyền `tsudev` ⇒ `TsuMIND`:
+> chân trang, NOTICE, TRADEMARKS, tài liệu; GIỮ lịch sử + dữ liệu test). `check-standards.sh` ĐẠT. Phiếu tsudisk đổi mã XD-0005 ⇒ **XD-0017**
+> (LO-0019, `tsu-phieu bi-danh --sua`) - báo phiên tsudisk khi gặp. Bẫy: sau khi gộp một PR, PR kế `behind` (strict) ⇒ Approve ghim SHA cũ
+> mất hiệu lực; `ci:cho` ngay sau `update-branch` đọc SHA cũ - chờ SHA đổi rồi mới chờ CI. Phase kế: **UX3-a** (XK1 còn lại chờ 👤/app).
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (05/12/2026 khuya, sau #504)** - thêm trên khối "05/12/2026 khuya, hàng đợi PR".
 >
