@@ -530,7 +530,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
 
   return (
     <Frame>
-      <SectionHeading eyebrow="Chủ sở hữu" title="Quản lý tài khoản" />
+      <SectionHeading headingAs="h1" eyebrow="Chủ sở hữu" title="Quản lý tài khoản" />
       <p className="mt-2 text-sm text-fg-muted">
         Tạo tài khoản, phân quyền, thu hồi vai trò và phiên. Chỉ chủ sở hữu (OWNER) dùng được.
       </p>
