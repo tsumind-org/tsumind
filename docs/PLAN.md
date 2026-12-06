@@ -224,6 +224,15 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
       lơ logo, Be Vietnam Pro, Chivo Mono, "TsuMIND"); lấy từ sổ tay phần logo/OG/favicon/giọng văn; lệch sổ tay ⇒ phiếu `XD` bộ quy ước
 - [ ] UX3-a = UX1-e/P5 PR 5.1-5.3: `RoleGate` + `AdminLayout` (rà lại ở `apps/console`), header mới (mega-menu Hệ sinh thái bấm-để-mở,
       `CommandPalette` Ctrl+K dùng `/api/search`, menu tài khoản), `SettingsLayout` 8 mục + `StickyBar` ở `apps/id`
+  - [x] 5.1 (#516): `RoleGate` ở `_app.tsx` của `apps/console` theo bảng khu `lib/areas.ts` (`areaFor`/`gateFor`), SSR 401/403, đường
+        dẫn vụn trong `Layout`, một `h1`/trang; `test/roleGate.test.ts`. `AdminLayout` riêng KHÔNG cần: console đã tách app. Rà opus: 403 ở
+        `/_next/data` làm `<Link>` sang khu thiếu quyền thành tải lại cả trang (chấp nhận); 2 `h1` khi bật xem trước ở
+        `PostInsights.tsx:34` + `AuthorDocs.tsx:249` (có từ trước) ⇒ đổi thành `h2` ở 5.2a
+  - [ ] 5.2a: `EcosystemMenu` (mega-menu bấm-để-mở, `ECOSYSTEM_APPS` + `ECO_GAMES`, logo `<img>` - `EcoIcon` nằm ở frontend-main nên
+        không dùng được trong `packages/ui`), bỏ "Trang chủ" khỏi `NAV`, `UserMenu` theo 6.4 (vai trò bằng chữ, bỏ email, Quản trị ADMIN+)
+  - [ ] 5.2b: `CommandPalette` (Ctrl/⌘+K, `/`, combobox ARIA 1.2, `next/dynamic`) thay ô tìm `xl`, `/search` dùng lại combobox, `Drawer`
+        di động bẫy focus, `e2e/tests/layout-390.spec.js`
+  - [ ] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07)
 - [ ] UX3-b = P5 PR 5.4-5.6: phiên 14 ngày + BFF kiểm `Origin`; axe + cuộn ngang trong `smoke.spec.js`; ⛔ chân trang lưới icon app (cổng bản quyền)
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
