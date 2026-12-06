@@ -1,6 +1,6 @@
 name: Bảo vệ bản quyền
 
-# Mọi PR chạm nội dung sở hữu của tsudev (giấy phép, NOTICE, nhãn hiệu, logo, mô tả sở hữu, kênh
+# Mọi PR chạm nội dung sở hữu của chủ dự án (giấy phép, NOTICE, nhãn hiệu, logo, mô tả sở hữu, kênh
 # ủng hộ, script cài) hoặc XOÁ dòng bản quyền ở bất kỳ tệp nào phải được chủ sở hữu phê duyệt trên
 # đúng commit đầu PR (config/ban-quyen.json). Là check BẮT BUỘC của branch protection `main`.
 #
@@ -9,9 +9,8 @@ name: Bảo vệ bản quyền
 # tệp đổi + đánh giá qua API. Chủ sở hữu duyệt xong thì gắn nhãn bất kỳ (sự kiện `labeled`) hoặc
 # bấm Re-run để cổng chạy lại.
 #
-# ⚠️ Workflow này CHỈ có `pull_request_target`. ĐỪNG thêm `pull_request` hay job khác cùng tên: một job
-# bị "skipped" mang tên `Bảo vệ bản quyền` được GitHub tính là ĐẠT cho required check - PR sẽ vượt cổng.
-# Tự kiểm của script nằm ở workflow riêng `bao-ve-ban-quyen-tu-kiem.yml`.
+# Job tự kiểm (node --test) nằm ở bao-ve-ban-quyen-tu-kiem.yml: để chung tệp thì sự kiện `pull_request`
+# sinh thêm một check TRÙNG TÊN ở trạng thái skipped - skipped được tính là đạt với required check.
 on:
   pull_request_target: # zizmor: ignore[dangerous-triggers] - không checkout/chạy mã của PR (xem trên)
     types: [opened, synchronize, reopened, labeled, ready_for_review]

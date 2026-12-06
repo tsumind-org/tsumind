@@ -52,3 +52,7 @@ apps/id/next-env.d.ts
 # định dạng lại một dấu cách là mọi chữ ký hỏng. Bản nháp ở docs/ cũng vậy: SHA-256 chốt trước khi ký.
 apps/frontend-main/public/.well-known/tsumind/key-continuity/
 docs/key-continuity/
+
+# Cổng bản quyền chép NGUYÊN VĂN từ .standards/templates/ban-quyen/ (check-standards.sh 5d so từng byte) - không định dạng lại.
+scripts/bao-ve-ban-quyen.mjs
+scripts/bao-ve-ban-quyen.test.mjs
