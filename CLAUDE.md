@@ -317,7 +317,9 @@ nguồn là hiện trạng; TSD là đích đến.
   biến shell thì Next không ghi đè. Bỏ đoạn đó là canonical, ảnh OG và
   `sitemap.xml` của production mang URL dev, **không có gì báo lỗi**.
 - **7 trang đọc công khai là ISR, KHÔNG phải SSR** (`/`, `/blog`, `/docs`,
-  `/projects` + 3 trang slug): `getStaticProps` + `revalidate` 300s, cache trong
+  `/projects` + 3 trang slug): `getStaticProps` + `revalidate` (danh sách 1 giờ,
+  slug 24 giờ, `notFound` 7 ngày - ĐỪNG hạ về phút: crawler × 300s từng làm Neon
+  thức 18 giờ/ngày, `docs/free-tier.md`), cache trong
   R2 (`NEXT_INC_CACHE_R2_BUCKET`). Lỗi upstream lúc chạy ⇒ `keepStaleOnFailure()`
   NÉM để Next giữ bản cache tốt (trả `failed:true` thì Next cache luôn trang lỗi).
   `test/isrPages.test.ts` canh; đừng đưa trang per-user (`/search`, `/admin/*`)

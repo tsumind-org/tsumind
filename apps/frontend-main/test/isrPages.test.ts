@@ -85,9 +85,19 @@ describe('lib/isr.ts - lỗi lúc chạy GIỮ bản cũ', () => {
     else process.env.NEXT_PHASE = prev;
   });
 
-  test('thành công ⇒ nhịp dựng lại bình thường', () => {
+  test('thành công ⇒ trang danh sách 1 giờ, trang slug 24 giờ', () => {
     const isr = load();
-    expect(isr.keepStaleOnFailure(false, '/x')).toBe(isr.REVALIDATE_SECONDS);
+    expect(isr.keepStaleOnFailure(false, '/blog')).toBe(isr.REVALIDATE_LIST_SECONDS);
+    expect(isr.keepStaleOnFailure(false, '/blog/[slug]')).toBe(isr.REVALIDATE_SLUG_SECONDS);
+  });
+
+  // Hạn mức Neon (07/12/2026): nhịp 300 giây cho mọi trang + crawler ⇒ Neon thức 18 giờ/ngày,
+  // dự báo 142/100 CU-giờ. Hạ các nhịp này về phút là dựng lại đúng sự cố đó.
+  test('nhịp dựng lại không ngắn hơn mức đã đo cho hạn mức Neon', () => {
+    const isr = load();
+    expect(isr.REVALIDATE_LIST_SECONDS).toBeGreaterThanOrEqual(3600);
+    expect(isr.REVALIDATE_SLUG_SECONDS).toBeGreaterThanOrEqual(86400);
+    expect(isr.REVALIDATE_NOT_FOUND_SECONDS).toBeGreaterThanOrEqual(7 * 86400);
   });
 
   test('thất bại lúc chạy ⇒ NÉM, để Next giữ bản cache tốt', () => {
@@ -101,4 +111,15 @@ describe('lib/isr.ts - lỗi lúc chạy GIỮ bản cũ', () => {
     const isr = load();
     expect(isr.keepStaleOnFailure(true, '/x')).toBe(isr.REVALIDATE_ON_FAILURE_SECONDS);
   });
+});
+
+describe('slug không tồn tại giữ 404 lâu (hạn mức Neon, 07/12/2026)', () => {
+  test.each(ISR_PAGES.filter((p) => p.includes('[slug]')))(
+    '%s: nhánh notFound dùng REVALIDATE_NOT_FOUND_SECONDS',
+    (p) => {
+      const src = read(p);
+      expect(src).toMatch(/notFound: true, revalidate: REVALIDATE_NOT_FOUND_SECONDS/);
+      expect(src).not.toMatch(/notFound: true, revalidate }/);
+    }
+  );
 });

@@ -26,8 +26,35 @@
  * lỗi, và lượt dựng thất bại không ghi gì vào R2.
  */
 
-/** Nhịp dựng lại khi mọi thứ bình thường. Nội dung đổi vài lần một ngày. */
-export const REVALIDATE_SECONDS = 300;
+/*
+ * Nhịp dựng lại khi mọi thứ bình thường. 🔴 MỖI lượt dựng lại chạm Neon, và lượt
+ * dựng lại do BOT kích hoạt chứ không do người: đo 07/12/2026 (log E57P01 của
+ * Render × analytics Cloudflare theo phút), với 300 giây cho mọi trang, Neon thức
+ * 17,9 giờ/ngày ⇒ dự báo 142/100 CU-giờ/tháng. Lượt đánh thức đầu sau mỗi lần ngủ:
+ * `/blog/<slug>` 46, `/` 30, `/docs/<slug>` 10 - phần lớn là slug bài ĐÃ GỠ thời
+ * Toà soạn mà crawler còn nhớ (172/180 đường ISR được gọi không có trong sitemap).
+ * Mô phỏng trên chính lưu lượng đó: danh sách 1 giờ + slug 24 giờ + notFound 7 ngày
+ * ⇒ ~7 giờ/ngày ≈ 54 CU-giờ/tháng. Đừng hạ lại về phút: mỗi trang đi vào nhịp ngắn
+ * là thêm một nguồn đánh thức theo lịch của crawler. Chi tiết: docs/free-tier.md.
+ */
+
+/** Trang danh sách (`/`, `/blog`, `/docs`, `/projects`): bài mới hiện ra sau tối đa 1 giờ. */
+export const REVALIDATE_LIST_SECONDS = 60 * 60;
+
+/** Trang một slug: sửa bài hiện ra sau tối đa 24 giờ. */
+export const REVALIDATE_SLUG_SECONDS = 24 * 60 * 60;
+
+/**
+ * Slug không tồn tại (`notFound`): 7 ngày. Crawler gọi lại hàng trăm slug đã gỡ; với
+ * nhịp ngắn, mỗi slug thành một lượt đánh thức Neon định kỳ. Bài MỚI đăng trùng một
+ * slug từng 404 trong 7 ngày đó thì vẫn 404 tới hết hạn - đổi slug hoặc chờ.
+ */
+export const REVALIDATE_NOT_FOUND_SECONDS = 7 * 24 * 60 * 60;
+
+/** Nhịp theo loại trang: tên trang có `[slug]` ⇒ trang slug, còn lại ⇒ danh sách. */
+export function revalidateFor(page: string): number {
+  return page.includes('[') ? REVALIDATE_SLUG_SECONDS : REVALIDATE_LIST_SECONDS;
+}
 
 /**
  * Nhịp dựng lại cho trang dựng ra lúc build mà không đọc được backend.
@@ -73,7 +100,7 @@ export function isUpstreamUnavailable(err: unknown): boolean {
  * cũ). Lúc build ⇒ trả về nhịp dựng lại ngắn để trang lỗi không sống lâu.
  */
 export function keepStaleOnFailure(failed: boolean, page: string): number {
-  if (!failed) return REVALIDATE_SECONDS;
+  if (!failed) return revalidateFor(page);
   if (isBuildPhase()) return REVALIDATE_ON_FAILURE_SECONDS;
   throw new UpstreamUnavailableError(page);
 }

@@ -221,7 +221,30 @@ Toà soạn (04/11/2026), và lệnh dọn `db:don-toa-soan` gỡ theo. Nhớ: *
 KHÔNG chữa được hạn mức compute** - dung lượng và CU-giờ là hai hạn mức khác
 nhau cần hai cách chữa trái ngược; đọc Neon console → Usage trước khi xoá gì.
 
+### 🔴 Nguồn đánh thức thứ tư: CRAWLER × ISR 300 giây (đo 07/12/2026)
+
+Báo động "DỰ BÁO cuối kỳ 141-143/100 CU-giờ" từ 06/12. Không có cron hay vòng poll nào chạm DB, vậy mà Neon thức
+117/161 giờ của kỳ. Cách đo (lặp lại được, không cần quyền ghi):
+
+1. `GET /projects/<id>` của Neon API (khoá project-scoped chỉ đọc): `compute_time_seconds`, `active_time_seconds`.
+2. Log ứng dụng Render: mỗi lần Neon tự ngủ, Prisma ghi `E57P01 terminating connection due to administrator command`
+   ⇒ gom cụm < 2 phút = một lần ngủ. Đo được ~97 lần ngủ/24 giờ, cả trong khung đêm cron đã nghỉ.
+3. Analytics Cloudflare theo phút (`httpRequestsAdaptiveGroups`, token chỉ đọc): request động ĐẦU TIÊN sau mỗi lần
+   ngủ là thứ đánh thức. Kết quả: `/blog/<slug>` 46, `/` 30, `/docs/<slug>` 10 - gần như toàn bot.
+
+Nguyên nhân: mọi trang ISR `revalidate: 300`, kể cả 3 trang slug với `fallback: 'blocking'`. 172 trên 180 đường ISR
+bị gọi KHÔNG có trong sitemap - slug bài thời Toà soạn đã gỡ mà crawler còn nhớ, cộng đường quét (`/blog/.git/config`).
+Mỗi slug như vậy hỏi DB ⇒ `notFound` ⇒ cache 300 giây ⇒ lượt bot kế lại hỏi DB.
+
+Sửa (`apps/frontend-main/lib/isr.ts`): danh sách 1 giờ, slug 24 giờ, `notFound` 7 ngày. Mô phỏng trên chính lưu lượng
+24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
+Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
+bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
+chưa đo được trên OpenNext Cloudflare).
+
 ## Danh sách cấm - làm là mất "0đ"
+
+- **Hạ `REVALIDATE_*` của `lib/isr.ts` về phút** (xem mục ngay trên; `test/isrPages.test.ts` canh mức sàn).
 
 - **Thêm service free thứ hai trên Render** (xem ngân sách số 1).
 - **Đặt cron trong GitHub Actions.** Nếu repo quay về private, mỗi lượt chạy
