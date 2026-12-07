@@ -11,7 +11,7 @@ import { extractHeadings, renderMarkdown } from '../../lib/md';
 import type { GetStaticPropsContext } from 'next';
 import type { Doc } from '../../lib/types';
 import { routeParam } from '../../lib/identity';
-import { keepStaleOnFailure, notFoundRevalidate } from '../../lib/isr';
+import { keepStaleOnFailure, notFoundResult } from '../../lib/isr';
 
 type SiblingDoc = { slug: string; title: string };
 type DocPageProps = {
@@ -183,7 +183,7 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   const [r, rList] = await Promise.all([api.doc(routeParam(params, 'slug')), api.docs()]);
   const doc = r.data;
   const revalidate = keepStaleOnFailure(r.failed, '/docs/[slug]');
-  if (!r.failed && !doc) return { notFound: true, revalidate: notFoundRevalidate(r.absent) };
+  if (!r.failed && !doc) return notFoundResult(r.absent, '/docs/[slug]');
   // Mục lục dựng ở SERVER: dựng ở client thì nó nháy vào sau khi bài đã hiện,
   // và bố cục hai cột nhảy một nhịp ở mỗi lần tải trang.
   const toc = extractHeadings(doc?.contentMd || '');

@@ -6,11 +6,7 @@
  * "không có bài" thì mọi bài thật bị cache 404 suốt 7 ngày.
  */
 import { api } from '../lib/api';
-import {
-  notFoundRevalidate,
-  REVALIDATE_LIST_SECONDS,
-  REVALIDATE_NOT_FOUND_SECONDS,
-} from '../lib/isr';
+import { isUpstreamUnavailable, notFoundResult, REVALIDATE_NOT_FOUND_SECONDS } from '../lib/isr';
 
 const realFetch = global.fetch;
 afterEach(() => {
@@ -53,8 +49,16 @@ describe('getJSON: 404 có mã ⇒ absent, không phải lỗi', () => {
   });
 });
 
-test('notFoundRevalidate: nháp/hẹn giờ 1 giờ, còn lại 7 ngày', () => {
-  expect(notFoundRevalidate('NOT_PUBLISHED')).toBe(REVALIDATE_LIST_SECONDS);
-  expect(notFoundRevalidate('NOT_FOUND')).toBe(REVALIDATE_NOT_FOUND_SECONDS);
-  expect(notFoundRevalidate(undefined)).toBe(REVALIDATE_NOT_FOUND_SECONDS);
+test('notFoundResult: NOT_FOUND ⇒ 404, nháp/hẹn giờ ⇒ ném lỗi 503 (không để lớp bọc giữ 404 cả tuần)', () => {
+  expect(notFoundResult('NOT_FOUND', '/blog/[slug]')).toEqual({
+    notFound: true,
+    revalidate: REVALIDATE_NOT_FOUND_SECONDS,
+  });
+  let err: unknown;
+  try {
+    notFoundResult('NOT_PUBLISHED', '/blog/[slug]');
+  } catch (e) {
+    err = e;
+  }
+  expect(isUpstreamUnavailable(err)).toBe(true);
 });

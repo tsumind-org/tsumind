@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  // Bọc worker OpenNext để cache 404 của trang slug (lib/slug404Cache.ts - OpenNext không cache notFound).
+  "main": "worker.js",
   "name": "tsudev",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

@@ -241,7 +241,13 @@ Sửa (`apps/frontend-main/lib/isr.ts`): danh sách 1 giờ, slug 24 giờ, `not
 slug đã gỡ đều chạm Neon. Vá bằng HỢP ĐỒNG: content-service gắn `code: 'NOT_FOUND' | 'NOT_PUBLISHED'` vào 404 cố ý của
 route bài/tài liệu/dự án; BFF chỉ coi 404 CÓ mã là "không có" (`notFound` 7 ngày, nháp/hẹn giờ 1 giờ). 404 không mã (route
 hỏng) vẫn là lỗi ⇒ giữ bản cache tốt - đừng nới thành "mọi 404", không thì bảng tiền tố backend-bundle hỏng một lần là mọi bài
-bị cache 404 cả tuần. Thứ tự phát hành: backend TRƯỚC, frontend SAU. Mô phỏng trên chính lưu lượng
+bị cache 404 cả tuần. Thứ tự phát hành: backend TRƯỚC, frontend SAU.
+
+⚠️ Đo sau deploy thứ hai (08/12): 404 nay đúng mã nhưng **không được cache** - `writeCache` của OpenNext gặp kết quả
+`notFound` (null) thì XOÁ khoá, nên `revalidate` của nhánh `notFound` vô tác dụng trên nền này (ba lượt cùng slug cách 8 giây
+đều `x-nextjs-cache: MISS`). Mô phỏng: không cache 404 ≈ 123 CU-giờ/tháng, vẫn vượt. Vá: `apps/frontend-main/worker.js` bọc
+worker OpenNext, `lib/slug404Cache.ts` giữ phản hồi 404 của `/blog|docs|projects/<slug>` 7 ngày ở Cache API (bỏ qua lượt dựng
+lại nội bộ và request có cookie phiên); nháp/hẹn giờ trả 503 để không kẹt 404. `wrangler.jsonc` `main` nay là `worker.js`. Mô phỏng trên chính lưu lượng
 24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
 Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
 bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
