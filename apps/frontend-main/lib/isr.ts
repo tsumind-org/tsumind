@@ -51,6 +51,15 @@ export const REVALIDATE_SLUG_SECONDS = 24 * 60 * 60;
  */
 export const REVALIDATE_NOT_FOUND_SECONDS = 7 * 24 * 60 * 60;
 
+/**
+ * Nhịp cache của `notFound` theo mã backend: bản nháp/hẹn giờ (`NOT_PUBLISHED`) sắp hiện ra nên chỉ
+ * 1 giờ - cache 7 ngày thì bài hẹn giờ vẫn 404 cả tuần sau giờ đăng. Bot không biết slug nháp nên
+ * nhịp ngắn này gần như không tốn Neon.
+ */
+export function notFoundRevalidate(absent: string | undefined): number {
+  return absent === 'NOT_PUBLISHED' ? REVALIDATE_LIST_SECONDS : REVALIDATE_NOT_FOUND_SECONDS;
+}
+
 /** Nhịp theo loại trang: tên trang có `[slug]` ⇒ trang slug, còn lại ⇒ danh sách. */
 export function revalidateFor(page: string): number {
   return page.includes('[') ? REVALIDATE_SLUG_SECONDS : REVALIDATE_LIST_SECONDS;
