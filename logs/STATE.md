@@ -15,6 +15,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (08/12/2026, NEON-HM)** - thêm trên khối "07/12/2026, XK1 deploy tuyên bố".
+>
+> Neon dự báo 142/100 CU-giờ ⇒ Phase **NEON-HM** (PLAN): #527 + #529 + #530 đã deploy (`deploy-2026.12.08.3`, backend `5b03f8d`). VIỆC ĐẦU
+> TIÊN phiên sau: đo lại 24 giờ (mục PLAN NEON-HM) - chưa đạt thì tìm nguồn đánh thức còn lại bằng đúng cách đo ở `docs/free-tier.md`.
+> Không rollback backend về trước `4e7c252` khi frontend mới đang chạy. XK1 cùng ngày: nhóm B Neon (khoá project-scoped, đã xoá Personal) +
+> Telegram xoay (XK-0005: token lộ qua ảnh chụp, đã xoay lại). Chờ 👤: khoá Neon Personal TẠM cho Phase NEON-ORG; xoá tin BotFather chứa
+> token; OAuth GitHub/Google (nhóm C). Bẫy: `notFound` của ISR KHÔNG được OpenNext cache (`writeCache` xoá khoá khi null).
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (07/12/2026, XK1 deploy tuyên bố)** - thêm trên khối "06/12/2026, UX3-a 5.2a".
 >
 > Deploy `deploy-2026.12.07.1` (`f19388b`, chủ dự án đồng ý trong phiên): `/.well-known/tsumind/key-continuity/*` 200 + khớp byte trên 2 tên
