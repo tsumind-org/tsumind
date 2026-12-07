@@ -238,8 +238,8 @@ Mỗi slug như vậy hỏi DB ⇒ `notFound` ⇒ cache 300 giây ⇒ lượt bo
 
 Sửa (`apps/frontend-main/lib/isr.ts`): danh sách 1 giờ, slug 24 giờ, `notFound` 7 ngày. ⚠️ Đo sau deploy 08/12: slug đã gỡ vẫn trả
 **503 không cache** - `lib/api.ts` coi MỌI 404 là backend hỏng, nên nhánh `notFound` chưa bao giờ chạy và mỗi lượt bot vào
-slug đã gỡ đều chạm Neon. Vá bằng HỢP ĐỒNG: content-service gắn `code: 'NOT_FOUND' | 'NOT_PUBLISHED'` vào 404 cố ý của
-route bài/tài liệu/dự án; BFF chỉ coi 404 CÓ mã là "không có" (`notFound` 7 ngày, nháp/hẹn giờ 1 giờ). 404 không mã (route
+slug đã gỡ đều chạm Neon. Vá bằng HỢP ĐỒNG: content-service gắn `code: 'NOT_FOUND' | 'SCHEDULED'` vào 404 cố ý của
+route bài/tài liệu/dự án; BFF chỉ coi 404 CÓ mã là "không có" (`notFound`; CHỈ bài hẹn giờ ⇒ 503). 404 không mã (route
 hỏng) vẫn là lỗi ⇒ giữ bản cache tốt - đừng nới thành "mọi 404", không thì bảng tiền tố backend-bundle hỏng một lần là mọi bài
 bị cache 404 cả tuần. Thứ tự phát hành: backend TRƯỚC, frontend SAU.
 
@@ -247,11 +247,20 @@ bị cache 404 cả tuần. Thứ tự phát hành: backend TRƯỚC, frontend S
 `notFound` (null) thì XOÁ khoá, nên `revalidate` của nhánh `notFound` vô tác dụng trên nền này (ba lượt cùng slug cách 8 giây
 đều `x-nextjs-cache: MISS`). Mô phỏng: không cache 404 ≈ 123 CU-giờ/tháng, vẫn vượt. Vá: `apps/frontend-main/worker.js` bọc
 worker OpenNext, `lib/slug404Cache.ts` giữ phản hồi 404 của `/blog|docs|projects/<slug>` 7 ngày ở Cache API (bỏ qua lượt dựng
-lại nội bộ và request có cookie phiên); nháp/hẹn giờ trả 503 để không kẹt 404. `wrangler.jsonc` `main` nay là `worker.js`. Mô phỏng trên chính lưu lượng
-24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
-Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
-bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
-chưa đo được trên OpenNext Cloudflare).
+lại nội bộ và request có cookie phiên); CHỈ bài hẹn giờ (`SCHEDULED`) trả 503 để không kẹt 404 - lưu trữ/nháp/bỏ công bố PHẢI là `NOT_FOUND`: ném thì ISR giữ
+bản 200 cũ và bài đã gỡ hiện công khai mãi (rà độc lập PR #530 bắt được). `wrangler.jsonc` `main` nay là `worker.js`.
+
+**Runbook - đăng/khôi phục bài trùng slug từng 404**: slug đó còn 404 tới 7 ngày ở trung tâm Cloudflare đã ghi.
+Xoá toàn cục: Cloudflare dashboard → zone `tsumind.com` (và `tsudev.com` nếu cần) → Caching → Purge Cache → Custom Purge
+→ URL `https://tsumind.com/blog/<slug>`. Theo tài liệu Cloudflare, purge theo URL áp dụng cho Cache API trên tên miền riêng
+
+- CHƯA đo; lần đầu dùng thì đo `curl -I` trước/sau. `cache.delete` trong Worker chỉ xoá ở MỘT trung tâm.
+  CSP nonce: bản 404 lưu giữ nguyên nonce tới 7 ngày (lượt trúng cache bỏ qua middleware). Chấp nhận: trang 404 tĩnh,
+  không có điểm chèn nội dung; nonce chỉ phục vụ script Cloudflare. Mô phỏng trên chính lưu lượng
+  24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
+  Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
+  bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
+  chưa đo được trên OpenNext Cloudflare).
 
 ## Danh sách cấm - làm là mất "0đ"
 

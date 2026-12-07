@@ -2,6 +2,8 @@
  * Lớp bọc Worker cache 404 của trang slug (lib/slug404Cache.ts). OpenNext không cache `notFound`, nên
  * thiếu lớp này thì mỗi lượt bot vào slug đã gỡ đều chạm Neon (đo 08/12/2026).
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { cacheable, SLUG_404_TTL_SECONDS, withSlug404Cache } from '../lib/slug404Cache';
 
 function memCache() {
@@ -34,6 +36,10 @@ describe('cacheable', () => {
     expect(cacheable(new Request(u, { headers: { 'x-prerender-revalidate': 'x' } }))).toBe(false);
     expect(
       cacheable(new Request(u, { headers: { cookie: '__Secure-next-auth.session-token=abc' } }))
+    ).toBe(false);
+    // next-auth chia cookie lớn thành `.0`, `.1`...
+    expect(
+      cacheable(new Request(u, { headers: { cookie: '__Secure-next-auth.session-token.0=abc' } }))
     ).toBe(false);
   });
 });
@@ -70,4 +76,25 @@ describe('withSlug404Cache', () => {
     await withSlug404Cache(next, getCache)(new Request('https://tsumind.com/khac'), {}, ctx());
     expect(getCache).not.toHaveBeenCalled();
   });
+});
+
+test('bản lưu KHÔNG mang Set-Cookie (cache chung, không dữ liệu theo người dùng)', async () => {
+  const cache = memCache();
+  const next = async () =>
+    new Response('x', { status: 404, headers: { 'Set-Cookie': 'a=b; Path=/' } });
+  const c = ctx();
+  await withSlug404Cache(next, () => cache)(new Request('https://tsumind.com/blog/c'), {}, c);
+  await Promise.all(c.ps);
+  expect(cache.store.get('https://tsumind.com/blog/c')!.headers.get('Set-Cookie')).toBeNull();
+});
+
+// Không có cổng này thì ai đó trả `main` về `.open-next/worker.js`, lớp bọc biến mất và Neon lại bị
+// bot đánh thức - không có gì báo lỗi.
+test('wrangler.jsonc chạy qua worker.js, và worker.js bọc OpenNext + re-export Durable Object', () => {
+  const root = join(__dirname, '..');
+  expect(readFileSync(join(root, 'wrangler.jsonc'), 'utf8')).toMatch(/"main":\s*"worker\.js"/);
+  const w = readFileSync(join(root, 'worker.js'), 'utf8');
+  expect(w).toMatch(/withSlug404Cache\(/);
+  expect(w).toMatch(/caches\.default/);
+  expect(w).toMatch(/export \{[^}]*DOQueueHandler[^}]*\} from '\.\/\.open-next\/worker\.js'/);
 });

@@ -11,9 +11,10 @@
  * - không phải GET, có query, không phải `/blog|docs|projects/<slug>`;
  * - lượt dựng lại nội bộ (`x-prerender-revalidate`, gọi qua WORKER_SELF_REFERENCE);
  * - có cookie phiên (tác giả/quản trị xem thử) - bot không có cookie.
- * Bản nháp/hẹn giờ trả 503 (không 404) nên không bị kẹt ở đây (`lib/isr.ts` notFoundResult).
- * Cache API lưu theo từng trung tâm dữ liệu: không xoá toàn cục được, nên đổi slug một bài từng 404 thì
- * có thể còn 404 tới 7 ngày ở nơi đã ghi.
+ * Bài hẹn giờ trả 503 (không 404) nên không bị kẹt ở đây (`lib/isr.ts` notFoundResult).
+ * Đăng/khôi phục một bài trùng slug từng 404 ⇒ vẫn 404 tới 7 ngày ở trung tâm đã ghi. `cache.delete` trong
+ * Worker chỉ xoá ở MỘT trung tâm; xoá toàn cục: purge theo URL của zone (runbook ở docs/free-tier.md -
+ * theo tài liệu Cloudflare cho Cache API trên tên miền riêng, CHƯA đo).
  */
 
 export const SLUG_404_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -31,7 +32,7 @@ type Handler<E> = (req: Request, env: E, ctx: WaitUntil) => Promise<Response>;
 export function cacheable(req: Request): boolean {
   if (req.method !== 'GET') return false;
   if (req.headers.has('x-prerender-revalidate')) return false;
-  if (/session-token=/.test(req.headers.get('cookie') ?? '')) return false;
+  if (/session-token(\.\d+)?=/.test(req.headers.get('cookie') ?? '')) return false;
   const url = new URL(req.url);
   return !url.search && SLUG_PATH.test(url.pathname);
 }
