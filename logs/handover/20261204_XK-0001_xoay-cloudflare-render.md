@@ -74,6 +74,8 @@ wrangler dùng chung - trái ADR-0003): sửa sang token tầng 1 trong cùng Ph
 - 07/12/2026 - tuyên bố liên tục khoá `tsumind.json` v2 (khoá cũ `compromised_suspected`, ký bằng khoá MỚI + Sigstore) - công bố tại
   `/.well-known/tsumind/key-continuity/` trên `tsumind.com` + `tsudev.com` (deploy `deploy-2026.12.07.1`) - đo 200, đúng Content-Type,
   khớp byte; CI main kiểm `--sigstore` đạt - agent
+- 07/12/2026 - `NEON_API_KEY` - B - CHƯA xoay: khoá cũ không có trên máy nên không tạo khoá mới qua API được; đã có
+  `scripts/xoay-neon-api-key.sh` - chờ 👤 tạo khoá project-scoped + ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` - agent
 - Còn của phiếu: nhóm B `NEON_API_KEY`, nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`), `VERSIONS_RAISE_TOKEN` (trên máy
   từ 26/11, dùng chung với CI của app) - Phase sau.
 

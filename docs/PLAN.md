@@ -24,7 +24,11 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
       đúng Content-Type, khớp từng byte; `linux-packages.json` kiểm thoát 0; `tsumind.json` kiểm `--sigstore` ở CI main `f19388b` (cùng byte)
       [ ] thêm neo `pinned-in-app` khi app ghim khoá mới ĐÃ phát hành (HD-0029)
 - [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật) - [ ] khoá bản kê cũ sau khi app thay xong
-- [ ] Phase sau (XK-0001 còn lại): nhóm B `NEON_API_KEY`, nhóm C (OAuth GitHub/Google, Telegram), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
+- [ ] Nhóm B `NEON_API_KEY` (07/12): khoá cũ KHÔNG có trên máy (chỉ trong secret Worker, chỉ ghi; `tsu-kv` không có) ⇒ không tạo khoá mới bằng
+      API được. [x] `scripts/xoay-neon-api-key.sh` (`--kiem`/`--dat`, token tầng 1, đo khoá mới đọc được hạn mức TRƯỚC khi đặt) - [ ] 👤 tạo
+      khoá project-scoped `canh-site-cron-YYYYMMDD` ⇒ ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` (600) - [ ] agent `--dat` + đo một nhịp
+      cron - [ ] 👤 xoá khoá cũ + `so-han.py them` (chung với TK2c)
+- [ ] Phase sau (XK-0001 còn lại): nhóm C (OAuth GitHub/Google, Telegram), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
 
 ## Phase TM11 - `tsudev.com` ⇒ `tsumind.com` 301 toàn site (chủ dự án uỷ quyền 05/12/2026)
 
@@ -198,7 +202,7 @@ Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy 
       `channel_binding`, xoay Neon phải sửa Render cùng lúc); script/tài liệu vận hành trong repo không còn trỏ đường cũ (grep 03/12: chỉ
       nhật ký/phiếu cũ - giữ nguyên làm lịch sử)
 - [ ] Xác nhận key Neon `20261105-api-key-neon` là secret `NEON_API_KEY` của Worker `canh-site-cron` (đối chiếu "Last used" sau một nhịp cron)
-- [ ] 👤 Tạo key Neon project-scoped (project `tsudev`, chỉ đọc hạn mức) tên `canh-site-cron-YYYYMMDD` ⇒ `npm run cron:secret-neon` ⇒ đo cổng
+- [ ] 👤 Tạo key Neon project-scoped (project `tsudev`, chỉ đọc hạn mức) tên `canh-site-cron-YYYYMMDD` ⇒ `scripts/xoay-neon-api-key.sh --dat` (XK1 nhóm B) ⇒ đo cổng
       hạn mức chạy ⇒ xoá key cũ (chuyển trước, thu hồi sau) ⇒ `so-han.py them` (xoay 90 ngày)
 - [ ] Tách role Neon: `tsumind_backend` (Render) và role máy agent (migrate) thay `neondb_owner` dùng chung - tối thiểu quyền 12.4; cần
       migration quyền + 👤 sửa `DATABASE_URL` Render
