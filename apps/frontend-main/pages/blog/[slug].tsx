@@ -10,7 +10,7 @@ import type { GetStaticPropsContext } from 'next';
 import type { Post } from '../../lib/types';
 import { routeParam } from '../../lib/identity';
 import { formatDateVN } from '../../lib/format';
-import { keepStaleOnFailure } from '../../lib/isr';
+import { keepStaleOnFailure, REVALIDATE_NOT_FOUND_SECONDS } from '../../lib/isr';
 import { useGhiLuotXem } from '../../lib/luotXem';
 
 /** Thời gian đọc ước lượng: ~220 từ/phút, tối thiểu 1 phút; bỏ khối code. */
@@ -208,8 +208,8 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   const [r, rRecent] = await Promise.all([api.post(routeParam(params, 'slug')), api.posts(4)]);
   const post = r.data;
   const revalidate = keepStaleOnFailure(r.failed, '/blog/[slug]');
-  // 404 cũng được cache (revalidate): bài xoá rồi thì dựng lại sẽ ra 404 thật.
-  if (!r.failed && !post) return { notFound: true, revalidate };
+  // 404 cache 7 ngày (lib/isr.ts): crawler gọi lại hàng trăm slug đã gỡ, nhịp ngắn = đánh thức Neon.
+  if (!r.failed && !post) return { notFound: true, revalidate: REVALIDATE_NOT_FOUND_SECONDS };
   // Mục lục dựng ở SERVER: dựng ở client thì nó nháy vào sau khi bài đã hiện,
   // và bố cục hai cột nhảy một nhịp ở mỗi lần tải trang.
   const toc = extractHeadings(post?.contentMd || '');
