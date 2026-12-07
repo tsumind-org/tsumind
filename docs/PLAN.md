@@ -31,6 +31,21 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 - [x] Nhóm C Telegram (07/12): token bot báo động xoay (Revoke + `tsu-nhan-bi-mat`), đặt vào Worker cron qua API, tin thử tới đích
 - [ ] Phase sau (XK-0001 còn lại): nhóm C (OAuth GitHub/Google), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
 
+## Phase NEON-HM - Hạn mức compute Neon: dự báo 142/100 CU-giờ (báo động Telegram từ 06/12/2026)
+
+Nguyên nhân (đo 07-08/12, chi tiết `docs/free-tier.md` "Nguồn đánh thức thứ tư"): crawler × ISR `revalidate: 300`; 172/180 đường ISR bị
+gọi là slug đã gỡ; `lib/api.ts` coi mọi 404 là lỗi (503 không cache); OpenNext KHÔNG cache `notFound`.
+
+- [x] #527 nhịp dựng lại: danh sách 1 giờ, slug 24 giờ (deploy `deploy-2026.12.08.1`)
+- [x] #529 hợp đồng 404 có mã (`NOT_FOUND`) giữa content-service và BFF (deploy `.2`: slug đã gỡ 404 thay vì 503)
+- [x] #530 lớp bọc Worker `worker.js` + `lib/slug404Cache.ts`: 404 slug 7 ngày ở Cache API; CHỈ bài hẹn giờ (`SCHEDULED`) 503. Rà độc lập
+      opus 2 vòng (vòng 1 bắt lỗi "bài lưu trữ hiện mãi"). Deploy `.3` 08/12: lượt 2 vào slug đã gỡ `cf-cache-status: HIT`
+- [ ] Đo lại sau 24 giờ (từ 08/12 ~02:30): `active_time_seconds` của Neon (khoá chỉ đọc `neon-tsumind-chi-doc.env`) tăng ≤ ~7 giờ/ngày;
+      số cụm `E57P01` trong log Render giảm mạnh so với ~97/ngày; báo động Telegram ngừng dự báo > 100
+- [ ] Dựng lại theo yêu cầu khi đăng/sửa bài (`res.revalidate` trên OpenNext Cloudflare - chưa đo) để kéo dài nhịp mà bài mới vẫn hiện ngay
+
+Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site không trống.
+
 ## Phase NEON-ORG - Chuyển project Neon `tsudev` sang org TsuMIND (chủ dự án quyết 07/12/2026)
 
 Project đang ở org "XÃ NÚI CẤM". Neon không tạo org qua API ⇒ chủ dự án tạo org; phần còn lại agent làm bằng khoá tạm.
