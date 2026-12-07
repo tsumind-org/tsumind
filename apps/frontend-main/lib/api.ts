@@ -36,7 +36,25 @@ import type {
  * qua: trang người đọc thì hiện khối lỗi nhìn thấy được, tài nguyên máy đọc thì
  * `orThrow()`.
  */
-export type Fetched<T> = { data: T; failed: boolean };
+/**
+ * `absent`: backend trả 404 KÈM mã hợp đồng (content-service, route bài/tài liệu/dự án) - nội dung
+ * không có thật sự, KHÔNG phải backend hỏng. `failed` khi đó là false nên trang ISR trả `notFound`
+ * và cache nó; 404 không mã (route hỏng, bảng tiền tố backend-bundle thiếu) vẫn là `failed`.
+ */
+export type Absent = 'NOT_FOUND' | 'NOT_PUBLISHED';
+export type Fetched<T> = { data: T; failed: boolean; absent?: Absent };
+
+const ABSENT = new Set<string>(['NOT_FOUND', 'NOT_PUBLISHED']);
+
+/** Đọc mã hợp đồng của một phản hồi 404; không đọc được ⇒ null (coi là lỗi). */
+async function absentCode(res: Response): Promise<Absent | null> {
+  try {
+    const body = (await res.json()) as { code?: unknown };
+    return typeof body?.code === 'string' && ABSENT.has(body.code) ? (body.code as Absent) : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * KHÔNG gửi danh tính. Blog, tài liệu và dự án là nội dung CÔNG KHAI, và
@@ -78,6 +96,10 @@ function seg(slug: string): string {
 async function getJSON<T>(url: string, fallback: T): Promise<Fetched<T>> {
   try {
     const res = await fetch(url, { headers: internalHeaders('GET', url) });
+    if (res.status === 404) {
+      const absent = await absentCode(res);
+      if (absent) return { data: fallback, failed: false, absent };
+    }
     if (!res.ok) {
       // Log ở phía server: đây là tầng duy nhất BIẾT lượt gọi đã thất bại, nên
       // im lặng ở đây là mất dấu vĩnh viễn. `console.error` của Worker đi vào

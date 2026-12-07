@@ -236,7 +236,12 @@ Nguyên nhân: mọi trang ISR `revalidate: 300`, kể cả 3 trang slug với `
 bị gọi KHÔNG có trong sitemap - slug bài thời Toà soạn đã gỡ mà crawler còn nhớ, cộng đường quét (`/blog/.git/config`).
 Mỗi slug như vậy hỏi DB ⇒ `notFound` ⇒ cache 300 giây ⇒ lượt bot kế lại hỏi DB.
 
-Sửa (`apps/frontend-main/lib/isr.ts`): danh sách 1 giờ, slug 24 giờ, `notFound` 7 ngày. Mô phỏng trên chính lưu lượng
+Sửa (`apps/frontend-main/lib/isr.ts`): danh sách 1 giờ, slug 24 giờ, `notFound` 7 ngày. ⚠️ Đo sau deploy 08/12: slug đã gỡ vẫn trả
+**503 không cache** - `lib/api.ts` coi MỌI 404 là backend hỏng, nên nhánh `notFound` chưa bao giờ chạy và mỗi lượt bot vào
+slug đã gỡ đều chạm Neon. Vá bằng HỢP ĐỒNG: content-service gắn `code: 'NOT_FOUND' | 'NOT_PUBLISHED'` vào 404 cố ý của
+route bài/tài liệu/dự án; BFF chỉ coi 404 CÓ mã là "không có" (`notFound` 7 ngày, nháp/hẹn giờ 1 giờ). 404 không mã (route
+hỏng) vẫn là lỗi ⇒ giữ bản cache tốt - đừng nới thành "mọi 404", không thì bảng tiền tố backend-bundle hỏng một lần là mọi bài
+bị cache 404 cả tuần. Thứ tự phát hành: backend TRƯỚC, frontend SAU. Mô phỏng trên chính lưu lượng
 24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
 Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
 bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,

@@ -642,8 +642,12 @@ app.get(
     })
     // Cổng lịch: bài hẹn tương lai coi như chưa tồn tại với công chúng.
     const scheduled = post?.publishedAt ? post.publishedAt.getTime() > now.getTime() : false
-    if (!post || !post.published || post.deletedAt || scheduled)
-      return res.status(404).json({ error: 'Post not found' })
+    // `code` là HỢP ĐỒNG với BFF (apps/frontend-main/lib/api.ts): 404 có mã ⇒ trang ISR cache
+    // `notFound` (không chạm Neon ở lượt bot kế); 404 KHÔNG mã (route hỏng) ⇒ vẫn là lỗi, giữ bản cũ.
+    if (!post || post.deletedAt)
+      return res.status(404).json({ error: 'Post not found', code: 'NOT_FOUND' })
+    if (!post.published || scheduled)
+      return res.status(404).json({ error: 'Post not found', code: 'NOT_PUBLISHED' })
     res.json(publicPostDetail(post))
   })
 )
@@ -688,7 +692,8 @@ app.get(
   '/api/docs/:slug',
   asyncHandler(async (req, res) => {
     const doc = await prisma.doc.findUnique({ where: { slug: req.params.slug } })
-    if (!doc || doc.deletedAt) return res.status(404).json({ error: 'Doc not found' })
+    if (!doc || doc.deletedAt)
+      return res.status(404).json({ error: 'Doc not found', code: 'NOT_FOUND' })
     res.json(doc)
   })
 )
@@ -895,8 +900,10 @@ app.get(
   '/api/projects/:slug',
   asyncHandler(async (req, res) => {
     const project = await prisma.project.findUnique({ where: { slug: req.params.slug } })
-    if (!project || !project.published || project.deletedAt)
-      return res.status(404).json({ error: 'Không tìm thấy dự án' })
+    if (!project || project.deletedAt)
+      return res.status(404).json({ error: 'Không tìm thấy dự án', code: 'NOT_FOUND' })
+    if (!project.published)
+      return res.status(404).json({ error: 'Không tìm thấy dự án', code: 'NOT_PUBLISHED' })
     res.json(project)
   })
 )

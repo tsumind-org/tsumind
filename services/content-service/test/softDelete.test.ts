@@ -19,6 +19,7 @@ const stamp = Date.now()
 const LIVE = `soft-delete-live-${stamp}`
 const GONE = `soft-delete-gone-${stamp}`
 const DOC_GONE = `soft-delete-doc-${stamp}`
+const DRAFT = `soft-delete-draft-${stamp}`
 
 beforeAll(async () => {
   await prisma.post.create({
@@ -33,6 +34,9 @@ beforeAll(async () => {
       deletedAt: new Date(),
     },
   })
+  await prisma.post.create({
+    data: { slug: DRAFT, title: 'Bản nháp', contentMd: 'x', published: false },
+  })
   await prisma.doc.create({
     data: { slug: DOC_GONE, title: 'Tài liệu đã xoá mềm', contentMd: 'x', deletedAt: new Date() },
   })
@@ -42,7 +46,7 @@ afterAll(async () => {
   // Dọn bằng đường thoát có chủ đích - chính là đường duy nhất xoá cứng được.
   await prisma.$transaction([
     prisma.$executeRawUnsafe(`SET LOCAL tsudev.allow_hard_delete = 'on'`),
-    prisma.$executeRawUnsafe(`DELETE FROM "Post" WHERE slug IN ($1, $2)`, LIVE, GONE),
+    prisma.$executeRawUnsafe(`DELETE FROM "Post" WHERE slug IN ($1, $2, $3)`, LIVE, GONE, DRAFT),
     prisma.$executeRawUnsafe(`DELETE FROM "Doc" WHERE slug = $1`, DOC_GONE),
   ])
   await prisma.$disconnect()
@@ -61,6 +65,17 @@ describe('xoá mềm không lọt ra đường đọc công khai', () => {
   test('GET /api/posts/:slug của bài đã xoá mềm ⇒ 404', async () => {
     expect((await withToken(`/api/posts/${GONE}`)).status).toBe(404)
     expect((await withToken(`/api/posts/${LIVE}`)).status).toBe(200)
+  })
+
+  // Hợp đồng `code` với BFF (lib/api.ts): có mã ⇒ trang ISR cache notFound, không chạm Neon ở
+  // lượt bot kế (hạn mức Neon, 07/12/2026). Thiếu mã ⇒ BFF coi là lỗi ⇒ 503 không cache.
+  test('404 mang mã: đã xoá / không tồn tại ⇒ NOT_FOUND, bản nháp ⇒ NOT_PUBLISHED', async () => {
+    expect((await withToken(`/api/posts/${GONE}`)).body.code).toBe('NOT_FOUND')
+    expect((await withToken(`/api/posts/khong-ton-tai-${stamp}`)).body.code).toBe('NOT_FOUND')
+    const draft = await withToken(`/api/posts/${DRAFT}`)
+    expect(draft.status).toBe(404)
+    expect(draft.body.code).toBe('NOT_PUBLISHED')
+    expect((await withToken(`/api/docs/${DOC_GONE}`)).body.code).toBe('NOT_FOUND')
   })
 
   test('GET /api/docs bỏ qua tài liệu có deletedAt', async () => {
@@ -119,7 +134,9 @@ describe('xoá mềm cho dự án (đợt 5)', () => {
 
     await prisma.project.update({ where: { slug: SLUG }, data: { deletedAt: new Date() } })
 
-    expect((await withToken(`/api/projects/${SLUG}`)).status).toBe(404)
+    const gone = await withToken(`/api/projects/${SLUG}`)
+    expect(gone.status).toBe(404)
+    expect(gone.body.code).toBe('NOT_FOUND')
     const list = await withToken('/api/projects?limit=100')
     expect(list.body.map((p: { slug: string }) => p.slug)).not.toContain(SLUG)
 
