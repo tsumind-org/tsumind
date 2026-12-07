@@ -6,11 +6,7 @@
  * "không có bài" thì mọi bài thật bị cache 404 suốt 7 ngày.
  */
 import { api } from '../lib/api';
-import {
-  notFoundRevalidate,
-  REVALIDATE_LIST_SECONDS,
-  REVALIDATE_NOT_FOUND_SECONDS,
-} from '../lib/isr';
+import { isUpstreamUnavailable, notFoundResult, REVALIDATE_NOT_FOUND_SECONDS } from '../lib/isr';
 
 const realFetch = global.fetch;
 afterEach(() => {
@@ -32,9 +28,9 @@ describe('getJSON: 404 có mã ⇒ absent, không phải lỗi', () => {
     expect(await api.post('bai-da-go')).toEqual({ data: null, failed: false, absent: 'NOT_FOUND' });
   });
 
-  test('NOT_PUBLISHED ⇒ absent NOT_PUBLISHED', async () => {
-    mockFetch(404, JSON.stringify({ error: 'Post not found', code: 'NOT_PUBLISHED' }));
-    expect((await api.doc('nhap')).absent).toBe('NOT_PUBLISHED');
+  test('SCHEDULED ⇒ absent SCHEDULED', async () => {
+    mockFetch(404, JSON.stringify({ error: 'Post not found', code: 'SCHEDULED' }));
+    expect((await api.doc('hen-gio')).absent).toBe('SCHEDULED');
   });
 
   test('404 KHÔNG mã (route hỏng, HTML của Express) ⇒ vẫn failed', async () => {
@@ -53,8 +49,18 @@ describe('getJSON: 404 có mã ⇒ absent, không phải lỗi', () => {
   });
 });
 
-test('notFoundRevalidate: nháp/hẹn giờ 1 giờ, còn lại 7 ngày', () => {
-  expect(notFoundRevalidate('NOT_PUBLISHED')).toBe(REVALIDATE_LIST_SECONDS);
-  expect(notFoundRevalidate('NOT_FOUND')).toBe(REVALIDATE_NOT_FOUND_SECONDS);
-  expect(notFoundRevalidate(undefined)).toBe(REVALIDATE_NOT_FOUND_SECONDS);
+test('notFoundResult: NOT_FOUND ⇒ 404; CHỈ SCHEDULED ⇒ ném 503 (không mã nào khác - ném thì ISR giữ bản 200 cũ)', () => {
+  expect(notFoundResult('NOT_FOUND', '/blog/[slug]')).toEqual({
+    notFound: true,
+    revalidate: REVALIDATE_NOT_FOUND_SECONDS,
+  });
+  let err: unknown;
+  try {
+    notFoundResult('SCHEDULED', '/blog/[slug]');
+  } catch (e) {
+    err = e;
+  }
+  expect(isUpstreamUnavailable(err)).toBe(true);
+  // mã lạ/không mã ⇒ 404, KHÔNG ném
+  expect(notFoundResult(undefined, '/blog/[slug]').notFound).toBe(true);
 });

@@ -115,10 +115,10 @@ describe('lib/isr.ts - lỗi lúc chạy GIỮ bản cũ', () => {
 
 describe('slug không tồn tại giữ 404 lâu (hạn mức Neon, 07/12/2026)', () => {
   test.each(ISR_PAGES.filter((p) => p.includes('[slug]')))(
-    '%s: nhánh notFound dùng notFoundRevalidate (7 ngày, nháp 1 giờ)',
+    '%s: nhánh notFound đi qua notFoundResult',
     (p) => {
       const src = read(p);
-      expect(src).toMatch(/notFound: true, revalidate: notFoundRevalidate\(r\.absent\)/);
+      expect(src).toMatch(/return notFoundResult\(r\.absent, '/);
       expect(src).not.toMatch(/notFound: true, revalidate }/);
     }
   );

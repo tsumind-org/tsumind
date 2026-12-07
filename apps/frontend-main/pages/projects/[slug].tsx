@@ -11,7 +11,7 @@ import type { GetStaticPropsContext } from 'next';
 import type { Project, ProjectRelease } from '../../lib/types';
 import { routeParam } from '../../lib/identity';
 import { formatDateVN } from '../../lib/format';
-import { keepStaleOnFailure, notFoundRevalidate } from '../../lib/isr';
+import { keepStaleOnFailure, notFoundResult } from '../../lib/isr';
 
 // Định dạng ngày dùng chung, không định nghĩa lại tại chỗ - xem lib/format.ts.
 const fmt = formatDateVN;
@@ -226,7 +226,7 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
   const project = r.data;
   const revalidate = keepStaleOnFailure(r.failed, '/projects/[slug]');
-  if (!r.failed && !project) return { notFound: true, revalidate: notFoundRevalidate(r.absent) };
+  if (!r.failed && !project) return notFoundResult(r.absent, '/projects/[slug]');
   // `rRel.failed` KHÔNG giữ bản cũ: dự án vẫn đọc được thì trang vẫn có giá trị,
   // chỉ thiếu khu tải về. Để nó chặn cả lượt dựng lại là đánh đổi sai.
   // HTML vẽ ở SERVER (ADR-0003, PR 4.2): `marked` chỉ chạy trong getStaticProps nên

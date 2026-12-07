@@ -69,13 +69,33 @@ describe('xoá mềm không lọt ra đường đọc công khai', () => {
 
   // Hợp đồng `code` với BFF (lib/api.ts): có mã ⇒ trang ISR cache notFound, không chạm Neon ở
   // lượt bot kế (hạn mức Neon, 07/12/2026). Thiếu mã ⇒ BFF coi là lỗi ⇒ 503 không cache.
-  test('404 mang mã: đã xoá / không tồn tại ⇒ NOT_FOUND, bản nháp ⇒ NOT_PUBLISHED', async () => {
+  test('404 mang mã: đã xoá / không tồn tại / nháp / lưu trữ ⇒ NOT_FOUND', async () => {
     expect((await withToken(`/api/posts/${GONE}`)).body.code).toBe('NOT_FOUND')
     expect((await withToken(`/api/posts/khong-ton-tai-${stamp}`)).body.code).toBe('NOT_FOUND')
+    expect((await withToken(`/api/docs/${DOC_GONE}`)).body.code).toBe('NOT_FOUND')
+    // Lưu trữ một bài ĐANG đăng (published ⇒ false) phải ra NOT_FOUND - SCHEDULED ở đây làm BFF ném,
+    // ISR giữ bản 200 cũ và bài đã gỡ hiện công khai mãi (rà độc lập PR #530).
     const draft = await withToken(`/api/posts/${DRAFT}`)
     expect(draft.status).toBe(404)
-    expect(draft.body.code).toBe('NOT_PUBLISHED')
-    expect((await withToken(`/api/docs/${DOC_GONE}`)).body.code).toBe('NOT_FOUND')
+    expect(draft.body.code).toBe('NOT_FOUND')
+    await prisma.post.update({ where: { slug: LIVE }, data: { published: false } })
+    try {
+      const archived = await withToken(`/api/posts/${LIVE}`)
+      expect(archived.status).toBe(404)
+      expect(archived.body.code).toBe('NOT_FOUND')
+    } finally {
+      await prisma.post.update({ where: { slug: LIVE }, data: { published: true } })
+    }
+  })
+
+  test('bài đã đăng hẹn giờ tương lai ⇒ SCHEDULED (BFF trả 503, không cache 404)', async () => {
+    await prisma.post.update({
+      where: { slug: DRAFT },
+      data: { published: true, publishedAt: new Date(Date.now() + 86_400_000) },
+    })
+    const r = await withToken(`/api/posts/${DRAFT}`)
+    expect(r.status).toBe(404)
+    expect(r.body.code).toBe('SCHEDULED')
   })
 
   test('GET /api/docs bỏ qua tài liệu có deletedAt', async () => {
