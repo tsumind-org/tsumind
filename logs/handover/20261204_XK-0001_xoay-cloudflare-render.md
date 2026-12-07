@@ -77,7 +77,10 @@ wrangler dùng chung - trái ADR-0003): sửa sang token tầng 1 trong cùng Ph
 - 07/12/2026 - `NEON_API_KEY` - B - Worker `tsudev-newsroom-cron` (khoá Personal 05/11 không hạn ⇒ khoá project-scoped
   `canh-site-cron-20261207`, `scripts/xoay-neon-api-key.sh --dat`) - khoá mới đọc được hạn mức project TRƯỚC khi đặt (HTTP 200), Neon
   Console "Last used" 07/12 - cũ: CÓ (chủ dự án xoá) - chủ dự án + agent
-- Còn của phiếu: nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`), `VERSIONS_RAISE_TOKEN` (trên máy
+- 07/12/2026 - `TELEGRAM_BOT_TOKEN` (+ `TELEGRAM_CHAT_ID`) - C - Worker `tsudev-newsroom-cron`; chủ dự án Revoke ở @BotFather, agent nhận qua
+  `tsu-nhan-bi-mat` (không qua chat, xoá clipboard + Win+V) ⇒ `~/.config/tsumind/telegram-tsumind-canh.env` (600) ⇒ PUT qua Cloudflare API
+  23:59 - `getMe` ok, `sendMessage` tin thử tới chat riêng ok - cũ: CÓ (Revoke) - chủ dự án + agent
+- Còn của phiếu: nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`), `VERSIONS_RAISE_TOKEN` (trên máy
   từ 26/11, dùng chung với CI của app) - Phase sau.
 
 Xong thì đổi Trạng thái -> ĐÓNG và nhắn phiên bộ quy ước (cập nhật bảng XK3).

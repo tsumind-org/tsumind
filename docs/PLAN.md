@@ -28,7 +28,8 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
       API được. [x] `scripts/xoay-neon-api-key.sh` (`--kiem`/`--dat`, token tầng 1, đo khoá mới đọc được hạn mức TRƯỚC khi đặt) [x] 👤 tạo
       khoá project-scoped `canh-site-cron-YYYYMMDD` ⇒ ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` (600) [x] agent `--dat` 23:29 (đo khoá đọc được hạn mức TRƯỚC khi đặt) [x] 👤 xoá khoá Personal cũ
       [x] `so-han.py them` (xoay 90 ngày, 2027-03-07). Project đang ở org "XÃ NÚI CẤM" ⇒ chủ dự án chuyển sang org TsuMIND (Phase NEON-ORG)
-- [ ] Phase sau (XK-0001 còn lại): nhóm C (OAuth GitHub/Google, Telegram), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
+- [x] Nhóm C Telegram (07/12): token bot báo động xoay (Revoke + `tsu-nhan-bi-mat`), đặt vào Worker cron qua API, tin thử tới đích
+- [ ] Phase sau (XK-0001 còn lại): nhóm C (OAuth GitHub/Google), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
 
 ## Phase NEON-ORG - Chuyển project Neon `tsudev` sang org TsuMIND (chủ dự án quyết 07/12/2026)
 
