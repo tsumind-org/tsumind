@@ -20,7 +20,8 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
       05/12; khoá mới `replaces`; `trust_anchors` https + sigstore; `--nhap` đạt khuôn + vân tay) [x] workflow `ky-tuyen-bo.yml`
       (Ed25519 khoá mới + Sigstore keyless, CHỈ khoá mới) - [x] 👤 Environment `production` (chỉ `main`; duyệt: chủ dự án + `tsumind-tsudev` theo ADR-0022, 05/12) +
       secret `KC_VERSIONS_SIGNING_KEY`/`KC_RELEASE_SIGNING_KEY` [x] #503 gộp `9dcdc59` [x] chạy workflow (run 47504816553, 05/12,
-      tự kiểm `--sigstore` đạt; 2 chữ ký Ed25519 khoá mới kiểm lại ở máy đạt) [x] chép artifact vào `public/.well-known/tsumind/key-continuity/` + mục `/security` [x] CI cài cosign + `keyContinuity.test.ts` chạy `--sigstore` [ ] deploy + đo 2 tên miền (Content-Type, byte khớp)
+      tự kiểm `--sigstore` đạt; 2 chữ ký Ed25519 khoá mới kiểm lại ở máy đạt) [x] chép artifact vào `public/.well-known/tsumind/key-continuity/` + mục `/security` [x] CI cài cosign + `keyContinuity.test.ts` chạy `--sigstore` [x] deploy `deploy-2026.12.07.1` (07/12) + đo 2 tên miền: 6 tệp 200,
+      đúng Content-Type, khớp từng byte; `linux-packages.json` kiểm thoát 0; `tsumind.json` kiểm `--sigstore` ở CI main `f19388b` (cùng byte)
       [ ] thêm neo `pinned-in-app` khi app ghim khoá mới ĐÃ phát hành (HD-0029)
 - [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật) - [ ] khoá bản kê cũ sau khi app thay xong
 - [ ] Phase sau (XK-0001 còn lại): nhóm B `NEON_API_KEY`, nhóm C (OAuth GitHub/Google, Telegram), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
@@ -44,7 +45,7 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 - [x] Thư mục tĩnh `/.well-known/tsumind/key-continuity/` (`_headers`, `.prettierignore` giữ nguyên byte)
 - [x] Cổng: `apps/frontend-main/test/keyContinuity.test.ts` chạy `kiem-lien-tuc-khoa.py` cho mọi tệp + đối chiếu `/security`
 - [x] `/security`: mục tuyên bố theo sản phẩm; kho gói Linux (WEB-0006) lên đầu tiên
-- [ ] `tsumind.json` - đã xoay (XK1), ký + công bố theo mục "Ký `docs/key-continuity/tsumind.json`" của Phase XK1
+- [x] `tsumind.json` - đã xoay (XK1), ký + công bố (deploy 07/12/2026) theo mục "Ký `docs/key-continuity/tsumind.json`" của Phase XK1
 - [ ] Nhận phiếu `WEB` của các sản phẩm còn lại
 
 Nghiệm thu: sau deploy, `curl -I` cả hai tên miền trả 200 + đúng Content-Type; `kiem-lien-tuc-khoa.py` thoát 0 trên tệp tải về.

@@ -71,6 +71,9 @@ wrangler dùng chung - trái ADR-0003): sửa sang token tầng 1 trong cùng Ph
   phiếu HD-0029 cho app ghim thêm - cũ: CHƯA (máy chủ còn ký bằng khoá cũ tới khi app phát hành bản ghim mới) - agent
 - 05/12/2026 - `RELEASE_SIGNING_KEY` - ký - chủ dự án chạy `scripts/xoay-khoa-phat-hanh.sh`: ký bằng `tsu-2026-12-97f5c9`, kid cũ vào
   RETIRED; JWKS 2 tên miền có cả hai, `/health` 200 - cũ: CHƯA (gỡ khỏi RETIRED sau khi xác nhận không còn bản cần ký lại) - chủ dự án + agent
+- 07/12/2026 - tuyên bố liên tục khoá `tsumind.json` v2 (khoá cũ `compromised_suspected`, ký bằng khoá MỚI + Sigstore) - công bố tại
+  `/.well-known/tsumind/key-continuity/` trên `tsumind.com` + `tsudev.com` (deploy `deploy-2026.12.07.1`) - đo 200, đúng Content-Type,
+  khớp byte; CI main kiểm `--sigstore` đạt - agent
 - Còn của phiếu: nhóm B `NEON_API_KEY`, nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`), `VERSIONS_RAISE_TOKEN` (trên máy
   từ 26/11, dùng chung với CI của app) - Phase sau.
 

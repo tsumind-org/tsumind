@@ -7,14 +7,22 @@ giấy phép/NOTICE/workflow/cổng/Dependabot MAJOR, bắt buộc rà độc l�
 mật, khoá ký/updater, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng). Hook bản ADR-0024 + `autoMode.allow` đã cài 06/12. Cài lại
 hook: CHỈ dòng `!` mà `ap-mau-quyen.py --kiem` in ra (v13.48.0, KN-0028 - không cài từ bản checkout cục bộ).
 
-| Việc     | Tóm tắt                                                                                                                                                | Rủi ro | Lệnh |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ---- |
-| Deploy   | `scripts/deploy-frontend.js` rồi đo `/.well-known/tsumind/key-continuity/tsumind.json` trên 2 tên miền (XK1); kèm `/apps` + dòng chủ sở hữu mới (#489) | -      | `!`  |
-| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main            | -      | -    |
+| Việc     | Tóm tắt                                                                                                                                     | Rủi ro | Lệnh |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
+| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main | -      | -    |
 
 Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
+
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (07/12/2026, XK1 deploy tuyên bố)** - thêm trên khối "06/12/2026, UX3-a 5.2a".
+>
+> Deploy `deploy-2026.12.07.1` (`f19388b`, chủ dự án đồng ý trong phiên): `/.well-known/tsumind/key-continuity/*` 200 + khớp byte trên 2 tên
+> miền; `/`, `/apps`, `/security` 200; `/api/auth/providers` chỉ github + google. Mục XK1 "ký tuyên bố" chỉ còn neo `pinned-in-app` (chờ
+> HD-0029). XK1 còn: GỠ khoá bản kê cũ khi app phát hành bản ghim mới; 👤 huỷ tệp khoá phát hành cũ `tsu-2026-08-efdb94`; nhóm B/C +
+> `VERSIONS_RAISE_TOKEN`. Bẫy: deploy gắn thẻ rồi đẩy ⇒ `.husky/pre-push` `test:cham` từ chối ref thẻ ⇒ `SKIP_TEST_CHAM=1 git push origin
+<thẻ>` khi thẻ trỏ `main` đã xanh. Máy cục bộ không có `cosign` ⇒ `kiem-lien-tuc-khoa.py` thoát 1 trên `tsumind.json` (đòi `--sigstore`),
+> đúng thiết kế - CI mới kiểm được.
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (06/12/2026, UX3-a 5.2a)** - thêm trên khối "06/12/2026, UX3-a 5.1".
 >
