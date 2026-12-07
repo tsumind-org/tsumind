@@ -7,10 +7,9 @@ giấy phép/NOTICE/workflow/cổng/Dependabot MAJOR, bắt buộc rà độc l�
 mật, khoá ký/updater, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng). Hook bản ADR-0024 + `autoMode.allow` đã cài 06/12. Cài lại
 hook: CHỈ dòng `!` mà `ap-mau-quyen.py --kiem` in ra (v13.48.0, KN-0028 - không cài từ bản checkout cục bộ).
 
-| Việc     | Tóm tắt                                                                                                                                                                                                                                                                                                                   | Rủi ro | Lệnh |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
-| Neon key | XK1 nhóm B: Neon Console → API keys → tạo khoá **project-scoped** (project `tsudev`) tên `canh-site-cron-YYYYMMDD`; ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` (600) gồm `NEON_API_KEY=` + `NEON_PROJECT_ID=`; báo agent chạy `scripts/xoay-neon-api-key.sh --dat`; sau một nhịp cron xoá khoá cũ (Personal, 05/11) | -      | -    |
-| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main                                                                                                                                                                               | -      | -    |
+| Việc     | Tóm tắt                                                                                                                                     | Rủi ro | Lệnh |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
+| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main | -      | -    |
 
 Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470

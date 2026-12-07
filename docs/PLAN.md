@@ -24,11 +24,27 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
       đúng Content-Type, khớp từng byte; `linux-packages.json` kiểm thoát 0; `tsumind.json` kiểm `--sigstore` ở CI main `f19388b` (cùng byte)
       [ ] thêm neo `pinned-in-app` khi app ghim khoá mới ĐÃ phát hành (HD-0029)
 - [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật) - [ ] khoá bản kê cũ sau khi app thay xong
-- [ ] Nhóm B `NEON_API_KEY` (07/12): khoá cũ KHÔNG có trên máy (chỉ trong secret Worker, chỉ ghi; `tsu-kv` không có) ⇒ không tạo khoá mới bằng
-      API được. [x] `scripts/xoay-neon-api-key.sh` (`--kiem`/`--dat`, token tầng 1, đo khoá mới đọc được hạn mức TRƯỚC khi đặt) - [ ] 👤 tạo
-      khoá project-scoped `canh-site-cron-YYYYMMDD` ⇒ ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` (600) - [ ] agent `--dat` + đo một nhịp
-      cron - [ ] 👤 xoá khoá cũ + `so-han.py them` (chung với TK2c)
+- [x] Nhóm B `NEON_API_KEY` (07/12): khoá cũ KHÔNG có trên máy (chỉ trong secret Worker, chỉ ghi; `tsu-kv` không có) ⇒ không tạo khoá mới bằng
+      API được. [x] `scripts/xoay-neon-api-key.sh` (`--kiem`/`--dat`, token tầng 1, đo khoá mới đọc được hạn mức TRƯỚC khi đặt) [x] 👤 tạo
+      khoá project-scoped `canh-site-cron-YYYYMMDD` ⇒ ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` (600) [x] agent `--dat` 23:29 (đo khoá đọc được hạn mức TRƯỚC khi đặt) [x] 👤 xoá khoá Personal cũ
+      [x] `so-han.py them` (xoay 90 ngày, 2027-03-07). Project đang ở org "XÃ NÚI CẤM" ⇒ chủ dự án chuyển sang org TsuMIND (Phase NEON-ORG)
 - [ ] Phase sau (XK-0001 còn lại): nhóm C (OAuth GitHub/Google, Telegram), `VERSIONS_RAISE_TOKEN` (CI app dùng chung)
+
+## Phase NEON-ORG - Chuyển project Neon `tsudev` sang org TsuMIND (chủ dự án quyết 07/12/2026)
+
+Project đang ở org "XÃ NÚI CẤM". Neon không tạo org qua API ⇒ chủ dự án tạo org; phần còn lại agent làm bằng khoá tạm.
+
+- [ ] 👤 Tạo org `TsuMIND` (Free), bật "Require two-factor authentication"; bật 2FA tài khoản
+- [ ] 👤 Khoá Personal TẠM `tsumind-chuyen-org-YYYYMMDD` ⇒ `~/.config/tsumind/neon-tsumind-tam.env` (600, `NEON_API_KEY_TAM=`)
+- [ ] Đo TRƯỚC: org nguồn/đích, Project ID, nhánh, endpoint, hạn mức, `select 1`, `/health` Render, `/api/search` (số liệu để so)
+- [ ] `pg_dump` 18 + mã hoá age TRƯỚC khi chuyển (phòng hờ)
+- [ ] Chuyển: `POST /organizations/<nguồn>/projects/transfer` (`project_ids`, `destination_org_id`)
+- [ ] Đo SAU: Project ID, nhánh, endpoint KHÔNG đổi; `select 1` bằng `NEON_DATABASE_URL`; Render `/health` + trang dữ liệu 200 đủ nội dung
+- [ ] Khoá project-scoped `canh-site-cron-YYYYMMDD` trong org mới (ADR-0019 nhóm B) ⇒ `xoay-neon-api-key.sh --dat` ⇒ xoá khoá ở org cũ
+      ⇒ cập nhật `so-han.py`
+- [ ] 👤 Xoá khoá Personal TẠM; agent huỷ tệp `neon-tsumind-tam.env`; AGENTS.md B.1 + `docs/deployment.md` ghi org mới
+
+Nghiệm thu: project ở org TsuMIND; site + cron chạy (không báo động); không còn khoá Personal nào.
 
 ## Phase TM11 - `tsudev.com` ⇒ `tsumind.com` 301 toàn site (chủ dự án uỷ quyền 05/12/2026)
 
