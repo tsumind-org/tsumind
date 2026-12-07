@@ -252,15 +252,20 @@ bản 200 cũ và bài đã gỡ hiện công khai mãi (rà độc lập PR #53
 
 **Runbook - đăng/khôi phục bài trùng slug từng 404**: slug đó còn 404 tới 7 ngày ở trung tâm Cloudflare đã ghi.
 Xoá toàn cục: Cloudflare dashboard → zone `tsumind.com` (và `tsudev.com` nếu cần) → Caching → Purge Cache → Custom Purge
-→ URL `https://tsumind.com/blog/<slug>`. Theo tài liệu Cloudflare, purge theo URL áp dụng cho Cache API trên tên miền riêng
+→ URL `https://tsumind.com/blog/<slug>`. Theo tài liệu Cloudflare, purge theo URL áp dụng cho Cache API trên tên miền
+riêng - điều này CHƯA đo; lần đầu dùng thì đo `curl -I` trước/sau. `cache.delete` trong Worker chỉ xoá ở MỘT trung tâm.
 
-- CHƯA đo; lần đầu dùng thì đo `curl -I` trước/sau. `cache.delete` trong Worker chỉ xoá ở MỘT trung tâm.
-  CSP nonce: bản 404 lưu giữ nguyên nonce tới 7 ngày (lượt trúng cache bỏ qua middleware). Chấp nhận: trang 404 tĩnh,
-  không có điểm chèn nội dung; nonce chỉ phục vụ script Cloudflare. Mô phỏng trên chính lưu lượng
-  24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
-  Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
-  bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
-  chưa đo được trên OpenNext Cloudflare).
+**Không rollback backend về trước `4e7c252`** khi frontend mới đang chạy: backend cũ trả `NOT_PUBLISHED`, frontend mới
+không biết mã đó ⇒ coi là lỗi ⇒ giữ bản 200 cũ ⇒ bài đã lưu trữ hiện lại cho tới khi backend mới lên. Phát hành luôn
+backend TRƯỚC, frontend SAU.
+
+CSP nonce: bản 404 lưu giữ nguyên nonce tới 7 ngày (lượt trúng cache bỏ qua middleware). Chấp nhận: trang 404 tĩnh,
+không có điểm chèn nội dung; nonce chỉ phục vụ script Cloudflare.
+
+Mô phỏng trên chính lưu lượng 24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
+Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
+bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
+chưa đo được trên OpenNext Cloudflare).
 
 ## Danh sách cấm - làm là mất "0đ"
 
