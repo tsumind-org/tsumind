@@ -370,6 +370,21 @@ Nghiệm thu: phiếu LO1 mục 6 + `contrast.test.ts` + axe 0 critical/serious 
 11/11 dòng "Tác giả" có ảnh chữ TSUMIND tải xong, 0 chữ "Author/Contributor", 0 cuộn ngang, axe 0 critical/serious (đo với `bypassCSP`
 vì CSP production chặn chèn axe - E2E `eco-cards.spec.js` trỏ production trượt đúng ở bước đó, mọi khẳng định trước nó đạt).
 
+## Phase TM-REN - Đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*` (chủ dự án yêu cầu 08/12/2026; chờ ADR phiếu XD-0032)
+
+Phiếu gửi phiên điều phối: `tsumind-standards` `logs/handover/20261208_XD-0032_doi-ten-tai-nguyen-nen-tang-tsumind.md`. D-07 / P5-T03:
+KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, D1 `tsudev-luot-xem` GIỮ tên.
+
+- [x] Tên hiển thị: Neon project về org TsuMIND (08/12), bot Telegram "TsuMIND Cảnh báo site" (08/12)
+- [ ] 👤 Tên hiển thị: GitHub OAuth App → TsuMIND (+ chuyển về `tsumind-org`), Google Cloud project/Branding/client, tài khoản Cloudflare,
+      Neon project name `tsumind` - đi cùng XK-0001 nhóm C
+- [ ] Chờ ADR (XD-0032) - rồi theo thứ tự: Worker cron `tsudev-newsroom-cron` → `tsudev-console` → `tsudev-id` → `tsudev` (service
+      binding tự trỏ, 4 custom domain) → Render `tsudev-backend` (đổi `render.yaml` cùng lúc)
+- [ ] Mỗi Worker: deploy tên mới → chuyển custom domain/route/cron → đặt lại secret từ nguồn (không đọc ra; thiếu nguồn ⇒ xoay) → đo
+      (`/api/auth/providers`, 200 có nội dung, cron `ok`) → Worker cũ gỡ ở TM11
+
+Nghiệm thu: không Worker/service nào mang `tsudev` ngoài danh sách giữ của ADR; site, đăng nhập, cron, cổng hạn mức Neon chạy như trước.
+
 ## Phase TM7b - Phần chờ (làm ngay khi điều kiện đạt, không chờ phiếu mới)
 
 | Mục                           | Việc                                                                                                                                     | Mở khoá khi                                                                                         |
