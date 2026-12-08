@@ -15,6 +15,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (08/12/2026 tối, NEON-HM + XK-0001 ĐÓNG)** - thêm trên khối "08/12/2026, NEON-HM".
+>
+> VIỆC ĐẦU TIÊN: đo NEON-HM 24 giờ (~09:00 09/12, mốc Neon 08:19 08/12: active 123,08 h, compute 32,25 CU-giờ; 17:14 08/12 đã 33,28) - dự
+> báo < 100 ⇒ đóng Phase + AKB `ISS-20261208-0019-9640` resolved. Khoá Neon cron MỚI `tsudev-cron-han-muc` (project `tsudev` nay ở org Neon
+> TsuMIND `org-small-smoke-07629388`, id không đổi): kiểm log cron nhịp 08:23 (`23 1,13 * * *`) có dòng `[cron] Neon x/100 CU-giờ`, không
+> báo động. XK-0001 ĐÓNG (#538): GitHub + Google OAuth xoay xong, đăng nhập thử đạt. Đã làm thêm: thẻ TsuScan "Sắp có" `/apps` (#535, deploy
+> Worker `a6a7ea3d`), bot Telegram đổi tên "TsuMIND Cảnh báo site", Branding Google → TsuMIND. Phiếu gửi: XD-0032 (standards, đổi tên Worker/
+> Render `tsumind-*` - Phase TM-REN chờ ADR), XD-0033 (wedding-sumy: client Google `…5ihc…` ĐÃ bị chủ dự án xoá nhưng
+> `sumy.tsudev.com/api/auth/google/start` còn 307 lúc 08/12 tối - wedding-sumy gỡ). Chờ 👤: tên tài khoản Cloudflare, tên project Neon
+> `tsumind`, MFA org Neon, ảnh org GitHub, xoá tin BotFather (XK-0005), xác nhận XD-0027 ở phiên standards.
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (08/12/2026, NEON-HM)** - thêm trên khối "07/12/2026, XK1 deploy tuyên bố".
 >
 > Neon dự báo 142/100 CU-giờ ⇒ Phase **NEON-HM** (PLAN): #527 + #529 + #530 đã deploy (`deploy-2026.12.08.3`). Đo sớm 6 giờ CHƯA đạt
