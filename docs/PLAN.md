@@ -40,7 +40,10 @@ gọi là slug đã gỡ; `lib/api.ts` coi mọi 404 là lỗi (503 không cache
 - [x] #529 hợp đồng 404 có mã (`NOT_FOUND`) giữa content-service và BFF (deploy `.2`: slug đã gỡ 404 thay vì 503)
 - [x] #530 lớp bọc Worker `worker.js` + `lib/slug404Cache.ts`: 404 slug 7 ngày ở Cache API; CHỈ bài hẹn giờ (`SCHEDULED`) 503. Rà độc lập
       opus 2 vòng (vòng 1 bắt lỗi "bài lưu trữ hiện mãi"). Deploy `.3` 08/12: lượt 2 vào slug đã gỡ `cf-cache-status: HIT`
-- [ ] Đo lại sau 24 giờ (từ 08/12 ~02:30): `active_time_seconds` của Neon (khoá chỉ đọc `neon-tsumind-chi-doc.env`) tăng ≤ ~7 giờ/ngày;
+- [x] Đo sớm 6 giờ (08/12 08:19): CHƯA đạt - 26 lần ngủ/5,8 giờ; crawler gọi 71 slug đã gỡ KHÁC nhau ⇒ cache 404 chỉ đỡ lượt lặp.
+      Mốc Neon: `active` 123,08 giờ, `compute` 32,25 CU-giờ lúc 08:19 08/12 (kỳ từ 01/12)
+- [ ] Chỉ mục slug trong bộ nhớ content-service (`src/slugIndex.ts`): slug lạ ⇒ 404 không chạm DB; deploy backend (chỉ backend)
+- [ ] Đo lại sau 24 giờ (từ lúc deploy chỉ mục slug): `active_time_seconds` của Neon (khoá chỉ đọc `neon-tsumind-chi-doc.env`) tăng ≤ ~7 giờ/ngày;
       số cụm `E57P01` trong log Render giảm mạnh so với ~97/ngày; báo động Telegram ngừng dự báo > 100
 - [ ] Dựng lại theo yêu cầu khi đăng/sửa bài (`res.revalidate` trên OpenNext Cloudflare - chưa đo) để kéo dài nhịp mà bài mới vẫn hiện ngay
 

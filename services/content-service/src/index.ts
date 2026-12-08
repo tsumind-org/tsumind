@@ -32,6 +32,7 @@ import { hasAtLeastRole, emailUsable, pageMeta, parsePaging, MAX_PAGE_SIZE } fro
 import * as releaseSigning from './releaseSigning'
 import * as versions from './versionsManifest'
 import * as anNinh from './releaseSecurity'
+import { createSlugIndex, type SlugKind } from './slugIndex'
 import {
   store as objectStore,
   MAX_RELEASE_BYTES,
@@ -83,6 +84,34 @@ app.use(express.json({ limit: '1mb' }))
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  next()
+})
+
+// Chỉ mục slug (hạn mức Neon, src/slugIndex.ts): slug lạ của 3 route đọc công khai ⇒ 404 không chạm DB.
+// Mọi request ghi xoá chỉ mục lúc BẮT ĐẦU và lúc XONG (bộ đếm thế hệ trong module loại lượt nạp chồng lên).
+// `SLUG_INDEX=off` tắt hẳn (test tích hợp tạo hàng thẳng bằng prisma, ngoài đường ghi của service).
+const slugIndex = createSlugIndex(
+  async () => {
+    const live = { where: { deletedAt: null }, select: { slug: true } }
+    const [posts, docs, projects] = await Promise.all([
+      prisma.post.findMany(live),
+      prisma.doc.findMany(live),
+      prisma.project.findMany(live),
+    ])
+    const set = (rows: { slug: string }[]) => new Set(rows.map((r) => r.slug))
+    return { post: set(posts), doc: set(docs), project: set(projects) }
+  },
+  { onError: (err) => console.error('[slugIndex] nạp lỗi - hỏi DB như cũ:', err) }
+)
+const slugMayExist = (kind: SlugKind, slug: string | undefined): Promise<boolean> =>
+  process.env.SLUG_INDEX === 'off' || !slug ? Promise.resolve(true) : slugIndex.mayExist(kind, slug)
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+    slugIndex.invalidate()
+    const done = () => slugIndex.invalidate()
+    res.once('finish', done)
+    res.once('close', done)
+  }
   next()
 })
 
@@ -635,6 +664,8 @@ app.get(
 app.get(
   '/api/posts/:slug',
   asyncHandler(async (req, res) => {
+    if (!(await slugMayExist('post', req.params.slug)))
+      return res.status(404).json({ error: 'Post not found', code: 'NOT_FOUND' })
     const now = new Date()
     const post = await prisma.post.findUnique({
       where: { slug: req.params.slug },
@@ -692,6 +723,8 @@ app.get(
 app.get(
   '/api/docs/:slug',
   asyncHandler(async (req, res) => {
+    if (!(await slugMayExist('doc', req.params.slug)))
+      return res.status(404).json({ error: 'Doc not found', code: 'NOT_FOUND' })
     const doc = await prisma.doc.findUnique({ where: { slug: req.params.slug } })
     if (!doc || doc.deletedAt)
       return res.status(404).json({ error: 'Doc not found', code: 'NOT_FOUND' })
@@ -900,6 +933,8 @@ app.get(
 app.get(
   '/api/projects/:slug',
   asyncHandler(async (req, res) => {
+    if (!(await slugMayExist('project', req.params.slug)))
+      return res.status(404).json({ error: 'Không tìm thấy dự án', code: 'NOT_FOUND' })
     const project = await prisma.project.findUnique({ where: { slug: req.params.slug } })
     // Bỏ công bố = gỡ ⇒ NOT_FOUND (không có lịch hẹn cho dự án) - xem chú thích ở route bài.
     if (!project || project.deletedAt || !project.published)

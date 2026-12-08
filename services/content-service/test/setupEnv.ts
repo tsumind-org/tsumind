@@ -3,3 +3,7 @@
 // `console_required`, chỉ ở máy dev, CI vẫn xanh. Chuỗi rỗng = "đã đặt" nên dotenv không ghi đè, và `readSecret`
 // coi rỗng là chưa cấu hình (chế độ chuyển tiếp). Test vùng (`consoleZone.test.ts`) tự đặt khoá giả của nó.
 process.env.INTERNAL_IDENTITY_SECRET_CONSOLE = ''
+
+// Chỉ mục slug (src/slugIndex.ts) TẮT cho test tích hợp: chúng tạo hàng thẳng bằng prisma - ngoài đường ghi của
+// service nên chỉ mục không biết để xoá. `slugIndexRoute.test.ts` tự bật để canh chính nó.
+process.env.SLUG_INDEX = 'off'
