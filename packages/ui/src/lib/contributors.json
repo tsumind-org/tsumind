@@ -9,6 +9,7 @@
     "tsumind-org/tsucwico": 0,
     "tsumind-org/tsudisk": 0,
     "tsumind-org/tsufiles": 58,
+    "tsumind-org/tsuscan": 0,
     "tsumind-org/tsuswico": 0,
     "tsumind-org/tsutramon": 53
   },
@@ -22,6 +23,7 @@
     "tsumind-org/tsucwico": "public",
     "tsumind-org/tsudisk": "public",
     "tsumind-org/tsufiles": "public",
+    "tsumind-org/tsuscan": "public",
     "tsumind-org/tsuswico": "public",
     "tsumind-org/tsutramon": "public"
   }

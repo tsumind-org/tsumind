@@ -490,6 +490,25 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       tint: ['#0284c7', '#0c4a6e'],
       icon: 'M4 5h16v14H4zM9 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5.8 16.5a3.4 3.4 0 0 1 6.4 0M14 9.5h4M14 13h4',
     },
+    {
+      id: 'scan',
+      // Phiếu WEB-0011 (08/12/2026, dựng mới): website scan.tsumind.com đã gộp mã (tsuscan #36) nhưng CHƯA lên mạng ⇒
+      // CHƯA khai `website` (nút trỏ trang chưa sống tệ hơn không có nút); chưa phát hành bản nào ⇒ `platforms` rỗng,
+      // Windows + Android "Sắp có". Phiếu WEB "ra mắt" của tsuscan ⇒ đo 200 rồi thêm `website`, đổi logo sang URL.
+      // Logo riêng từ phiếu WEB-0003 (cú + tia quét), `build-eco-icons.js`.
+      name: 'TsuScan',
+      tagline: 'Quét giấy tờ, nhận dạng chữ tiếng Việt ngay trên máy, dữ liệu được mã hóa.',
+      category: 'files',
+      platforms: [],
+      otherPlatforms: [
+        { label: 'Windows, Android', icons: ['windows', 'android'], status: 'soon' },
+        { label: 'Linux, macOS, iOS', icons: ['linux', 'apple'], status: 'paused' },
+      ],
+      repo: 'tsumind-org/tsuscan',
+      logo: '/eco/scan.webp',
+      tint: ['#1e4f8f', '#0b1f3d'],
+      icon: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16',
+    },
   ] as EcoAppInput[]
 )
   .map(withCatalog)

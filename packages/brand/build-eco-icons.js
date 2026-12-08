@@ -68,6 +68,10 @@ const SOURCES = {
   // Phiếu WEB-0008 (05/12/2026): Tsu Tmy LINK có logo riêng (dải lụa xanh + vàng kim). Logo minh hoạ, KHÔNG vector hoá
   // (BRAND_ASSETS 15.4 - bằng chứng ở repo sản phẩm); dùng dấu nền trong suốt website đã phục vụ, đọc rõ ở cả Sáng/Tối.
   tmylink: { src: 'https://tmylink.tsumind.com/brand/tmylink-mark-128.png' },
+  // Phiếu WEB-0003 + WEB-0011 (08/12/2026): TsuScan có logo riêng (cú + tia quét) nhưng scan.tsumind.com CHƯA lên mạng ⇒
+  // dùng tệp gốc = `assets/brand/dist/app-icon/tsuscan-app-icon-squircle-512.png` ở `main` repo tsuscan (ô navy bo góc sẵn,
+  // góc trong suốt, đọc rõ ở cả Sáng/Tối). Website lên ⇒ đổi sang URL của nó và xoá tệp.
+  scan: { src: 'source/eco/scan.png' },
   // Trò chơi: năm game đã phục vụ logo riêng trên website của mình (16/11/2026, phiếu
   // 20261113-04, sinh bởi tsudev-game-kit/tools/sinh-thuong-hieu.mjs - ô nền đặc bo góc sẵn).
   // nuicam3d vẫn dùng tệp gốc tới khi website của nó có /brand/mark-512.png.
