@@ -250,7 +250,14 @@ worker OpenNext, `lib/slug404Cache.ts` giữ phản hồi 404 của `/blog|docs|
 lại nội bộ và request có cookie phiên); CHỈ bài hẹn giờ (`SCHEDULED`) trả 503 để không kẹt 404 - lưu trữ/nháp/bỏ công bố PHẢI là `NOT_FOUND`: ném thì ISR giữ
 bản 200 cũ và bài đã gỡ hiện công khai mãi (rà độc lập PR #530 bắt được). `wrangler.jsonc` `main` nay là `worker.js`.
 
-**Runbook - đăng/khôi phục bài trùng slug từng 404**: slug đó còn 404 tới 7 ngày ở trung tâm Cloudflare đã ghi.
+⚠️ Đo 6 giờ sau deploy thứ ba (08/12): vẫn 26 lần ngủ/5,8 giờ. Cache 404 chỉ đỡ lượt LẶP - crawler gọi 71 slug đã gỡ KHÁC
+NHAU trong 6 giờ, lượt đầu của mỗi slug vẫn hỏi DB. Vá: chỉ mục slug trong bộ nhớ của content-service
+(`services/content-service/src/slugIndex.ts`) - slug không thuộc hàng nào chưa xoá mềm ⇒ 404 `NOT_FOUND` KHÔNG chạm DB. Một
+lượt nạp (3 truy vấn) dùng tới 6 giờ; mọi request ghi của content-service xoá chỉ mục. 🔴 Ghi NGOÀI service (seed, sửa tay DB,
+script) thì chỉ mục chậm tới 6 giờ và slug mới 404 trong khoảng đó - Worker cache 404 ấy 7 ngày: khởi động lại backend rồi
+purge URL theo runbook dưới. Test tích hợp tạo hàng thẳng bằng prisma nên chạy với `SLUG_INDEX=off` (`test/setupEnv.ts`).
+
+**Runbook - đăng/khôi phục bài trùng slug từng 404** (hoặc bài thêm bằng seed/sửa tay DB): slug đó còn 404 tới 7 ngày ở trung tâm Cloudflare đã ghi.
 Xoá toàn cục: Cloudflare dashboard → zone `tsumind.com` (và `tsudev.com` nếu cần) → Caching → Purge Cache → Custom Purge
 → URL `https://tsumind.com/blog/<slug>`. Theo tài liệu Cloudflare, purge theo URL áp dụng cho Cache API trên tên miền
 riêng - điều này CHƯA đo; lần đầu dùng thì đo `curl -I` trước/sau. `cache.delete` trong Worker chỉ xoá ở MỘT trung tâm.
