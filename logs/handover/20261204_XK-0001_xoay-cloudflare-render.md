@@ -1,7 +1,7 @@
 # PHIẾU XOAY KHOÁ - khoá nội bộ console/edge
 
 - **Mã phiếu**: XK-0001
-- **Trạng thái**: ĐANG XỬ LÝ (nhóm A xong 05/12/2026)
+- **Trạng thái**: ĐÓNG 08/12/2026 (nhóm A, B, C xong; khoá KÝ ở mục 5 theo dõi ở `docs/PLAN.md` Phase XK1 + HD-0029)
 - **Người phát hiện**: phiên bộ quy ước `tsudev-standards` (phiếu cha `tsumind-standards/logs/handover/20261202-XK3_*`) - **Thời điểm**: 04/12/2026
 - **Mức độ**: Cao
 - **Căn cứ**: `SECURITY_BASELINE.md` v3.15.0 mục 12.3 điểm 3, [ADR-0019](agent tự xoay, bộ quy ước v13.29.0); mẫu `XOAY_KHOA.md`
@@ -88,7 +88,15 @@ wrangler dùng chung - trái ADR-0003): sửa sang token tầng 1 trong cùng Ph
   TsuMIND (`org-small-smoke-07629388`, hạn mức Free riêng) ⇒ khoá project-scoped mới `tsudev-cron-han-muc` (chủ dự án tạo; agent nhận qua
   `tsu-nhan-bi-mat`, kiểm đọc được project TRƯỚC khi lưu) ⇒ `scripts/xoay-neon-api-key.sh --dat` - kiểm: API trả `org_id` TsuMIND,
   HTTP 200; nhịp cron `ok` - cũ: CÓ (chủ dự án xoá `canh-site-cron-20261207`; bản sao trên máy `shred`) - chủ dự án + agent
-- Còn của phiếu: nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`) - chờ 👤 tạo secret mới (hướng dẫn trong phiên 08/12).
+- 08/12/2026 - `GITHUB_CLIENT_SECRET` - C - Worker `tsudev`: chủ dự án đổi tên app OAuth thành TsuMIND + sinh secret mới; agent nhận qua
+  `tsu-nhan-bi-mat` (xoá clipboard + Win+V), kiểm với GitHub bằng mã thử sai ⇒ `bad_verification_code` (khoá đúng) TRƯỚC khi đặt ⇒ PUT
+  Cloudflare API (success) - kiểm: `/api/auth/providers` đủ github/google, chủ dự án đăng nhập GitHub ở `id.tsumind.com` thành công - cũ: CÓ
+  (chủ dự án xoá secret cũ; bản sao trên máy `shred`) - chủ dự án + agent
+- 08/12/2026 - `GOOGLE_CLIENT_SECRET` - C - Worker `tsudev`: client `TsuMIND web` (`40485542305-qt7f…`), Branding dự án `tsudev-com` đổi sang
+  TsuMIND; agent nhận qua `tsu-nhan-bi-mat`, kiểm với Google bằng mã thử sai ⇒ `invalid_grant` (khoá đúng) TRƯỚC khi đặt ⇒ PUT Cloudflare
+  API (success) - kiểm: providers đủ, chủ dự án đăng nhập Google thành công - cũ: CÓ (Disable rồi Delete; bản sao trên máy `shred`) -
+  chủ dự án + agent. Ghi chú: dự án Google còn client của website cưới (`…5ihc…`) - phiếu XD-0033 ở repo `wedding-sumy` gỡ.
+- Nhóm A, B, C: XONG. Còn lại DUY NHẤT khoá KÝ ở mục 5 - không phải bí mật agent xoay được; theo dõi ở PLAN Phase XK1 + HD-0029.
 
 Xong thì đổi Trạng thái -> ĐÓNG và nhắn phiên bộ quy ước (cập nhật bảng XK3).
 
