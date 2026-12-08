@@ -33,8 +33,6 @@ AVIF → WebP → PNG đa cỡ thay SVG (chi tiết phiếu KN-0006 ở bộ quy
 
 ## 5. Kết quả (phiên website chính điền)
 
-## 5. Kết quả (phiên website chính điền)
-
 - 08/12/2026: thẻ TsuScan lên `/apps` (WEB-0011) dùng logo riêng - nguồn `tsuscan-app-icon-squircle-512.png` ở `main` tsuscan
   (sha256 `53bf5430…`), `packages/brand/source/eco/scan.png` → `apps/frontend-main/public/eco/scan.webp` 128px qua `build-eco-icons.js`.
   Website lên ⇒ đổi nguồn sang URL của website và xoá tệp gốc. Tên, tagline, trạng thái nền tảng không đổi.
