@@ -67,3 +67,5 @@ test('request ghi bất kỳ xoá chỉ mục ⇒ hàng mới hiện ra ngay', a
   await request(app).post('/api/admin/posts').set('x-internal-token', 'test-token').send({})
   expect((await get(`/api/posts/${LATE}`)).status).toBe(200)
 })
+
+export {}
