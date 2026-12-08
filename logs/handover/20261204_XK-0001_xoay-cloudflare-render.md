@@ -80,8 +80,11 @@ wrangler dùng chung - trái ADR-0003): sửa sang token tầng 1 trong cùng Ph
 - 07/12/2026 - `TELEGRAM_BOT_TOKEN` (+ `TELEGRAM_CHAT_ID`) - C - Worker `tsudev-newsroom-cron`; chủ dự án Revoke ở @BotFather, agent nhận qua
   `tsu-nhan-bi-mat` (không qua chat, xoá clipboard + Win+V) ⇒ `~/.config/tsumind/telegram-tsumind-canh.env` (600) ⇒ PUT qua Cloudflare API
   23:59 - `getMe` ok, `sendMessage` tin thử tới chat riêng ok - cũ: CÓ (Revoke) - chủ dự án + agent
-- Còn của phiếu: nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`), `VERSIONS_RAISE_TOKEN` (trên máy
-  từ 26/11, dùng chung với CI của app) - Phase sau.
+- 08/12/2026 - `VERSIONS_RAISE_TOKEN` - A (chuỗi ngẫu nhiên, không phải token nền tảng) - agent sinh vào
+  `~/.config/tsumind/versions-raise.env` (600) ⇒ Render API env-var (200) + deploy `dep-dcbof6c9v7es73c1q270` live ⇒ tsudisk Environment
+  `versions` secret `TSU_VERSIONS_TOKEN` (`gh secret set -f` tệp tạm + `shred`; repo DUY NHẤT dùng, quét `.github` mọi repo) - kiểm:
+  khoá mới ⇒ 409 `version_not_newer` (chấp nhận, không nâng), khoá sai ⇒ 401 - cũ: vô hiệu do thay thế - agent
+- Còn của phiếu: nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`) - chờ 👤 tạo secret mới (hướng dẫn trong phiên 08/12).
 
 Xong thì đổi Trạng thái -> ĐÓNG và nhắn phiên bộ quy ước (cập nhật bảng XK3).
 
