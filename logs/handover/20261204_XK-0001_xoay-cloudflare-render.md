@@ -84,6 +84,10 @@ wrangler dùng chung - trái ADR-0003): sửa sang token tầng 1 trong cùng Ph
   `~/.config/tsumind/versions-raise.env` (600) ⇒ Render API env-var (200) + deploy `dep-dcbof6c9v7es73c1q270` live ⇒ tsudisk Environment
   `versions` secret `TSU_VERSIONS_TOKEN` (`gh secret set -f` tệp tạm + `shred`; repo DUY NHẤT dùng, quét `.github` mọi repo) - kiểm:
   khoá mới ⇒ 409 `version_not_newer` (chấp nhận, không nâng), khoá sai ⇒ 401 - cũ: vô hiệu do thay thế - agent
+- 08/12/2026 - `NEON_API_KEY` - B - Worker `tsudev-newsroom-cron`: project `tsudev` (id không đổi) chuyển từ org XÃ NÚI CẤM sang org
+  TsuMIND (`org-small-smoke-07629388`, hạn mức Free riêng) ⇒ khoá project-scoped mới `tsudev-cron-han-muc` (chủ dự án tạo; agent nhận qua
+  `tsu-nhan-bi-mat`, kiểm đọc được project TRƯỚC khi lưu) ⇒ `scripts/xoay-neon-api-key.sh --dat` - kiểm: API trả `org_id` TsuMIND,
+  HTTP 200; nhịp cron `ok` - cũ: CÓ (chủ dự án xoá `canh-site-cron-20261207`; bản sao trên máy `shred`) - chủ dự án + agent
 - Còn của phiếu: nhóm C (`GITHUB/GOOGLE_CLIENT_SECRET`) - chờ 👤 tạo secret mới (hướng dẫn trong phiên 08/12).
 
 Xong thì đổi Trạng thái -> ĐÓNG và nhắn phiên bộ quy ước (cập nhật bảng XK3).
