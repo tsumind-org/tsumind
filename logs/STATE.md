@@ -17,8 +17,9 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (08/12/2026, NEON-HM)** - thêm trên khối "07/12/2026, XK1 deploy tuyên bố".
 >
-> Neon dự báo 142/100 CU-giờ ⇒ Phase **NEON-HM** (PLAN): #527 + #529 + #530 đã deploy (`deploy-2026.12.08.3`, backend `5b03f8d`). VIỆC ĐẦU
-> TIÊN phiên sau: đo lại 24 giờ (mục PLAN NEON-HM) - chưa đạt thì tìm nguồn đánh thức còn lại bằng đúng cách đo ở `docs/free-tier.md`.
+> Neon dự báo 142/100 CU-giờ ⇒ Phase **NEON-HM** (PLAN): #527 + #529 + #530 đã deploy (`deploy-2026.12.08.3`). Đo sớm 6 giờ CHƯA đạt
+> (crawler gọi 71 slug đã gỡ khác nhau) ⇒ #532 chỉ mục slug ở content-service, backend `7ff8952` live 08/12 ~09:00. VIỆC ĐẦU
+> TIÊN phiên sau: đo lại 24 giờ từ ~09:00 08/12 (mục PLAN NEON-HM, mốc Neon 08:19) - chưa đạt thì tìm nguồn đánh thức còn lại bằng đúng cách đo ở `docs/free-tier.md`.
 > Không rollback backend về trước `4e7c252` khi frontend mới đang chạy. XK1 cùng ngày: nhóm B Neon (khoá project-scoped, đã xoá Personal) +
 > Telegram xoay (XK-0005: token lộ qua ảnh chụp, đã xoay lại). Chờ 👤: khoá Neon Personal TẠM cho Phase NEON-ORG; xoá tin BotFather chứa
 > token; OAuth GitHub/Google (nhóm C). Bẫy: `notFound` của ISR KHÔNG được OpenNext cache (`writeCache` xoá khoá khi null).
