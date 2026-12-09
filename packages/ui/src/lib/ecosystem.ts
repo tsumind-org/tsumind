@@ -366,18 +366,17 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       id: 'tmylink',
       // Ra mắt website 03/12/2026 (phiếu 20261203-WEB1 dựng mới, 20261203-WEB2 ra mắt; đo tmylink.tsumind.com 200,
       // /en/ 200). Repo ở tổ chức RIÊNG `TsuTmyLINK` (ngoài tsumind-org), công khai. Release đầu v26.12.0401 (03/12/2026)
-      // + gói Scoop `tsutmylink` (suy từ catalog) ⇒ Windows có bản tải (phiếu WEB-0002 3c/3d); winget chưa có; Android (P9) "Sắp có". Danh mục "văn phòng / công việc" của phiếu
+      // + gói Scoop `tsutmylink` (suy từ catalog) ⇒ Windows có bản tải (phiếu WEB-0002 3c/3d); winget chưa có (winget-pkgs
+      // #496348 chờ duyệt). Android có bản tải từ v26.12.0803 (09/12/2026, phiếu WEB-0012: APK ký riêng trên Release, Google
+      // Play sau). Danh mục "văn phòng / công việc" của phiếu
       // chưa có trong `EcoCategory` ⇒ xếp "Tiện ích". Logo riêng từ 05/12/2026 (phiếu WEB-0008, dấu nền trong suốt của
       // website, `build-eco-icons.js`); `tint`/`icon` chỉ còn là dự phòng.
       name: 'Tsu Tmy LINK',
       tagline:
         'Bàn làm việc số cho cán bộ xã, phường: mọi hệ thống, văn bản và hạn xử lý ở một chỗ; dữ liệu chỉ ở trên máy.',
       category: 'utility',
-      platforms: ['windows'],
-      otherPlatforms: [
-        { label: 'Android', icons: ['android'], status: 'soon' },
-        { label: 'Linux, macOS, iOS', icons: ['linux', 'apple'], status: 'paused' },
-      ],
+      platforms: ['windows', 'android'],
+      otherPlatforms: [{ label: 'Linux, macOS, iOS', icons: ['linux', 'apple'], status: 'paused' }],
       website: 'https://tmylink.tsumind.com',
       // Trang Release, không link thẳng tệp có số phiên bản (WEB-0002 3c).
       releases: 'https://github.com/TsuTmyLINK/tsutmylink/releases/latest',
