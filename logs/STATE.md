@@ -7,9 +7,10 @@ giấy phép/NOTICE/workflow/cổng/Dependabot MAJOR, bắt buộc rà độc l�
 mật, khoá ký/updater, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng). Hook bản ADR-0024 + `autoMode.allow` đã cài 06/12. Cài lại
 hook: CHỈ dòng `!` mà `ap-mau-quyen.py --kiem` in ra (v13.48.0, KN-0028 - không cài từ bản checkout cục bộ).
 
-| Việc     | Tóm tắt                                                                                                                                     | Rủi ro | Lệnh |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
-| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main | -      | -    |
+| Việc     | Tóm tắt                                                                                                                                                                                                                                             | Rủi ro | Lệnh |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
+| ⏰ KUH   | **Từ 15/12/2026** nhắc chủ dự án dựng kênh ủng hộ quốc tế (GitHub Sponsors, PayPal.me, Ko-fi tuỳ chọn; thử ZaloPay quét VietQR) - đi cùng từng bước theo `docs/huong-dan-kenh-ung-ho.md`, chỉ nhận URL công khai; có URL ⇒ ECO-d ghim vào `/ung-ho` | -      | -    |
+| WEB-0003 | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main                                                                                                         | -      | -    |
 
 Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
