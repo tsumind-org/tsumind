@@ -356,7 +356,7 @@ lệch ≤ 300 giây (path + method trong chữ ký ⇒ không phát lại sang 
 - **Đọc bộ đếm**: `GET /api/admin/edge-stats` (ADMIN, bộ nhớ tiến trình từ lần khởi động) hoặc log Render
   (`[edge]`). Tiêu chí sang `chan` (CP7): 7 ngày không còn dòng `thieu|sai` từ nguồn hợp lệ (chỉ còn máy quét/công cụ).
 - **Khoá**: bản gốc `~/.config/tsudev/keys/edge.env` (600). Đặt CÙNG giá trị ở Render (`EDGE_SIGNING_KEY`), Worker
-  `tsudev` và `tsudev-newsroom-cron` (`wrangler secret put EDGE_SIGNING_KEY`). Xoay: đặt khoá cũ vào
+  `tsudev` và `tsumind-canh-site-cron` (`wrangler secret put EDGE_SIGNING_KEY`). Xoay: đặt khoá cũ vào
   `EDGE_SIGNING_KEY_PREV` trên Render TRƯỚC, đổi secret ở hai Worker, rồi đổi `EDGE_SIGNING_KEY` trên Render, gỡ `_PREV`
   sau 10 phút. `INTERNAL_API_TOKEN` vẫn chạy song song tới khi `chan` ổn định.
 
@@ -377,7 +377,7 @@ Worker `tsudev-console` (trạm điều hành, CP2) và các biến Render của
 (`INTERNAL_IDENTITY_SECRET_CONSOLE`, `EDGE_SIGNING_KEY_CONSOLE`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD_CONSOLE`,
 `CF_ACCESS_MODE`): xem [`console-access.md`](console-access.md).
 
-Worker cron `tsudev-newsroom-cron` (`infrastructure/canh-site-cron`) giữ secret
+Worker cron `tsumind-canh-site-cron` (`infrastructure/canh-site-cron`, tên cũ `tsudev-newsroom-cron` đến 09/12/2026) giữ secret
 tuỳ chọn: `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` (báo động) và
 `NEON_API_KEY`/`NEON_PROJECT_ID` (cổng hạn mức). Các biến của Toà soạn
 (`NEWSROOM_*`, `CF_AI_TOKEN`, `GEMINI_API_KEY`) đã xoá khỏi Render 05/11/2026.
