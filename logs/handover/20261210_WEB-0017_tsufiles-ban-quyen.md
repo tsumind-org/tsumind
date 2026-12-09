@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-0017
 - **Từ**: `tsumind-org/tsufiles` (phiên `tsufiles-c6`) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Sự kiện**: đổi thông tin (phiếu `20261125-BQ1` mục 4 - dòng ngắn trên thẻ app)
 
 ## 1. Thông tin sản phẩm
@@ -42,7 +42,8 @@ Không có phát hành.
 
 ## 6. Kết quả (phiên website chính điền)
 
-- **Đã đối chiếu với website sản phẩm**: CHƯA - 10/12/2026 phiên website chính nhận phiếu, xếp làm cùng Phase ECO-h (`docs/PLAN.md`,
-  nhãn người đóng góp + modal danh sách cùng nguồn `contributors.json`).
-- **Đã cập nhật**:
-- **Ngày**:
+- **Đã đối chiếu với website sản phẩm**: 10/12/2026 - làm ngay thay vì chờ ECO-h. Bộ lọc `scripts/eco-contributors.js` đã có `claude`,
+  `copilot`, `github-actions`, `*[bot]`, `type != User` và các tài khoản chủ dự án (`OWNER_LOGINS`) - khớp trang tsufiles.
+- **Đã cập nhật**: `ecosystem.ts` thêm `upstream: 'KnifeLemon/Filee'`; `npm run eco:contributors` ⇒ tsufiles **85** (repo gốc thêm 27 người,
+  gồm KnifeLemon) = đúng số `/ban-quyen/` của tsufiles. PR "fix(eco): đếm người đóng góp repo gốc của tsufiles + lotus-share".
+- **Ngày**: 10/12/2026
