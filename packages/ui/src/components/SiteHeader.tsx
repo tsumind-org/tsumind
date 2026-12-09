@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { Logo } from './Logo';
 import { Avatar } from './Avatar';
@@ -12,6 +12,19 @@ import { CONSOLE_URL, ID_URL } from '../lib/siteUrls';
 import { useNavBase, withBase } from '../lib/navBase';
 import { useDisclosure } from '../lib/useDisclosure';
 import { EcosystemMenu } from './EcosystemMenu';
+import { Drawer } from './Drawer';
+import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL, ECO_GAMES } from '../lib/ecosystem';
+import type { EcoCategory } from '../lib/ecosystem';
+
+// Bảng lệnh nạp LƯỜI (TDD v2 PF-02): chunk riêng, chỉ tải khi người dùng mở lần đầu ⇒ JS tải ban đầu không tăng.
+// `packages/ui` không phụ thuộc `next/dynamic`; `React.lazy` + `import()` cho webpack của Next tách chunk như nhau.
+const CommandPalette = lazy(() =>
+  import('./CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+
+/** Phím tắt mở bảng lệnh không bắt khi đang gõ (ô nhập, vùng soạn thảo - trình soạn có `/` riêng). */
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 // Site chính dùng href tương đối. App ở origin khác (cổng `id.`) đặt `navBase` (prop hoặc `NavBaseProvider`)
 // ⇒ mọi đường của site chính thành URL tuyệt đối (phiếu 20261203-LO1, lib/navBase.tsx).
 type NavItem = {
@@ -61,6 +74,35 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
   // ĐÃ đăng nhập ở mọi lần tải trang - xem lib/authHint.ts.
   const pending = status === 'loading';
   const [open, setOpen] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const closePalette = useCallback(() => setPalette(false), []);
+
+  // Ctrl/⌘+K mở bảng lệnh ở mọi nơi (kể cả trong ô nhập - đó là quy ước của mọi bảng lệnh); `/` chỉ khi KHÔNG gõ.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing || e.altKey) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen(false);
+        setPalette((v) => !v);
+      } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !isTyping(e.target)) {
+        e.preventDefault();
+        setOpen(false);
+        setPalette(true);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Nút tìm là liên kết THẬT tới /search (chạy khi JavaScript chưa tải, chuột giữa mở tab); có JS thì mở bảng lệnh.
+  const openPalette = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    setOpen(false);
+    setPalette(true);
+  };
 
   // Ghi gợi ý cho lần tải trang SAU, chỉ khi phiên đã rõ (không xoá lúc loading).
   useEffect(() => {
@@ -128,50 +170,27 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/*
-            Ô tìm kiếm của toàn site. Là một <form method="get"> THẬT trỏ vào
-            /search, không phải một ô có onSubmit gọi router.
-
-            Vì sao: /search đã đọc `q`, `type`, `tag`, `category`, `sort`, `page`
-            từ URL trong getServerSideProps của nó, nên gửi biểu mẫu là đủ để rơi
-            đúng vào bộ tìm kiếm đã tối ưu - không cần lặp lại một mẩu logic tìm
-            kiếm thứ hai ở đây. Lặp lại chính là thứ đợt này đi xoá: trước
-            26/08/2026 ô này KHÔNG có state, KHÔNG có form, KHÔNG có onSubmit -
-            gõ vào rồi bấm Enter thì không có gì xảy ra. Nó là một ô trang trí
-            nằm ở chỗ dễ thấy nhất của site.
-
-            Thêm nữa `packages/ui` không phụ thuộc next/router, và một biểu mẫu
-            GET còn chạy được khi JavaScript chưa kịp tải - cùng lý do với nút
-            "Đăng nhập" ngay bên dưới.
-          */}
-          <form
-            action={to('/search')}
-            method="get"
-            role="search"
-            className="hidden xl:flex items-center gap-2 h-8 px-3 rounded-md border border-line bg-surface text-fg-muted transition-colors hover:border-line-strong focus-within:border-primary"
+          {/* Ô tìm cũ (chỉ ≥ xl, gõ thẳng) thay bằng nút mở bảng lệnh từ `md` (TDD v2 mục 6.2, F-P1-04). */}
+          <a
+            href={to('/search')}
+            onClick={openPalette}
+            aria-keyshortcuts="Control+K Meta+K /"
+            className="hidden md:inline-flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-md border border-line bg-surface text-sm text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.7" />
-              <path
-                d="M20 20l-3.2-3.2"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-            <input
-              type="search"
-              name="q"
-              aria-label="Tìm kiếm bài viết và tài liệu"
-              placeholder="Tìm kiếm…"
-              className="bg-transparent outline-hidden text-sm text-fg w-40 placeholder:text-fg-muted"
-            />
-            {/* Enter trong ô đã gửi biểu mẫu; nút này để bàn phím và trình đọc
-                màn hình có một đích submit gọi được tên. */}
-            <button type="submit" className="sr-only">
-              Tìm
-            </button>
-          </form>
+            <SearchIcon />
+            <span className="lg:w-24">Tìm…</span>
+            <kbd className="hidden lg:inline rounded border border-line px-1.5 font-mono text-xs">
+              Ctrl K
+            </kbd>
+          </a>
+          <a
+            href={to('/search')}
+            onClick={openPalette}
+            aria-label="Tìm kiếm"
+            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
+          >
+            <SearchIcon />
+          </a>
           {(session || pending) && (
             <UserMenu
               pending={pending}
@@ -204,9 +223,12 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             </div>
           )}
           <button
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
+            type="button"
+            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
             aria-label="Menu"
-            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="tsu-mobile-nav"
+            onClick={() => setOpen(true)}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -220,12 +242,15 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
         </div>
       </div>
 
-      {open && (
-        <nav className="md:hidden border-t border-line px-4 py-2" aria-label="Di động">
+      {/* Menu di động: Drawer trái có bẫy focus (TDD v2 mục 6.6, UI-06, MD-05). Nhãn nav khác nav chính. */}
+      <Drawer open={open} onClose={closeMenu} id="tsu-mobile-nav" title="Menu">
+        <nav aria-label="Chính - di động">
+          <MobileEcosystem to={to} />
           {NAV.map((n) => (
             <a
               key={n.key}
               href={to(n.path)}
+              aria-current={isActive(n, active) ? 'page' : undefined}
               className="block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle"
             >
               {n.label}
@@ -299,6 +324,19 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             </div>
           )}
         </nav>
+      </Drawer>
+      {palette && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={palette}
+            onClose={closePalette}
+            base={base}
+            signedIn={!!session}
+            canAuthor={canAuthor}
+            canConsole={canConsole}
+            onLogout={logout}
+          />
+        </Suspense>
       )}
     </header>
   );
@@ -439,6 +477,83 @@ const UserMenu = ({
     </div>
   );
 };
+
+const SearchIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.7" />
+    <path d="M20 20l-3.2-3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+  </svg>
+);
+
+const ECO_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
+
+/**
+ * Hệ sinh thái trong menu di động: accordion `<details>` (TDD v2 mục 6.6) - mở/đóng bằng phần tử gốc của trình duyệt,
+ * chạy cả khi JavaScript chưa tải, không thêm state. Liên kết về website riêng của app (cùng dữ liệu `EcosystemMenu`).
+ */
+const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
+  <details className="group">
+    <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle">
+      Hệ sinh thái
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="transition-transform group-open:rotate-180"
+      >
+        <path
+          d="M6 9l6 6 6-6"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </summary>
+    <div className="pb-2 pl-3">
+      {ECO_ORDER.map((c) => {
+        const apps = ECOSYSTEM_APPS.filter((a) => a.category === c);
+        if (apps.length === 0) return null;
+        return (
+          <div key={c} className="mt-2">
+            <p className="px-2 pb-1 text-xs font-medium text-fg-muted">{ECO_CATEGORY_LABEL[c]}</p>
+            {apps.map((a) => (
+              <a
+                key={a.id}
+                href={a.website || to('/apps')}
+                className="block px-2 py-2 rounded-md text-sm text-fg-secondary hover:bg-subtle"
+              >
+                {a.name}
+              </a>
+            ))}
+          </div>
+        );
+      })}
+      {ECO_GAMES.length > 0 && (
+        <div className="mt-2">
+          <p className="px-2 pb-1 text-xs font-medium text-fg-muted">Trò chơi</p>
+          {ECO_GAMES.map((g) => (
+            <a
+              key={g.id}
+              href={g.website}
+              className="block px-2 py-2 rounded-md text-sm text-fg-secondary hover:bg-subtle"
+            >
+              {g.name}
+            </a>
+          ))}
+        </div>
+      )}
+      <a
+        href={to('/apps')}
+        className="mt-2 block px-2 py-2 rounded-md text-sm font-medium text-fg hover:bg-subtle"
+      >
+        Xem mọi ứng dụng →
+      </a>
+    </div>
+  </details>
+);
 
 const MenuIcon = ({ d }: { d: string }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">

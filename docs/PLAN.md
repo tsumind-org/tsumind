@@ -280,8 +280,14 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         160,3/170). Test `packages/ui/test/ecosystemMenu.test.ts`. Đo thật: Sáng 1900 px, Tối 1024 px, Esc trả focus, bấm ngoài đóng,
         phiên MEMBER, cổng `id.` 0 ảnh + mọi href tuyệt đối. Tràn ngang 24 px ở `/` khổ 1024 có TỪ TRƯỚC (`reveal-from-right` của
         `HomeShowcase`) ⇒ xử lý ở 5.2b cùng `layout-390.spec.js`
-  - [ ] 5.2b: `CommandPalette` (Ctrl/⌘+K, `/`, combobox ARIA 1.2, `next/dynamic`) thay ô tìm `xl`, `/search` dùng lại combobox, `Drawer`
-        di động bẫy focus, `e2e/tests/layout-390.spec.js`
+  - [x] 5.2b (09/12/2026): `CommandPalette` (Ctrl/⌘+K, `/` ngoài ô nhập, combobox ARIA 1.2, 3 nhóm Ứng dụng lọc cục bộ `foldVi` ·
+        Bài viết & Tài liệu `/api/search` debounce 200 ms + `AbortController`, chỉ cùng origin · Lệnh nhanh theo vai trò) nạp lười bằng
+        `React.lazy` (chunk riêng 2,6 KB gzip, KHÔNG trong manifest tải ban đầu; không xuất qua barrel) thay ô tìm `xl` - nút "Tìm… Ctrl K"
+        từ `md` là `<a href="/search">` thật. `/search` dùng chung `useCombobox` (sửa F-P1-07: `aria-controls` trỏ id không tồn tại, option
+        chứa liên kết lồng, listbox không tên). `Drawer` + `useFocusTrap` (bẫy Tab, Esc, khoá cuộn bù thanh cuộn, trả focus) cho menu di
+        động có accordion Hệ sinh thái, nút Menu `aria-expanded`/`aria-controls`, vùng chạm 44 px. Tràn ngang `/` khổ 1024 (F-P1-03):
+        `overflow-x-clip` ở `HomeShowcase`. `e2e/tests/layout-390.spec.js` 8/8 (đăng ký vào project `app`; kiểm chứng ngược: bỏ bản sửa
+        ⇒ đỏ 17 px - khung PHẢI thấp 480 px, khung 900 xanh cả khi lỗi còn). `budget:js` nặng nhất 162,5/170 (+~2 KB: Drawer + accordion)
   - [ ] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07)
 - [ ] UX3-b = P5 PR 5.4-5.6: phiên 14 ngày + BFF kiểm `Origin`; axe + cuộn ngang trong `smoke.spec.js`; ⛔ chân trang lưới icon app (cổng bản quyền)
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi

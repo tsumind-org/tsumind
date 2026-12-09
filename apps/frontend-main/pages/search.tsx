@@ -2,7 +2,16 @@ import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore }
 import { useRouter } from 'next/router';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
-import { Layout, Card, Badge, Avatar, RecordFooter, usePageSize, EmptyState } from '@tsumind/ui';
+import {
+  Layout,
+  Card,
+  Badge,
+  Avatar,
+  RecordFooter,
+  usePageSize,
+  EmptyState,
+  useCombobox,
+} from '@tsumind/ui';
 import { DEFAULT_PAGE_SIZE, normalizePage } from '@tsumind/types';
 import { findMatchRanges } from '@tsumind/search';
 import { api } from '../lib/api';
@@ -132,10 +141,8 @@ export default function SearchPage({
    */
   const mounted = useSyncExternalStore(noSubscribe, isClient, isServer);
   const [error, setError] = useState(false);
-  const [active, setActive] = useState(-1);
 
   const abortRef = useRef<AbortController | null>(null);
-  const listRef = useRef<HTMLUListElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   // Ô tìm kiếm là mục đích chính của trang: đưa con trỏ vào ngay (làm bằng JS,
@@ -181,7 +188,6 @@ export default function SearchPage({
         const res = await fetch(`/api/search?${params.toString()}`, { signal: ctrl.signal });
         if (!res.ok) throw new Error('bad status');
         setResult(await res.json());
-        setActive(-1);
       } catch (e) {
         if ((e as { name?: string }).name === 'AbortError') return;
         setError(true);
@@ -237,27 +243,23 @@ export default function SearchPage({
     if (k === 'post') setCategory(null);
   };
 
+  // Combobox ARIA 1.2 dùng chung với bảng lệnh Ctrl+K (UI-04, F-P1-07): option KHÔNG chứa liên kết lồng; listbox có
+  // tên; ↑↓ chọn, Enter mở, Ctrl/⌘+Enter hoặc Ctrl/⌘+bấm mở tab mới. Kết quả mới ⇒ bỏ chọn.
+  const { active, inputProps, optionProps } = useCombobox({
+    count: results.length,
+    listId: 'search-results',
+    resetKey: result,
+    onPick: (i, newTab) => {
+      const hit = results[i];
+      if (!hit) return;
+      if (newTab) window.open(hrefOf(hit), '_blank', 'noopener');
+      else go(hit);
+    },
+  });
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActive((i) => Math.min(i + 1, results.length - 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive((i) => Math.max(i - 1, -1));
-    } else if (e.key === 'Enter') {
-      const hit = active >= 0 ? results[active] : undefined;
-      if (hit) go(hit);
-    } else if (e.key === 'Escape') {
-      setQ('');
-    }
+    if (e.key === 'Escape') setQ('');
+    else inputProps.onKeyDown(e);
   };
-
-  // Cuộn mục đang chọn vào vùng nhìn thấy khi danh sách dài (§2.4).
-  useEffect(() => {
-    if (active < 0 || !listRef.current) return;
-    const el = listRef.current.querySelector(`[data-idx="${active}"]`);
-    (el as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
-  }, [active]);
 
   const hasQuery = q.trim().length >= MIN_QUERY || !!tag || !!category;
   const countOf = (slug: string) => result.facets.type.find((f) => f.slug === slug)?.count ?? 0;
@@ -282,10 +284,7 @@ export default function SearchPage({
         <div className="relative">
           <input
             ref={inputRef}
-            role="combobox"
-            aria-expanded={results.length > 0}
-            aria-controls="search-results"
-            aria-activedescendant={active >= 0 ? `result-${active}` : undefined}
+            {...inputProps}
             aria-label="Tìm kiếm bài viết và tài liệu"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -476,22 +475,15 @@ export default function SearchPage({
                 {type === 'all' && ', '}
                 {type !== 'post' && `${docCount.toLocaleString('vi-VN')} tài liệu`}
               </p>
-              <ul id="listbox" role="listbox" ref={listRef} className="space-y-3">
+              <ul
+                id="search-results"
+                role="listbox"
+                aria-label="Kết quả tìm kiếm"
+                className="space-y-3"
+              >
                 {results.map((h, i) => (
-                  <li
-                    key={`${h.kind}-${h.id}`}
-                    id={`result-${i}`}
-                    data-idx={i}
-                    role="option"
-                    aria-selected={i === active}
-                  >
-                    <Card
-                      as="a"
-                      href={hrefOf(h)}
-                      hover
-                      className={`p-5 block ${i === active ? 'border-primary' : ''}`}
-                      onMouseEnter={() => setActive(i)}
-                    >
+                  <li key={`${h.kind}-${h.id}`} {...optionProps(i)} className="cursor-pointer">
+                    <Card hover className={`p-5 block ${i === active ? 'border-primary' : ''}`}>
                       <div className="flex flex-wrap items-center gap-1.5 mb-2">
                         <Badge tone={h.kind === 'doc' ? 'info' : 'brand'}>
                           {h.kind === 'doc' ? 'Tài liệu' : 'Bài viết'}

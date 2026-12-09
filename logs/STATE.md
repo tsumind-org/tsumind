@@ -15,6 +15,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 đêm, UX3-a 5.2b)** - thêm trên khối "09/12/2026 tối, TM-REN XONG".
+>
+> Chủ dự án xác nhận 09/12: đăng nhập thử GitHub + Google trên `tsumind.com` (Worker `tsumind`) ĐẠT; secret OAuth cũ ĐÃ xoá; Auto Sync
+> Blueprint `tsumind-backend` ĐÃ bật lại ⇒ ba dòng chờ 👤 của khối dưới đóng. Rà sau đầu phiên (`gh-ra-quet --sau`) vi phạm HD-0061:
+> RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3) ⇒ #547 nâng `ed25519-dalek` 3 + vector RFC 8032 (làn C, rà opus ĐẠT), gộp; backend `a28557a`
+> live trên Render qua Auto Sync (12:12 UTC, đã kiểm API). UX3-a 5.2b xong (PLAN): bảng lệnh Ctrl+K, Drawer di động, `/search` combobox chung, E2E `layout-390` - PR mở.
+> Máy dev: cổng proxy nay 8090 (không phải 8080 như CLAUDE.md); Node không phân giải `*.localhost` ⇒ spec dùng `page.request` báo
+> ENOTFOUND ở máy (CI chạy được) - chạy E2E cục bộ bằng `dev:local` + `E2E_NO_WEBSERVER=1`. Phase kế: UX3-a 5.3 (`SettingsLayout` ở `apps/id`).
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 tối, TM-REN XONG)** - thêm trên khối "09/12/2026, NEON-HM ĐÓNG".
 >
 > TM-REN đủ 5/5 + Render (#543, #545; rà opus làn C): Worker `tsumind` (4 tên miền), `tsumind-id`, `tsumind-console` (chủ dự án đăng nhập
