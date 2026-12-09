@@ -10,6 +10,7 @@ token trả tiền mà không dùng đến.
 | Địa chỉ nào là chính tắc, hình dạng đường dẫn               | [url-convention.md](url-convention.md)                                             |
 | Đăng nhập, mật khẩu, 2FA, passkey, RBAC                     | [auth.md](auth.md)                                                                 |
 | Viết/chạy test, E2E presign-upload                          | [testing.md](testing.md)                                                           |
+| Dựng kênh ủng hộ quốc tế (chủ dự án, từ 15/12/2026)         | [huong-dan-kenh-ung-ho.md](huong-dan-kenh-ung-ho.md)                               |
 | **Quy tắc** giao diện (hệ sinh thái, KHÔNG SỬA)             | [../.standards/docs/DESIGN_SYSTEM.md](../.standards/docs/DESIGN_SYSTEM.md)         |
 | Repo này hiện thực quy tắc đó bằng file nào                 | [design-system.md](design-system.md)                                               |
 | Cấu trúc thư mục chuẩn (hệ sinh thái, KHÔNG SỬA)            | [../.standards/docs/PROJECT_STRUCTURE.md](../.standards/docs/PROJECT_STRUCTURE.md) |
