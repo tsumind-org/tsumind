@@ -324,14 +324,27 @@ tác giả dùng **ảnh chân dung mặc định dạng avatar** (hình ngườ
 ước: HD-0090 (gỡ Pro, chuẩn modal Ủng hộ) + HD-0091 (modal xác nhận trước khi app mở trình duyệt). Mỗi mục một PR; nghiệm thu chung:
 axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` không tăng quá 2 KB, `prefers-reduced-motion` tắt chuyển động, CLS 0.
 
+- [ ] ECO-a0 (👤 10/12): logo app KHÔNG nền, KHÔNG chữ thừa trên thẻ trang chủ + `/apps` (vd. TsuScan đang có nền). Nguồn sự thật là
+      repo sản phẩm: xin bản SVG hoặc PNG/WebP trong suốt >= 512 px qua phiếu `WEB`/`LO` tới repo đó; script `eco:logo-kiem` dò logo còn
+      nền (4 góc đục alpha) + nằm trong CI. Trong lúc chờ: tách nền màu đồng nhất bằng ngưỡng + khử răng cưa ở kích thước GỐC, xuất WebP
+      lossless/SVG (không phóng to, không nén mất dữ liệu). Quy tắc toàn hệ: phiếu HD-0092 (bộ quy ước)
 - [ ] ECO-a: logo app làm hình chìm trên thẻ (`EcoAppCard`, `HomeShowcase`): CSS nền + lớp phủ token, không thêm `<img>` vào LCP, chữ trên
       nền đạt AA (thêm cặp vào `categoryPattern.test.ts`); thẻ nhóm "Hệ thống / Tệp & dữ liệu / Mạng & chia sẻ / Tiện ích / Trò chơi trên
-      web / Cài bằng một lệnh" bỏ icon phía trên, thay hình chìm cùng kiểu
+      web / Cài bằng một lệnh" bỏ icon phía trên, thay hình chìm cùng kiểu - mỗi nhóm một biểu tượng riêng hợp nội dung (vẽ SVG bằng
+      token). Hiệu ứng: mờ (opacity thấp) + bóng + kính mờ/gradient token, chữ luôn đạt AA (👤 nhắc lại 10/12)
 - [ ] ECO-b: nền toàn site hoạ tiết sắc nét màu công nghệ thay phần loang gradient còn lại, hiện dần khi cuộn; mở rộng `useScrollReveal`
       (xuất hiện từ dưới lên, vừa phải) cho thẻ/nội dung trang chủ + `/apps`
+- [ ] ECO-g (👤 10/12): thẻ/modal app ở `tsumind.com` + `/apps` CHỈ hiện nền tảng đang phát triển (Windows, Android); bỏ dòng "macOS / iOS /
+      Linux: tạm dừng phát triển". Trạng thái tạm dừng vẫn ghi ở website RIÊNG của sản phẩm (người dùng cũ tra ở đó) - lệch ADR-0009 dòng 90
+      ("Website ghi Tạm dừng phát triển") ⇒ phiếu XD-0046 sửa câu đó; `ADR0009_PAUSED` vẫn suy ra, chỉ đổi cách hiển thị
+- [ ] ECO-h (👤 10/12): nhãn tác giả trên thẻ - bỏ icon trong nhãn, nền kính mờ/gradient token (đạt AA); chữ ⛔ chờ 👤 chốt (đề xuất
+      tiếng Việt theo ADR-0021: "Độc lập" thay "Tự phát triển", "Cộng đồng · N" thay "N người đóng góp"; 👤 muốn "Self" ⇒ thêm ngoại lệ
+      như Open/Private). Bấm nhãn đóng góp ⇒ modal danh sách người đóng góp (tên, avatar, số đóng góp, liên kết GitHub) từ
+      `contributors.json` mở rộng; avatar TẢI LÚC DỰNG về WebP 48 px tự host (trình duyệt không gọi GitHub - riêng tư + CSP `img-src`),
+      nạp lười theo app, phân trang cho repo lớn (lotus-share ~240)
 - [ ] ECO-c: hồ sơ tác giả thay khối "Tải về rồi mà Windows cảnh báo?": avatar mặc định SVG tự vẽ (không ảnh ngoài), nội dung CHỈ từ
       `docs/ho-so-tac-gia.md` (ô chưa điền ⇒ ẩn, không tự thêm); hướng dẫn SmartScreen chuyển `/docs/windows-smartscreen`, liên kết cũ
-      không gãy. ⛔ phần chữ chờ 👤 điền tệp; avatar làm được ngay
+      không gãy. Nội dung đã có (👤 đưa 10/12, agent điền `docs/ho-so-tac-gia.md`); mục "Chờ cập nhật" không hiện
 - [ ] ECO-d: modal + trang `/ung-ho` "Ủng hộ tính năng mới" (`?app=<slug>` ghi tên dự án): lời giải thích (không dùng chữ "phi lợi
       nhuận" - PRODUCT_POLICY 3.7.4); VietQR số tiền tự do (ô nhập + mức gợi ý, chặn trên/dưới, nội dung chuyển khoản do máy chủ sinh) - MoMo,
       ZaloPay và mọi app ngân hàng quét được; GitHub Sponsors / Ko-fi / PayPal.me là liên kết ra ngoài, URL ghim trong cấu hình, ẩn khi 👤
@@ -345,7 +358,10 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
 - [ ] ECO-f: hiệu năng (gộp UX3-d): Lighthouse CI LCP <= 2,5 s, CLS <= 0,1, INP <= 200 ms trên `/`, `/apps`, `/ung-ho`
 - [ ] Sau ECO-d (⏰ hỏi 👤): minh bạch ủng hộ (ECO1-f2: thống kê công khai, quản lý người ủng hộ) - chỉ khi có lượt ủng hộ thật
 
-Thứ tự: ECO-a → ECO-b → ECO-d → ECO-c (khi có chữ) → ECO-e (khi có ADR) → ECO-f. Chen sau VR1 nếu KN-0050 sắp áp toàn hệ.
+- [x] Lỗi avatar `id.`/`console.` (10/12/2026, PR #556): `copy-shared-assets.js` không chép `avatars/` + `eco/` ⇒ id 307 sang tsumind.com
+      rồi CSP chặn, console dính trang Access. Test `sharedAssets.test.ts` canh mọi thư mục `@tsumind/ui` tham chiếu. Bài học: phiếu KN-0052
+
+Thứ tự: ECO-a0 → ECO-a → ECO-g → ECO-h → ECO-b → ECO-c → ECO-d → ECO-e (khi có ADR) → ECO-f. Chen sau VR1 nếu KN-0050 sắp áp toàn hệ.
 
 ## Phase VR1 - Bí mật nâng bản kê riêng từng sản phẩm (phiếu HD-0065 từ tsufiles, 09/12/2026)
 
