@@ -20,7 +20,9 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > Chủ dự án xác nhận 09/12: đăng nhập thử GitHub + Google trên `tsumind.com` (Worker `tsumind`) ĐẠT; secret OAuth cũ ĐÃ xoá; Auto Sync
 > Blueprint `tsumind-backend` ĐÃ bật lại ⇒ ba dòng chờ 👤 của khối dưới đóng. Rà sau đầu phiên (`gh-ra-quet --sau`) vi phạm HD-0061:
 > RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3) ⇒ #547 nâng `ed25519-dalek` 3 + vector RFC 8032 (làn C, rà opus ĐẠT), gộp; backend `a28557a`
-> live trên Render qua Auto Sync (12:12 UTC, đã kiểm API). UX3-a 5.2b xong (PLAN): bảng lệnh Ctrl+K, Drawer di động, `/search` combobox chung, E2E `layout-390` - PR mở.
+> live trên Render qua Auto Sync (12:12 UTC, đã kiểm API). UX3-a 5.2b xong (PLAN, #548 gộp; CI E2E 54/54 gồm 8 test mới): bảng lệnh Ctrl+K, Drawer di động, `/search` combobox chung.
+> Deploy `deploy-2026.12.09.2` (Worker `tsumind` `11a88e91`): providers github + google; bảng lệnh thật trả nhóm Ứng dụng + Bài viết;
+> 390 px không tràn; 0 lỗi console. Thẻ deploy đẩy bằng `SKIP_TEST_CHAM=1` (pre-push chặn ref thẻ - đúng chỉ dẫn của hook).
 > Máy dev: cổng proxy nay 8090 (không phải 8080 như CLAUDE.md); Node không phân giải `*.localhost` ⇒ spec dùng `page.request` báo
 > ENOTFOUND ở máy (CI chạy được) - chạy E2E cục bộ bằng `dev:local` + `E2E_NO_WEBSERVER=1`. Phase kế: UX3-a 5.3 (`SettingsLayout` ở `apps/id`).
 
