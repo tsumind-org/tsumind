@@ -10,6 +10,7 @@ export const PRODUCT_PRIMARY: Readonly<Record<string, { light: string; dark: str
   guard: { light: '#4E5ECC', dark: '#8BA0FE' },
   lotus: { light: '#A03BB6', dark: '#E47DFB' },
   qulythuchi: { light: '#05794F', dark: '#39BA81' },
+  scan: { light: '#506C7A', dark: '#8CAAB9' },
   sounddb: { light: '#4B7403', dark: '#7DB530' },
   swico: { light: '#955C04', dark: '#E49324' },
   tmylink: { light: '#8A5D66', dark: '#CA98A1' },
