@@ -47,8 +47,9 @@ connected/revoke}` 401 khi chưa đăng nhập (trước 404); `/login` thật 3
 >   `image/webp` (console sau Cloudflare Access - `curl` không đăng nhập luôn 302); KN-0052, ISS-20261210-0201-2d6c.
 >   Bộ quy ước (10/12): HD-0090 + HD-0091 ĐÓNG ở PR #371 (13.73.0, đang rà) - ADR-0030 gỡ Pro + huy hiệu Ủng hộ, PRODUCT_POLICY v7.0.0 mục 3.9
 >   modal ra ngoài app, mẫu `docs/templates/UNG_HO_VA_MO_NGOAI_APP.md` ⇒ ECO-e chạy theo ADR-0030 khi bản đó sync về. HD-0092/XD-0046/KN-0052
->   đã nhận. **Phiếu nhận MỞ: WEB-0017** (tsufiles: `/ban-quyen/` đếm 85 người đóng góp gồm repo gốc KnifeLemon/Filee ⇒ thêm upstream cho
->   tsufiles trong `ecosystem.ts` + đối chiếu bộ lọc claude/copilot của `eco-contributors.js`) - làm cùng ECO-h.
+>   đã nhận. WEB-0017 (tsufiles) + LO-0032 (lotus-share) HOÀN THÀNH ở #558: `upstream` KnifeLemon/Filee + localsend/localsend ⇒ `/apps`
+>   hiện 85 + 250 người đóng góp (đúng trang `/ban-quyen/`), deploy `deploy-2026.12.10.2` (Worker `tsumind` `3bd3d65d`). WEB-0019
+>   (tsutmylink 26.12.1001) HOÀN THÀNH - chỉ đối chiếu bản kê.
 >   `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
 >   ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
 >   Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.
