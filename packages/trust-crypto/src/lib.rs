@@ -420,4 +420,49 @@ mod tests {
         let public = call_public(&pem).unwrap();
         assert_eq!(call_verify(&public, b"", &sig), 1);
     }
+
+    fn hex(s: &str) -> Vec<u8> {
+        (0..s.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
+            .collect()
+    }
+
+    fn pem_from_seed(seed: &[u8]) -> String {
+        let mut der = Vec::from(PKCS8_PREFIX);
+        der.extend_from_slice(seed);
+        let b64 = Base64::encode_string(&der);
+        format!("-----BEGIN PRIVATE KEY-----\n{b64}\n-----END PRIVATE KEY-----\n")
+    }
+
+    /// Vector chuẩn RFC 8032 mục 7.1 (TEST 1 + TEST 2). Ed25519 tất định: cùng
+    /// khoá + thông điệp ⇒ cùng 64 byte chữ ký. Canh việc nâng `ed25519-dalek`
+    /// (2 → 3 ngày 09/12/2026, RUSTSEC-2026-0620) không đổi byte chữ ký nào -
+    /// chữ ký bản phát hành đã công bố phải còn xác minh được.
+    #[test]
+    fn vector_rfc8032_ky_va_xac_minh_dung_tung_byte() {
+        let cases = [
+            (
+                "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+                "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+                "",
+                "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+            ),
+            (
+                "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+                "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+                "72",
+                "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00",
+            ),
+        ];
+        for (seed, public, msg, sig) in cases {
+            let pem = pem_from_seed(&hex(seed));
+            let msg = hex(msg);
+            assert_eq!(call_public(&pem).unwrap().to_vec(), hex(public));
+            assert_eq!(call_sign(&pem, &msg).unwrap().to_vec(), hex(sig));
+            let mut pk = [0u8; 32];
+            pk.copy_from_slice(&hex(public));
+            assert_eq!(call_verify(&pk, &msg, &hex(sig)), 1);
+        }
+    }
 }
