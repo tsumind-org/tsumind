@@ -394,7 +394,9 @@ KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, 
       `tsu-nhan-bi-mat`; `TURNSTILE_SITE_KEY` như trên)
 - [ ] Render `tsudev-backend` ⇒ `tsumind-backend` (tắt auto-sync Blueprint → đổi tên dashboard → `render.yaml` → bật lại; URL
       `*.onrender.com` GIỮ); `tsudev-sso-2pvu` (`auth.tsudev.com`) - kiểm còn dùng không, không xoá
-- [ ] Worker `tsudev-mta-sts` (`mta-sts.tsudev.com`, kiểm kê 09/12) - thuộc hạ tầng thư (phiên điều phối/tsumind-infra?) ⇒ ghi vào HD-0062
+- [x] Worker `tsudev-mta-sts` ⇒ phiếu XD-0039 (`tsumind-infra`); `tsudev-swico` ⇒ XD-0038 (`tsuswico`) - bộ quy ước thêm vào ADR-0029 5.1-5.3
+- [ ] Pages `tsudev` (ADR-0029 5.2: KHÔNG BAO GIỜ xoá): đối chiếu còn custom domain/CNAME nào trỏ `tsudev.pages.dev` - 👤 token tầng 1
+      nhóm workers THIẾU quyền `Cloudflare Pages: Read` (API trả 10000, đo 09/12) ⇒ chủ dự án thêm quyền đọc Pages cho token đó
 - [ ] Mỗi Worker: deploy tên mới → chuyển custom domain/route/cron → đặt lại secret từ nguồn (không đọc ra; thiếu nguồn ⇒ xoay) → đo
       (`/api/auth/providers`, 200 có nội dung, cron `ok`) → Worker cũ gỡ ở TM11
 

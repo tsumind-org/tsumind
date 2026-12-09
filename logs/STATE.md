@@ -15,6 +15,20 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026, NEON-HM ĐÓNG + TM-REN 3/5 Worker)** - thêm trên khối "08/12/2026 tối".
+>
+> NEON-HM ĐẠT (dự báo 43-50/100 CU-giờ; chuyển org đặt lại kỳ từ 07/12 16:48 UTC; E57P01 vẫn ~95/ngày nhưng mỗi lần ngắn). Gộp: #540
+> (WEB-0012 Tsu Tmy LINK có Android), #541 (bộ quy ước v13.66.0 + cổng bản quyền khớp mẫu, làn C), #542 (WEB-0013 TsuScan có website,
+> WEB-0011 đóng), #543 (TM-REN, làn C, rà opus 2 vòng bắt lỗi BANG `xoay-bi-mat.sh`). TM-REN ADR-0029: Worker `tsumind-canh-site-cron`,
+> `tsumind-console`, `tsumind-id` đã chạy production; Worker cũ giữ không route/cron/workers.dev tới TM11. Cách làm: Worker giữ chỗ +
+> `wrangler secret bulk` qua stdin + deploy thật (wrangler tự chuyển custom domain) - AKB `LES-20261209-1450-5ce2`.
+> Còn lại TM-REN: Worker `tsudev` (website chính) - 👤 thiếu nguồn `GITHUB_CLIENT_SECRET`/`GOOGLE_CLIENT_SECRET` trên máy (nạp `tsu-kv` bộ
+> `oauth-tsumind` hoặc xoay qua `tsu-nhan-bi-mat`), làm ngoài giờ cao điểm; Render `tsudev-backend` - 👤 tắt auto-sync Blueprint + đổi tên
+> dashboard, agent sửa `render.yaml` cùng lượt. 👤 Chủ dự án đăng nhập `console.tsumind.com` một lần xác nhận Access/AUD trên Worker mới.
+> Phiếu: HD-0062 ghi tiến độ; `tsudev-mta-sts` ⇒ XD-0039 (`tsumind-infra`), `tsudev-swico` ⇒ XD-0038 (`tsuswico`). WEB-0014 (Lotus Share):
+> thẻ đã đúng nền tảng, chỉ sửa tagline. Deploy website chính 09/12 (Worker `tsudev` `e17acd77`, sau #543): `/apps` 200 có TsuScan website +
+> Tmy LINK Android; providers github + google; `/blog`, `/docs` đủ nội dung sau 1 phút (ISR nạp lại bản dựng rỗng).
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (08/12/2026 tối, NEON-HM + XK-0001 ĐÓNG)** - thêm trên khối "08/12/2026, NEON-HM".
 >
 > VIỆC ĐẦU TIÊN: đo NEON-HM 24 giờ (~09:00 09/12, mốc Neon 08:19 08/12: active 123,08 h, compute 32,25 CU-giờ; 17:14 08/12 đã 33,28) - dự
