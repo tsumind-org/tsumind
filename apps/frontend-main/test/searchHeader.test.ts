@@ -30,33 +30,32 @@ const header = readFileSync(HEADER, 'utf8');
 const blog = readFileSync(BLOG, 'utf8');
 const search = readFileSync(SEARCH, 'utf8');
 
-describe('ô tìm kiếm ở header dẫn vào bộ tìm kiếm của /search', () => {
-  test('là một <form method="get"> trỏ vào /search, không phải input trơ', () => {
-    // LO1 (03/12/2026): header dùng chung ghép gốc site qua `to()` cho cổng id ⇒ chấp nhận `action={to('/search')}`.
-    expect(header).toMatch(/<form[^>]*action=(?:"\/search"|\{to\('\/search'\)\})/s);
-    expect(header).toMatch(/method="get"/);
-    // `name="q"` là thứ biến ô nhập thành tham số URL. Thiếu nó thì biểu mẫu vẫn
-    // gửi, vẫn tới /search, và vẫn KHÔNG mang theo từ khoá - hỏng im lặng.
-    expect(header).toMatch(/name="q"/);
+describe('lối tìm kiếm ở header dẫn vào bộ tìm kiếm của /search', () => {
+  // UX3-a 5.2b (TDD v2 mục 6.2, F-P1-04): ô gõ thẳng chỉ-xl đã thay bằng nút mở bảng lệnh Ctrl+K. Bài học cũ vẫn giữ:
+  // nút đó phải là LIÊN KẾT THẬT tới /search (chạy khi JavaScript chưa tải, chuột giữa mở tab), JS chỉ chặn để mở
+  // bảng lệnh - và bảng lệnh luôn có mục "Tìm … trên trang tìm kiếm" mang `q` sang /search.
+  test('nút tìm là <a href> tới /search, có JS thì mở bảng lệnh', () => {
+    expect(header).toMatch(/href=\{to\('\/search'\)\}\s*onClick=\{openPalette\}/);
+    expect(header).toMatch(
+      /const openPalette[\s\S]*?e\.preventDefault\(\);[\s\S]*?setPalette\(true\)/
+    );
   });
 
-  test('không còn <input> tìm kiếm nào đứng ngoài form', () => {
-    const formStart = header.search(/action=(?:"\/search"|\{to\('\/search'\)\})/);
-    expect(formStart).toBeGreaterThan(-1);
-    const beforeForm = header.slice(0, formStart);
-    expect(beforeForm).not.toMatch(/placeholder="Tìm kiếm/);
+  test('bảng lệnh mang từ khoá sang /search (tham số q)', () => {
+    const palette = readFileSync(
+      join(ROOT, 'packages', 'ui', 'src', 'components', 'CommandPalette.tsx'),
+      'utf8'
+    );
+    expect(palette).toContain('to(`/search?q=${encodeURIComponent(query)}`)');
   });
 
-  test('có lối vào /search cho màn hình hẹp', () => {
-    // Ô ở thanh trên chỉ hiện từ breakpoint `xl`. Không có mục trong menu di
-    // động thì máy điện thoại mất hẳn đường tới tìm kiếm - và đợt này vừa gỡ
-    // thanh thẻ khỏi /blog, tức gỡ luôn đường duyệt thay thế.
-    const mobileNav = header.slice(header.indexOf('aria-label="Di động"'));
-    expect(mobileNav).toMatch(/href=(?:"\/search(\?[^"]*)?"|\{to\('\/search(\?[^']*)?'\)\})/);
+  test('không còn <input> tìm kiếm trơ nào trong header', () => {
+    expect(header).not.toMatch(/placeholder="Tìm kiếm/);
   });
 
-  test('người dùng submit được bằng bàn phím', () => {
-    expect(header).toMatch(/type="submit"/);
+  test('có lối vào /search cho màn hình hẹp (cả trong menu di động)', () => {
+    const mobileNav = header.slice(header.indexOf('aria-label="Chính - di động"'));
+    expect(mobileNav).toMatch(/href=\{to\('\/search'\)\}/);
   });
 });
 

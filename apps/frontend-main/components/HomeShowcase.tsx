@@ -309,7 +309,10 @@ function BlogVisual({ posts }: { posts: Post[] }) {
 
 export default function HomeShowcase({ posts }: { posts: Post[] }) {
   return (
-    <div className="flex flex-col gap-8 md:gap-12">
+    // `overflow-x-clip`: thẻ lệch phải trượt vào từ +40px (từ 768px) - trước khi hiện, nó nhô ra khỏi mép khung và
+    // đẩy bề rộng tài liệu ⇒ cuộn ngang 24 px ở khổ 1024 (đo 04/12/2026, UX3-a 5.2a). `clip` không tạo vùng cuộn
+    // (giữ `sticky`); `-mx-2 px-2` chừa chỗ cho vòng focus `outline-offset-4` khỏi bị cắt. Canh: layout-390.spec.js.
+    <div className="-mx-2 flex flex-col gap-8 overflow-x-clip px-2 md:gap-12">
       {ITEMS.map((it, k) => {
         const right = k % 2 === 1;
         return (

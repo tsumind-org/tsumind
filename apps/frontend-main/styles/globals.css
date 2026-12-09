@@ -1572,3 +1572,22 @@ html:not([data-auth-author]) .tsu-auth-author {
 :root:not([data-theme='light']) .tsu-logo-light {
   display: none;
 }
+
+/* Drawer (packages/ui `Drawer.tsx`, TDD v2 mục 13): trượt `translateX` khi mở. `prefers-reduced-motion` đã rút
+   mọi animation về ~0 ở khối chung phía trên. */
+@keyframes tsu-drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tsu-drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+.tsu-drawer-left {
+  animation: tsu-drawer-in-left var(--motion-slow) var(--motion-easing-enter);
+}
+.tsu-drawer-right {
+  animation: tsu-drawer-in-right var(--motion-slow) var(--motion-easing-enter);
+}
