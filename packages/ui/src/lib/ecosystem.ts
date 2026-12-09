@@ -407,10 +407,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Đổi tên thành Lotus Share 12/11/2026 (phiếu ~/projects/logs/handover/20261112-02_yeu-cau-dong-goi-
       // doi-ten-lotus-share.md): repo, gói APT/RPM, Scoop, Homebrew đều là `lotus-share`; gói cũ
       // `tsudev-lotus` chỉ còn là gói chuyển tiếp. Đo 12/11/2026. Đo 04/12/2026: lotus.tsumind.com 200 và cả hai tên
-      // khai canonical tên mới (tên cũ vẫn 200, là homepage gói ở kho).
+      // khai canonical tên mới (tên cũ vẫn 200, là homepage gói ở kho). Phiếu WEB-0014 (09/12/2026): tagline theo câu mô tả ngắn
+      // của website (bỏ "giao diện tiếng Việt" - mọi sản phẩm chỉ tiếng Việt, ADR-0021); macOS/iOS "Tạm dừng" suy từ ADR0009_PAUSED.
       name: 'Lotus Share',
       tagline:
-        'Gửi tệp và tin nhắn giữa điện thoại, máy tính trong cùng mạng Wi-Fi - không cần Internet, mã hoá đầu cuối.',
+        'Gửi tệp và tin nhắn giữa điện thoại, máy tính trong cùng mạng Wi-Fi, không cần Internet, mã hóa đầu cuối.',
       category: 'network',
       platforms: ['windows', 'android', 'apple', 'linux'],
       website: 'https://lotus.tsumind.com',
