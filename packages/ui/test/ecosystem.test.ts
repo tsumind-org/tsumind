@@ -445,6 +445,16 @@ describe('ADR-0009: Linux, macOS, iOS tạm dừng phát triển (phiếu 202612
     ]);
   });
 
+  it('TsuScan (WEB-0013): website đã ra mắt, chưa có bản tải', () => {
+    const t = ECOSYSTEM_APPS.find((a) => a.id === 'scan')!;
+    expect(t.website).toBe('https://scan.tsumind.com');
+    expect(t.platforms).toEqual([]);
+    expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([
+      ['Windows, Android', 'soon'],
+      ['Linux, macOS, iOS', 'paused'],
+    ]);
+  });
+
   it('Lotus Share làm Linux song song (ngoại lệ ADR-0009 mục 4), macOS/iOS vẫn dừng', () => {
     const lotus = ECOSYSTEM_APPS.find((a) => a.id === 'lotus')!;
     expect(lotus.pausedPlatforms).toEqual(['apple']);

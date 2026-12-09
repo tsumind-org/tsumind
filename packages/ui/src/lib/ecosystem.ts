@@ -491,9 +491,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     },
     {
       id: 'scan',
-      // Phiếu WEB-0011 (08/12/2026, dựng mới): website scan.tsumind.com đã gộp mã (tsuscan #36) nhưng CHƯA lên mạng ⇒
-      // CHƯA khai `website` (nút trỏ trang chưa sống tệ hơn không có nút); chưa phát hành bản nào ⇒ `platforms` rỗng,
-      // Windows + Android "Sắp có". Phiếu WEB "ra mắt" của tsuscan ⇒ đo 200 rồi thêm `website`, đổi logo sang URL.
+      // Phiếu WEB-0011 (08/12/2026, dựng mới) + WEB-0013 (09/12/2026, ra mắt): scan.tsumind.com đo 200 ⇒ khai `website`.
+      // Chưa phát hành bản nào ⇒ `platforms` rỗng, Windows + Android "Sắp có" (P12 của tsuscan).
       // Logo riêng từ phiếu WEB-0003 (cú + tia quét), `build-eco-icons.js`.
       name: 'TsuScan',
       tagline: 'Quét giấy tờ, nhận dạng chữ tiếng Việt ngay trên máy, dữ liệu được mã hóa.',
@@ -503,6 +502,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         { label: 'Windows, Android', icons: ['windows', 'android'], status: 'soon' },
         { label: 'Linux, macOS, iOS', icons: ['linux', 'apple'], status: 'paused' },
       ],
+      website: 'https://scan.tsumind.com',
       repo: 'tsumind-org/tsuscan',
       logo: '/eco/scan.webp',
       tint: ['#1e4f8f', '#0b1f3d'],
