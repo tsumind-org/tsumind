@@ -15,6 +15,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya, UX3-a 5.3a)** - thêm trên khối "09/12/2026 đêm, UX3-a 5.2b".
+>
+> Rà sau định kỳ 21:4x: không vi phạm RQ1. UX3-a 5.3 tách hai PR; 5.3a (PLAN) xong ở nhánh `feat/ux3a-5.3a-settings-layout`: khu Cài đặt
+> 8 mục ở `apps/id` + `/settings` danh sách mục, `StickyBar` + `ConfirmDialog` vào `@tsumind/ui`, `Input` tự sinh `id` (DS-04 - sửa axe
+> `label` ở MỌI app). Đo dev (`bob`): 9 trang × 2 chế độ 390 px không cuộn ngang, một `h1`; axe 0 critical/serious (lần đo đầu báo tương
+> phản ở thanh bên do đo giữa lúc chuyển màu - chờ 1,5 s thì sạch); Ctrl+S lưu; hộp xoá khoá tới khi gõ đúng tên. Chưa deploy.
+> Phiếu nhận: **HD-0065** (tsufiles, bí mật nâng bản kê riêng từng sản phẩm) ⇒ Phase VR1 trong PLAN, chưa làm. Phase kế: UX3-a 5.3b
+> (endpoint `security/logins` + `connected`, MD-09, AD-04) hoặc VR1 nếu KN-0050 sắp áp toàn hệ.
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 đêm, UX3-a 5.2b)** - thêm trên khối "09/12/2026 tối, TM-REN XONG".
 >
 > Chủ dự án xác nhận 09/12: đăng nhập thử GitHub + Google trên `tsumind.com` (Worker `tsumind`) ĐẠT; secret OAuth cũ ĐÃ xoá; Auto Sync

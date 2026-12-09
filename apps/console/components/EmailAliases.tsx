@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Card } from '@tsumind/ui';
+import { Badge, Button, Card, ConfirmDialog } from '@tsumind/ui';
 
 import { isMfaRequired } from '../../frontend-main/lib/mfa';
 import { useLoader } from '../../frontend-main/lib/useLoader';
@@ -119,8 +119,11 @@ export function EmailAliases({
     load();
   }
 
+  // ST-07: hỏi bằng ConfirmDialog thay `confirm()` của trình duyệt.
+  const [pendingRemove, setPendingRemove] = useState<Alias | null>(null);
+
   async function remove(a: Alias) {
-    if (!confirm(`Xoá bí danh ${a.address}? Thư gửi tới địa chỉ này sẽ bị trả về.`)) return;
+    setPendingRemove(null);
     const r = await call('alias/delete', { id: a.id });
     if (!r.ok) return fail(r);
     onMessage('success', `Đã xoá ${a.address}.`);
@@ -224,7 +227,7 @@ export function EmailAliases({
               variant="ghost"
               size="sm"
               className="ml-auto"
-              onClick={() => remove(a)}
+              onClick={() => setPendingRemove(a)}
               disabled={busy}
             >
               Xoá
@@ -264,6 +267,17 @@ export function EmailAliases({
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={!!pendingRemove}
+        title="Xoá bí danh?"
+        confirmLabel="Xoá bí danh"
+        danger
+        busy={busy}
+        onConfirm={() => pendingRemove && remove(pendingRemove)}
+        onCancel={() => setPendingRemove(null)}
+      >
+        Thư gửi tới <span className="font-mono">{pendingRemove?.address}</span> sẽ bị trả về.
+      </ConfirmDialog>
     </Card>
   );
 }

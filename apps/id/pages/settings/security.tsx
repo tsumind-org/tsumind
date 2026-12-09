@@ -1,29 +1,25 @@
 import React, { useCallback, useState } from 'react';
-import { useSession, signOut } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { startRegistration } from '@simplewebauthn/browser';
-import { Badge, Button, Input, Layout, RecordFooter } from '@tsumind/ui';
-import type { PageMeta } from '@tsumind/types';
+import { Badge, Button, Input } from '@tsumind/ui';
 
-import { useUrlPaging, useUrlPagingSync } from '../../../frontend-main/lib/useUrlPaging';
-
-import Seo from '../../../frontend-main/components/Seo';
 import { Notice } from '../../../frontend-main/components/AuthShell';
 import { formatDateVN } from '../../../frontend-main/lib/format';
-import {
-  SecurityEventList,
-  type SecurityEvent,
-} from '../../../frontend-main/components/SecurityEventList';
 import { useLoader } from '../../../frontend-main/lib/useLoader';
 import { useStepUp } from '../../../frontend-main/components/StepUpDialog';
 import { SecurityPosture, type Posture } from '../../../frontend-main/components/SecurityPosture';
 import { LinkedAccounts } from '../../../frontend-main/components/LinkedAccounts';
 import { QrPush } from '../../../frontend-main/components/QrPush';
+import SettingsLayout, { Section } from '../../components/SettingsLayout';
+import { passwordError, post, type Msg } from '../../lib/accountApi';
+import { useConfirm } from '../../lib/useConfirm';
 
 /**
- * Bảo mật tài khoản: bật 2FA và quản lý passkey.
+ * Bảo mật (TDD v2 mục 10.2, ST-05/ST-07): mức an toàn, mật khẩu, passkey, TOTP + mã dự phòng, tài khoản liên kết.
+ * Phiên, nhật ký và vùng nguy hiểm đã tách sang `/settings/sessions`, `/settings/activity`, `/settings/privacy`.
  *
- * Không có trang này thì hai cơ chế kia tồn tại ở tầng API mà không ai bật
- * được - tức là chúng là mã chết trông như lớp phòng thủ.
+ * Không có trang này thì 2FA và passkey tồn tại ở tầng API mà không ai bật được - tức là mã chết trông như lớp phòng
+ * thủ. Mọi thao tác hạ bảo mật (xoá passkey, tắt 2FA, tạo lại mã dự phòng) hỏi bằng `ConfirmDialog` rồi step-up.
  */
 
 type Passkey = {
@@ -36,42 +32,19 @@ type Passkey = {
   rpId?: string | null;
 };
 
-const post = async (path: string, body?: unknown) => {
-  const res = await fetch(`/api/account/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body ?? {}),
-  });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data } as {
-    ok: boolean;
-    status: number;
-    data: Record<string, unknown>;
-  };
-};
-
-const Section = ({
-  title,
-  id,
-  children,
-}: {
-  title: string;
-  id?: string;
-  children: React.ReactNode;
-}) => (
-  <section id={id} className="scroll-mt-24 rounded-lg border border-line bg-surface p-5 sm:p-6">
-    <h2 className="text-base font-semibold text-fg">{title}</h2>
-    <div className="mt-4">{children}</div>
-  </section>
-);
-
 export default function SecurityPage() {
   const { status, update } = useSession();
-  const [msg, setMsg] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
-  const [revoking, setRevoking] = useState(false);
+  const [msg, setMsg] = useState<Msg>(null);
   const stepUp = useStepUp();
+  const { ask, dialog } = useConfirm();
   // P1.1: "Mức an toàn" - sự kiện thô từ auth-service; null = chưa nạp xong.
   const [posture, setPosture] = useState<Posture | null>(null);
+
+  // --- Mật khẩu ---
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changing, setChanging] = useState(false);
 
   // --- 2FA ---
   const [setupUri, setSetupUri] = useState('');
@@ -84,39 +57,11 @@ export default function SecurityPage() {
   const [keys, setKeys] = useState<Passkey[]>([]);
   const [label, setLabel] = useState('');
 
-  // --- Nhật ký bảo mật ---
-  const [events, setEvents] = useState<SecurityEvent[]>([]);
-  const paging = useUrlPaging('settings-security-events');
-  const { page, setPage, pageSize, setPageSize, meta: eventsMeta } = paging;
-  useUrlPagingSync([paging]);
-  const [eventsLoading, setEventsLoading] = useState(true);
-
-  // --- Vùng nguy hiểm ---
-  const [dangerPw, setDangerPw] = useState('');
-  const [busy, setBusy] = useState(false);
-
   const refreshKeys = useCallback(async (signal?: AbortSignal) => {
     const { ok, data } = await post('passkey/list');
     if (signal?.aborted) return;
     if (ok && Array.isArray(data)) setKeys(data as unknown as Passkey[]);
   }, []);
-
-  const refreshEvents = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!paging.ready) return;
-      setEventsLoading(true);
-      const { ok, data } = await post('security/events', { page, page_size: pageSize });
-      if (signal?.aborted) return;
-      setEventsLoading(false);
-      if (!ok) return;
-      const body = data as unknown as { data?: SecurityEvent[]; meta?: PageMeta };
-      if (Array.isArray(body?.data)) setEvents(body.data);
-      if (body?.meta) paging.setMeta(body.meta);
-    },
-    // `paging` cố ý không nằm trong deps: nó là object mới mỗi lần dựng.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [page, pageSize, paging.ready]
-  );
 
   const refreshPosture = useCallback(async (signal?: AbortSignal) => {
     const { ok, data } = await post('security/posture');
@@ -126,35 +71,38 @@ export default function SecurityPage() {
 
   useLoader(refreshPosture, status === 'authenticated');
   useLoader(refreshKeys, status === 'authenticated');
-  useLoader(refreshEvents, status === 'authenticated');
 
-  // `noindex` phải có ở CẢ hai nhánh chưa-đăng-nhập. Trình thu thập của công cụ
-  // tìm kiếm KHÔNG BAO GIỜ có phiên, nên trạng thái duy nhất nó nhìn thấy chính
-  // là hai nhánh này - đặt thẻ ở nhánh đã đăng nhập là đặt đúng chỗ không ai đọc.
-  if (status === 'loading') {
-    return (
-      <Layout active="/settings">
-        <Seo title="Bảo mật" path="/settings/security" noindex />
-        <h1 className="sr-only">Bảo mật tài khoản</h1>
-        <p className="text-sm text-fg-muted">Đang tải…</p>
-      </Layout>
+  const changePassword = async () => {
+    if (newPassword !== confirmPassword) {
+      setMsg({ kind: 'error', text: 'Hai ô mật khẩu mới không khớp nhau.' });
+      return;
+    }
+    setChanging(true);
+    const r = await stepUp.run('Đổi mật khẩu', (token) =>
+      post('password/change', { currentPassword, newPassword, stepUp: token })
     );
-  }
-
-  if (status !== 'authenticated') {
-    return (
-      <Layout active="/settings">
-        <Seo title="Bảo mật" path="/settings/security" noindex />
-        <div className="mx-auto max-w-md">
-          <h1 className="mb-4 text-xl font-semibold text-fg">Bảo mật tài khoản</h1>
-          <Notice kind="error">Bạn cần đăng nhập để mở trang này.</Notice>
-          <Button as="a" href="/login?callbackUrl=/settings/security" className="mt-4 w-full">
-            Đăng nhập
-          </Button>
-        </div>
-      </Layout>
-    );
-  }
+    setChanging(false);
+    if (!r) return;
+    const { ok, status: httpStatus, data } = r;
+    if (!ok) {
+      setMsg({
+        kind: 'error',
+        text: passwordError(httpStatus, String(data.error || ''), String(data.detail || '')),
+      });
+      return;
+    }
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    // BẮT BUỘC. Đổi mật khẩu tăng `sessionVersion` để đá mọi phiên khác ra, mà phiên đang thao tác cũng mang số cũ -
+    // không nâng nó lên thì chính người vừa đổi bị đăng xuất ngay. Đọc lại TỪ DB qua session-state.
+    await update();
+    setMsg({
+      kind: 'ok',
+      text: 'Đã đổi mật khẩu. Mọi thiết bị khác đang đăng nhập đã bị đăng xuất.',
+    });
+    refreshPosture();
+  };
 
   const startTotp = async () => {
     const { ok, data } = await post('totp/setup');
@@ -178,25 +126,29 @@ export default function SecurityPage() {
     setSetupSecret('');
     setCode('');
     setMsg({ kind: 'ok', text: 'Đã bật xác thực hai bước.' });
-    refreshEvents();
     refreshPosture();
   };
 
-  const disableTotp = async () => {
-    const r = await stepUp.run('Tắt xác thực hai bước', (token) =>
-      post('totp/disable', { password: disablePw, stepUp: token })
-    );
-    if (!r) return;
-    const { ok } = r;
-    setDisablePw('');
-    if (ok) refreshPosture();
-    setMsg(
-      ok
-        ? { kind: 'ok', text: 'Đã tắt xác thực hai bước.' }
-        : { kind: 'error', text: 'Mật khẩu không đúng.' }
-    );
-    if (ok) refreshEvents();
-  };
+  const disableTotp = () =>
+    ask({
+      title: 'Tắt xác thực hai bước?',
+      body: 'Đăng nhập bằng mật khẩu sẽ không cần mã 6 chữ số nữa. Mã dự phòng còn lại hết hiệu lực.',
+      confirmLabel: 'Tắt 2FA',
+      danger: true,
+      run: async () => {
+        const r = await stepUp.run('Tắt xác thực hai bước', (token) =>
+          post('totp/disable', { password: disablePw, stepUp: token })
+        );
+        if (!r) return;
+        setDisablePw('');
+        if (r.ok) refreshPosture();
+        setMsg(
+          r.ok
+            ? { kind: 'ok', text: 'Đã tắt xác thực hai bước.' }
+            : { kind: 'error', text: 'Mật khẩu không đúng.' }
+        );
+      },
+    });
 
   const addPasskey = async () => {
     try {
@@ -214,7 +166,7 @@ export default function SecurityPage() {
       setLabel('');
       setMsg({ kind: 'ok', text: 'Đã thêm passkey.' });
       refreshKeys();
-      refreshEvents();
+      refreshPosture();
     } catch (err) {
       const name = (err as { name?: string })?.name;
       // Huỷ trên hộp thoại hệ điều hành không phải lỗi.
@@ -224,361 +176,257 @@ export default function SecurityPage() {
     }
   };
 
-  const removePasskey = async (id: string) => {
-    const r = await stepUp.run('Xoá passkey', (token) =>
-      post('passkey/delete', { id, stepUp: token })
-    );
-    if (!r) return;
-    refreshKeys();
-    refreshEvents();
-    refreshPosture();
-  };
+  const removePasskey = (k: Passkey) =>
+    ask({
+      title: 'Xoá passkey?',
+      body: `Passkey "${k.label || 'Không đặt tên'}" sẽ không đăng nhập được nữa.`,
+      confirmLabel: 'Xoá passkey',
+      danger: true,
+      run: async () => {
+        const r = await stepUp.run('Xoá passkey', (token) =>
+          post('passkey/delete', { id: k.id, stepUp: token })
+        );
+        if (!r) return;
+        refreshKeys();
+        refreshPosture();
+      },
+    });
 
   // P1.3: tạo lại mã dự phòng - bộ cũ hết hiệu lực ngay; luôn đòi step-up.
-  const regenerateBackupCodes = async () => {
-    if (!confirm('Tạo bộ mã dự phòng mới? Mọi mã cũ (kể cả mã chưa dùng) hết hiệu lực ngay.'))
-      return;
-    const r = await stepUp.run('Tạo lại mã dự phòng', (token) =>
-      post('totp/backup-codes', { stepUp: token })
-    );
-    if (!r) return;
-    if (!r.ok) {
-      setMsg({ kind: 'error', text: 'Không tạo được mã mới. Hãy thử lại.' });
-      return;
-    }
-    setBackupCodes((r.data.backupCodes as string[]) || []);
-    setMsg({ kind: 'ok', text: 'Đã tạo bộ mã dự phòng mới.' });
-    refreshEvents();
-    refreshPosture();
-  };
-
-  const revokeAll = async () => {
-    if (
-      !confirm(
-        'Đăng xuất khỏi mọi thiết bị? Thiết bị này cũng sẽ cần đăng nhập lại ở lần sau; các phiên khác mất hiệu lực ngay.'
-      )
-    )
-      return;
-    setRevoking(true);
-    const { ok } = await post('security/revoke-all');
-    // BẮT BUỘC làm mới phiên hiện tại: revoke-all tăng sessionVersion nên token
-    // của chính tab này cũng thành cũ - không update() thì tab này bị đá ra ngay,
-    // trông như thao tác hỏng. update() đọc lại sessionVersion mới từ DB.
-    if (ok) await update();
-    setRevoking(false);
-    setMsg(
-      ok
-        ? { kind: 'ok', text: 'Đã đăng xuất khỏi mọi thiết bị khác.' }
-        : { kind: 'error', text: 'Không thực hiện được. Hãy thử lại.' }
-    );
-    refreshEvents();
-  };
-
-  const deactivate = async () => {
-    if (
-      !confirm(
-        'Vô hiệu hoá tài khoản? Bạn sẽ bị đăng xuất; đăng nhập lại bất cứ lúc nào để khôi phục.'
-      )
-    )
-      return;
-    setBusy(true);
-    const { ok, data } = await post('account/deactivate', { password: dangerPw });
-    setBusy(false);
-    if (!ok) {
-      setMsg({
-        kind: 'error',
-        text:
-          data.error === 'invalid_credentials' ? 'Mật khẩu không đúng.' : 'Không thực hiện được.',
-      });
-      return;
-    }
-    await signOut({ callbackUrl: '/' });
-  };
-
-  const deleteAccount = async () => {
-    if (
-      !confirm(
-        'XOÁ VĨNH VIỄN tài khoản? Tài khoản bị vô hiệu hoá ngay và sẽ bị xoá sau 30 ngày. Đăng nhập lại trước hạn để huỷ.'
-      )
-    )
-      return;
-    setBusy(true);
-    const { ok, data } = await post('account/delete', { password: dangerPw });
-    setBusy(false);
-    if (!ok) {
-      setMsg({
-        kind: 'error',
-        text:
-          data.error === 'invalid_credentials'
-            ? 'Mật khẩu không đúng.'
-            : data.error === 'owner_cannot_self_delete'
-              ? 'Tài khoản chủ sở hữu không tự xoá được.'
-              : 'Không thực hiện được.',
-      });
-      return;
-    }
-    await signOut({ callbackUrl: '/' });
-  };
+  const regenerateBackupCodes = () =>
+    ask({
+      title: 'Tạo bộ mã dự phòng mới?',
+      body: 'Mọi mã cũ (kể cả mã chưa dùng) hết hiệu lực ngay.',
+      confirmLabel: 'Tạo mã mới',
+      run: async () => {
+        const r = await stepUp.run('Tạo lại mã dự phòng', (token) =>
+          post('totp/backup-codes', { stepUp: token })
+        );
+        if (!r) return;
+        if (!r.ok) {
+          setMsg({ kind: 'error', text: 'Không tạo được mã mới. Hãy thử lại.' });
+          return;
+        }
+        setBackupCodes((r.data.backupCodes as string[]) || []);
+        setMsg({ kind: 'ok', text: 'Đã tạo bộ mã dự phòng mới.' });
+        refreshPosture();
+      },
+    });
 
   return (
-    <Layout active="/settings">
-      <Seo title="Bảo mật" path="/settings/security" noindex />
-      <div className="mx-auto max-w-2xl">
-        <h1 className="text-xl font-semibold text-fg">Bảo mật tài khoản</h1>
-        <p className="mt-1.5 text-sm text-fg-muted">
-          Passkey chống được trang giả mạo; mật khẩu và mã 2FA thì không, vì cả hai đều gõ lại được
-          vào một trang giả.
-        </p>
+    <SettingsLayout
+      active="security"
+      title="Bảo mật"
+      description="Passkey chống được trang giả mạo; mật khẩu và mã 2FA thì không, vì cả hai đều gõ lại được vào một trang giả."
+    >
+      {msg && (
+        <div className="mb-4">
+          <Notice kind={msg.kind}>{msg.text}</Notice>
+        </div>
+      )}
+      <div className="flex flex-col gap-5">
+        <SecurityPosture
+          posture={posture}
+          onEnableTotp={startTotp}
+          onRegenerateBackupCodes={regenerateBackupCodes}
+        />
+        <Section
+          title="Đổi mật khẩu"
+          id="mat-khau"
+          hint="Phải nhập mật khẩu hiện tại. Một phiên bị đánh cắp không được phép đủ để đổi mật khẩu."
+        >
+          {posture && !posture.password.set ? (
+            <div>
+              <p className="text-sm text-fg-muted">
+                Tài khoản này đăng nhập bằng passkey và chưa từng đặt mật khẩu.
+              </p>
+              <Button as="a" href="/forgot-password" variant="secondary" className="mt-3">
+                Đặt mật khẩu lần đầu
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <Input
+                label="Mật khẩu hiện tại"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+              <Input
+                label="Mật khẩu mới"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+              <Input
+                label="Nhập lại mật khẩu mới"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+              <Button
+                onClick={changePassword}
+                disabled={changing || !currentPassword || !newPassword}
+              >
+                {changing ? 'Đang đổi…' : 'Đổi mật khẩu'}
+              </Button>
+            </div>
+          )}
+        </Section>
 
-        {msg && (
-          <div className="mt-5">
-            <Notice kind={msg.kind}>{msg.text}</Notice>
-          </div>
-        )}
-
-        <div className="mt-6 flex flex-col gap-5">
-          <SecurityPosture
-            posture={posture}
-            onEnableTotp={startTotp}
-            onRegenerateBackupCodes={regenerateBackupCodes}
-          />
-          <Section title="Đăng nhập trên điện thoại bằng mã QR" id="qr">
-            <QrPush />
-          </Section>
-          <Section title="Passkey" id="passkey">
-            {keys.length === 0 ? (
-              <p className="text-sm text-fg-muted">Chưa có passkey nào.</p>
-            ) : (
-              <ul className="flex flex-col divide-y divide-line">
-                {keys.map((k) => (
-                  <li key={k.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm text-fg">
-                        {k.label || 'Không đặt tên'}
-                        {k.legacyRp && (
-                          <span className="ml-2 rounded border border-line px-1.5 py-0.5 text-xs text-fg-muted">
-                            tạo trên {k.rpId || 'tên miền cũ'}
-                          </span>
-                        )}
-                      </p>
+        <Section title="Đăng nhập trên điện thoại bằng mã QR" id="qr">
+          <QrPush />
+        </Section>
+        <Section title="Passkey" id="passkey">
+          {keys.length === 0 ? (
+            <p className="text-sm text-fg-muted">Chưa có passkey nào.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line">
+              {keys.map((k) => (
+                <li key={k.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm text-fg">
+                      {k.label || 'Không đặt tên'}
                       {k.legacyRp && (
-                        <p className="text-xs text-fg-muted">
-                          Passkey này buộc vào tên miền cũ: vẫn đăng nhập được (trừ Firefox). Bấm
-                          &quot;Thêm passkey&quot; để tạo khoá mới rồi xoá khoá này.
-                        </p>
+                        <span className="ml-2 rounded border border-line px-1.5 py-0.5 text-xs text-fg-muted">
+                          tạo trên {k.rpId || 'tên miền cũ'}
+                        </span>
                       )}
+                    </p>
+                    {k.legacyRp && (
                       <p className="text-xs text-fg-muted">
-                        Thêm ngày {formatDateVN(k.createdAt)}
-                        {k.lastUsedAt
-                          ? ` · dùng lần cuối ${formatDateVN(k.lastUsedAt)}`
-                          : ' · chưa dùng lần nào'}
+                        Passkey này buộc vào tên miền cũ: vẫn đăng nhập được (trừ Firefox). Bấm
+                        &quot;Thêm passkey&quot; để tạo khoá mới rồi xoá khoá này.
                       </p>
-                    </div>
-                    <Button variant="ghost" size="sm" onClick={() => removePasskey(k.id)}>
-                      Xoá
-                    </Button>
+                    )}
+                    <p className="text-xs text-fg-muted">
+                      Thêm ngày {formatDateVN(k.createdAt)}
+                      {k.lastUsedAt
+                        ? ` · dùng lần cuối ${formatDateVN(k.lastUsedAt)}`
+                        : ' · chưa dùng lần nào'}
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => removePasskey(k)}>
+                    Xoá
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-4 flex items-end gap-2">
+            <Input
+              id="passkey-label"
+              label="Tên thiết bị"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder="MacBook cơ quan"
+              className="flex-1"
+            />
+            <Button onClick={addPasskey} className="shrink-0 whitespace-nowrap">
+              Thêm passkey
+            </Button>
+          </div>
+        </Section>
+
+        <Section title="Xác thực hai bước (TOTP)">
+          {backupCodes.length > 0 ? (
+            <>
+              <Notice kind="ok">
+                Lưu mười mã dự phòng này ở nơi an toàn. Chúng chỉ hiện MỘT LẦN, và chúng là thứ duy
+                nhất cứu được tài khoản nếu bạn mất điện thoại.
+              </Notice>
+              <ul className="mt-3 grid grid-cols-2 gap-1.5 font-mono text-sm text-fg">
+                {backupCodes.map((c) => (
+                  <li key={c} className="rounded-md bg-subtle px-2.5 py-1.5">
+                    {c}
                   </li>
                 ))}
               </ul>
-            )}
-            <div className="mt-4 flex items-end gap-2">
-              <Input
-                id="passkey-label"
-                label="Tên thiết bị"
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                placeholder="MacBook cơ quan"
-                className="flex-1"
-              />
-              <Button onClick={addPasskey} className="shrink-0 whitespace-nowrap">
-                Thêm passkey
-              </Button>
-            </div>
-          </Section>
-
-          <Section title="Xác thực hai bước (TOTP)">
-            {backupCodes.length > 0 ? (
-              <>
-                <Notice kind="ok">
-                  Lưu mười mã dự phòng này ở nơi an toàn. Chúng chỉ hiện MỘT LẦN, và chúng là thứ
-                  duy nhất cứu được tài khoản nếu bạn mất điện thoại.
-                </Notice>
-                <ul className="mt-3 grid grid-cols-2 gap-1.5 font-mono text-sm text-fg">
-                  {backupCodes.map((c) => (
-                    <li key={c} className="rounded-md bg-subtle px-2.5 py-1.5">
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : setupUri ? (
-              <>
-                <p className="text-sm text-fg-secondary">
-                  Quét mã trong ứng dụng xác thực, hoặc nhập tay khoá bên dưới, rồi nhập mã 6 chữ số
-                  để xác nhận.
+            </>
+          ) : setupUri ? (
+            <>
+              <p className="text-sm text-fg-secondary">
+                Quét mã trong ứng dụng xác thực, hoặc nhập tay khoá bên dưới, rồi nhập mã 6 chữ số
+                để xác nhận.
+              </p>
+              <p className="mt-2 break-all rounded-md bg-subtle px-3 py-2 font-mono text-xs text-fg-secondary">
+                {setupSecret}
+              </p>
+              <p className="mt-2 break-all text-xs text-fg-muted">{setupUri}</p>
+              <div className="mt-4 flex items-end gap-2">
+                <Input
+                  id="totp-code"
+                  label="Mã 6 chữ số"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  className="flex-1"
+                />
+                <Button onClick={confirmTotp}>Xác nhận</Button>
+              </div>
+            </>
+          ) : !posture ? (
+            // Chưa biết trạng thái: không vẽ nút Bật lẫn form Tắt (trước đây vẽ CẢ HAI cùng lúc, đọc như mâu thuẫn
+            // với dòng "Đạt" ở Mức an toàn).
+            <p className="text-sm text-fg-muted">Đang tải trạng thái…</p>
+          ) : posture.totp ? (
+            <>
+              <p className="text-sm text-fg-secondary">
+                <Badge tone="success">Đang bật</Badge> Đăng nhập bằng mật khẩu cần thêm mã 6 chữ số
+                từ ứng dụng xác thực.
+              </p>
+              <div className="mt-6 border-t border-line pt-4">
+                <p className="text-sm text-fg-muted">
+                  Còn {posture.backupCodesRemaining ?? 0} mã dự phòng chưa dùng.
                 </p>
-                <p className="mt-2 break-all rounded-md bg-subtle px-3 py-2 font-mono text-xs text-fg-secondary">
-                  {setupSecret}
-                </p>
-                <p className="mt-2 break-all text-xs text-fg-muted">{setupUri}</p>
-                <div className="mt-4 flex items-end gap-2">
+                <Button variant="secondary" className="mt-2" onClick={regenerateBackupCodes}>
+                  Tạo lại mã dự phòng
+                </Button>
+              </div>
+              <div className="mt-6 border-t border-line pt-4">
+                <p className="text-sm text-fg-muted">Tắt xác thực hai bước</p>
+                <div className="mt-2 flex items-end gap-2">
                   <Input
-                    id="totp-code"
-                    label="Mã 6 chữ số"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
+                    id="disable-pw"
+                    type="password"
+                    label="Mật khẩu hiện tại"
+                    value={disablePw}
+                    onChange={(e) => setDisablePw(e.target.value)}
+                    autoComplete="current-password"
                     className="flex-1"
                   />
-                  <Button onClick={confirmTotp}>Xác nhận</Button>
-                </div>
-              </>
-            ) : !posture ? (
-              // Chưa biết trạng thái: không vẽ nút Bật lẫn form Tắt (trước đây vẽ CẢ HAI cùng lúc, đọc như mâu thuẫn
-              // với dòng "Đạt" ở Mức an toàn).
-              <p className="text-sm text-fg-muted">Đang tải trạng thái…</p>
-            ) : posture.totp ? (
-              <>
-                <p className="text-sm text-fg-secondary">
-                  <Badge tone="success">Đang bật</Badge> Đăng nhập bằng mật khẩu cần thêm mã 6 chữ
-                  số từ ứng dụng xác thực.
-                </p>
-                <div className="mt-6 border-t border-line pt-4">
-                  <p className="text-sm text-fg-muted">
-                    Còn {posture.backupCodesRemaining ?? 0} mã dự phòng chưa dùng.
-                  </p>
-                  <Button variant="secondary" className="mt-2" onClick={regenerateBackupCodes}>
-                    Tạo lại mã dự phòng
+                  <Button variant="ghost" onClick={disableTotp}>
+                    Tắt 2FA
                   </Button>
                 </div>
-                <div className="mt-6 border-t border-line pt-4">
-                  <p className="text-sm text-fg-muted">Tắt xác thực hai bước</p>
-                  <div className="mt-2 flex items-end gap-2">
-                    <Input
-                      id="disable-pw"
-                      type="password"
-                      label="Mật khẩu hiện tại"
-                      value={disablePw}
-                      onChange={(e) => setDisablePw(e.target.value)}
-                      autoComplete="current-password"
-                      className="flex-1"
-                    />
-                    <Button variant="ghost" onClick={disableTotp}>
-                      Tắt 2FA
-                    </Button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-fg-secondary">
-                  Thêm một mã dùng một lần từ ứng dụng xác thực khi đăng nhập bằng mật khẩu.
-                </p>
-                <Button variant="secondary" className="mt-4" onClick={startTotp}>
-                  Bật xác thực hai bước
-                </Button>
-              </>
-            )}
-          </Section>
-
-          <Section title="Tài khoản liên kết" id="lien-ket">
-            <p className="mb-3 text-sm text-fg-muted">
-              Đăng nhập bằng Google hoặc GitHub vào chính tài khoản này, kể cả khi email ở đó khác
-              email tài khoản.
-            </p>
-            <LinkedAccounts
-              post={post}
-              stepUp={stepUp}
-              setMsg={setMsg}
-              onChanged={() => {
-                refreshEvents();
-                refreshPosture();
-              }}
-            />
-          </Section>
-
-          <Section title="Phiên đăng nhập">
-            <p className="text-sm text-fg-muted">
-              Nghi ngờ ai đó còn đăng nhập trên thiết bị của bạn? Đăng xuất khỏi tất cả - các phiên
-              khác mất hiệu lực ngay, thiết bị này vẫn được giữ.
-            </p>
-            <Button variant="secondary" className="mt-4" onClick={revokeAll} disabled={revoking}>
-              {revoking ? 'Đang xử lý…' : 'Đăng xuất khỏi mọi thiết bị'}
-            </Button>
-          </Section>
-
-          <Section title="Hoạt động gần đây">
-            <p className="mb-3 text-sm text-fg-muted">
-              Các sự kiện bảo mật của tài khoản (đăng nhập, đổi mật khẩu/email, 2FA, passkey). Thấy
-              hoạt động lạ thì đổi mật khẩu ngay - nó sẽ đăng xuất mọi thiết bị.
-            </p>
-            <SecurityEventList events={events} />
-            <RecordFooter
-              meta={eventsMeta}
-              pageSize={pageSize}
-              loading={eventsLoading}
-              label="sự kiện"
-              onPageSize={(size, nextPage) => {
-                setPageSize(size);
-                setPage(nextPage);
-              }}
-              onPage={setPage}
-            />
-          </Section>
-
-          <section
-            id="xoa-tai-khoan"
-            className="rounded-lg border border-danger bg-surface p-5 sm:p-6"
-          >
-            <h2 className="text-base font-semibold text-danger">Vùng nguy hiểm</h2>
-            <p className="mt-1 text-sm text-fg-muted">
-              Cả hai thao tác đòi mật khẩu hiện tại và sẽ đăng xuất bạn ngay.
-            </p>
-            <div className="mt-4 max-w-sm">
-              <Input
-                id="danger-pw"
-                type="password"
-                label="Mật khẩu hiện tại"
-                value={dangerPw}
-                onChange={(e) => setDangerPw(e.target.value)}
-                autoComplete="current-password"
-              />
-            </div>
-            <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-              <div className="flex-1">
-                <p className="text-sm font-medium text-fg">Vô hiệu hoá tài khoản</p>
-                <p className="mt-0.5 text-sm text-fg-muted">
-                  Ẩn tài khoản tạm thời. Đăng nhập lại bất cứ lúc nào để khôi phục.
-                </p>
-                <Button
-                  variant="secondary"
-                  className="mt-2"
-                  onClick={deactivate}
-                  disabled={busy || !dangerPw}
-                >
-                  Vô hiệu hoá
-                </Button>
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-danger">Xoá vĩnh viễn</p>
-                <p className="mt-0.5 text-sm text-fg-muted">
-                  Hẹn xoá sau 30 ngày. Đăng nhập lại trước hạn để huỷ; quá hạn không khôi phục được.
-                </p>
-                <Button
-                  variant="ghost"
-                  className="mt-2 text-danger"
-                  onClick={deleteAccount}
-                  disabled={busy || !dangerPw}
-                >
-                  Xoá tài khoản
-                </Button>
-              </div>
-            </div>
-          </section>
-        </div>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-fg-secondary">
+                Thêm một mã dùng một lần từ ứng dụng xác thực khi đăng nhập bằng mật khẩu.
+              </p>
+              <Button variant="secondary" className="mt-4" onClick={startTotp}>
+                Bật xác thực hai bước
+              </Button>
+            </>
+          )}
+        </Section>
+
+        <Section title="Tài khoản liên kết" id="lien-ket">
+          <p className="mb-3 text-sm text-fg-muted">
+            Đăng nhập bằng Google hoặc GitHub vào chính tài khoản này, kể cả khi email ở đó khác
+            email tài khoản.
+          </p>
+          <LinkedAccounts post={post} stepUp={stepUp} setMsg={setMsg} onChanged={refreshPosture} />
+        </Section>
       </div>
+      {dialog}
       {stepUp.dialog}
-    </Layout>
+    </SettingsLayout>
   );
 }

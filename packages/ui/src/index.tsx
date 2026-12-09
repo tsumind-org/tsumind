@@ -152,6 +152,11 @@ export type { EmptyStateProps } from './components/EmptyState';
 // UX3-a 5.2b: combobox + bẫy focus + ngăn kéo dùng chung. `CommandPalette` CỐ Ý không xuất ở đây - nó nạp lười từ
 // `SiteHeader`; xuất qua barrel là kéo nó vào JS tải ban đầu (test `commandPalette.test.ts` canh).
 export { Drawer } from './components/Drawer';
+// UX3-a 5.3a: hộp xác nhận + thanh lưu dính dùng chung (apps/id Settings, apps/console).
+export { ConfirmDialog } from './components/ConfirmDialog';
+export type { ConfirmDialogProps } from './components/ConfirmDialog';
+export { StickyBar } from './components/StickyBar';
+export type { StickyBarProps } from './components/StickyBar';
 export { useCombobox } from './lib/useCombobox';
 export { useFocusTrap } from './lib/useFocusTrap';
 export { foldVi } from './lib/foldVi';

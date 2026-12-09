@@ -151,8 +151,8 @@ const SECTIONS = [
         </div>
         <p>
           Bạn tự xoá tài khoản bất cứ lúc nào ở{' '}
-          <a href={`${ID_URL}/settings/security#xoa-tai-khoan`}>
-            Cài đặt → Bảo mật → Xoá tài khoản
+          <a href={`${ID_URL}/settings/privacy#xoa-tai-khoan`}>
+            Cài đặt → Quyền riêng tư → Xoá tài khoản
           </a>
           : tài khoản được hẹn xoá sau 30 ngày (đăng nhập lại trước hạn để huỷ), quá hạn thì xoá
           vĩnh viễn.

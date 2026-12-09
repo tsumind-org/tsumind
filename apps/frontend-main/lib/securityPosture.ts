@@ -40,7 +40,7 @@ export function postureItems(
       detail: p.emailVerified
         ? 'Đường khôi phục tài khoản đã được chứng minh là của bạn.'
         : 'Chưa xác minh thì không đặt lại được mật khẩu khi quên.',
-      action: p.emailVerified ? undefined : { label: 'Xác minh', href: '/settings/profile' },
+      action: p.emailVerified ? undefined : { label: 'Xác minh', href: '/settings/account' },
     },
     {
       id: 'totp',
@@ -86,7 +86,7 @@ export function postureItems(
           : breached
             ? 'Mật khẩu này đã xuất hiện trong một vụ rò rỉ dữ liệu công khai. Đổi ngay.'
             : `Đã đối chiếu với kho HaveIBeenPwned ngày ${formatDateVN(checkedAt as string)}.`,
-      action: breached ? { label: 'Đổi mật khẩu', href: '/settings/profile' } : undefined,
+      action: breached ? { label: 'Đổi mật khẩu', href: '#mat-khau' } : undefined,
     });
   }
   return items;
