@@ -325,7 +325,7 @@ Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một re
 - [ ] Map `<sản phẩm> → SHA-256(bí mật)` phía máy chủ (biến môi trường dạng danh sách), so thời gian hằng, bí mật < 32 byte từ chối,
       `TrustAuditLog` ghi sản phẩm; (nên có) phạm vi kênh theo bí mật
 - [ ] Giai đoạn chuyển: bí mật chung còn nhận tới hạn ghi rõ, mỗi lượt dùng ghi cảnh báo kiểm toán; hết hạn gỡ
-- [ ] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles trước
+- [ ] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles + tsuscan (WEB-0016) trước
 - [ ] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
 - [ ] Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn
 

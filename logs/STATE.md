@@ -15,6 +15,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya muộn, UX3-a 5.3b-1)** - thêm trên khối "09/12/2026 khuya, UX3-a 5.3a".
+>
+> 5.3b tách hai PR. 5.3b-1 (PLAN) ở nhánh `feat/ux3a-5.3b-logins-connected`: auth-service `security/logins` + `security/connected`
+> (+ `/revoke`, module `connectedApps.ts`), trang Phiên & thiết bị có "Đăng nhập gần đây", Ứng dụng kết nối hết "Sắp có". Không
+> migration. Đo dev 390 px hai chế độ: axe 0 critical/serious; thu hồi thật đạt. Chưa deploy (backend đi qua Auto Sync Render khi gộp;
+> frontend cần `deploy-frontend.js`). Phiếu nhận: **WEB-0016** (tsuscan) - đã điền Kết quả: không cần đăng ký (route tự upsert), token
+> riêng tsuscan cấp trong VR1 (đã thêm vào đợt đầu). Phase XK1: 3 mục còn lại đều chờ app phát hành bản ghim khoá mới / 👤 - không
+> làm được ở phiên này. Phase kế: 5.3b-2 (MD-09 + AD-04) hoặc VR1 (nay có 3 sản phẩm chờ: tsudisk, tsufiles, tsuscan - nên chen trước).
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya, UX3-a 5.3a)** - thêm trên khối "09/12/2026 đêm, UX3-a 5.2b".
 >
 > Rà sau định kỳ 21:4x: không vi phạm RQ1. UX3-a 5.3 tách hai PR; 5.3a (PLAN) xong ở nhánh `feat/ux3a-5.3a-settings-layout`: khu Cài đặt
