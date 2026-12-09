@@ -398,6 +398,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows', 'apple', 'linux'],
       website: 'https://files.tsumind.com', // phiếu 20261202-WEB1
       repo: 'tsumind-org/tsufiles',
+      upstream: 'KnifeLemon/Filee',
       logo: '/eco/files.webp',
       tint: ['#7c3aed', '#4c1d95'],
       icon: 'M6 3h7l5 5v4M6 3v18h6M13 3v5h5M14.5 17H21M18.5 14.5 21 17l-2.5 2.5',
@@ -417,6 +418,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       website: 'https://lotus.tsumind.com',
       releases: 'https://github.com/tsumind-org/lotus-share/releases/latest',
       repo: 'tsumind-org/lotus-share',
+      upstream: 'localsend/localsend',
       logo: '/eco/lotus.webp',
       tint: ['#db2777', '#831843'],
       icon: 'M20.5 3.5 3.5 10l6.5 2.8L13 20zM10 12.8 20.5 3.5',

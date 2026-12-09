@@ -2,16 +2,16 @@
   "repos": {
     "TsuTmyLINK/tsutmylink": 0,
     "tsudev-tsudev/app-la-ban": 0,
-    "tsumind-org/lotus-share": 240,
+    "tsumind-org/lotus-share": 250,
     "tsumind-org/qulythuchi": 0,
     "tsumind-org/sound-db": 0,
     "tsumind-org/tsucontact": 0,
     "tsumind-org/tsucwico": 0,
     "tsumind-org/tsudisk": 0,
-    "tsumind-org/tsufiles": 58,
+    "tsumind-org/tsufiles": 85,
     "tsumind-org/tsuscan": 0,
     "tsumind-org/tsuswico": 0,
-    "tsumind-org/tsutramon": 53
+    "tsumind-org/tsutramon": 52
   },
   "visibility": {
     "TsuTmyLINK/tsutmylink": "public",
