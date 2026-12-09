@@ -14,6 +14,7 @@ const request = require('supertest')
 const { prisma } = require('@tsumind/db')
 const { signIdentity } = require('@tsumind/identity-token')
 const { app, RECENT_LOGINS } = require('../src/index')
+const { MAX_GRANTS } = require('../src/connectedApps')
 
 const SECRET = process.env.INTERNAL_IDENTITY_SECRET as string
 const U1 = 'test-ux3a-conn-1' as const
@@ -128,8 +129,9 @@ describe('security/logins', () => {
 
 describe('security/connected', () => {
   test('gộp theo app, bỏ Grant hết hạn, không lộ Grant của người khác; app đã gỡ vẫn hiện bằng id', async () => {
-    await grant(ids[U1], APP_A, { iat: nowS() - 100 })
-    await grant(ids[U1], APP_A, { iat: nowS() - 10 })
+    const iat = nowS() - 10
+    await grant(ids[U1], APP_A, { iat: iat - 90 })
+    await grant(ids[U1], APP_A, { iat })
     await grant(ids[U1], APP_B, { expired: true })
     await grant(ids[U2], APP_B)
     const res = await authPost('security/connected', U1)
@@ -141,7 +143,7 @@ describe('security/connected', () => {
       grants: 2,
       scopes: ['openid', 'profile'],
     })
-    expect(new Date(res.body.data[0].lastGrantedAt).getTime()).toBe((nowS() - 10) * 1000)
+    expect(new Date(res.body.data[0].lastGrantedAt).getTime()).toBe(iat * 1000)
 
     // APP_B không có trong bảng client: U2 vẫn thấy để thu hồi được.
     const r2 = await authPost('security/connected', U2)
@@ -169,11 +171,12 @@ describe('security/connected/revoke', () => {
     expect(leftIds).not.toContain(a1)
     expect(leftIds).not.toContain(`${a2}-rt`)
 
-    // logSecurity không chặn response - chờ nó ghi xong.
-    await new Promise((r) => setTimeout(r, 200))
-    const ev = await prisma.securityEvent.findFirst({
-      where: { userId: ids[U1], type: 'app_revoked' },
-    })
+    // logSecurity không chặn response - hỏi lại tới khi nó ghi xong, không chờ một khoảng cứng.
+    let ev: { note: string | null } | null = null
+    for (let i = 0; i < 50 && !ev; i++) {
+      ev = await prisma.securityEvent.findFirst({ where: { userId: ids[U1], type: 'app_revoked' } })
+      if (!ev) await new Promise((r) => setTimeout(r, 100))
+    }
     expect(ev?.note).toBe(APP_A)
   })
 
@@ -181,6 +184,7 @@ describe('security/connected/revoke', () => {
     await grant(ids[U2], APP_A)
     const res = await authPost('security/connected/revoke', U1, { clientId: APP_A })
     expect(res.status).toBe(404)
+    expect(res.body.error).toBe('nothing_to_revoke')
     expect(
       await prisma.oidcPayload.count({ where: { id: { startsWith: 'test-ux3a-grant-' } } })
     ).toBe(2)
@@ -193,4 +197,23 @@ describe('security/connected/revoke', () => {
       expect(res.status).toBe(400)
     }
   )
+
+  test(`hơn ${MAX_GRANTS} Grant ⇒ thu hồi HẾT, không dừng ở lô đầu`, async () => {
+    const n = MAX_GRANTS + 7
+    const exp = new Date(Date.now() + 3_600_000)
+    await prisma.oidcPayload.createMany({
+      data: Array.from({ length: n }, (_, i) => ({
+        type: 'Grant',
+        id: `test-ux3a-grant-bulk-${i}`,
+        payload: { accountId: ids[U1], clientId: APP_A, iat: nowS(), kind: 'Grant' },
+        expiresAt: exp,
+      })),
+    })
+    const res = await authPost('security/connected/revoke', U1, { clientId: APP_A })
+    expect(res.status).toBe(200)
+    expect(res.body.revoked).toBe(n)
+    expect(
+      await prisma.oidcPayload.count({ where: { id: { startsWith: 'test-ux3a-grant-bulk-' } } })
+    ).toBe(0)
+  })
 })

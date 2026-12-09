@@ -22,7 +22,7 @@ export type ConnectedApp = {
 }
 
 /** Trần số Grant đọc mỗi lượt: tài khoản bình thường có vài chục; trần chặn một truy vấn không đáy. */
-const MAX_GRANTS = 500
+export const MAX_GRANTS = 500
 
 type GrantPayload = {
   accountId?: unknown
@@ -88,21 +88,28 @@ export async function revokeConnectedApp(
   clientId: string,
   now = new Date()
 ): Promise<number> {
-  const grants = await prisma.oidcPayload.findMany({
-    where: liveGrantsWhere(userId, now, clientId),
-    select: { id: true, payload: true },
-    take: MAX_GRANTS,
-  })
-  const ids = grants
-    .filter((g) => {
-      const p = (g.payload ?? {}) as GrantPayload
-      return p.accountId === userId && p.clientId === clientId
+  // Lặp theo lô tới khi hết: dừng ở lô đầu thì phần Grant dư (> MAX_GRANTS) vẫn sống trong khi route báo thành công.
+  // Trần số lô chặn vòng lặp không đáy nếu xoá thất bại im lặng.
+  let total = 0
+  for (let round = 0; round < 50; round++) {
+    const grants = await prisma.oidcPayload.findMany({
+      where: liveGrantsWhere(userId, now, clientId),
+      select: { id: true, payload: true },
+      take: MAX_GRANTS,
     })
-    .map((g) => g.id)
-  if (ids.length === 0) return 0
-  await prisma.$transaction([
-    prisma.oidcPayload.deleteMany({ where: { grantId: { in: ids } } }),
-    prisma.oidcPayload.deleteMany({ where: { type: 'Grant', id: { in: ids } } }),
-  ])
-  return ids.length
+    const ids = grants
+      .filter((g) => {
+        const p = (g.payload ?? {}) as GrantPayload
+        return p.accountId === userId && p.clientId === clientId
+      })
+      .map((g) => g.id)
+    if (ids.length === 0) break
+    await prisma.$transaction([
+      prisma.oidcPayload.deleteMany({ where: { grantId: { in: ids } } }),
+      prisma.oidcPayload.deleteMany({ where: { type: 'Grant', id: { in: ids } } }),
+    ])
+    total += ids.length
+    if (grants.length < MAX_GRANTS) break
+  }
+  return total
 }

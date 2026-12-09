@@ -42,15 +42,18 @@ export default function ConnectedPage() {
   const revoke = (app: ConnectedApp) =>
     ask({
       title: `Thu hồi quyền của ${app.name}?`,
-      body: `${app.name} không dùng tài khoản TsuMIND của bạn được nữa cho tới khi bạn cho phép lại. Dữ liệu bạn đã lưu trong ứng dụng đó không bị xoá.`,
+      body: `Từ lần đăng nhập tới, ${app.name} phải xin bạn cho phép lại mới dùng được tài khoản TsuMIND. Phiên đang mở bên trong ứng dụng có thể còn tới khi ứng dụng tự đăng xuất. Dữ liệu bạn đã lưu trong ứng dụng đó không bị xoá.`,
       confirmLabel: 'Thu hồi quyền',
       danger: true,
       run: async () => {
-        const { ok, status: code } = await post('security/connected/revoke', {
-          clientId: app.clientId,
-        });
-        // 404 = không còn gì để thu hồi (tab khác vừa thu hồi, hoặc quyền vừa hết hạn) - kết quả người dùng muốn đã đạt.
-        if (ok || code === 404) {
+        const {
+          ok,
+          status: code,
+          data,
+        } = await post('security/connected/revoke', { clientId: app.clientId });
+        // CHỈ 404 mang mã `nothing_to_revoke` nghĩa là không còn gì để thu hồi (tab khác vừa thu hồi, quyền vừa hết hạn).
+        // 404 khác (proxy chưa mở route, backend chưa deploy) mà hiện "Đã thu hồi" là nói dối về một việc bảo mật.
+        if (ok || (code === 404 && data.error === 'nothing_to_revoke')) {
           setApps((cur) => (cur ?? []).filter((a) => a.clientId !== app.clientId));
           setMsg({ kind: 'ok', text: `Đã thu hồi quyền của ${app.name}.` });
         } else {

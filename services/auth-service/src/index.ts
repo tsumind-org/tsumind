@@ -2365,9 +2365,21 @@ app.post(
   })
 )
 
+/**
+ * Giới hạn RIÊNG cho hai route app kết nối (ngoài tầng chung 120/phút): chúng lọc JSON trên `OidcPayload` - cột
+ * `payload` không có chỉ mục, nên mỗi lượt nặng dần theo số dòng của bảng.
+ */
+const connectedRateLimit = createRateLimit({
+  name: 'security-connected',
+  windowMs: 60_000,
+  max: Number(process.env.RATE_LIMIT_CONNECTED_MAX) || 20,
+  keyOf: identityKeyOrIp,
+})
+
 /** UX3-a 5.3b (ST-06): app OIDC chính chủ đã cho phép, gộp theo app. */
 app.post(
   '/api/identity/security/connected',
+  connectedRateLimit,
   asyncHandler(async (req, res) => {
     const user = await lookupUser(req)
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
@@ -2383,13 +2395,20 @@ app.post(
  */
 app.post(
   '/api/identity/security/connected/revoke',
+  connectedRateLimit,
   asyncHandler(async (req, res) => {
     const user = await lookupUser(req)
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
     const clientId = (req.body ?? {}).clientId
     if (!isClientId(clientId)) return res.status(400).json({ error: 'clientId không hợp lệ' })
     const revoked = await revokeConnectedApp(user.id, clientId)
-    if (revoked === 0) return res.status(404).json({ error: 'Không có quyền nào để thu hồi' })
+    // Mã MÁY `nothing_to_revoke`: client chỉ coi 404 mang mã này là "đã đạt" - 404 của proxy (route chưa vào danh
+    // sách trắng) hay của backend chưa deploy route thì KHÔNG được hiện "Đã thu hồi".
+    if (revoked === 0) {
+      return res
+        .status(404)
+        .json({ error: 'nothing_to_revoke', message: 'Không có quyền nào để thu hồi' })
+    }
     logSecurity(user.id, 'app_revoked', req, { note: clientId })
     return res.json({ ok: true, revoked })
   })

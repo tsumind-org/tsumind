@@ -23,6 +23,10 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > frontend cần `deploy-frontend.js`). Phiếu nhận: **WEB-0016** (tsuscan) - đã điền Kết quả: không cần đăng ký (route tự upsert), token
 > riêng tsuscan cấp trong VR1 (đã thêm vào đợt đầu). Phase XK1: 3 mục còn lại đều chờ app phát hành bản ghim khoá mới / 👤 - không
 > làm được ở phiên này. Phase kế: 5.3b-2 (MD-09 + AD-04) hoặc VR1 (nay có 3 sản phẩm chờ: tsudisk, tsufiles, tsuscan - nên chen trước).
+> **PR #551 CHƯA GỘP**: rà opus độc lập (bản commit đầu) ĐẠT, không lỗi chặn; commit sau sửa 2 điểm nên sửa (404 mã `nothing_to_revoke`,
+> thu hồi lặp hết > 500 Grant) + giới hạn 20/phút + câu chữ hộp xác nhận - phần sửa này CHƯA được rà lại, CHƯA đo lại trên trình duyệt.
+> Việc kế: `npm run ci:cho -- 551` xanh ⇒ rà diff commit sửa ⇒ `duyet-pr.py --gop` ⇒ deploy. Phiên dừng do hết hạn mức sử dụng.
+> AKB `SES-20261209-2231-f685` còn mở.
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya, UX3-a 5.3a)** - thêm trên khối "09/12/2026 đêm, UX3-a 5.2b".
 >
