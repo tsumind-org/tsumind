@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
       <AuthShell
         title="Kiểm tra hộp thư"
         footer={
-          <a className="text-link hover:underline" href="/login">
+          <a className="text-link underline" href="/login">
             Về trang đăng nhập
           </a>
         }
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
       title="Quên mật khẩu"
       description="Nhập email của bạn, chúng tôi sẽ gửi liên kết đặt lại."
       footer={
-        <a className="text-link hover:underline" href="/login">
+        <a className="text-link underline" href="/login">
           Về trang đăng nhập
         </a>
       }

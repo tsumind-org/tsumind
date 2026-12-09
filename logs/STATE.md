@@ -26,7 +26,9 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > **#551 ĐÃ GỘP** (`5d65ef6`, 09/12 23:56): rà lại commit sửa + đo dev 390 px ba ca - thu hồi thật 200; tab khác đã thu hồi ⇒ 404
 > `nothing_to_revoke` hiện "Đã thu hồi"; 404 lạ ⇒ báo lỗi, giữ dòng; axe 0 critical/serious hai chế độ. Backend lên Render qua Auto Sync.
 > **CÒN LẠI: deploy frontend** `tsumind-id` (5.3a + 5.3b-1 đều chưa lên), kèm `tsumind` + `tsumind-console` (dùng chung `@tsumind/ui`) -
-> chờ chủ dự án xác nhận. Thấy thêm, chưa sửa: `/login` 390 px, nút "Đồng ý và tiếp tục" chữ xuống hai dòng tràn chiều cao nút (gộp vào 5.3b-2).
+> chờ chủ dự án xác nhận. Sửa thêm (PR kế #551): bảng đồng ý ở `/login` - nút "Đồng ý và tiếp tục" tràn ở 320/390/768 px ⇒ hai nút xếp dọc mọi khổ; axe
+> `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
+> ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
 > Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya, UX3-a 5.3a)** - thêm trên khối "09/12/2026 đêm, UX3-a 5.2b".
