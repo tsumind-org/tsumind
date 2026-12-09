@@ -38,10 +38,20 @@ connected/revoke}` 401 khi chưa đăng nhập (trước 404); `/login` thật 3
 > **👤 chốt 10/12**: gỡ hẳn Pro (chưa có người dùng thực tế), nhãn Open giữ xanh lá, hồ sơ dùng avatar mặc định ⇒ Phase ECO (ECO-a..f) vào
 > PLAN; gửi bộ quy ước HD-0090 (gỡ Pro - ECO-e chờ ADR) + HD-0091 (modal trước khi app mở trình duyệt), điều phối đã nhận; nhắc BQ1 cho
 > tsufiles + lotus-share. Kênh quốc tế: 👤 tự đăng ký GitHub Sponsors / Ko-fi (qua PayPal) / PayPal.me theo hướng dẫn trong phiên rồi gửi
-> URL - ECO-d ẩn kênh chưa có. Chờ 👤 điền `docs/ho-so-tac-gia.md` (chữ của ECO-c).
-> `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
-> ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
-> Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.
+> URL - ECO-d ẩn kênh chưa có (nhắc từ 15/12 - dòng `⏰ KUH`).
+> **👤 thêm 10/12 (khuya)**: logo không nền/không chữ (ECO-a0, phiếu HD-0092), nền logo chìm kính mờ (ECO-a), bỏ dòng "Tạm dừng" trên danh bạ
+> (ECO-g, phiếu XD-0046 - lệch ADR-0009 dòng 90), nhãn tác giả + modal người đóng góp (ECO-h, ⛔ chờ 👤 chốt chữ: đề xuất "Độc lập" /
+> "Cộng đồng · N" theo ADR-0021, hay "Self"). Hồ sơ: 👤 đưa nội dung ⇒ đã điền `docs/ho-so-tac-gia.md`. Lỗi avatar `id.`/`console.`: nguyên nhân
+>
+> - sửa ở #556 (chép `avatars/` + `eco/`, test quét nguồn), ĐÃ deploy 10/12 (`tsumind-id` `91518068`, `tsumind-console` `569af8a0`): `id.tsumind.com/avatars/*` + `/eco/*` 200
+>   `image/webp` (console sau Cloudflare Access - `curl` không đăng nhập luôn 302); KN-0052, ISS-20261210-0201-2d6c.
+>   Bộ quy ước (10/12): HD-0090 + HD-0091 ĐÓNG ở PR #371 (13.73.0, đang rà) - ADR-0030 gỡ Pro + huy hiệu Ủng hộ, PRODUCT_POLICY v7.0.0 mục 3.9
+>   modal ra ngoài app, mẫu `docs/templates/UNG_HO_VA_MO_NGOAI_APP.md` ⇒ ECO-e chạy theo ADR-0030 khi bản đó sync về. HD-0092/XD-0046/KN-0052
+>   đã nhận. **Phiếu nhận MỞ: WEB-0017** (tsufiles: `/ban-quyen/` đếm 85 người đóng góp gồm repo gốc KnifeLemon/Filee ⇒ thêm upstream cho
+>   tsufiles trong `ecosystem.ts` + đối chiếu bộ lọc claude/copilot của `eco-contributors.js`) - làm cùng ECO-h.
+>   `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
+>   ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
+>   Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya, UX3-a 5.3a)** - thêm trên khối "09/12/2026 đêm, UX3-a 5.2b".
 >
