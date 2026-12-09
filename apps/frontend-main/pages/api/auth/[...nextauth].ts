@@ -200,7 +200,7 @@ const qrProvider = CredentialsProvider({
 });
 
 /**
- * CP4 - một nguồn, hai bản dựng: tệp này chạy ở Worker `tsudev` (tsumind.com) VÀ Worker cổng `tsudev-id`
+ * CP4 - một nguồn, hai bản dựng: tệp này chạy ở Worker `tsudev` (tsumind.com) VÀ Worker cổng `tsumind-id`
  * (`apps/id` tái xuất nguyên văn), phân biệt bằng `NEXTAUTH_ZONE`.
  *
  * - `id`: giữ mọi lối nhập thông tin đăng nhập - mật khẩu, passkey, QR. Chuẩn "một cổng đăng nhập"

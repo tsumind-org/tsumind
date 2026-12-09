@@ -12,7 +12,7 @@ có origin `auth.*`, không có biến issuer/client-id/client-secret nào cần
 ## 0. Cổng xác thực `id.tsudev.com` (CP4a, 27/11/2026)
 
 Chuẩn tsudev-standards v9 `AUTH_AND_ACCOUNT` mục 2.1 "một cổng đăng nhập" + ADR-0005. Mọi trang nhận thông tin đăng
-nhập hoặc quản lý tài khoản nằm ở Worker `tsudev-id` (`apps/id`): `/login`, `/signup`, quên/đặt lại mật khẩu, xác minh
+nhập hoặc quản lý tài khoản nằm ở Worker `tsumind-id` (`apps/id`): `/login`, `/signup`, quên/đặt lại mật khẩu, xác minh
 email, đổi email, thu hồi phiên, `/settings/security`, `/settings/profile`, trang đồng ý OIDC `/oidc/interaction/<uid>`.
 
 - tsudev.com chuyển 308 các đường đó sang cổng (`apps/frontend-main/next.config.js` `ID_PAGES`, giữ vô thời hạn);
