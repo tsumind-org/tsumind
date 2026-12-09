@@ -2,6 +2,8 @@
 /public/fonts/
 /public/favicon*
 /public/brand/
+/public/avatars/
+/public/eco/
 /public/apple-touch-icon.png
 .next/
 .open-next/
