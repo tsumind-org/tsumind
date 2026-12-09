@@ -2,7 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Bọc worker OpenNext để cache 404 của trang slug (lib/slug404Cache.ts - OpenNext không cache notFound).
   "main": "worker.js",
-  "name": "tsudev",
+  // Tên `tsumind` từ 09/12/2026 (ADR-0029, Phase TM-REN); Worker cũ `tsudev` giữ KHÔNG tên miền làm đường lùi tới TM11.
+  "name": "tsumind",
+  // Ghi rõ (wrangler mặc định BẬT khi thiếu): Worker cũ đã tắt cả hai trên dashboard, Worker mới phải giữ đúng như vậy.
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -39,7 +43,7 @@
       // Self-reference service binding, the service name must match the worker name
       // see https://opennext.js.org/cloudflare/caching
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "tsudev",
+      "service": "tsumind",
     },
   ],
   "images": {

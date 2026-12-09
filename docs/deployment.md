@@ -24,7 +24,7 @@ Từ Phase TK2 (ADR-0003): `scripts/deploy-frontend.js` dùng token theo thứ t
 (tầng 0, CI) → `~/.config/tsumind/cloudflare-tsumind-workers.env` (tầng 1) → OAuth `wrangler-tsudev` (dưới đây), sau khi
 kiểm CHỈ ĐỌC token sống, đúng account ghim, đủ quyền cho Worker đó (`scripts/cloudflare-token.js`). Kiểm trước mỗi lần
 deploy: `npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem` (không dựng, không ghi).
-Worker `tsudev` cần thêm R2 (`tsudev-next-cache`) + D1 (`tsudev-luot-xem`); token `workers` hiện chưa có hai quyền đó
+Worker `tsumind` cần thêm R2 (`tsudev-next-cache`) + D1 (`tsudev-luot-xem`); token `workers` hiện chưa có hai quyền đó
 (đo 03/12/2026) nên Worker này vẫn đi đường OAuth dưới đây tới khi 👤 chủ dự án thêm quyền.
 
 `~/.config/.wrangler` (đăng nhập OAuth của wrangler) dùng CHUNG cho mọi phiên trên máy dev, và phiên của dự án
@@ -387,10 +387,10 @@ tuỳ chọn: `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` (báo động) và
 Đây là bảng đáng nhớ nhất ở tệp này: cả hai cặp đều hỏng **im lặng**, và hai kiểu
 hỏng khác nhau nên đừng chẩn đoán bằng cảm giác.
 
-| Cặp                        | Ở đâu                    | Lệch nhau ⇒ triệu chứng                                            | Phép đo                                                            |
-| -------------------------- | ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `INTERNAL_API_TOKEN`       | Render + Worker `tsudev` | SSR không đọc được nội dung ⇒ **trang TRỐNG mà vẫn trả 200**       | `curl -s https://tsudev.com/blog \| grep -c 'href="/blog/'`        |
-| `INTERNAL_IDENTITY_SECRET` | Render + Worker `tsudev` | **mọi đường ghi đã xác thực trả 401** - "đăng nhập rồi mà vẫn 401" | đăng nhập rồi lưu `/settings/profile`; hoặc §Phép chẩn đoán ở trên |
+| Cặp                        | Ở đâu                     | Lệch nhau ⇒ triệu chứng                                            | Phép đo                                                            |
+| -------------------------- | ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `INTERNAL_API_TOKEN`       | Render + Worker `tsumind` | SSR không đọc được nội dung ⇒ **trang TRỐNG mà vẫn trả 200**       | `curl -s https://tsudev.com/blog \| grep -c 'href="/blog/'`        |
+| `INTERNAL_IDENTITY_SECRET` | Render + Worker `tsumind` | **mọi đường ghi đã xác thực trả 401** - "đăng nhập rồi mà vẫn 401" | đăng nhập rồi lưu `/settings/profile`; hoặc §Phép chẩn đoán ở trên |
 
 Không đọc lại được giá trị secret của Cloudflare Worker (`wrangler secret list`
 chỉ in TÊN). Nên khi nghi lệch, đừng đi tìm cách so hai chuỗi - **đặt lại một giá
