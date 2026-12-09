@@ -25,8 +25,15 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > làm được ở phiên này. Phase kế: 5.3b-2 (MD-09 + AD-04) hoặc VR1 (nay có 3 sản phẩm chờ: tsudisk, tsufiles, tsuscan - nên chen trước).
 > **#551 ĐÃ GỘP** (`5d65ef6`, 09/12 23:56): rà lại commit sửa + đo dev 390 px ba ca - thu hồi thật 200; tab khác đã thu hồi ⇒ 404
 > `nothing_to_revoke` hiện "Đã thu hồi"; 404 lạ ⇒ báo lỗi, giữ dòng; axe 0 critical/serious hai chế độ. Backend lên Render qua Auto Sync.
-> **CÒN LẠI: deploy frontend** `tsumind-id` (5.3a + 5.3b-1 đều chưa lên), kèm `tsumind` + `tsumind-console` (dùng chung `@tsumind/ui`) -
-> chờ chủ dự án xác nhận. Sửa thêm (PR kế #551): bảng đồng ý ở `/login` - nút "Đồng ý và tiếp tục" tràn ở 320/390/768 px ⇒ hai nút xếp dọc mọi khổ; axe
+> **ĐÃ DEPLOY 10/12** `deploy-2026.12.10.1` (main `97881a6`, gồm #550 + #551 + #552): Worker `tsumind-id` `4ece6847`, `tsumind`
+> `b606a592`, `tsumind-console` `71df5649`. Nghiệm thu: providers tsumind.com = github + google; `/api/account/security/{logins,connected,
+connected/revoke}` 401 khi chưa đăng nhập (trước 404); `/login` thật 390/768 px hai chế độ - nút đồng ý không tràn, axe 0 critical/serious;
+> `prod:dem-noi-dung` ĐẠT (lần đo ngay sau deploy đỏ do bản giữ chỗ ISR - đo lại đạt). Thẻ đẩy bằng `SKIP_TEST_CHAM=1` như cũ.
+> CI #552: check `gitleaks` kẹt `in_progress` dù đã `completed_at` + `success` ⇒ `gh run rerun` (ghi vào ISS-20261205-1242-e87f).
+> **Thảo luận 10/12 (chủ dự án)**: yêu cầu ECO1 (nhãn, nền logo chìm, hồ sơ tác giả, hiệu ứng/hoạ tiết nền, modal "Ủng hộ tính năng mới",
+> gỡ Pro, modal trong app trước khi mở trình duyệt, hiệu năng) - chỉ ECO1-a xong, phần còn lại CHƯA vào PLAN. Chờ 👤 chốt: gỡ Pro (đề xuất:
+> gỡ, giữ quyền lợi người đã mua tới hết kỳ - cần ADR bộ quy ước), màu nhãn Open (đen tuyền hay xanh lá), điền `docs/ho-so-tac-gia.md`,
+> URL kênh ủng hộ quốc tế. Phiếu BQ1 ở tsufiles + lotus-share MỞ từ 25/11, chưa xử lý. Có quyết định ⇒ thêm Phase ECO vào PLAN.
 > `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
 > ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
 > Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.
