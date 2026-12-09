@@ -35,6 +35,10 @@ const ALLOWED = new Set([
   'security/revoke-all',
   // P1.1 thẻ "Mức an toàn" của /settings/security.
   'security/posture',
+  // UX3-a 5.3b: đăng nhập gần đây (/settings/sessions) + app OIDC đã cấp quyền (/settings/connected).
+  'security/logins',
+  'security/connected',
+  'security/connected/revoke',
   // Vòng đời tài khoản tự phục vụ (đòi mật khẩu).
   'account/deactivate',
   'account/delete',

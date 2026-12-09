@@ -40,6 +40,7 @@ const LABELS: Record<string, string> = {
   passkey_removed: 'Xoá passkey',
   role_changed: 'Đổi vai trò',
   sessions_revoked: 'Thu hồi mọi phiên',
+  app_revoked: 'Thu hồi quyền của ứng dụng kết nối',
   oauth_linked: 'Liên kết đăng nhập bên thứ ba',
   oauth_autolink_blocked: 'Chặn tự liên kết đăng nhập bên thứ ba',
   oauth_unlinked: 'Gỡ liên kết đăng nhập bên thứ ba',
@@ -58,7 +59,7 @@ const LABELS: Record<string, string> = {
 const label = (type: string): string => LABELS[type] ?? type;
 
 /** Rút gọn User-Agent thành "Trình duyệt · Hệ điều hành" cho người đọc. */
-function deviceOf(ua: string | null): string | null {
+export function deviceOf(ua: string | null): string | null {
   if (!ua) return null;
   const browser = /Edg\//.test(ua)
     ? 'Edge'

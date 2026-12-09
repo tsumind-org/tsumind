@@ -82,6 +82,7 @@ import {
 } from './totp'
 import { deviceLabel, shouldAlertNewDevice } from './device'
 import { entitlementRouter } from './entitlementRoutes'
+import { isClientId, listConnectedApps, revokeConnectedApp } from './connectedApps'
 import { xdAppRouter } from './xdAppRoutes'
 import { proReminderRouter } from './proReminders'
 import { payAdminRouter, payRouter } from './paymentRoutes'
@@ -859,6 +860,10 @@ const SUSPENDED_MAY_POST = new Set([
   '/api/identity/security/posture',
   '/api/identity/security/events',
   '/api/identity/security/revoke-all',
+  // UX3-a 5.3b: xem đăng nhập gần đây + app kết nối và CẮT app là tự bảo vệ tài khoản.
+  '/api/identity/security/logins',
+  '/api/identity/security/connected',
+  '/api/identity/security/connected/revoke',
   '/api/identity/session-state',
   '/api/identity/alias/list',
 ])
@@ -2324,6 +2329,69 @@ app.post(
       }),
     ])
     return res.json({ data: rows.map(publicSecurityEvent), meta: pageMeta(total, paging) })
+  })
+)
+
+/** Số lần đăng nhập gần đây trả cho `/settings/sessions` (DB-08). */
+export const RECENT_LOGINS = 10
+
+/**
+ * UX3-a 5.3b (DB-08): "Đăng nhập gần đây" của chính chủ - các sự kiện `login` mới nhất, kèm quốc
+ * gia (`CF-IPCountry`) mà `security/events` không trả. KHÔNG phải danh sách phiên: phiên là JWT
+ * không trạng thái + `sessionVersion`, không có bảng phiên (trang nói rõ điều đó).
+ */
+app.post(
+  '/api/identity/security/logins',
+  asyncHandler(async (req, res) => {
+    const user = await lookupUser(req)
+    if (!user) return res.status(401).json({ error: 'unauthenticated' })
+    const rows = await prisma.securityEvent.findMany({
+      where: { userId: user.id, type: 'login' },
+      orderBy: { createdAt: 'desc' },
+      take: RECENT_LOGINS,
+      select: { id: true, ip: true, country: true, userAgent: true, note: true, createdAt: true },
+    })
+    return res.json({
+      data: rows.map((e) => ({
+        id: e.id,
+        createdAt: e.createdAt,
+        ip: e.ip,
+        country: e.country,
+        userAgent: e.userAgent,
+        // `recordLogin` chỉ ghi `note` khi KHÔNG phải mật khẩu.
+        method: e.note || 'password',
+      })),
+    })
+  })
+)
+
+/** UX3-a 5.3b (ST-06): app OIDC chính chủ đã cho phép, gộp theo app. */
+app.post(
+  '/api/identity/security/connected',
+  asyncHandler(async (req, res) => {
+    const user = await lookupUser(req)
+    if (!user) return res.status(401).json({ error: 'unauthenticated' })
+    return res.json({ data: await listConnectedApps(user.id) })
+  })
+)
+
+/**
+ * UX3-a 5.3b (ST-06): thu hồi quyền của MỘT app - xoá mọi Grant của chính chủ cho app đó cùng mọi
+ * token mang `grantId` của chúng. Không đòi step-up: thu hồi chỉ BỚT quyền (như `revoke-all`), và
+ * người bị chiếm phiên cần cắt app nhanh nhất có thể. Không có gì để thu hồi ⇒ 404 (không phân biệt
+ * "app không tồn tại" với "chưa từng cấp quyền").
+ */
+app.post(
+  '/api/identity/security/connected/revoke',
+  asyncHandler(async (req, res) => {
+    const user = await lookupUser(req)
+    if (!user) return res.status(401).json({ error: 'unauthenticated' })
+    const clientId = (req.body ?? {}).clientId
+    if (!isClientId(clientId)) return res.status(400).json({ error: 'clientId không hợp lệ' })
+    const revoked = await revokeConnectedApp(user.id, clientId)
+    if (revoked === 0) return res.status(404).json({ error: 'Không có quyền nào để thu hồi' })
+    logSecurity(user.id, 'app_revoked', req, { note: clientId })
+    return res.json({ ok: true, revoked })
   })
 )
 

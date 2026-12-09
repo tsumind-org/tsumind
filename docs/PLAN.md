@@ -299,9 +299,15 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
           Lệch TDD có chủ đích: `/settings` là trang danh sách mục thật (không chuyển hướng sang Hồ sơ - ST-01) vì máy chủ không biết khổ màn
           hình và "← Cài đặt" ở di động phải tới được danh sách; `EmailAliases` ở lại console (công cụ OWNER quản trị tên miền, không phải
           thuộc tính tài khoản - ST-03)
-    - [ ] 5.3b: endpoint `security/logins` ("Đăng nhập gần đây" ở `/settings/sessions`, DB-08) + `connected` (liệt kê/thu hồi grant OIDC
-          theo `OidcPayload.grantId`, ST-06) ở auth-service; hộp thoại nhiều bước bật TOTP (MD-09); AD-04 (`confirm()` ở console
-          `accounts`/`projects`/`ReleaseManager` ⇒ `ConfirmDialog`, đổi vai trò bắt buộc lý do)
+    - [x] 5.3b-1 (09/12/2026): auth-service `security/logins` (10 sự kiện `login` mới nhất của chính chủ + quốc gia + phương thức,
+          DB-08) và `security/connected` + `security/connected/revoke` (`connectedApps.ts`: Grant OIDC còn hạn GỘP theo app vì
+          `interactionFinish` tạo Grant mới mỗi lần đồng ý; thu hồi xoá MỌI Grant của app + token mang `grantId`, không chạm app khác/người
+          khác, 404 khi không có gì, clientId rác 400, ghi `app_revoked`; ba route vào nhóm được dùng khi tạm khoá). Trang
+          `/settings/sessions` có "Đăng nhập gần đây"; `/settings/connected` hết "Sắp có" (danh sách + `ConfirmDialog` thu hồi). Không
+          migration. Test: `connectedApps.test.ts` 11 + `loginLabels.test.ts` 3. Đo dev (`bob`, 390 px, hai chế độ): axe 0
+          critical/serious, không cuộn ngang, một `h1`; thu hồi thật ⇒ tải lại trang app đã mất
+    - [ ] 5.3b-2: hộp thoại nhiều bước bật TOTP (MD-09); AD-04 (`confirm()` ở console `accounts`/`projects`/`ReleaseManager` ⇒
+          `ConfirmDialog`, đổi vai trò bắt buộc lý do)
 - [ ] UX3-b = P5 PR 5.4-5.6: phiên 14 ngày + BFF kiểm `Origin`; axe + cuộn ngang trong `smoke.spec.js`; ⛔ chân trang lưới icon app (cổng bản quyền)
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
