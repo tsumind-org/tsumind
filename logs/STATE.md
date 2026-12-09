@@ -19,14 +19,17 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 >
 > 5.3b tách hai PR. 5.3b-1 (PLAN) ở nhánh `feat/ux3a-5.3b-logins-connected`: auth-service `security/logins` + `security/connected`
 > (+ `/revoke`, module `connectedApps.ts`), trang Phiên & thiết bị có "Đăng nhập gần đây", Ứng dụng kết nối hết "Sắp có". Không
-> migration. Đo dev 390 px hai chế độ: axe 0 critical/serious; thu hồi thật đạt. Chưa deploy (backend đi qua Auto Sync Render khi gộp;
+> migration. Đo dev 390 px hai chế độ: axe 0 critical/serious; thu hồi thật đạt. Chưa deploy frontend (backend đi qua Auto Sync Render khi gộp;
 > frontend cần `deploy-frontend.js`). Phiếu nhận: **WEB-0016** (tsuscan) - đã điền Kết quả: không cần đăng ký (route tự upsert), token
 > riêng tsuscan cấp trong VR1 (đã thêm vào đợt đầu). Phase XK1: 3 mục còn lại đều chờ app phát hành bản ghim khoá mới / 👤 - không
 > làm được ở phiên này. Phase kế: 5.3b-2 (MD-09 + AD-04) hoặc VR1 (nay có 3 sản phẩm chờ: tsudisk, tsufiles, tsuscan - nên chen trước).
-> **PR #551 CHƯA GỘP**: rà opus độc lập (bản commit đầu) ĐẠT, không lỗi chặn; commit sau sửa 2 điểm nên sửa (404 mã `nothing_to_revoke`,
-> thu hồi lặp hết > 500 Grant) + giới hạn 20/phút + câu chữ hộp xác nhận - phần sửa này CHƯA được rà lại, CHƯA đo lại trên trình duyệt.
-> Việc kế: `npm run ci:cho -- 551` xanh ⇒ rà diff commit sửa ⇒ `duyet-pr.py --gop` ⇒ deploy. Phiên dừng do hết hạn mức sử dụng.
-> AKB `SES-20261209-2231-f685` còn mở.
+> **#551 ĐÃ GỘP** (`5d65ef6`, 09/12 23:56): rà lại commit sửa + đo dev 390 px ba ca - thu hồi thật 200; tab khác đã thu hồi ⇒ 404
+> `nothing_to_revoke` hiện "Đã thu hồi"; 404 lạ ⇒ báo lỗi, giữ dòng; axe 0 critical/serious hai chế độ. Backend lên Render qua Auto Sync.
+> **CÒN LẠI: deploy frontend** `tsumind-id` (5.3a + 5.3b-1 đều chưa lên), kèm `tsumind` + `tsumind-console` (dùng chung `@tsumind/ui`) -
+> chờ chủ dự án xác nhận. Sửa thêm (PR kế #551): bảng đồng ý ở `/login` - nút "Đồng ý và tiếp tục" tràn ở 320/390/768 px ⇒ hai nút xếp dọc mọi khổ; axe
+> `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
+> ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
+> Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya, UX3-a 5.3a)** - thêm trên khối "09/12/2026 đêm, UX3-a 5.2b".
 >

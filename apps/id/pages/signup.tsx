@@ -74,7 +74,7 @@ export default function SignupPage() {
         title="Kiểm tra hộp thư"
         description="Chúng tôi đã gửi một liên kết xác minh tới địa chỉ email của bạn."
         footer={
-          <a className="text-link hover:underline" href="/login">
+          <a className="text-link underline" href="/login">
             Về trang đăng nhập
           </a>
         }
@@ -96,7 +96,7 @@ export default function SignupPage() {
       footer={
         <>
           Đã có tài khoản?{' '}
-          <a className="text-link hover:underline" href="/login">
+          <a className="text-link underline" href="/login">
             Đăng nhập
           </a>
         </>
@@ -157,11 +157,11 @@ export default function SignupPage() {
 
       <p className="mt-5 text-xs text-fg-muted">
         Tạo tài khoản nghĩa là bạn đồng ý với{' '}
-        <a className="text-link hover:underline" href={`${MAIN_URL}/terms`}>
+        <a className="text-link underline" href={`${MAIN_URL}/terms`}>
           Điều khoản
         </a>{' '}
         và{' '}
-        <a className="text-link hover:underline" href={`${MAIN_URL}/privacy`}>
+        <a className="text-link underline" href={`${MAIN_URL}/privacy`}>
           Chính sách riêng tư
         </a>
         .

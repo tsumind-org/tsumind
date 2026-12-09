@@ -243,7 +243,7 @@ export default function LoginPage({ oauth }: LoginProps) {
       footer={
         <>
           Chưa có tài khoản?{' '}
-          <a className="text-link hover:underline" href="/signup">
+          <a className="text-link underline" href="/signup">
             Đăng ký
           </a>
         </>
@@ -333,7 +333,7 @@ export default function LoginPage({ oauth }: LoginProps) {
         <span>
           Tôi đã đọc và chấp nhận{' '}
           <a
-            className="text-link hover:underline"
+            className="text-link underline"
             href={`${MAIN_URL}/terms`}
             target="_blank"
             rel="noopener noreferrer"
@@ -342,7 +342,7 @@ export default function LoginPage({ oauth }: LoginProps) {
           </a>{' '}
           và{' '}
           <a
-            className="text-link hover:underline"
+            className="text-link underline"
             href={`${MAIN_URL}/privacy`}
             target="_blank"
             rel="noopener noreferrer"
@@ -367,7 +367,7 @@ export default function LoginPage({ oauth }: LoginProps) {
             TsuMIND chỉ dùng tài khoản của bạn để đăng nhập các sản phẩm của hệ sinh thái, không bán
             dữ liệu, không quảng cáo.
           </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid gap-2">
             <Button variant="secondary" onClick={() => setPending(null)}>
               Huỷ
             </Button>
