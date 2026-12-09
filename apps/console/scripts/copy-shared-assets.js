@@ -24,4 +24,12 @@ for (const f of fs.readdirSync(path.join(SRC, 'brand'))) {
   fs.copyFileSync(path.join(SRC, 'brand', f), path.join(DST, 'brand', f));
   n++;
 }
+// Avatar mặc định (`Avatar` của @tsumind/ui trỏ `/avatars[/sm]/default-NN.webp` trên CHÍNH host). Thiếu ở đây ⇒ id. bị 307 sang
+// tsumind.com rồi CSP `img-src 'self'` chặn, console. bị Cloudflare Access chuyển sang trang đăng nhập ⇒ ảnh vỡ (sửa 10/12/2026).
+// Chép CẢ thư mục (gồm `sm/`); test `sharedAssets.test.ts` của apps/id canh mọi thư mục mà @tsumind/ui tham chiếu.
+// `eco/`: logo app hệ sinh thái của `EcosystemMenu` ở header (`ecosystem.ts` trỏ `/eco/...`) - vỡ cùng cơ chế với avatar.
+for (const d of ['avatars', 'eco']) {
+  fs.cpSync(path.join(SRC, d), path.join(DST, d), { recursive: true });
+  n += fs.readdirSync(path.join(DST, d), { recursive: true }).length;
+}
 console.log(`[console] đã chép ${n} tệp dùng chung từ frontend-main/public`);
