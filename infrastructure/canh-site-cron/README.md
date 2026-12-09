@@ -17,12 +17,13 @@ dưới 750/tháng. Chi tiết và các hạn mức: [`docs/free-tier.md`](../..
 compute Neon không bao giờ ngủ ⇒ vượt 100 CU-giờ/tháng ⇒ Neon treo ⇒ cả site
 trống. `/health` của backend trả JSON tĩnh, không đụng Prisma.
 
-## Tên: thư mục đã đổi, Worker CHƯA
+## Tên
 
 Thư mục từng là `infrastructure/newsroom-cron` (nhịp đập của Toà soạn Agent AI,
-gỡ 29/10/2026), đổi tên 05/11/2026 (kế hoạch Q4/2026 §8.5). **Tên Worker trên
-Cloudflare vẫn là `tsudev-newsroom-cron`** - xem chú thích ở `wrangler.jsonc`:
-đổi `name` là tạo Worker mới trong khi Worker cũ vẫn chạy cùng lịch.
+gỡ 29/10/2026), đổi tên 05/11/2026. Worker đổi tên `tsudev-newsroom-cron` ⇒
+`tsumind-canh-site-cron` ngày 09/12/2026 theo ADR-0029 (Phase TM-REN): Worker cũ
+còn trên Cloudflare làm đường lùi tới TM11 - đã gỡ cron và tắt workers.dev. Đừng
+gắn lại cron cho nó khi Worker mới còn chạy (hai lịch = hai tin báo động).
 
 ## Phát hành
 
@@ -38,8 +39,8 @@ npm run cron:tail              # xem log trực tiếp
 ## Nghiệm thu
 
 ```bash
-curl -s https://tsudev-newsroom-cron.<subdomain>.workers.dev/dem
-# → 200 + {"dat": true, ...} khi site có nội dung; 503 khi TRƯỢT
+node scripts/dem-noi-dung-prod.js   # cùng logic với /dem; Worker không có URL workers.dev
+npm run cron:tail                   # xem nhịp */5 chạy thật
 ```
 
 `/tick` nay chỉ trả 410 kèm lời giải thích - Toà soạn đã gỡ.

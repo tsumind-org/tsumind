@@ -1,7 +1,7 @@
 # Trạm điều hành `console.tsudev.com` - vận hành
 
 Chuẩn: `.standards/docs/CONTROL_PLANE.md`; quyết định: [ADR-0005](adr/0005-tram-dieu-hanh-va-cong-xac-thuc-tap-trung.md).
-Mã: `apps/console` (Worker `tsudev-console`).
+Mã: `apps/console` (Worker `tsumind-console`).
 
 ## 1. Các lớp khoá đang có (sau CP2)
 

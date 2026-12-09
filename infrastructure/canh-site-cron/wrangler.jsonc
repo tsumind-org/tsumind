@@ -1,12 +1,10 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // TÊN WORKER CỐ Ý GIỮ tên cũ dù thư mục đã đổi thành canh-site-cron (§8.5,
-  // 05/11/2026). Đổi `name` thì `wrangler deploy` tạo một Worker MỚI, còn Worker
-  // cũ vẫn chạy trên Cloudflare với cùng lịch cron - hai bộ giữ ấm, hai lượt đo,
-  // hai tin báo động. Gỡ khỏi repo KHÔNG xoá Worker đang chạy. Muốn đổi tên thật:
-  // deploy tên mới, rồi `wrangler delete --name tsudev-newsroom-cron` trong CÙNG
-  // một lượt làm việc.
-  "name": "tsudev-newsroom-cron",
+  // Tên `tsumind-canh-site-cron` từ 09/12/2026 (ADR-0029 bộ quy ước, Phase TM-REN). Worker cũ
+  // `tsudev-newsroom-cron` GIỮ trên Cloudflare làm đường lùi tới TM11: KHÔNG cron, KHÔNG
+  // workers.dev - gắn lại cron là quay về được. Đừng để hai Worker cùng chạy một lịch (hai bộ
+  // giữ ấm, hai lượt đo, hai tin báo động): đổi tên lần nữa thì gỡ cron ở Worker cũ TRƯỚC.
+  "name": "tsumind-canh-site-cron",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -71,9 +69,11 @@
     "crons": ["*/5 0-17,23 * * *", "23 1,13 * * *"],
   },
 
-  // KHÔNG có route/custom_domain: Worker này không phục vụ người dùng. Nó vẫn
-  // có URL workers.dev để gõ tay lúc nghiệm thu, và đường đó đã được gác token.
-  "workers_dev": true,
+  // KHÔNG có route/custom_domain: Worker này không phục vụ người dùng. Từ 09/12/2026 cũng
+  // KHÔNG có URL workers.dev (ADR-0029 mục 2.2 bước 3): nghiệm thu cổng đếm bằng
+  // `node scripts/dem-noi-dung-prod.js` (cùng logic) hoặc `wrangler dev --remote` rồi gõ `/dem`.
+  "workers_dev": false,
+  "preview_urls": false,
 
   // Hai địa chỉ này không bí mật nên để ở đây. Secret thì đặt bằng
   // `wrangler secret put`, ĐỪNG commit vào tệp này:

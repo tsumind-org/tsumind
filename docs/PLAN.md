@@ -44,8 +44,11 @@ gọi là slug đã gỡ; `lib/api.ts` coi mọi 404 là lỗi (503 không cache
       Mốc Neon: `active` 123,08 giờ, `compute` 32,25 CU-giờ lúc 08:19 08/12 (kỳ từ 01/12)
 - [x] #532 chỉ mục slug trong bộ nhớ content-service (`src/slugIndex.ts`): slug lạ ⇒ 404 không chạm DB. Render `live` `7ff8952`
       (`dep-dcbm2lavcj2c73fic940`, 08/12 ~09:00): slug lạ 404, slug thật 200, không log `[slugIndex]` lỗi
-- [ ] Đo lại sau 24 giờ (từ 08/12 ~09:00, deploy #532): so với mốc 08:19 ở trên; E57P01 mỗi 24 giờ giảm mạnh so với ~107: `active_time_seconds` của Neon (khoá chỉ đọc `neon-tsumind-chi-doc.env`) tăng ≤ ~7 giờ/ngày;
-      số cụm `E57P01` trong log Render giảm mạnh so với ~97/ngày; báo động Telegram ngừng dự báo > 100
+- [x] Đo lại sau 24 giờ (09/12 08:40 + 14:05): project nay ở org TsuMIND, kỳ tính MỚI từ 07/12 16:48 UTC (chuyển org đặt lại kỳ) ⇒
+      so theo tốc độ: `active` 10,71 giờ / ~40 giờ (~6,4 giờ/ngày, ≤ 7 ĐẠT), compute 2,84 CU-giờ ⇒ dự báo cuối kỳ (01/01) 43-50/100 theo
+      đúng công thức cron (`hanMuc.ts`) ⇒ ĐẠT. E57P01 KHÔNG giảm (117 cụm / 29,6 giờ ≈ 95/ngày): số lần đánh thức giữ nguyên nhưng mỗi lần
+      ngắn (slug lạ không chạm DB) - chính `active` mới là thứ tính tiền. Site: `/`, `/blog`, `/docs`, `/apps` 200 đủ nội dung.
+      Lưu ý đo: số liệu `GET /projects` của Neon cập nhật trễ (không tăng trong 5,5 giờ) - so mốc cách nhau ≥ 24 giờ.
 - [ ] Dựng lại theo yêu cầu khi đăng/sửa bài (`res.revalidate` trên OpenNext Cloudflare - chưa đo) để kéo dài nhịp mà bài mới vẫn hiện ngay
 
 Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site không trống.
@@ -378,8 +381,20 @@ KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, 
 - [x] Tên hiển thị: Neon project về org TsuMIND (08/12), bot Telegram "TsuMIND Cảnh báo site" (08/12)
 - [ ] 👤 Tên hiển thị: GitHub OAuth App → TsuMIND (+ chuyển về `tsumind-org`), Google Cloud project/Branding/client, tài khoản Cloudflare,
       Neon project name `tsumind` - đi cùng XK-0001 nhóm C
-- [ ] Chờ ADR (XD-0032) - rồi theo thứ tự: Worker cron `tsudev-newsroom-cron` → `tsudev-console` → `tsudev-id` → `tsudev` (service
-      binding tự trỏ, 4 custom domain) → Render `tsudev-backend` (đổi `render.yaml` cùng lúc)
+- [x] ADR-0029 (bộ quy ước v13.65.0, sync v13.66.0 #541) - thay cho "chờ ADR"
+- [x] Worker cron `tsudev-newsroom-cron` ⇒ `tsumind-canh-site-cron` (09/12): deploy không cron, 8 secret qua stdin từ tệp nguồn
+      (`keys/noi-bo.env`, `neon-tsumind-chi-doc.env`, `telegram-tsumind-canh.env`), gỡ cron Worker cũ TRƯỚC (API `PUT schedules []`) rồi
+      deploy có cron; Worker mới + cũ `workers_dev`/`preview_urls` tắt; Worker cũ giữ làm đường lùi tới TM11
+- [x] `tsudev-console` ⇒ `tsumind-console` (09/12): Worker giữ chỗ (503, không tên miền) + 5 secret từ `keys/noi-bo.env`,
+      `~/.config/tsudev/keys/console-access.env` ⇒ deploy thật, wrangler chuyển 2 custom domain; Access vẫn chặn trước (302 đăng nhập).
+      [ ] 👤 chủ dự án đăng nhập `console.tsumind.com` một lần để xác nhận AUD/JWT ổn (agent không qua được Access)
+- [x] `tsudev-id` ⇒ `tsumind-id` (09/12): cùng cách; `TURNSTILE_SITE_KEY` (công khai) lấy từ `/api/turnstile-site-key` đang chạy;
+      đo trước/sau khớp (`/api/auth/providers` 3 provider, csrf 200, 2 tên miền 307); đăng nhập sai thử ⇒ 401, log Render không lỗi biên
+- [ ] `tsudev` ⇒ `tsumind` (ngoài giờ cao điểm; thiếu nguồn `GITHUB_*`/`GOOGLE_*` OAuth trên máy ⇒ 👤 nạp vào `tsu-kv` hoặc xoay qua
+      `tsu-nhan-bi-mat`; `TURNSTILE_SITE_KEY` như trên)
+- [ ] Render `tsudev-backend` ⇒ `tsumind-backend` (tắt auto-sync Blueprint → đổi tên dashboard → `render.yaml` → bật lại; URL
+      `*.onrender.com` GIỮ); `tsudev-sso-2pvu` (`auth.tsudev.com`) - kiểm còn dùng không, không xoá
+- [ ] Worker `tsudev-mta-sts` (`mta-sts.tsudev.com`, kiểm kê 09/12) - thuộc hạ tầng thư (phiên điều phối/tsumind-infra?) ⇒ ghi vào HD-0062
 - [ ] Mỗi Worker: deploy tên mới → chuyển custom domain/route/cron → đặt lại secret từ nguồn (không đọc ra; thiếu nguồn ⇒ xoay) → đo
       (`/api/auth/providers`, 200 có nội dung, cron `ok`) → Worker cũ gỡ ở TM11
 

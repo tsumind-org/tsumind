@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# console-env-sync.sh - sinh và đặt secret cho Worker `tsudev-console` (CP2, docs/console-access.md).
+# console-env-sync.sh - sinh và đặt secret cho Worker `tsumind-console` (CP2, docs/console-access.md).
 #
 #   ./scripts/console-env-sync.sh                  # sinh khoá riêng (nếu chưa có) + đặt vào Worker console
 #   ./scripts/console-env-sync.sh --xoay-nextauth  # thêm: XOAY NEXTAUTH_SECRET ở CẢ HAI Worker

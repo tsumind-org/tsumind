@@ -30,10 +30,10 @@ Hai biến dưới đây bật **cả hai** đường đó.
 
 ## Hai chỗ phải đặt, và chúng KHÁC NHAU
 
-| nơi                                          | ai báo động                                                               | đặt bằng gì                    |
-| -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
-| **Cloudflare Worker** `tsudev-newsroom-cron` | cổng đếm nội dung (site trống), kiểm toàn vẹn bản phát hành               | `npm run cron:secret-telegram` |
-| **Render** `tsudev-backend`                  | `migrationGate` (DB thiếu migration) và mọi lời gọi `notify.alert()` khác | dashboard Render → Environment |
+| nơi                                            | ai báo động                                                               | đặt bằng gì                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
+| **Cloudflare Worker** `tsumind-canh-site-cron` | cổng đếm nội dung (site trống), kiểm toàn vẹn bản phát hành               | `npm run cron:secret-telegram` |
+| **Render** `tsudev-backend`                    | `migrationGate` (DB thiếu migration) và mọi lời gọi `notify.alert()` khác | dashboard Render → Environment |
 
 Cùng tên biến, cùng giá trị, nhưng **hai hệ thống khác nhau** - đặt một chỗ thì
 chỗ kia vẫn im lặng.
@@ -203,8 +203,7 @@ thì secret chưa tới được Worker - quay lại bước 4a.
 báo động - cố ý, để thử không làm ồn):
 
 ```bash
-curl -s https://tsudev-newsroom-cron.dev-nguyentrangtinhsu.workers.dev/dem \
-  | python3 -m json.tool
+node scripts/dem-noi-dung-prod.js   # cùng logic đếm; Worker không còn URL workers.dev (ADR-0029, 09/12/2026)
 ```
 
 Hoặc chạy trọn nhánh báo động ở local:

@@ -1,8 +1,9 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  // Worker RIÊNG của trạm điều hành (CP2, ADR-0005). Không đặt tên `tsudev` - đó là Worker công khai.
-  "name": "tsudev-console",
+  // Worker RIÊNG của trạm điều hành (CP2, ADR-0005). Không đặt tên `tsumind` - đó là Worker công khai.
+  // Tên `tsumind-console` từ 09/12/2026 (ADR-0029, Phase TM-REN); Worker cũ `tsudev-console` giữ KHÔNG tên miền làm đường lùi tới TM11.
+  "name": "tsumind-console",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

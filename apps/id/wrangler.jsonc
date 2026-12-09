@@ -2,7 +2,8 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   // Worker RIÊNG của cổng xác thực (CP4, ADR-0005). Không đặt tên `tsudev` - đó là Worker công khai.
-  "name": "tsudev-id",
+  // Tên `tsumind-id` từ 09/12/2026 (ADR-0029, Phase TM-REN); Worker cũ `tsudev-id` giữ KHÔNG tên miền làm đường lùi tới TM11.
+  "name": "tsumind-id",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

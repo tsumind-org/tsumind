@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-WORKER=tsudev-newsroom-cron
+WORKER=tsumind-canh-site-cron
 KHOA="$HOME/.config/tsumind/neon-tsumind-chi-doc.env"
 MODE="${1:-}"
 [[ $MODE == --kiem || $MODE == --dat ]] || { echo "dùng: $0 --kiem | --dat" >&2; exit 2; }
