@@ -26,12 +26,7 @@ export const SETTINGS_ITEMS: readonly SettingsItem[] = [
   { key: 'notifications', label: 'Thông báo', hint: 'Thư và thông báo bạn nhận', soon: true },
   { key: 'privacy', label: 'Quyền riêng tư', hint: 'Vô hiệu hoá hoặc xoá tài khoản' },
   { key: 'activity', label: 'Hoạt động', hint: 'Nhật ký sự kiện bảo mật của bạn' },
-  {
-    key: 'connected',
-    label: 'Ứng dụng kết nối',
-    hint: 'Ứng dụng đã được bạn cấp quyền',
-    soon: true,
-  },
+  { key: 'connected', label: 'Ứng dụng kết nối', hint: 'Ứng dụng đã được bạn cấp quyền' },
 ];
 
 export const settingsPath = (key: SettingsKey) => `/settings/${key}`;
