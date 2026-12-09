@@ -387,18 +387,20 @@ KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, 
       deploy có cron; Worker mới + cũ `workers_dev`/`preview_urls` tắt; Worker cũ giữ làm đường lùi tới TM11
 - [x] `tsudev-console` ⇒ `tsumind-console` (09/12): Worker giữ chỗ (503, không tên miền) + 5 secret từ `keys/noi-bo.env`,
       `~/.config/tsudev/keys/console-access.env` ⇒ deploy thật, wrangler chuyển 2 custom domain; Access vẫn chặn trước (302 đăng nhập).
-      [ ] 👤 chủ dự án đăng nhập `console.tsumind.com` một lần để xác nhận AUD/JWT ổn (agent không qua được Access)
+      [x] 👤 chủ dự án đăng nhập `console.tsumind.com` 09/12 16:32 - trang Tổng quan hiện đủ (Access + 2FA qua Worker mới)
 - [x] `tsudev-id` ⇒ `tsumind-id` (09/12): cùng cách; `TURNSTILE_SITE_KEY` (công khai) lấy từ `/api/turnstile-site-key` đang chạy;
       đo trước/sau khớp (`/api/auth/providers` 3 provider, csrf 200, 2 tên miền 307); đăng nhập sai thử ⇒ 401, log Render không lỗi biên
-- [ ] `tsudev` ⇒ `tsumind` (ngoài giờ cao điểm; thiếu nguồn `GITHUB_*`/`GOOGLE_*` OAuth trên máy ⇒ 👤 nạp vào `tsu-kv` hoặc xoay qua
-      `tsu-nhan-bi-mat`; `TURNSTILE_SITE_KEY` như trên)
-- [ ] Render `tsudev-backend` ⇒ `tsumind-backend` (tắt auto-sync Blueprint → đổi tên dashboard → `render.yaml` → bật lại; URL
-      `*.onrender.com` GIỮ); `tsudev-sso-2pvu` (`auth.tsudev.com`) - kiểm còn dùng không, không xoá
+- [x] `tsudev` ⇒ `tsumind` (09/12 ~17:00): 👤 chủ dự án tạo secret OAuth mới (GitHub "Generate a new client secret", Google "Add
+      secret") nhận qua `tsu-nhan-bi-mat` ⇒ `~/.config/tsumind/oauth-{github,google,client-id}-tsumind.env` (600); thử secret bằng `code` giả
+      (GitHub `bad_verification_code`, Google `invalid_grant` = client hợp lệ); Worker giữ chỗ + 8 secret (bỏ `TURNSTILE_SITE_KEY` - không
+      còn mã đọc) ⇒ deploy thật chuyển 4 custom domain; service binding tự trỏ `tsumind`; `workers_dev`/`preview_urls` ghi rõ `false`.
+      Đo trước/sau khớp; luồng đăng nhập chuyển tới GitHub/Google đúng Client ID + callback. [ ] 👤 xoá secret OAuth CŨ sau khi đăng nhập thử
+- [x] Render `tsudev-backend` ⇒ `tsumind-backend` (09/12): 👤 tắt Auto Sync Blueprint (Blueprint cũng đổi tên `tsumind-backend`) + đổi tên
+      dịch vụ; `render.yaml` cùng PR; URL `tsudev-backend.onrender.com` giữ. `tsudev-sso-2pvu` KHÔNG còn trong tài khoản. [ ] 👤 bật lại Auto Sync
 - [x] Worker `tsudev-mta-sts` ⇒ phiếu XD-0039 (`tsumind-infra`); `tsudev-swico` ⇒ XD-0038 (`tsuswico`) - bộ quy ước thêm vào ADR-0029 5.1-5.3
-- [ ] Pages `tsudev` (ADR-0029 5.2: KHÔNG BAO GIỜ xoá): đối chiếu còn custom domain/CNAME nào trỏ `tsudev.pages.dev` - 👤 token tầng 1
-      nhóm workers THIẾU quyền `Cloudflare Pages: Read` (API trả 10000, đo 09/12) ⇒ chủ dự án thêm quyền đọc Pages cho token đó
-- [ ] Mỗi Worker: deploy tên mới → chuyển custom domain/route/cron → đặt lại secret từ nguồn (không đọc ra; thiếu nguồn ⇒ xoay) → đo
-      (`/api/auth/providers`, 200 có nội dung, cron `ok`) → Worker cũ gỡ ở TM11
+- [x] Pages `tsudev`: KHÔNG tồn tại (09/12, token workers nay có `Cloudflare Pages: Read`): 10 dự án Pages, 8 dự án `tsudev-*` của repo game/
+      tsutramon/nuicam3d - đã trong danh sách KHÔNG xoá ADR-0029 5.2; repo này không có dự án Pages nào
+- [x] Mỗi Worker theo sổ tay (5/5 Worker + Render xong 09/12); Worker cũ `tsudev`, `tsudev-id`, `tsudev-console`, `tsudev-newsroom-cron` GIỮ không route/cron/workers.dev - gỡ ở TM11
 
 Nghiệm thu: không Worker/service nào mang `tsudev` ngoài danh sách giữ của ADR; site, đăng nhập, cron, cổng hạn mức Neon chạy như trước.
 

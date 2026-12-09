@@ -43,7 +43,7 @@ if (!APPS.includes(APP_NAME)) {
 const APP = path.join(ROOT, 'apps', APP_NAME);
 const ENV_LOCAL = path.join(APP, '.env.local');
 const STASHED = path.join(APP, '.env.local.deploy-stash');
-// Tài khoản Cloudflare chứa Worker `tsudev` và bucket `tsudev-next-cache` (không phải bí mật:
+// Tài khoản Cloudflare chứa Worker `tsumind` và bucket `tsudev-next-cache` (không phải bí mật:
 // nó nằm trong mọi URL API của Cloudflare). Khớp `node_modules/.cache/wrangler/wrangler-account.json`.
 const CF_ACCOUNT = '9541f44e84433a32b013ec31bae14848';
 
