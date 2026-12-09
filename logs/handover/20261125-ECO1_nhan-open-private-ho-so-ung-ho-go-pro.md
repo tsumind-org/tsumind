@@ -106,3 +106,7 @@
     `gh pr close/reopen` để chạy CI. Phase kế tiếp: **ECO1-b**.
 - 25/11/2026 - tsudev-PRO3: 👤 chốt lại hướng Pro: GIỮ Pro 490.000 ₫/năm là gói TỰ NGUYỆN (phiếu PRO3, PRODUCT_POLICY
   3.7). ECO1-e HUỶ; mục 7 và ECO1-g sửa theo; bỏ chữ "phi lợi nhuận" ở lời ủng hộ (3.7.4). Điều phối projects-4c đã đồng ý.
+- 10/12/2026 - phiên website chính: 👤 chốt lại - **gỡ hẳn Pro** (chưa có người dùng thực tế; ECO1-e mở lại, thay PRO3), **nhãn Open
+  giữ xanh lá**, hồ sơ dùng **avatar mặc định** (hình người, kính mờ/bóng/gradient). Phase còn lại chuyển vào `docs/PLAN.md` Phase ECO
+  (ECO-a..f). Mục 1.8 (modal trước khi mở trình duyệt) + gỡ Pro toàn hệ đã gửi bộ quy ước: HD-0090, HD-0091. Nhắc BQ1 cho tsufiles +
+  lotus-share (phiếu MỞ từ 25/11; tsutramon đã ĐÓNG 01/12).

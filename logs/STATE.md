@@ -33,7 +33,11 @@ connected/revoke}` 401 khi chưa đăng nhập (trước 404); `/login` thật 3
 > **Thảo luận 10/12 (chủ dự án)**: yêu cầu ECO1 (nhãn, nền logo chìm, hồ sơ tác giả, hiệu ứng/hoạ tiết nền, modal "Ủng hộ tính năng mới",
 > gỡ Pro, modal trong app trước khi mở trình duyệt, hiệu năng) - chỉ ECO1-a xong, phần còn lại CHƯA vào PLAN. Chờ 👤 chốt: gỡ Pro (đề xuất:
 > gỡ, giữ quyền lợi người đã mua tới hết kỳ - cần ADR bộ quy ước), màu nhãn Open (đen tuyền hay xanh lá), điền `docs/ho-so-tac-gia.md`,
-> URL kênh ủng hộ quốc tế. Phiếu BQ1 ở tsufiles + lotus-share MỞ từ 25/11, chưa xử lý. Có quyết định ⇒ thêm Phase ECO vào PLAN.
+> URL kênh ủng hộ quốc tế. Phiếu BQ1 ở tsufiles + lotus-share MỞ từ 25/11, chưa xử lý.
+> **👤 chốt 10/12**: gỡ hẳn Pro (chưa có người dùng thực tế), nhãn Open giữ xanh lá, hồ sơ dùng avatar mặc định ⇒ Phase ECO (ECO-a..f) vào
+> PLAN; gửi bộ quy ước HD-0090 (gỡ Pro - ECO-e chờ ADR) + HD-0091 (modal trước khi app mở trình duyệt), điều phối đã nhận; nhắc BQ1 cho
+> tsufiles + lotus-share. Kênh quốc tế: 👤 tự đăng ký GitHub Sponsors / Ko-fi (qua PayPal) / PayPal.me theo hướng dẫn trong phiên rồi gửi
+> URL - ECO-d ẩn kênh chưa có. Chờ 👤 điền `docs/ho-so-tac-gia.md` (chữ của ECO-c).
 > `link-in-text-block` ở `/login`, `/signup`, `/forgot-password` ⇒ link trong câu luôn gạch chân. Đo lại: 0 tràn, axe 0 critical/serious
 > ba trang × hai chế độ. Còn `hover:underline` ở 9 trang `frontend-main` - để cổng axe toàn trang của UX3-b phát hiện.
 > Mẹo đo dev: `bob` có TOTP sau `db:seed:dev` ⇒ đăng nhập bằng `e2e/tests/helpers/login.js`; làm nóng `/login` + trang chủ trước khi đo.

@@ -317,6 +317,34 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 
 Nghiệm thu mỗi mục: tiêu chí ở phiếu 65 / TDD 23 + `budget:js` + axe 0 critical/serious hai chế độ + 390 px không cuộn ngang.
 
+## Phase ECO - Thẻ app, hồ sơ tác giả, chuyển động, "Ủng hộ tính năng mới", gỡ Pro (phiếu `20261125-ECO1`; chủ dự án chốt 10/12/2026)
+
+Quyết định 10/12/2026: **gỡ hẳn Pro** (chưa có người dùng thực tế ⇒ không di trú quyền lợi; thay PRO3), **nhãn Open giữ xanh lá**, hồ sơ
+tác giả dùng **ảnh chân dung mặc định dạng avatar** (hình người, kính mờ + bóng + gradient bằng token). Yêu cầu toàn hệ đã gửi bộ quy
+ước: HD-0090 (gỡ Pro, chuẩn modal Ủng hộ) + HD-0091 (modal xác nhận trước khi app mở trình duyệt). Mỗi mục một PR; nghiệm thu chung:
+axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` không tăng quá 2 KB, `prefers-reduced-motion` tắt chuyển động, CLS 0.
+
+- [ ] ECO-a: logo app làm hình chìm trên thẻ (`EcoAppCard`, `HomeShowcase`): CSS nền + lớp phủ token, không thêm `<img>` vào LCP, chữ trên
+      nền đạt AA (thêm cặp vào `categoryPattern.test.ts`); thẻ nhóm "Hệ thống / Tệp & dữ liệu / Mạng & chia sẻ / Tiện ích / Trò chơi trên
+      web / Cài bằng một lệnh" bỏ icon phía trên, thay hình chìm cùng kiểu
+- [ ] ECO-b: nền toàn site hoạ tiết sắc nét màu công nghệ thay phần loang gradient còn lại, hiện dần khi cuộn; mở rộng `useScrollReveal`
+      (xuất hiện từ dưới lên, vừa phải) cho thẻ/nội dung trang chủ + `/apps`
+- [ ] ECO-c: hồ sơ tác giả thay khối "Tải về rồi mà Windows cảnh báo?": avatar mặc định SVG tự vẽ (không ảnh ngoài), nội dung CHỈ từ
+      `docs/ho-so-tac-gia.md` (ô chưa điền ⇒ ẩn, không tự thêm); hướng dẫn SmartScreen chuyển `/docs/windows-smartscreen`, liên kết cũ
+      không gãy. ⛔ phần chữ chờ 👤 điền tệp; avatar làm được ngay
+- [ ] ECO-d: modal + trang `/ung-ho` "Ủng hộ tính năng mới" (`?app=<slug>` ghi tên dự án): lời giải thích (không dùng chữ "phi lợi
+      nhuận" - PRODUCT_POLICY 3.7.4); VietQR số tiền tự do (ô nhập + mức gợi ý, chặn trên/dưới, nội dung chuyển khoản do máy chủ sinh) - MoMo,
+      ZaloPay và mọi app ngân hàng quét được; GitHub Sponsors / Ko-fi / PayPal.me là liên kết ra ngoài, URL ghim trong cấu hình, ẩn khi 👤
+      chưa có tài khoản. Website không xử lý thanh toán. Nút "Ủng hộ" ở chân trang ⇒ cổng bản quyền (làn C, rà opus)
+- [ ] ECO-e: gỡ Pro (sau khi HD-0090 thành ADR bộ quy ước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
+      `PaymentIntent` (Neon `pg_dump` 18 + `age` TRƯỚC, migrate TRƯỚC gộp); gỡ `entitlements.ts`, `entitlementRoutes.ts`, `paymentRoutes.ts`,
+      `proReminders.ts`, `playBilling.ts`, claim quyền lợi trong `oidc.ts`; `/pro` + `/chinh-sach-thanh-toan` 308 ⇒ `/ung-ho`;
+      `/settings/badge` bỏ "Mã thanh toán"; console `thanh-toan` gỡ; cron nhắc gia hạn gỡ; test quét nguồn chặn "Pro" mọc lại. Rà opus làn C
+- [ ] ECO-f: hiệu năng (gộp UX3-d): Lighthouse CI LCP <= 2,5 s, CLS <= 0,1, INP <= 200 ms trên `/`, `/apps`, `/ung-ho`
+- [ ] Sau ECO-d (⏰ hỏi 👤): minh bạch ủng hộ (ECO1-f2: thống kê công khai, quản lý người ủng hộ) - chỉ khi có lượt ủng hộ thật
+
+Thứ tự: ECO-a → ECO-b → ECO-d → ECO-c (khi có chữ) → ECO-e (khi có ADR) → ECO-f. Chen sau VR1 nếu KN-0050 sắp áp toàn hệ.
+
 ## Phase VR1 - Bí mật nâng bản kê riêng từng sản phẩm (phiếu HD-0065 từ tsufiles, 09/12/2026)
 
 Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một repo là nâng được `latest` của MỌI sản phẩm). Vùng `release-signing` +
