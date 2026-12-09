@@ -26,6 +26,13 @@ const ID_PAGES = [
   '/revoke-sessions',
   '/settings/security',
   '/settings/profile',
+  // UX3-a 5.3a: khu Cài đặt 8 mục ở cổng `id.` (apps/id/lib/settingsNav.ts).
+  '/settings/account',
+  '/settings/sessions',
+  '/settings/notifications',
+  '/settings/privacy',
+  '/settings/activity',
+  '/settings/connected',
 ];
 
 /** @type {import('next').NextConfig} */

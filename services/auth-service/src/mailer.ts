@@ -219,7 +219,7 @@ export function verifyEmailHtml(displayName: string, link: string): string {
 }
 
 /**
- * Thư mang MÃ SỐ để người dùng gõ lại ở /settings/profile.
+ * Thư mang MÃ SỐ để người dùng gõ lại ở /settings/account.
  *
  * Cố ý KHÔNG kèm liên kết bấm-một-phát. Người nhận thư này vừa tự bấm nút trên
  * trang hồ sơ của họ, nên họ đang mở sẵn trang cần gõ mã; thêm một liên kết là

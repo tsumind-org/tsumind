@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 type InputProps = {
   id?: string;
@@ -38,7 +38,7 @@ type InputProps = {
  * thông tin chỉ truyền được bằng mắt, và §1 cấm để màu đứng một mình.
  */
 export const Input = ({
-  id,
+  id: idProp,
   inputRef,
   label,
   type = 'text',
@@ -50,7 +50,11 @@ export const Input = ({
   className = '',
   ...props
 }: InputProps) => {
-  const msgId = id ? `${id}-msg` : undefined;
+  // DS-04 (F-P1-05): không truyền `id` thì tự sinh - thiếu nó `<label htmlFor>` không gắn được vào ô và trình đọc màn
+  // hình đọc "ô nhập" trơn (axe `label`, đo ở /settings 09/12/2026).
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  const msgId = `${id}-msg`;
   return (
     <div className={`flex flex-col ${className}`}>
       {label && (

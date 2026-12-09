@@ -30,7 +30,7 @@ test('mật khẩu lộ ⇒ todo kèm nút đổi mật khẩu', () => {
     on
   ).find((i) => i.id === 'password');
   expect(item?.state).toBe('todo');
-  expect(item?.action?.href).toBe('/settings/profile');
+  expect(item?.action?.href).toBe('#mat-khau');
 });
 
 test('chưa có TOTP ⇒ todo có nút bật, không hiện mục mã dự phòng', () => {

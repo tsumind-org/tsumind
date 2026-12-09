@@ -288,7 +288,20 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         động có accordion Hệ sinh thái, nút Menu `aria-expanded`/`aria-controls`, vùng chạm 44 px. Tràn ngang `/` khổ 1024 (F-P1-03):
         `overflow-x-clip` ở `HomeShowcase`. `e2e/tests/layout-390.spec.js` 8/8 (đăng ký vào project `app`; kiểm chứng ngược: bỏ bản sửa
         ⇒ đỏ 17 px - khung PHẢI thấp 480 px, khung 900 xanh cả khi lỗi còn). `budget:js` nặng nhất 162,5/170 (+~2 KB: Drawer + accordion)
-  - [ ] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07)
+  - [ ] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07) - tách hai PR:
+    - [x] 5.3a (09/12/2026): `SettingsLayout` (`apps/id/components/`, thanh bên `nav aria-label="Cài đặt"` + `aria-current`, dấu "!" ở Bảo mật
+          khi không TOTP và không passkey, gác phiên + `noindex` ở MỘT chỗ, liên kết `<a>` thường để `beforeunload` phủ được); bảng mục
+          `lib/settingsNav.ts` là nguồn cho thanh bên, `/settings`, `GATE_PATHS` và `ID_PAGES` của site chính (test `settingsNav.test.ts`).
+          Tách trang: Hồ sơ (công khai + xem trước thẻ tác giả, `StickyBar` - Ctrl/⌘+S, cảnh báo rời trang) · Tài khoản (email, xác minh, đổi
+          email, tên đăng nhập/vai trò/ngày tạo chỉ đọc) · Bảo mật (thêm đổi mật khẩu, neo `#mat-khau`) · Phiên & thiết bị · Hoạt động ·
+          Quyền riêng tư (`#xoa-tai-khoan`, xoá bắt gõ lại tên đăng nhập - MD-10) · Thông báo + Ứng dụng kết nối "Sắp có" (PR-08).
+          `ConfirmDialog` + `StickyBar` vào `@tsumind/ui` (console giữ đường nhập cũ); `confirm()` hết ở `apps/id` + `EmailAliases`.
+          Lệch TDD có chủ đích: `/settings` là trang danh sách mục thật (không chuyển hướng sang Hồ sơ - ST-01) vì máy chủ không biết khổ màn
+          hình và "← Cài đặt" ở di động phải tới được danh sách; `EmailAliases` ở lại console (công cụ OWNER quản trị tên miền, không phải
+          thuộc tính tài khoản - ST-03)
+    - [ ] 5.3b: endpoint `security/logins` ("Đăng nhập gần đây" ở `/settings/sessions`, DB-08) + `connected` (liệt kê/thu hồi grant OIDC
+          theo `OidcPayload.grantId`, ST-06) ở auth-service; hộp thoại nhiều bước bật TOTP (MD-09); AD-04 (`confirm()` ở console
+          `accounts`/`projects`/`ReleaseManager` ⇒ `ConfirmDialog`, đổi vai trò bắt buộc lý do)
 - [ ] UX3-b = P5 PR 5.4-5.6: phiên 14 ngày + BFF kiểm `Origin`; axe + cuộn ngang trong `smoke.spec.js`; ⛔ chân trang lưới icon app (cổng bản quyền)
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
@@ -297,6 +310,20 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 - [ ] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đo production sau UX2-b)
 
 Nghiệm thu mỗi mục: tiêu chí ở phiếu 65 / TDD 23 + `budget:js` + axe 0 critical/serious hai chế độ + 390 px không cuộn ngang.
+
+## Phase VR1 - Bí mật nâng bản kê riêng từng sản phẩm (phiếu HD-0065 từ tsufiles, 09/12/2026)
+
+Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một repo là nâng được `latest` của MỌI sản phẩm). Vùng `release-signing` +
+`backend-api`; làm SAU UX3-a 5.3b hoặc chen trước nếu KN-0050 sắp áp toàn hệ. Rà opus làn C (đổi xác thực).
+
+- [ ] Map `<sản phẩm> → SHA-256(bí mật)` phía máy chủ (biến môi trường dạng danh sách), so thời gian hằng, bí mật < 32 byte từ chối,
+      `TrustAuditLog` ghi sản phẩm; (nên có) phạm vi kênh theo bí mật
+- [ ] Giai đoạn chuyển: bí mật chung còn nhận tới hạn ghi rõ, mỗi lượt dùng ghi cảnh báo kiểm toán; hết hạn gỡ
+- [ ] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles trước
+- [ ] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
+- [ ] Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn
+
+Nghiệm thu: tiêu chí mục 6 phiếu HD-0065.
 
 ## Phase UX3-n - Hoạ tiết theo thể loại thay nền gradient (chủ dự án yêu cầu + uỷ quyền agent chọn phương án, 05/12/2026)
 

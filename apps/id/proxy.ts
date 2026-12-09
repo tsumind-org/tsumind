@@ -30,7 +30,8 @@ const CDN_SRC = 'https://cdn.tsumind.com';
 export const GATE_PATHS: RegExp[] = [
   /^\/$/,
   /^\/(login|signup|forgot-password|reset-password|verify-email|confirm-email-change|revoke-sessions)\/?$/,
-  /^\/settings\/(security|profile)\/?$/,
+  // Khu Cài đặt: `/settings` + 8 mục (lib/settingsNav.ts; test settingsNav.test.ts canh hai chiều).
+  /^\/settings(\/(profile|account|security|sessions|notifications|privacy|activity|connected))?\/?$/,
   /^\/oidc\/interaction\/[A-Za-z0-9_-]{1,64}\/?$/,
   /^\/x\/[A-Za-z0-9_-]{1,64}\/?$/,
   /^\/api\/(auth|identity|account|xd)\/.+$/,
