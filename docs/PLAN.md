@@ -385,8 +385,11 @@ KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, 
 - [x] Worker cron `tsudev-newsroom-cron` ⇒ `tsumind-canh-site-cron` (09/12): deploy không cron, 8 secret qua stdin từ tệp nguồn
       (`keys/noi-bo.env`, `neon-tsumind-chi-doc.env`, `telegram-tsumind-canh.env`), gỡ cron Worker cũ TRƯỚC (API `PUT schedules []`) rồi
       deploy có cron; Worker mới + cũ `workers_dev`/`preview_urls` tắt; Worker cũ giữ làm đường lùi tới TM11
-- [ ] `tsudev-console` ⇒ `tsumind-console` (nguồn secret đủ: `keys/noi-bo.env`, `~/.config/tsudev/keys/console-access.env`)
-- [ ] `tsudev-id` ⇒ `tsumind-id` (thiếu nguồn `TURNSTILE_SITE_KEY` - khoá CÔNG KHAI, lấy lại được từ dashboard Turnstile)
+- [x] `tsudev-console` ⇒ `tsumind-console` (09/12): Worker giữ chỗ (503, không tên miền) + 5 secret từ `keys/noi-bo.env`,
+      `~/.config/tsudev/keys/console-access.env` ⇒ deploy thật, wrangler chuyển 2 custom domain; Access vẫn chặn trước (302 đăng nhập).
+      [ ] 👤 chủ dự án đăng nhập `console.tsumind.com` một lần để xác nhận AUD/JWT ổn (agent không qua được Access)
+- [x] `tsudev-id` ⇒ `tsumind-id` (09/12): cùng cách; `TURNSTILE_SITE_KEY` (công khai) lấy từ `/api/turnstile-site-key` đang chạy;
+      đo trước/sau khớp (`/api/auth/providers` 3 provider, csrf 200, 2 tên miền 307); đăng nhập sai thử ⇒ 401, log Render không lỗi biên
 - [ ] `tsudev` ⇒ `tsumind` (ngoài giờ cao điểm; thiếu nguồn `GITHUB_*`/`GOOGLE_*` OAuth trên máy ⇒ 👤 nạp vào `tsu-kv` hoặc xoay qua
       `tsu-nhan-bi-mat`; `TURNSTILE_SITE_KEY` như trên)
 - [ ] Render `tsudev-backend` ⇒ `tsumind-backend` (tắt auto-sync Blueprint → đổi tên dashboard → `render.yaml` → bật lại; URL

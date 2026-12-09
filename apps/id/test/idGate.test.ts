@@ -92,7 +92,7 @@ describe('cấu hình phát hành', () => {
     expect(w).toContain('"id.tsudev.com"');
     expect(w).toContain('"workers_dev": false');
     expect(w).toContain('"preview_urls": false');
-    expect(w).toContain('"name": "tsudev-id"');
+    expect(w).toContain('"name": "tsumind-id"');
   });
   test('NextAuth chạy vùng id, URL là cổng; không bí mật trong vars', () => {
     expect(w).toContain('"NEXTAUTH_ZONE": "id"');
