@@ -26,7 +26,7 @@ Giao diện: CSP nonce + `strict-dynamic`, Trusted Types, `no-store`, `noindex`,
 3. `./scripts/console-env-sync.sh --xoay-nextauth` - Worker console cần CÙNG `NEXTAUTH_SECRET` với Worker `tsumind`;
    giá trị production cũ không đọc lại được nên phải xoay ở cả hai (mọi người đăng nhập lại một lần). Những lần sau
    chạy không cờ.
-4. 👤 Render → `tsudev-backend` → Environment: `INTERNAL_IDENTITY_SECRET_CONSOLE`, `EDGE_SIGNING_KEY_CONSOLE`
+4. 👤 Render → `tsumind-backend` → Environment: `INTERNAL_IDENTITY_SECRET_CONSOLE`, `EDGE_SIGNING_KEY_CONSOLE`
    (từ `~/.config/tsudev/keys/console.env`), `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD_CONSOLE`
    (từ `keys/console-access.env`).
 

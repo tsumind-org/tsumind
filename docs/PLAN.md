@@ -373,7 +373,7 @@ Nghiệm thu: phiếu LO1 mục 6 + `contrast.test.ts` + axe 0 critical/serious 
 11/11 dòng "Tác giả" có ảnh chữ TSUMIND tải xong, 0 chữ "Author/Contributor", 0 cuộn ngang, axe 0 critical/serious (đo với `bypassCSP`
 vì CSP production chặn chèn axe - E2E `eco-cards.spec.js` trỏ production trượt đúng ở bước đó, mọi khẳng định trước nó đạt).
 
-## Phase TM-REN - Đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*` (chủ dự án yêu cầu 08/12/2026; chờ ADR phiếu XD-0032)
+## Phase TM-REN - Đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*` (chủ dự án yêu cầu 08/12/2026; ADR-0029) - XONG 09/12/2026 (còn 👤)
 
 Phiếu gửi phiên điều phối: `tsumind-standards` `logs/handover/20261208_XD-0032_doi-ten-tai-nguyen-nen-tang-tsumind.md`. D-07 / P5-T03:
 KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, D1 `tsudev-luot-xem` GIỮ tên.
@@ -396,7 +396,7 @@ KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, 
       còn mã đọc) ⇒ deploy thật chuyển 4 custom domain; service binding tự trỏ `tsumind`; `workers_dev`/`preview_urls` ghi rõ `false`.
       Đo trước/sau khớp; luồng đăng nhập chuyển tới GitHub/Google đúng Client ID + callback. [ ] 👤 xoá secret OAuth CŨ sau khi đăng nhập thử
 - [x] Render `tsudev-backend` ⇒ `tsumind-backend` (09/12): 👤 tắt Auto Sync Blueprint (Blueprint cũng đổi tên `tsumind-backend`) + đổi tên
-      dịch vụ; `render.yaml` cùng PR; URL `tsudev-backend.onrender.com` giữ. `tsudev-sso-2pvu` KHÔNG còn trong tài khoản. [ ] 👤 bật lại Auto Sync
+      dịch vụ; `render.yaml` cùng PR; URL `tsudev-backend.onrender.com` giữ. `tsudev-sso-2pvu` KHÔNG còn trong tài khoản. [x] deploy `main` sau #545 live, không dịch vụ trùng; [ ] 👤 bật lại Auto Sync
 - [x] Worker `tsudev-mta-sts` ⇒ phiếu XD-0039 (`tsumind-infra`); `tsudev-swico` ⇒ XD-0038 (`tsuswico`) - bộ quy ước thêm vào ADR-0029 5.1-5.3
 - [x] Pages `tsudev`: KHÔNG tồn tại (09/12, token workers nay có `Cloudflare Pages: Read`): 10 dự án Pages, 8 dự án `tsudev-*` của repo game/
       tsutramon/nuicam3d - đã trong danh sách KHÔNG xoá ADR-0029 5.2; repo này không có dự án Pages nào

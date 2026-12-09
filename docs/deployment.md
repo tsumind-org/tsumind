@@ -82,7 +82,7 @@ Thấy `e2e-dev` trong đó là bản dựng đã nhiễm giá trị dev - dừn
 ## Backend - Render
 
 Blueprint `render.yaml` khai báo **1** web service, `plan: free`,
-`region: singapore`: `tsudev-backend` - ba service backend gộp thành một tiến
+`region: singapore`: `tsumind-backend` - ba service backend gộp thành một tiến
 trình (content, storage, identity). trust-service và newsroom-service đã gỡ
 (04/11 và 29/10/2026).
 
@@ -101,7 +101,7 @@ trình (content, storage, identity). trust-service và newsroom-service đã g�
 
 Gói free cấp **750 giờ instance/tháng cho CẢ TÀI KHOẢN**, không phải cho mỗi
 service. Một service chạy liên tục tiêu 720 giờ. Nên chỉ giữ ấm được **đúng
-một** service, và đó là `tsudev-backend` - nó nằm trên mọi đường đọc của site.
+một** service, và đó là `tsumind-backend` - nó nằm trên mọi đường đọc của site.
 
 Trước đây `tsudev-sso` buộc phải được ngủ, và cái giá là cold start ở lần đăng
 nhập đầu tiên. Đưa xác thực về trong chính codebase dồn toàn bộ 750 giờ về một chỗ và xoá luôn đánh đổi
@@ -207,7 +207,7 @@ Tính tới 16/08/2026 chưa có thiệt hại: 0 chứng chỉ, 0 đơn, 0 tổ
 > chủ dự án) cắt chúng khỏi DB nếu chúng còn giữ chuỗi kết nối cũ.
 
 Nếu mất quyền vào tài khoản cũ, đường thay thế là **xoay mật khẩu Neon** - đổi
-mật khẩu role rồi cập nhật `DATABASE_URL` của `tsudev-backend`. Có gián đoạn ngắn.
+mật khẩu role rồi cập nhật `DATABASE_URL` của `tsumind-backend`. Có gián đoạn ngắn.
 
 ## `tsudev-backend-rqkz` - service trùng, mỗi lần push gửi một mail "deploy failed"
 
@@ -369,7 +369,7 @@ Bắt buộc theo service:
 
 | Nơi chạy                   | Biến bắt buộc                                                                                                                                                                                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tsudev-backend` (Render)  | `DATABASE_URL`, `INTERNAL_IDENTITY_SECRET`, `TOTP_ENCRYPTION_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_MAIN_URL`, `INTERNAL_API_TOKEN`, `EDGE_SIGNING_KEY`, `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `RELEASE_SIGNING_KEY`, `RELEASE_SIGNING_KEY_ID` |
+| `tsumind-backend` (Render) | `DATABASE_URL`, `INTERNAL_IDENTITY_SECRET`, `TOTP_ENCRYPTION_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_MAIN_URL`, `INTERNAL_API_TOKEN`, `EDGE_SIGNING_KEY`, `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `RELEASE_SIGNING_KEY`, `RELEASE_SIGNING_KEY_ID` |
 | Worker - `vars`            | `*_SERVICE_URL` ×3, `NEXTAUTH_URL`, `NEXTAUTH_COOKIE_DOMAIN` - khai trong `wrangler.jsonc`                                                                                                                                                                                                 |
 | Worker - `wrangler secret` | `NEXTAUTH_SECRET`, `INTERNAL_IDENTITY_SECRET`, `INTERNAL_API_TOKEN`, `EDGE_SIGNING_KEY`, `GITHUB_*`, `GOOGLE_*` - **không** commit                                                                                                                                                         |
 

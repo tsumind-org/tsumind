@@ -33,7 +33,7 @@ Hai biến dưới đây bật **cả hai** đường đó.
 | nơi                                            | ai báo động                                                               | đặt bằng gì                    |
 | ---------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
 | **Cloudflare Worker** `tsumind-canh-site-cron` | cổng đếm nội dung (site trống), kiểm toàn vẹn bản phát hành               | `npm run cron:secret-telegram` |
-| **Render** `tsudev-backend`                    | `migrationGate` (DB thiếu migration) và mọi lời gọi `notify.alert()` khác | dashboard Render → Environment |
+| **Render** `tsumind-backend`                   | `migrationGate` (DB thiếu migration) và mọi lời gọi `notify.alert()` khác | dashboard Render → Environment |
 
 Cùng tên biến, cùng giá trị, nhưng **hai hệ thống khác nhau** - đặt một chỗ thì
 chỗ kia vẫn im lặng.
@@ -153,7 +153,7 @@ Phải thấy cả hai tên. Lệnh này in **tên**, không in giá trị - đ�
 
 ## Bước 4b - Đặt cho Render
 
-Dashboard Render → service **`tsudev-backend`** → **Environment** → thêm hai biến:
+Dashboard Render → service **`tsumind-backend`** → **Environment** → thêm hai biến:
 
 ```
 TELEGRAM_BOT_TOKEN = <token>

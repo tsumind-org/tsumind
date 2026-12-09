@@ -64,7 +64,7 @@ fi
 
 cat <<MSG
 
-Còn lại (👤 Render Dashboard → tsudev-backend → Environment), chép TỪ tệp SANG Render:
+Còn lại (👤 Render Dashboard → tsumind-backend → Environment), chép TỪ tệp SANG Render:
   INTERNAL_IDENTITY_SECRET_CONSOLE, EDGE_SIGNING_KEY_CONSOLE   ← $FILE
   CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD_CONSOLE                 ← $ACCESS
 KHÔNG sửa INTERNAL_IDENTITY_SECRET / EDGE_SIGNING_KEY đang có.
