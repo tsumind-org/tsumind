@@ -15,6 +15,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 tối, TM-REN XONG)** - thêm trên khối "09/12/2026, NEON-HM ĐÓNG".
+>
+> TM-REN đủ 5/5 + Render (#543, #545; rà opus làn C): Worker `tsumind` (4 tên miền), `tsumind-id`, `tsumind-console` (chủ dự án đăng nhập
+> thử ĐẠT 16:32), `tsumind-canh-site-cron`; Render `tsumind-backend` (URL `tsudev-backend.onrender.com` giữ; deploy `dep-dccia9c9v7es73aooe0g`
+> live, không sinh dịch vụ trùng). Secret OAuth mới: `~/.config/tsumind/oauth-{github,google,client-id}-tsumind.env` (600). Pages `tsudev`
+> không tồn tại; `tsudev-sso-2pvu` không còn. Worker cũ giữ làm đường lùi tới TM11. Chờ 👤: đăng nhập thử GitHub + Google trên
+> `tsumind.com` rồi XOÁ secret OAuth cũ; bật lại Auto Sync Blueprint `tsumind-backend`; tên hiển thị (OAuth App, Google project, tài khoản
+> Cloudflare); token `tsumind-workers-deploy-20261202` hết hạn 01/01/2027. Phase kế: UX3-a 5.2b.
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026, NEON-HM ĐÓNG + TM-REN 3/5 Worker)** - thêm trên khối "08/12/2026 tối".
 >
 > NEON-HM ĐẠT (dự báo 43-50/100 CU-giờ; chuyển org đặt lại kỳ từ 07/12 16:48 UTC; E57P01 vẫn ~95/ngày nhưng mỗi lần ngắn). Gộp: #540
