@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Container, Logo, ThemeToggle } from '@tsumind/ui';
+import { Avatar, Container, Logo, ThemeToggle } from '@tsumind/ui';
 
 import { areasFor } from '../lib/areas';
 import { useViewer } from '../lib/session';
@@ -42,7 +42,8 @@ export function ConsoleLayout({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="ml-auto text-sm text-fg-secondary">
             {viewer ? (
-              <span>
+              <span className="flex items-center gap-2">
+                <Avatar name={viewer.username} size={28} />
                 <span className="font-mono">{viewer.username}</span>
               </span>
             ) : (
