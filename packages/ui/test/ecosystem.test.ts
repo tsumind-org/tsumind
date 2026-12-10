@@ -123,7 +123,11 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
   });
 
   it('logo SVG (xoá nền, 24/11/2026) luôn có bản nền Sáng đi kèm, có tệp thật', () => {
-    for (const a of ECOSYSTEM_APPS.filter((x) => x.logo?.endsWith('.svg'))) {
+    // Sản phẩm giao một SVG đạt tương phản ở cả hai nền thì khai ở đây (TsuFiles, WEB-0022).
+    const ONE_FILE = ['files'];
+    for (const a of ECOSYSTEM_APPS.filter(
+      (x) => x.logo?.endsWith('.svg') && !ONE_FILE.includes(x.id)
+    )) {
       expect([a.id, a.logoLight]).toEqual([a.id, a.logo!.replace(/\.svg$/, '-light.svg')]);
       expect([a.id, existsSync(join(PUBLIC, a.logoLight!))]).toEqual([a.id, true]);
     }
@@ -131,7 +135,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       ECOSYSTEM_APPS.filter((x) => x.logoLight)
         .map((x) => x.id)
         .sort()
-    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'trafficmonitor']);
+    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'tmylink', 'trafficmonitor']);
   });
 
   it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {
