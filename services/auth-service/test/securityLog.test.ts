@@ -150,6 +150,19 @@ describe('phạm vi đọc', () => {
     expect(usernames.has(U2)).toBe(true)
   })
 
+  test('useradmin/security: lọc `createdFrom` áp cho cả `total` lẫn danh sách', async () => {
+    const future = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    const none = await authPost('useradmin/security', OWN, { userId: u1Id, createdFrom: future })
+    expect(none.status).toBe(200)
+    expect(none.body.meta.total).toBe(0)
+    expect(none.body.data).toEqual([])
+    const all = await authPost('useradmin/security', OWN, {
+      userId: u1Id,
+      createdFrom: new Date(0).toISOString(),
+    })
+    expect(all.body.meta.total).toBe(await prisma.securityEvent.count({ where: { userId: u1Id } }))
+  })
+
   test('useradmin/security: lọc theo userId thì `total` đếm theo ĐÚNG bộ lọc', async () => {
     const res = await authPost('useradmin/security', OWN, { userId: u1Id, page_size: 200 })
     expect(res.status).toBe(200)
