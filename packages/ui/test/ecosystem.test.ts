@@ -131,7 +131,18 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       ECOSYSTEM_APPS.filter((x) => x.logoLight)
         .map((x) => x.id)
         .sort()
-    ).toEqual(['contact', 'disk', 'sounddb', 'swico']);
+    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'trafficmonitor']);
+  });
+
+  it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {
+    const items = [...ECOSYSTEM_APPS, ...ECO_GAMES].filter(
+      (x) => x.logoLight && x.logo?.endsWith('.webp')
+    );
+    expect(items.length).toBeGreaterThan(0);
+    for (const a of items) {
+      expect([a.id, a.logoLight]).toEqual([a.id, a.logo!.replace(/\.webp$/, '-light.webp')]);
+      expect([a.id, existsSync(join(PUBLIC, a.logoLight!))]).toEqual([a.id, true]);
+    }
   });
 
   it('tên trafficmonitor là tên chính thức hiện hành, không phải tên cũ', () => {

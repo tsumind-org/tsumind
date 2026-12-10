@@ -291,6 +291,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       repo: 'tsumind-org/tsutramon',
       upstream: 'zhongyang219/TrafficMonitor',
       logo: '/eco/trafficmonitor.webp',
+      logoLight: '/eco/trafficmonitor-light.webp',
       tint: ['#4f46e5', '#312e81'],
       icon: 'M4.5 17a7.5 7.5 0 1 1 15 0M12 17l3.6-5.2M7.6 13.4h.01M12 9.6v.01M16.4 13.4h.01',
     },
@@ -549,9 +550,12 @@ export type EcoGame = {
   pkgArch?: string;
   /**
    * Logo riêng của game (WebP vuông trên tsudev.com) - như `EcoApp.logo`. Sinh bằng
-   * `packages/brand/build-eco-icons.js` từ logo chủ dự án giao (13/11/2026).
+   * `packages/brand/build-eco-icons.js` từ logo chủ dự án giao (13/11/2026). Từ ECO-a0 (10/12/2026) logo
+   * KHÔNG còn ô nền: nét trắng/đen của logo có bản đổi màu riêng cho nền Sáng ở `logoLight`.
    */
   logo?: string;
+  /** Như `EcoApp.logoLight` - bản cho nền Sáng khi nét của `logo` chìm vào nền trắng. */
+  logoLight?: string;
   /** Như `EcoApp.tint` - nền ô khi chưa có `logo`. */
   tint: readonly [string, string];
   /** Đường vẽ SVG 24x24, nét 1.6 - cùng ngữ pháp với `EcoApp.icon`. */
@@ -570,6 +574,7 @@ export const ECO_GAMES: EcoGame[] = (
       oldWebsites: ['https://xin-chao-nui-cam.tsudev.com'],
       openSource: false,
       logo: '/eco/game-xin-chao-nui-cam.webp',
+      logoLight: '/eco/game-xin-chao-nui-cam-light.webp',
       tint: ['#16a34a', '#14532d'],
       icon: 'M3 19 9.5 8l4 6.5 2-3L21 19zM16.5 6a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
     },
@@ -583,6 +588,7 @@ export const ECO_GAMES: EcoGame[] = (
       oldWebsites: ['https://chu-chim-vo-canh.tsudev.com'],
       openSource: false,
       logo: '/eco/game-chu-chim-vo-canh.webp',
+      logoLight: '/eco/game-chu-chim-vo-canh-light.webp',
       tint: ['#d97706', '#78350f'],
       icon: 'M3 11c3-4 6-4 9 0 3-4 6-4 9 0M12 11v4.5M9.5 18.5h5',
     },
@@ -624,6 +630,7 @@ export const ECO_GAMES: EcoGame[] = (
       oldWebsites: ['https://luyen-go-phim.tsudev.com'],
       openSource: false,
       logo: '/eco/game-luyen-go-phim.webp',
+      logoLight: '/eco/game-luyen-go-phim-light.webp',
       tint: ['#4f46e5', '#1e1b4b'],
       icon: 'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M8 14h8',
     },
@@ -636,6 +643,7 @@ export const ECO_GAMES: EcoGame[] = (
       website: 'https://nuicam3d.tsudev.com',
       openSource: false,
       logo: '/eco/game-nuicam3d.webp',
+      logoLight: '/eco/game-nuicam3d-light.webp',
       tint: ['#ea580c', '#7c2d12'],
       icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
     },

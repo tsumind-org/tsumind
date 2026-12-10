@@ -37,7 +37,13 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
     >
       <EcoRibbon open={game.openSource} />
       <div className="flex items-start gap-4 pr-12">
-        <EcoIcon name={game.name} logo={game.logo} tint={game.tint} icon={game.icon} tile />
+        <EcoIcon
+          name={game.name}
+          logo={game.logo}
+          logoLight={game.logoLight}
+          tint={game.tint}
+          icon={game.icon}
+        />
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-fg text-base leading-snug">
             {game.name}

@@ -56,7 +56,8 @@ const SIZE = 128;
 
 /** id (khớp `EcoApp.id`) → URL logo trên website CHÍNH THỨC của app. */
 const SOURCES = {
-  trafficmonitor: { src: 'https://trafficmonitor.tsudev.com/brand/mark-tsudev-trafficmonitor.png' },
+  // ECO-a0: website phục vụ ô nền đặc 128px; tệp gốc 512px ở repo tsutramon (`assets/brand/mark-tsutramon.png`) ⇒ 'cut-bg'.
+  trafficmonitor: { src: 'source/eco/trafficmonitor.png', mode: 'cut-bg' },
   files: { src: 'https://files.tsudev.com/android-chrome-512x512.png' },
   lotus: { src: 'https://lotus.tsudev.com/android-chrome-512x512.png' },
   compass: { src: 'https://compass.tsudev.com/icon-512.png' },
@@ -71,18 +72,36 @@ const SOURCES = {
   // Phiếu WEB-0003 + WEB-0011 (08/12/2026): TsuScan có logo riêng (cú + tia quét) nhưng scan.tsumind.com CHƯA lên mạng ⇒
   // dùng tệp gốc = `assets/brand/dist/app-icon/tsuscan-app-icon-squircle-512.png` ở `main` repo tsuscan (ô navy bo góc sẵn,
   // góc trong suốt, đọc rõ ở cả Sáng/Tối). Website lên ⇒ đổi sang URL của nó và xoá tệp.
+  // ECO-a0 (10/12/2026): dùng DẤU nền trong suốt repo tsuscan đã dựng sẵn (`assets/brand/dist/logo/tsuscan-mark-512.png`
+  // ở `main`), thay ô navy bo góc. Website lên ⇒ đổi sang URL của nó và xoá tệp.
   scan: { src: 'source/eco/scan.png' },
-  // Trò chơi: năm game đã phục vụ logo riêng trên website của mình (16/11/2026, phiếu
-  // 20261113-04, sinh bởi tsudev-game-kit/tools/sinh-thuong-hieu.mjs - ô nền đặc bo góc sẵn).
-  // nuicam3d vẫn dùng tệp gốc tới khi website của nó có /brand/mark-512.png.
-  'game-xin-chao-nui-cam': { src: 'https://xin-chao-nui-cam.tsudev.com/brand/mark-512.png' },
-  'game-chu-chim-vo-canh': { src: 'https://chu-chim-vo-canh.tsudev.com/brand/mark-512.png' },
-  'game-lat-manh-ghep': { src: 'https://lat-manh-ghep.tsudev.com/brand/mark-512.png' },
-  'game-noi-hinh-giong-nhau': { src: 'https://noi-hinh-giong-nhau.tsudev.com/brand/mark-512.png' },
-  'game-luyen-go-phim': { src: 'https://luyen-go-phim.tsudev.com/brand/mark-512.png' },
+  // ECO-a0 (chủ dự án 10/12/2026: logo KHÔNG nền trên thẻ): sáu trò chơi + TsuTramon chỉ phục vụ ô nền đặc
+  // bo góc ⇒ 'cut-bg' xoá ô ở kích thước gốc 512px; bản Sáng/Tối riêng khi nét chìm vào nền trang. Repo sản
+  // phẩm có dấu trong suốt (phiếu HD-0092 + LO gửi từng repo) ⇒ đổi sang URL đó, bỏ 'cut-bg'.
+  'game-xin-chao-nui-cam': {
+    src: 'https://xin-chao-nui-cam.tsumind.com/brand/mark-512.png',
+    mode: 'cut-bg',
+  },
+  'game-chu-chim-vo-canh': {
+    src: 'https://chu-chim-vo-canh.tsumind.com/brand/mark-512.png',
+    mode: 'cut-bg',
+  },
+  'game-lat-manh-ghep': {
+    src: 'https://lat-manh-ghep.tsumind.com/brand/mark-512.png',
+    mode: 'cut-bg',
+  },
+  'game-noi-hinh-giong-nhau': {
+    src: 'https://noi-hinh-giong-nhau.tsumind.com/brand/mark-512.png',
+    mode: 'cut-bg',
+  },
+  'game-luyen-go-phim': {
+    src: 'https://luyen-go-phim.tsumind.com/brand/mark-512.png',
+    mode: 'cut-bg',
+  },
+  // nuicam3d vẫn dùng tệp gốc (biểu tượng + chữ) tới khi website của nó có /brand/mark-512.png.
   'game-nuicam3d': {
     src: 'source/eco/game-nuicam3d.png',
-    mode: 'mark-tile',
+    mode: 'cut-bg',
     region: [0.12, 0.08, 0.88, 0.585],
   },
 };
@@ -219,6 +238,159 @@ async function noWhite(buf, { inner = 12, outer = 40 } = {}) {
   return sharp(png).trim({ threshold: 1 }).png().toBuffer();
 }
 
+/**
+ * Mode 'cut-bg' (ECO-a0, chủ dự án 10/12/2026: logo KHÔNG nền trên thẻ): xoá NỀN Ô của logo vẽ sẵn trên ô
+ * bo góc (sáu trò chơi, TsuTramon) ở KÍCH THƯỚC GỐC rồi mới thu nhỏ - không phóng to.
+ * Nền = vùng lan từ MÉP ô (điểm đục giáp điểm trong suốt hoặc mép ảnh), mỗi bước chỉ sang điểm lệch màu
+ * <= `local` so với điểm kề (đi được theo nền chuyển sắc) và <= `global` so với màu nền trung vị. Lòng logo
+ * khép kín giữ nguyên. Viền một điểm ảnh: alpha theo độ lệch khỏi nền kề + khử nhân màu nền (khử răng cưa).
+ * `region` [x0,y0,x1,y1] (tỉ lệ) cắt trước vùng biểu tượng - bỏ dòng chữ tên game (Núi Cấm 3D).
+ * Trả { png, bg } - `bg` là màu nền gốc, dùng cho bản đổi màu theo chế độ (`variants`).
+ */
+async function cutBg(buf, { region, local = 22, global = 150, feather = 90 } = {}) {
+  let img = sharp(buf).ensureAlpha();
+  if (region) {
+    const m = await sharp(buf).metadata();
+    const [rx0, ry0, rx1, ry1] = region;
+    img = img.extract({
+      left: Math.floor(rx0 * m.width),
+      top: Math.floor(ry0 * m.height),
+      width: Math.floor((rx1 - rx0) * m.width),
+      height: Math.floor((ry1 - ry0) * m.height),
+    });
+  }
+  const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  const N = W * H;
+  const op = (p) => data[p * 4 + 3] >= 128;
+  const dist = (p, c) =>
+    Math.abs(data[p * 4] - c[0]) +
+    Math.abs(data[p * 4 + 1] - c[1]) +
+    Math.abs(data[p * 4 + 2] - c[2]);
+  const near = (p) => {
+    const x = p % W;
+    return [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W].filter(
+      (q) => q >= 0 && q < N
+    );
+  };
+  const seeds = [];
+  for (let p = 0; p < N; p++) {
+    if (!op(p)) continue;
+    const x = p % W;
+    const y = (p - x) / W;
+    const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1 || near(p).some((q) => !op(q));
+    if (edge) seeds.push(p);
+  }
+  if (!seeds.length) throw new Error('cut-bg: không thấy ô nền');
+  const bg = [0, 1, 2].map((c) => {
+    const v = seeds.map((p) => data[p * 4 + c]).sort((a, b) => a - b);
+    return v[v.length >> 1];
+  });
+  const isBg = new Uint8Array(N);
+  const st = [];
+  for (const p of seeds) {
+    if (dist(p, bg) <= global) {
+      isBg[p] = 1;
+      st.push(p);
+    }
+  }
+  while (st.length) {
+    const p = st.pop();
+    const c = [data[p * 4], data[p * 4 + 1], data[p * 4 + 2]];
+    for (const q of near(p)) {
+      if (isBg[q] || !op(q)) continue;
+      if (dist(q, c) <= local && dist(q, bg) <= global) {
+        isBg[q] = 1;
+        st.push(q);
+      }
+    }
+  }
+  const out = Buffer.from(data);
+  for (let p = 0; p < N; p++) {
+    if (isBg[p] || !op(p)) {
+      out[p * 4 + 3] = 0;
+      continue;
+    }
+    // Viền: điểm logo giáp nền ⇒ alpha theo độ lệch khỏi trung bình nền kề, khử nhân màu nền đó.
+    const nb = near(p).filter((q) => isBg[q]);
+    if (!nb.length) continue;
+    const lb = [0, 1, 2].map((c) => nb.reduce((s, q) => s + data[q * 4 + c], 0) / nb.length);
+    const k = Math.min(1, dist(p, lb) / feather);
+    if (k >= 1) continue;
+    if (k < 0.08) {
+      out[p * 4 + 3] = 0;
+      continue;
+    }
+    for (let c = 0; c < 3; c++) {
+      const v = (data[p * 4 + c] - (1 - k) * lb[c]) / k;
+      out[p * 4 + c] = Math.max(0, Math.min(255, Math.round(v)));
+    }
+    out[p * 4 + 3] = Math.round(data[p * 4 + 3] * k);
+  }
+  const png = await sharp(out, { raw: { width: W, height: H, channels: 4 } })
+    .png()
+    .toBuffer();
+  return { png: await sharp(png).trim({ threshold: 1 }).png().toBuffer(), bg };
+}
+
+/** Độ chói tương đối WCAG của một màu sRGB 0-255. */
+function lum([r, g, b]) {
+  const f = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function ratio(a, b) {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+/** Nền trang hai chế độ (token `--bg` Tối `#0A0A0A`, Sáng trắng). */
+const PAGE = { dark: [10, 10, 10], light: [255, 255, 255] };
+/** Điểm logo lệch nền trang < MIN_RATIO coi là chìm; quá SINK_SHARE điểm chìm ⇒ cần bản riêng chế độ đó. */
+const MIN_RATIO = 1.6;
+const SINK_SHARE = 0.2;
+
+/**
+ * Logo bỏ nền ô rồi thì nét trắng chìm ở nền Sáng, nét đen chìm ở nền Tối (vì sao game-kit giữ ô nền).
+ * Mỗi chế độ: nếu > SINK_SHARE điểm đục của logo chìm vào nền trang, đổi các điểm chìm đó sang MÀU NỀN Ô
+ * GỐC - chính màu tương phản tác giả logo đã chọn cho nét đó (cùng cách `build-vector-marks.js` làm bản
+ * Sáng của logo vector). Trả { dark, light, split } - `split` = hai bản khác nhau.
+ */
+async function variants(png, bg) {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const n = info.width * info.height;
+  const res = { split: false };
+  for (const mode of ['dark', 'light']) {
+    const page = PAGE[mode];
+    const sink = (p) => ratio([data[p * 4], data[p * 4 + 1], data[p * 4 + 2]], page) < MIN_RATIO;
+    let solid = 0;
+    let sunk = 0;
+    for (let p = 0; p < n; p++) {
+      if (data[p * 4 + 3] < 128) continue;
+      solid++;
+      if (sink(p)) sunk++;
+    }
+    if (sunk / solid <= SINK_SHARE || ratio(bg, page) < MIN_RATIO) {
+      res[mode] = png;
+      continue;
+    }
+    res.split = true;
+    const out = Buffer.from(data);
+    for (let p = 0; p < n; p++) {
+      if (out[p * 4 + 3] && sink(p)) {
+        out[p * 4] = bg[0];
+        out[p * 4 + 1] = bg[1];
+        out[p * 4 + 2] = bg[2];
+      }
+    }
+    res[mode] = await sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .png()
+      .toBuffer();
+  }
+  return res;
+}
+
 async function load(src) {
   if (/^https:\/\//.test(src)) {
     const res = await fetch(src, { signal: AbortSignal.timeout(20000) });
@@ -237,6 +409,19 @@ async function main() {
     if (only.length && !only.includes(id)) continue;
     const raw = await load(from);
     const sha = crypto.createHash('sha256').update(raw).digest('hex');
+    if (mode === 'cut-bg') {
+      const { png, bg } = await cutBg(raw, { region });
+      const v = await variants(png, bg);
+      const outs = v.split
+        ? [
+            [id, v.dark],
+            [`${id}-light`, v.light],
+          ]
+        : [[id, png]];
+      for (const [name, buf] of outs) await write(name, buf, from, mode, sha);
+      if (!v.split) fs.rmSync(path.join(OUT, `${id}-light.webp`), { force: true });
+      continue;
+    }
     const src =
       mode === 'tile'
         ? await tile(raw)
@@ -245,15 +430,25 @@ async function main() {
           : mode === 'mark-tile'
             ? await markTile(raw, region)
             : raw;
-    const out = await sharp(src)
-      .resize(SIZE, SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .webp({ quality: 90, effort: 6 })
-      .toBuffer();
-    fs.writeFileSync(path.join(OUT, `${id}.webp`), out);
-    console.log(
-      `  eco/${id}.webp ${(out.length / 1024).toFixed(1)} kB  ← ${from} (${mode})  sha256:${sha.slice(0, 16)}…`
-    );
+    await write(id, src, from, mode, sha);
   }
+}
+
+/** Thu nhỏ (không phóng to) vào khung vuông SIZE rồi ghi WebP LOSSLESS - logo không nén mất dữ liệu (ECO-a0). */
+async function write(name, src, from, mode, sha) {
+  const out = await sharp(src)
+    .resize(SIZE, SIZE, {
+      fit: 'contain',
+      kernel: 'lanczos3',
+      withoutEnlargement: true,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .webp({ lossless: true, effort: 6 })
+    .toBuffer();
+  fs.writeFileSync(path.join(OUT, `${name}.webp`), out);
+  console.log(
+    `  eco/${name}.webp ${(out.length / 1024).toFixed(1)} kB  <- ${from} (${mode})  sha256:${sha.slice(0, 16)}`
+  );
 }
 
 main().catch((e) => {
