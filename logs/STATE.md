@@ -41,7 +41,8 @@ connected/revoke}` 401 khi chưa đăng nhập (trước 404); `/login` thật 3
 > URL - ECO-d ẩn kênh chưa có (nhắc từ 15/12 - dòng `⏰ KUH`).
 > **👤 thêm 10/12 (khuya)**: logo không nền/không chữ (ECO-a0, phiếu HD-0092), nền logo chìm kính mờ (ECO-a), bỏ dòng "Tạm dừng" trên danh bạ
 > (ECO-g, phiếu XD-0046 - lệch ADR-0009 dòng 90), nhãn tác giả + modal người đóng góp (ECO-h, 👤 CHỐT chữ 10/12: "Độc lập" /
-> "Cộng đồng · N" theo ADR-0021). Hồ sơ: 👤 đưa nội dung ⇒ đã điền `docs/ho-so-tac-gia.md`. Lỗi avatar `id.`/`console.`: nguyên nhân
+> "Cộng đồng · N" theo ADR-0021). **👤 10/12 (trưa)**: console không ảnh đại diện ⇒ #561 (`ConsoleLayout` chưa từng gắn `Avatar`); giao diện
+> console thô sơ ⇒ Phase CON1 (👤 chọn thanh bên trái). Hồ sơ: 👤 đưa nội dung ⇒ đã điền `docs/ho-so-tac-gia.md`. Lỗi avatar `id.`/`console.`: nguyên nhân
 >
 > - sửa ở #556 (chép `avatars/` + `eco/`, test quét nguồn), ĐÃ deploy 10/12 (`tsumind-id` `91518068`, `tsumind-console` `569af8a0`): `id.tsumind.com/avatars/*` + `/eco/*` 200
 >   `image/webp` (console sau Cloudflare Access - `curl` không đăng nhập luôn 302); KN-0052, ISS-20261210-0201-2d6c.
