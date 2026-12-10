@@ -389,7 +389,10 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
       tài khoản/khoảng ngày), Tài khoản & phân quyền, Dự án & phát hành, An ninh phát hành, Duyệt bài, Kiểm duyệt, Studio (giữ trình soạn)
   - [x] d1 Nhật ký bảo mật (10/12/2026: `DataTable` + lọc tài khoản/loại/khoảng ngày lưu trên URL, đảo chiều; `useradmin/security`
         thêm `q`/`type`/`createdTo`/`order`; đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390, không cuộn ngang trang)
-  - [ ] d2 Tài khoản & phân quyền · d3 Dự án & phát hành + An ninh phát hành · d4 Duyệt bài, Kiểm duyệt, Studio
+  - [x] d2 Tài khoản & phân quyền (10/12/2026: `DataTable` + sắp xếp ở máy chủ (`useradmin/list` nhận `sort`/`order`, danh sách
+        trắng 3 cột), cột trạng thái, tạo trong hộp thoại, `ConfirmDialog` thay `confirm()`/`prompt()`, bí danh thư dạng bảng; đo dev
+        OWNER: axe 0 ở Sáng/Tối × 1440/1024/390 + trong hộp thoại, bảng vừa khung ở 1440, trang không cuộn ngang)
+  - [ ] d3 Dự án & phát hành + An ninh phát hành · d4 Duyệt bài, Kiểm duyệt, Studio
 - [ ] CON1-e nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
       đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
 

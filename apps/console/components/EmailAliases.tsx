@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Card, ConfirmDialog } from '@tsumind/ui';
+import { Badge, Button, ConfirmDialog } from '@tsumind/ui';
 
 import { isMfaRequired } from '../../frontend-main/lib/mfa';
 import { useLoader } from '../../frontend-main/lib/useLoader';
+import { DataTable, type Column } from './ui/DataTable';
+import { Panel } from './ui/Panel';
+import { StatusBadge } from './ui/StatusBadge';
 
 /**
  * Quản lý bí danh thư nội bộ `*@tsudev.com` (Cloudflare Email Routing).
@@ -69,6 +72,8 @@ export function EmailAliases({
   const [domain, setDomain] = useState('tsudev.com');
   const [configProblem, setConfigProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<{ code?: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [sync, setSync] = useState<SyncReport | null>(null);
   const [form, setForm] = useState({ localPart: '', destination: '' });
@@ -89,11 +94,14 @@ export function EmailAliases({
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
-    const r = await call('alias/list', { page_size: 200 });
+    setError(null);
+    const r = await call('alias/list', { page_size: 200 }).catch(() => null);
     if (signal?.aborted) return;
     setLoading(false);
-    if (!r.ok) {
-      if (isMfaRequired(r.status, r.data)) mfaRef.current?.();
+    setLoaded(true);
+    if (!r || !r.ok) {
+      if (r && isMfaRequired(r.status, r.data)) mfaRef.current?.();
+      else setError({ code: r?.status });
       return;
     }
     const b = r.data as {
@@ -147,21 +155,56 @@ export function EmailAliases({
     );
   }
 
+  const columns: Column<Alias>[] = [
+    {
+      key: 'address',
+      header: 'Bí danh',
+      cell: (a) => (
+        <>
+          <span className="block font-medium break-all">{a.address}</span>
+          {a.user && <Badge tone="neutral">@{a.user.username}</Badge>}
+        </>
+      ),
+    },
+    {
+      key: 'destination',
+      header: 'Chuyển tiếp tới',
+      cell: (a) => <span className="break-all text-fg-secondary">{a.destination}</span>,
+    },
+    {
+      key: 'live',
+      header: 'Cloudflare',
+      // Không gộp vào `enabled`: "tắt" là quyết định của người vận hành, còn cái này là hai bên lệch nhau.
+      cell: (a) =>
+        a.live ? (
+          <StatusBadge tone="success">Đang sống</StatusBadge>
+        ) : (
+          <StatusBadge tone="danger">Không có bên Cloudflare</StatusBadge>
+        ),
+    },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      align: 'right',
+      cell: (a) => (
+        <Button variant="ghost" size="sm" onClick={() => setPendingRemove(a)} disabled={busy}>
+          Xoá
+        </Button>
+      ),
+    },
+  ];
+
   return (
-    <Card className="mt-6 p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold text-fg">Email nội bộ @{domain}</h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Bí danh chuyển tiếp qua Cloudflare Email Routing. Cloudflare là nơi thư thật sự đi qua -
-            bảng này chỉ là bản sao, nên hãy đối soát khi có nghi ngờ.
-          </p>
-        </div>
+    <Panel
+      className="mt-6"
+      title={`Email nội bộ @${domain}`}
+      description="Bí danh chuyển tiếp qua Cloudflare Email Routing. Bảng này chỉ là bản sao - hãy đối soát khi nghi ngờ."
+      actions={
         <Button variant="secondary" size="sm" disabled={busy || !!configProblem} onClick={runSync}>
           Đối soát với Cloudflare
         </Button>
-      </div>
-
+      }
+    >
       {configProblem && (
         <div className="mb-4 rounded-md border border-warning bg-surface p-3 text-sm">
           <strong className="text-warning">Chưa dùng được:</strong>{' '}
@@ -208,33 +251,18 @@ export function EmailAliases({
         minh vẫn tạo được quy tắc nhưng thư sẽ không tới nơi.
       </p>
 
-      <div className="divide-y divide-line">
-        {loading && <p className="py-6 text-sm text-fg-muted">Đang tải…</p>}
-        {!loading && rows.length === 0 && (
-          <p className="py-6 text-sm text-fg-muted">Chưa có bí danh nào.</p>
-        )}
-        {rows.map((a) => (
-          <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm">
-            <span className="font-medium text-fg">{a.address}</span>
-            <span className="text-fg-muted">→ {a.destination}</span>
-            {a.user && <Badge tone="neutral">@{a.user.username}</Badge>}
-            {!a.live && (
-              // Không gộp vào `enabled`: "tắt" là quyết định của người vận hành,
-              // còn cái này là hai bên lệch nhau - hai chuyện khác hẳn.
-              <Badge tone="danger">không có bên Cloudflare</Badge>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="ml-auto"
-              onClick={() => setPendingRemove(a)}
-              disabled={busy}
-            >
-              Xoá
-            </Button>
-          </div>
-        ))}
-      </div>
+      <DataTable<Alias>
+        label="Bí danh email"
+        noun="bí danh"
+        columns={columns}
+        rows={rows}
+        rowKey={(a) => a.id}
+        loading={loading}
+        hasLoaded={loaded}
+        error={error}
+        onRetry={() => load()}
+        empty={{ explain: 'Chưa có bí danh nào.' }}
+      />
 
       {sync && (
         <div className="mt-5 rounded-md border border-line bg-subtle p-4 text-sm">
@@ -278,6 +306,6 @@ export function EmailAliases({
       >
         Thư gửi tới <span className="font-mono">{pendingRemove?.address}</span> sẽ bị trả về.
       </ConfirmDialog>
-    </Card>
+    </Panel>
   );
 }

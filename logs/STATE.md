@@ -16,7 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, CON1-d1)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 tối, CON1-d2)**
+>
+> CON1-d2 (Tài khoản & phân quyền) XONG ở nhánh `feat/con1-d2-tai-khoan` (PR xem `gh pr list`); backend theo Auto Sync Render,
+> console CHƯA deploy (CON1-e). Kế tiếp: CON1-d3 (Dự án & phát hành + An ninh phát hành). Chờ làm: WEB-0024, Dependabot
+> (#519, #521, #522, #564 + cảnh báo 89 `css-what`). Máy vừa khởi động lại thì `npm run db:up` trước khi chạy test auth-service.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, CON1-d1)**
 >
 > CON1-d1 (Nhật ký bảo mật) XONG, #570 đã gộp (backend theo Auto Sync Render); console CHƯA deploy (CON1-e). WEB-0018 + WEB-0023
 > (logo TsuTramon) đóng ở #571, đã deploy `deploy-2026.12.10.4` (Worker `tsumind` `96aaeed5`), `prod:dem-noi-dung` đạt khi đo lại.
