@@ -387,6 +387,9 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
       app; nếu `id.` cần ⇒ chuyển `@tsumind/ui` sau
 - [ ] CON1-d áp cho từng khu: Nhật ký bảo mật (bảng: thời điểm, sự kiện có nhãn màu, tài khoản, nhà cung cấp, IP, thiết bị; lọc theo loại/
       tài khoản/khoảng ngày), Tài khoản & phân quyền, Dự án & phát hành, An ninh phát hành, Duyệt bài, Kiểm duyệt, Studio (giữ trình soạn)
+  - [x] d1 Nhật ký bảo mật (10/12/2026: `DataTable` + lọc tài khoản/loại/khoảng ngày lưu trên URL, đảo chiều; `useradmin/security`
+        thêm `q`/`type`/`createdTo`/`order`; đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390, không cuộn ngang trang)
+  - [ ] d2 Tài khoản & phân quyền · d3 Dự án & phát hành + An ninh phát hành · d4 Duyệt bài, Kiểm duyệt, Studio
 - [ ] CON1-e nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
       đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
 
