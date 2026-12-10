@@ -16,7 +16,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, ECO-a0 + CON1-a)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-c)** - thêm trên khối "ECO-a0 + CON1-a" (#565 đã gộp).
+>
+> **CON1-c XONG** ở nhánh `feat/con1-c-thanh-phan-ui`: `apps/console/components/ui/` (import từ `../components/ui`) + `lib/table.ts`;
+> `DataTable` nhận sắp xếp/phân trang từ máy chủ, `footer` là props của `RecordFooter`, `hasLoaded` phân biệt tải lần đầu. Chưa khu nào
+> dùng ⇒ không cần deploy. Kế tiếp: CON1-b (Tổng quan, dùng `StatCard`) → CON1-d (áp từng khu, đo trình duyệt) → CON1-e.
+> Rà quét định kỳ đầu tiên đã ghi `logs/RA_QUET.md` (không vi phạm RQ1; 27 phiếu MỞ quá 7 ngày, 25 nhánh xa đã gộp chưa xoá - chỉ báo).
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, ECO-a0 + CON1-a)**
 >
 > **ECO-a0 XONG** (#563 gộp, làn C rà opus ĐẠT): 8 logo bỏ ô nền (TsuScan dùng dấu trong suốt repo tsuscan; TsuTramon + 6 game
 > `build-eco-icons.js` mode `cut-bg` + bản `-light`), cổng `npm run eco:logo-kiem` trong CI. Bộ quy ước **v13.75.0** đã có cổng toàn hệ
