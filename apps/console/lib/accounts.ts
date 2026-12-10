@@ -39,12 +39,18 @@ export function accountUrlParams(
   filter: AccountFilter,
   sort: NonNullable<SortState>
 ): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(filter)) out[k] = Array.isArray(v) ? v.join(',') : v;
+  // Tên khoá lấy từ bộ lọc RỖNG (tập cố định trong mã), không từ đối tượng dựng ra từ URL.
+  const keys = Object.keys(EMPTY_FILTER) as (keyof AccountFilter)[];
+  const params = keys.map((k) => {
+    const v = filter[k];
+    return [k, Array.isArray(v) ? v.join(',') : v] as const;
+  });
   const isDefault = sort.key === DEFAULT_SORT.key && sort.dir === DEFAULT_SORT.dir;
-  out.sort = isDefault ? '' : sort.key;
-  out.order = isDefault ? '' : sort.dir;
-  return out;
+  return {
+    ...Object.fromEntries(params),
+    sort: isDefault ? '' : sort.key,
+    order: isDefault ? '' : sort.dir,
+  };
 }
 
 /**
