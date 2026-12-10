@@ -20,9 +20,9 @@ const control =
   'disabled:opacity-50';
 
 /** Độ trễ gõ trước khi gọi tìm - đủ để không bắn một lượt gọi máy chủ cho mỗi phím. */
-export const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_DEBOUNCE_MS = 300;
 
-export type SearchInputProps = {
+type SearchInputProps = {
   /** Nhãn cho trình đọc màn hình (placeholder không phải nhãn). */
   label: string;
   /** Giá trị đã áp (từ URL/trạng thái cha). Đổi từ ngoài (vd. "Xoá bộ lọc") thì ô tự cập nhật theo. */
@@ -85,7 +85,7 @@ export function SearchInput({
   );
 }
 
-export type FilterSelectProps = {
+type FilterSelectProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;

@@ -4,7 +4,7 @@ import React from 'react';
  * Tiêu đề trang console (CON1-c): một h1 DUY NHẤT mỗi trang + mô tả ngắn + vùng nút hành động bên phải.
  * Dưới 640px nút xuống hàng dưới tiêu đề (không ép cùng hàng làm tiêu đề bị cắt).
  */
-export type PageHeaderProps = {
+type PageHeaderProps = {
   title: React.ReactNode;
   /** Dòng nhỏ phía trên tiêu đề - thường là vai trò được vào khu này ("Chủ sở hữu"). */
   eyebrow?: React.ReactNode;

@@ -18,7 +18,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-c)** - thêm trên khối "ECO-a0 + CON1-a" (#565 đã gộp).
 >
-> **CON1-c XONG** ở nhánh `feat/con1-c-thanh-phan-ui`: `apps/console/components/ui/` (import từ `../components/ui`) + `lib/table.ts`;
+> **CON1-c XONG** ở nhánh `feat/con1-c-thanh-phan-ui`: `apps/console/components/ui/` (import thẳng từng tệp) + `lib/table.ts`;
 > `DataTable` nhận sắp xếp/phân trang từ máy chủ, `footer` là props của `RecordFooter`, `hasLoaded` phân biệt tải lần đầu. Chưa khu nào
 > dùng ⇒ không cần deploy. Kế tiếp: CON1-b (Tổng quan, dùng `StatCard`) → CON1-d (áp từng khu, đo trình duyệt) → CON1-e.
 > Rà quét định kỳ đầu tiên đã ghi `logs/RA_QUET.md` (không vi phạm RQ1; 27 phiếu MỞ quá 7 ngày, 25 nhánh xa đã gộp chưa xoá - chỉ báo).

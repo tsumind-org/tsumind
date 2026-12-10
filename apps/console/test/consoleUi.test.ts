@@ -8,7 +8,11 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { ariaSort, nextSort, skeletonRows, tableView } from '../lib/table';
-import { DataTable, PageHeader, StatCard, StatusBadge, type Column } from '../components/ui';
+import { DataTable, type Column } from '../components/ui/DataTable';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Panel, StatCard } from '../components/ui/Panel';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { FilterSelect, SearchInput, Toolbar } from '../components/ui/Toolbar';
 
 type Row = { id: string; name: string };
 const columns: Column<Row>[] = [
@@ -127,6 +131,32 @@ describe('thành phần khác', () => {
     for (const tone of ['success', 'warning', 'danger', 'info', 'neutral'] as const) {
       expect(renderToStaticMarkup(h(StatusBadge, { tone, children: 'x' }))).toContain('<svg');
     }
+  });
+
+  test('Panel có tiêu đề là section gắn nhãn', () => {
+    const html = renderToStaticMarkup(h(Panel, { title: 'Phiên', children: 'x' }));
+    expect(html.startsWith('<section ')).toBe(true);
+    const id = /aria-labelledby="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain(`<h2 id="${id}"`);
+  });
+
+  test('Toolbar: ô tìm và bộ lọc đều có nhãn liên kết', () => {
+    const html = renderToStaticMarkup(
+      h(Toolbar, {
+        children: [
+          h(SearchInput, { key: 'q', label: 'Tìm tài khoản', value: '', onSearch: () => {} }),
+          h(FilterSelect, {
+            key: 'l',
+            label: 'Loại',
+            value: '',
+            onChange: () => {},
+            options: [{ value: '', label: 'Tất cả' }],
+          }),
+        ],
+      })
+    );
+    expect(html.match(/<label for=/g)).toHaveLength(2);
+    expect(html).toContain('type="search"');
   });
 
   test('không mã hex cứng trong components/ui', () => {

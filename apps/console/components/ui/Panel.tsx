@@ -6,7 +6,7 @@ import { Card, Icon, type IconName } from '@tsumind/ui';
  * Thẻ có đầu (tiêu đề + nút) và thân - khối dựng cơ bản của mọi khu console (CON1-c). Có tiêu đề thì thẻ là
  * `<section aria-labelledby>` để trình đọc màn hình nhảy theo vùng được.
  */
-export type PanelProps = {
+type PanelProps = {
   title?: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
@@ -53,7 +53,7 @@ export function Panel({
  * Thẻ số liệu (cho Tổng quan CON1-b). `value === null` nghĩa là KHÔNG đọc được - hiện "-" kèm chữ, không bao
  * giờ hiện 0: số 0 giả là đúng lỗi "trang 200 rỗng" của repo này (CLAUDE.md, §0.7).
  */
-export type StatCardProps = {
+type StatCardProps = {
   label: string;
   value: number | string | null;
   hint?: React.ReactNode;

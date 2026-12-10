@@ -31,7 +31,7 @@ export type Column<T> = {
   className?: string;
 };
 
-export type DataTableProps<T> = {
+type DataTableProps<T> = {
   /** Nhãn của vùng bảng (aria-label vùng cuộn + `<caption>` ẩn). Bắt buộc: một trang có thể có nhiều bảng. */
   label: string;
   columns: readonly Column<T>[];
