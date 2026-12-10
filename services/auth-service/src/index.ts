@@ -2673,11 +2673,23 @@ app.post(
     if (!(await requireOwner(req, res))) return
     const paging = parsePaging(req.body ?? {})
     const where = buildUserFilter(req.body ?? {})
+    // Sắp xếp (CON1-d2): chỉ ba cột trong danh sách trắng, giá trị lạ ⇒ mặc định mới tạo trước. `id` phá hoà để
+    // lật trang không lặp/sót bản ghi; chưa đăng nhập lần nào luôn nằm cuối.
+    const dir = req.body?.order === 'asc' ? ('asc' as const) : ('desc' as const)
+    const sort = str(req.body?.sort, 20)
+    const orderBy: Prisma.UserOrderByWithRelationInput[] = [
+      sort === 'username'
+        ? { username: dir }
+        : sort === 'lastLoginAt'
+          ? { lastLoginAt: { sort: dir, nulls: 'last' } }
+          : { createdAt: sort === 'createdAt' ? dir : 'desc' },
+      { id: 'asc' },
+    ]
     const [total, rows, unfiltered, facets] = await Promise.all([
       prisma.user.count({ where }),
       prisma.user.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy,
         skip: paging.skip,
         take: paging.take,
         select: USER_SELECT,

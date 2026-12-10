@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Card, Button, Badge, SectionHeading, RecordFooter, Modal, Input } from '@tsumind/ui';
+import { Badge, Button, Card, ConfirmDialog, Input, Modal } from '@tsumind/ui';
 import type { BadgeTone } from '@tsumind/ui';
 import { formatDateTimeVN } from '../../../frontend-main/lib/format';
-import { emailGraceRemainingMs } from '@tsumind/types';
 import type { PageMeta } from '@tsumind/types';
 
 import { useUrlPaging, useUrlPagingSync } from '../../../frontend-main/lib/useUrlPaging';
@@ -20,6 +19,18 @@ import {
   type Facets,
 } from '../AccountFilters';
 import { useLoader } from '../../../frontend-main/lib/useLoader';
+import {
+  DEFAULT_SORT,
+  accountBadges,
+  accountFilterFromQuery,
+  accountRequestFilter,
+  accountSortFromQuery,
+  accountUrlParams,
+} from '../../lib/accounts';
+import type { SortState } from '../../lib/table';
+import { DataTable, type Column } from '../ui/DataTable';
+import { PageHeader } from '../ui/PageHeader';
+import { StatusBadge } from '../ui/StatusBadge';
 
 // Trang quản lý tài khoản & phân quyền - CHỈ tài khoản OWNER (tsudev) dùng được.
 //
@@ -83,13 +94,6 @@ interface AccountRow {
   suspendedReason?: string | null;
 }
 
-/**
- * `<input type="date">` cho ra 'YYYY-MM-DD', mà `new Date('2026-08-25')` là nửa
- * đêm UTC - tức ĐẦU ngày. Dùng thẳng làm cận trên thì "đến 25/08" loại sạch mọi
- * bản ghi tạo trong chính ngày 25, và bảng chỉ trông như ít người hơn thực tế.
- */
-const endOfDay = (d: string): string => (d ? `${d}T23:59:59.999Z` : '');
-
 const inputCls =
   'w-full rounded-md border border-line bg-base px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:border-primary outline-hidden';
 const labelCls = 'block text-sm font-medium text-fg-secondary mb-1.5';
@@ -114,11 +118,12 @@ const ERR: Record<string, string> = {
   not_suspended: 'Tài khoản không bị tạm khoá.',
 };
 
-async function call(action: string, body: Record<string, unknown>) {
+async function call(action: string, body: Record<string, unknown>, signal?: AbortSignal) {
   const r = await fetch(`/api/account/${action}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   });
   const data = await r.json().catch(() => ({}));
   return { ok: r.ok, status: r.status, data } as const;
@@ -151,7 +156,6 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   // URL thắng lựa chọn đã nhớ, và lựa chọn đã nhớ thắng mặc định 10 (mục 5).
   const paging = useUrlPaging('admin-accounts');
   const { page, setPage, pageSize, setPageSize, meta } = paging;
-  useUrlPagingSync([paging]);
   const [denied, setDenied] = useState(false);
   /// 403 MFA_REQUIRED: là OWNER nhưng chưa bật 2FA - KHÁC "không có quyền", và
   /// thay cả trang bằng hướng dẫn bật 2FA, thôi gọi API từ đó.
@@ -184,10 +188,6 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   const [stepUpError, setStepUpError] = useState('');
   const [stepUpBusy, setStepUpBusy] = useState(false);
 
-  // Khoá phụ thuộc của `load`. Dùng chuỗi hoá thay vì chính object: `filter` là
-  // object mới mỗi lần dựng, nên đặt nó vào deps là tải lại vô hạn.
-  const filterKey = useMemo(() => JSON.stringify(filter), [filter]);
-
   // Những hàng thao tác hàng loạt CHẠM ĐƯỢC trên trang này. OWNER bị loại ở
   // đây, cùng chỗ với ô kiểm - để "chọn tất cả" không bao giờ đưa OWNER vào một
   // danh sách rồi mới bị máy chủ từ chối từng cái một.
@@ -197,79 +197,28 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   );
 
   const router = useRouter();
-  const [filterAdopted, setFilterAdopted] = useState(false);
+  const [sort, setSort] = useState<NonNullable<SortState>>(DEFAULT_SORT);
 
-  // Đọc bộ lọc TỪ URL, cùng bẫy với phân trang: `router.query` rỗng ở lần dựng
-  // đầu trên trang tối ưu tĩnh, nên phải chờ `isReady` rồi mới nhận - và effect
-  // ghi ngược bên dưới chỉ chạy SAU khi đã nhận, nếu không nó xoá bộ lọc trong
-  // liên kết mà người ta vừa mở. Nhận ngay trong render (không trong effect) nên
-  // effect ghi ngược thấy luôn bộ lọc đã nhận, không thấy bộ lọc rỗng trước đó.
-  if (router.isReady && !filterAdopted) {
-    setFilterAdopted(true);
-    const one = (k: string) =>
-      typeof router.query[k] === 'string' ? (router.query[k] as string) : '';
-    const many = (k: string) => {
-      const v = router.query[k];
-      if (Array.isArray(v)) return v;
-      return typeof v === 'string' && v ? v.split(',').filter(Boolean) : [];
-    };
-    const fromUrl: AccountFilter = {
-      q: one('q'),
-      ip: one('ip'),
-      createdFrom: one('createdFrom'),
-      createdTo: one('createdTo'),
-      lastLoginFrom: one('lastLoginFrom'),
-      lastLoginTo: one('lastLoginTo'),
-      role: many('role'),
-      loginMethods: many('loginMethods'),
-      country: many('country'),
-      status: many('status'),
-    };
-    if (!isFilterEmpty(fromUrl)) setFilter(fromUrl);
+  // Nhận bộ lọc TỪ URL một lần, khi router sẵn sàng - ngay trong render nên lượt ghi ngược không thấy bộ lọc rỗng
+  // (nếu không nó xoá bộ lọc trong liên kết người ta vừa mở).
+  const [adopted, setAdopted] = useState(false);
+  if (router.isReady && !adopted) {
+    setAdopted(true);
+    setFilter(accountFilterFromQuery(router.query));
+    setSort(accountSortFromQuery(router.query));
   }
+  useUrlPagingSync([paging], adopted ? accountUrlParams(filter, sort) : undefined);
 
-  // Ghi bộ lọc lên URL. Tham số rỗng bị XOÁ khỏi URL thay vì để `?q=`: URL là
-  // thứ người ta gửi cho nhau, và một chuỗi đầy tham số rỗng thì không đọc được.
-  useEffect(() => {
-    if (!router.isReady || !filterAdopted) return;
-    const next: Record<string, string> = {};
-    for (const [k, v] of Object.entries(filter)) {
-      const encoded = Array.isArray(v) ? v.join(',') : String(v ?? '');
-      if (encoded) next[k] = encoded;
-    }
-    const keys = Object.keys(EMPTY_FILTER);
-    const current = { ...router.query };
-    for (const k of keys) delete current[k];
-    const merged = { ...current, ...next };
-    if (JSON.stringify(merged) === JSON.stringify(router.query)) return;
-    router.replace({ pathname: router.pathname, query: merged }, undefined, { shallow: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterKey, router.isReady, filterAdopted]);
-
-  /**
-   * Đổi bộ lọc là ĐỔI TẬP KẾT QUẢ ⇒ về trang 1 và bỏ chọn hết.
-   *
-   * Giữ nguyên trang 7 thì bộ lọc mới gần như luôn rỗng và trông y hệt "không
-   * tìm thấy ai". Giữ nguyên lựa chọn còn tệ hơn: người dùng thấy 0 hàng sáng
-   * mà thanh thao tác vẫn nói "đã chọn 12" - rồi bấm.
-   */
-  const prevFilterKey = useRef(filterKey);
-  useEffect(() => {
-    if (prevFilterKey.current === filterKey) return;
-    prevFilterKey.current = filterKey;
+  // Đổi bộ lọc là đổi tập kết quả ⇒ về trang 1 và bỏ chọn hết: giữ trang 7 trông y hệt "không tìm thấy ai", giữ
+  // lựa chọn thì thanh thao tác vẫn nói "đã chọn 12" trong khi không hàng nào sáng.
+  const applyFilter = (next: AccountFilter) => {
+    setFilter(next);
     setPage(1);
     setSelected(new Set());
-  }, [filterKey, setPage]);
-  /**
-   * Đã tải xong ít nhất một lần chưa.
-   *
-   * Tách khỏi `loading` vì hai trạng thái đó đòi hai cách hiển thị khác hẳn:
-   * lần ĐẦU được phép thay cả trang bằng "Đang tải…", còn mỗi lần TẢI LẠI (đổi
-   * trang, đổi mốc) thì bảng phải giữ nguyên chiều cao và bộ chọn phải mờ đi
-   * chứ KHÔNG biến mất (DATA_TABLE.md mục 4). Dùng chung một cờ thì mỗi lần lật
-   * trang cả trang chớp một cái và tiêu điểm trên bộ chọn bị mất.
-   */
-  const [booted, setBooted] = useState(false);
+  };
+  /** Đã có ít nhất một phản hồi: phân biệt "đang tải lần đầu" với "tải lại" (DATA_TABLE.md mục 4). */
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<{ code?: number } | null>(null);
   const [msg, setMsg] = useState<{ tone: BadgeTone; text: string } | null>(null);
 
   // Form tạo tài khoản
@@ -281,6 +230,15 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
     role: 'AUTHOR',
   });
   const [creating, setCreating] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createError, setCreateError] = useState('');
+  /** Thao tác đang chờ xác nhận (thay `confirm()`/`prompt()` của trình duyệt, ST-07). */
+  const [pending, setPending] = useState<
+    | { kind: 'revoke' | 'delete' | 'suspend'; user: AccountRow }
+    | { kind: 'bulk'; users: AccountRow[] }
+    | null
+  >(null);
+  const [reason, setReason] = useState('');
 
   const flash = (tone: BadgeTone, text: string) => setMsg({ tone, text });
   const flashErr = (data: { error?: string; detail?: string }) =>
@@ -290,23 +248,33 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
-      if (!paging.ready || mfaRequired) return;
+      if (!paging.ready || !adopted || mfaRequired) return;
       setLoading(true);
-      // Đổi mốc PHẢI tải lại từ máy chủ (DATA_TABLE.md mục 4). Tải sẵn 200 dòng
-      // rồi cắt ở máy khách thì mốc 10 không tiết kiệm được gì.
-      const r = await call('useradmin/list', {
-        page,
-        page_size: pageSize,
-        // Ngày từ <input type="date"> là 'YYYY-MM-DD' = nửa đêm UTC. `createdTo`
-        // phải là CUỐI ngày, không thì chọn "đến 25/08" loại hết tài khoản tạo
-        // trong chính ngày 25 - và bảng trông như thiếu người.
-        ...filter,
-        createdTo: endOfDay(filter.createdTo),
-        lastLoginTo: endOfDay(filter.lastLoginTo),
-      });
+      setError(null);
+      let r: Awaited<ReturnType<typeof call>>;
+      try {
+        // Đổi mốc PHẢI tải lại từ máy chủ (DATA_TABLE.md mục 4) - không tải sẵn rồi cắt ở máy khách.
+        r = await call(
+          'useradmin/list',
+          {
+            page,
+            page_size: pageSize,
+            sort: sort.key,
+            order: sort.dir,
+            ...accountRequestFilter(filter),
+          },
+          signal
+        );
+      } catch {
+        if (signal?.aborted) return;
+        setLoading(false);
+        setLoaded(true);
+        setError({});
+        return;
+      }
       if (signal?.aborted) return;
       setLoading(false);
-      setBooted(true);
+      setLoaded(true);
       if (isMfaRequired(r.status, r.data)) {
         setMfaRequired(true);
         return;
@@ -321,14 +289,19 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
         facets?: Facets;
         total_unfiltered?: number;
       };
-      if (Array.isArray(body?.data)) setRows(body.data);
-      if (body?.meta) paging.setMeta(body.meta);
-      if (body?.facets) setFacets(body.facets);
-      if (typeof body?.total_unfiltered === 'number') setTotalUnfiltered(body.total_unfiltered);
+      // Máy chủ lỗi KHÔNG được trông như "chưa có tài khoản nào".
+      if (!r.ok || !Array.isArray(body?.data)) {
+        setError({ code: r.status });
+        return;
+      }
+      setRows(body.data);
+      if (body.meta) paging.setMeta(body.meta);
+      if (body.facets) setFacets(body.facets);
+      if (typeof body.total_unfiltered === 'number') setTotalUnfiltered(body.total_unfiltered);
     },
     // `paging` cố ý không nằm trong deps: nó là object mới mỗi lần dựng.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [page, pageSize, paging.ready, filterKey, mfaRequired]
+    [page, pageSize, paging.ready, adopted, filter, sort, mfaRequired]
   );
 
   useLoader(load, status === 'authenticated');
@@ -336,9 +309,16 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     setCreating(true);
+    setCreateError('');
     const r = await call('useradmin/create', form);
     setCreating(false);
-    if (!r.ok) return fail(r);
+    if (!r.ok) {
+      if (isMfaRequired(r.status, r.data)) return setMfaRequired(true);
+      // Lỗi hiện TRONG hộp thoại - thông báo của trang nằm sau lớp phủ, không ai thấy.
+      const d = r.data as { error?: string; detail?: string };
+      return setCreateError(ERR[d.error || ''] || d.detail || d.error || 'Có lỗi xảy ra.');
+    }
+    setCreateOpen(false);
     flash('success', `Đã tạo tài khoản "${form.username}".`);
     setForm({ username: '', email: '', displayName: '', password: '', role: 'AUTHOR' });
     load();
@@ -406,12 +386,6 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   }
 
   async function revoke(u: AccountRow) {
-    if (
-      !confirm(
-        `Thu hồi mọi phiên của "${u.username}"? Tài khoản sẽ bị đăng xuất khỏi mọi thiết bị.`
-      )
-    )
-      return;
     const r = await call('useradmin/revoke', { id: u.id });
     if (!r.ok) return fail(r);
     flash('success', `Đã thu hồi phiên của "${u.username}".`);
@@ -426,16 +400,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
    * báo lại - "đã thu hồi 200" trong khi 37 cái thất bại là một câu nói dối mà
    * người vận hành sẽ tin.
    */
-  async function bulkRevoke() {
-    const ids = [...selected];
-    const targets = rows.filter((u) => ids.includes(u.id) && u.role !== 'OWNER');
-    if (targets.length === 0) return;
-    if (
-      !confirm(
-        `Thu hồi mọi phiên của ${targets.length} tài khoản? Họ sẽ bị đăng xuất khỏi mọi thiết bị.`
-      )
-    )
-      return;
+  async function bulkRevoke(targets: AccountRow[]) {
     setBulkBusy(true);
     let done = 0;
     let failed = 0;
@@ -456,23 +421,13 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
     else flash('warning', `Đã thu hồi ${done} tài khoản, ${failed} tài khoản thất bại.`);
   }
 
-  /**
-   * LG3: tạm khoá / gỡ tạm khoá. Lý do BẮT BUỘC (vào nhật ký kiểm toán và thư báo cho chủ
-   * tài khoản). Không thu hồi phiên: họ vẫn đăng nhập, xem và xuất dữ liệu được; mọi đường
-   * ghi trả 403 `account_suspended`.
-   */
-  async function toggleSuspend(u: AccountRow) {
+  // LG3: tạm khoá / gỡ tạm khoá. Lý do BẮT BUỘC (vào nhật ký kiểm toán và thư báo cho chủ tài khoản). Không thu
+  // hồi phiên: họ vẫn đăng nhập, xem và xuất dữ liệu được; mọi đường ghi trả 403 `account_suspended`.
+  async function toggleSuspend(u: AccountRow, why: string) {
     const suspend = !u.suspendedAt;
-    const reason = prompt(
-      suspend
-        ? `Lý do tạm khoá "${u.username}" (gửi kèm thư báo cho chủ tài khoản, ghi nhật ký):`
-        : `Lý do gỡ tạm khoá "${u.username}" (ghi nhật ký):`
-    );
-    if (reason === null) return;
-    if (!reason.trim()) return flash('warning', 'Cần nhập lý do.');
     await guarded(
       'useradmin/suspend',
-      { id: u.id, suspended: suspend, reason: reason.trim() },
+      { id: u.id, suspended: suspend, reason: why },
       suspend ? `Tạm khoá "${u.username}"` : `Gỡ tạm khoá "${u.username}"`,
       () => {
         flash(
@@ -485,14 +440,29 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   }
 
   async function remove(u: AccountRow) {
-    if (!confirm(`Xoá vĩnh viễn tài khoản "${u.username}"? Không thể hoàn tác.`)) return;
     await guarded('useradmin/delete', { id: u.id }, `Xoá vĩnh viễn "${u.username}"`, () => {
       flash('success', `Đã xoá tài khoản "${u.username}".`);
       load();
     });
   }
 
-  if (status === 'loading' || (status === 'authenticated' && !booted && loading))
+  async function confirmPending() {
+    const p = pending;
+    if (!p) return;
+    const why = reason.trim();
+    setPending(null);
+    if (p.kind === 'bulk') return bulkRevoke(p.users);
+    if (p.kind === 'revoke') return revoke(p.user);
+    if (p.kind === 'delete') return remove(p.user);
+    return toggleSuspend(p.user, why);
+  }
+
+  const ask = (next: NonNullable<typeof pending>) => {
+    setReason('');
+    setPending(next);
+  };
+
+  if (status === 'loading')
     return (
       <Frame>
         <Card className="p-8 text-center text-fg-muted">Đang tải…</Card>
@@ -528,22 +498,318 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
       </Frame>
     );
 
+  const allSelected = selectableIds.length > 0 && selectableIds.every((id) => selected.has(id));
+  const toggleOne = (id: string, on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  const columns: Column<AccountRow>[] = [
+    {
+      key: 'select',
+      header: (
+        <input
+          type="checkbox"
+          aria-label="Chọn mọi tài khoản trên trang này"
+          // Chỉ chọn TRANG NÀY: một ô kiểm âm thầm chọn 4.000 người là thao tác không ai lấy lại được.
+          checked={allSelected}
+          onChange={(e) => setSelected(e.target.checked ? new Set(selectableIds) : new Set())}
+        />
+      ),
+      className: 'w-10',
+      // OWNER không thao tác hàng loạt được. Ẩn ô kiểm thay vì để bấm được rồi lọc ra sau: hiện lên là hứa.
+      cell: (u) =>
+        u.role === 'OWNER' ? null : (
+          <input
+            type="checkbox"
+            aria-label={`Chọn tài khoản ${u.username}`}
+            checked={selected.has(u.id)}
+            onChange={(e) => toggleOne(u.id, e.target.checked)}
+          />
+        ),
+    },
+    {
+      key: 'username',
+      header: 'Tài khoản',
+      sortable: true,
+      cell: (u) => (
+        <>
+          <span className="block font-medium">{u.displayName || u.username}</span>
+          <span className="block text-xs text-fg-muted">@{u.username}</span>
+          <span className="block text-xs break-all text-fg-muted">{u.email}</span>
+        </>
+      ),
+    },
+    {
+      key: 'role',
+      header: 'Vai trò',
+      cell: (u) =>
+        u.role === 'OWNER' ? (
+          <Badge tone={ROLE_TONE.OWNER}>{ROLE_LABEL.OWNER}</Badge>
+        ) : (
+          <select
+            // min-w: ô co theo cột hẹp thì nhãn "Đăng bài"/"Thành viên" bị cắt còn "Đăng b".
+            className={inputCls + ' w-auto min-w-[8.5rem] py-1.5'}
+            aria-label={`Vai trò của ${u.username}`}
+            value={u.role}
+            onChange={(e) => changeRole(u, e.target.value)}
+          >
+            {ASSIGNABLE.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+        ),
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      cell: (u) => (
+        <div className="flex flex-col items-start gap-1">
+          {accountBadges(u).map((b) => (
+            <span key={b.label} title={b.title}>
+              <StatusBadge tone={b.tone}>{b.label}</StatusBadge>
+            </span>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: 'lastLoginAt',
+      header: 'Đăng nhập gần nhất',
+      sortable: true,
+      firstDir: 'desc',
+      cell: (u) => (
+        <div className="space-y-1">
+          {u.lastLoginAt ? (
+            <>
+              <span className="block font-mono text-xs whitespace-nowrap">
+                {formatDateTimeVN(u.lastLoginAt)}
+              </span>
+              {u.lastLoginMethod && (
+                <span className="block text-xs text-fg-muted">
+                  bằng {methodLabel(u.lastLoginMethod.replace(/^oauth:/, ''))}
+                </span>
+              )}
+              {(u.lastLoginIp || u.lastLoginCountry) && (
+                <span className="block text-xs">
+                  <OriginCell ip={u.lastLoginIp} country={u.lastLoginCountry} />
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="block text-fg-muted">chưa có</span>
+          )}
+          {/* Năng lực đăng nhập (không phải lần cuối) + 2FA. */}
+          <div className="flex flex-wrap items-center gap-1">
+            {(u.loginMethods ?? []).map((m) => (
+              <Badge key={m} tone="neutral">
+                {methodLabel(m)}
+              </Badge>
+            ))}
+            {(u.loginMethods ?? []).length === 0 && (
+              <span className="text-xs text-fg-muted">chưa đặt cách đăng nhập</span>
+            )}
+            {u.twoFactorEnabled && <Badge tone="success">2FA</Badge>}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'createdAt',
+      header: 'Tạo lúc',
+      sortable: true,
+      firstDir: 'desc',
+      hideBelow: 'lg',
+      cell: (u) => <span className="font-mono text-xs">{formatDateTimeVN(u.createdAt)}</span>,
+    },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      cell: (u) =>
+        u.role === 'OWNER' ? (
+          <span className="text-fg-muted">-</span>
+        ) : (
+          <div className="flex flex-col items-stretch gap-1 whitespace-nowrap 2xl:flex-row">
+            <Button variant="secondary" size="sm" onClick={() => ask({ kind: 'revoke', user: u })}>
+              Thu hồi phiên
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => ask({ kind: 'suspend', user: u })}>
+              {u.suspendedAt ? 'Gỡ tạm khoá' : 'Tạm khoá'}
+            </Button>
+            <Button variant="danger" size="sm" onClick={() => ask({ kind: 'delete', user: u })}>
+              Xoá
+            </Button>
+          </div>
+        ),
+    },
+  ];
+
+  const filtered = !isFilterEmpty(filter);
+  const clearFilters = () => applyFilter({ ...EMPTY_FILTER });
+  const target = pending && pending.kind !== 'bulk' ? pending.user : null;
+  const suspending = pending?.kind === 'suspend' && !pending.user.suspendedAt;
+  const confirmText =
+    pending?.kind === 'delete'
+      ? { title: 'Xoá vĩnh viễn tài khoản?', button: 'Xoá tài khoản' }
+      : pending?.kind === 'suspend'
+        ? suspending
+          ? { title: 'Tạm khoá tài khoản?', button: 'Tạm khoá' }
+          : { title: 'Gỡ tạm khoá tài khoản?', button: 'Gỡ tạm khoá' }
+        : { title: 'Thu hồi mọi phiên?', button: 'Thu hồi phiên' };
+
   return (
     <Frame>
-      <SectionHeading headingAs="h1" eyebrow="Chủ sở hữu" title="Quản lý tài khoản" />
-      <p className="mt-2 text-sm text-fg-muted">
-        Tạo tài khoản, phân quyền, thu hồi vai trò và phiên. Chỉ chủ sở hữu (OWNER) dùng được.
-      </p>
+      <PageHeader
+        eyebrow="Chủ sở hữu"
+        title="Tài khoản & phân quyền"
+        description="Tạo tài khoản, đổi vai trò, thu hồi phiên, tạm khoá hoặc xoá. Đổi vai trò, tạm khoá và xoá cần mã TOTP."
+        actions={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => load()}>
+              Làm mới
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setCreateError('');
+                setCreateOpen(true);
+              }}
+            >
+              Tạo tài khoản
+            </Button>
+          </>
+        }
+      />
 
-      {msg && (
-        <div className="mt-4">
-          <Badge tone={msg.tone}>{msg.text}</Badge>
-        </div>
-      )}
+      {/* Vùng thông báo luôn có trong DOM để trình đọc màn hình bắt được nội dung mới. */}
+      <div role="status">
+        {msg && (
+          <div className="mb-4">
+            <Badge tone={msg.tone}>{msg.text}</Badge>
+          </div>
+        )}
+      </div>
 
-      {/* Tạo tài khoản mới */}
-      <Card className="mt-6 p-6">
-        <h2 className="mb-4 text-base font-semibold text-fg">Tạo tài khoản mới</h2>
+      <DataTable<AccountRow>
+        label="Tài khoản"
+        noun="tài khoản"
+        columns={columns}
+        rows={rows}
+        rowKey={(u) => u.id}
+        loading={loading}
+        hasLoaded={loaded}
+        error={error}
+        onRetry={() => load()}
+        sort={sort}
+        onSort={(next) => {
+          setSort(next ?? DEFAULT_SORT);
+          setPage(1);
+          setSelected(new Set());
+        }}
+        filtered={filtered}
+        onClearFilters={clearFilters}
+        empty={{ explain: 'Chưa có tài khoản nào được tạo.' }}
+        toolbar={
+          <>
+            <div className="border-b border-line px-4 py-3">
+              <AccountFilters
+                value={filter}
+                onChange={applyFilter}
+                facets={facets}
+                busy={loading}
+              />
+            </div>
+            {selected.size > 0 && (
+              <div className="flex flex-wrap items-center gap-2 border-b border-line bg-subtle px-4 py-3">
+                <span className="text-sm text-fg-secondary">
+                  Đã chọn {selected.size.toLocaleString('vi-VN')} tài khoản trên trang này
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={bulkBusy}
+                  onClick={() => {
+                    const users = rows.filter((u) => selected.has(u.id) && u.role !== 'OWNER');
+                    if (users.length) ask({ kind: 'bulk', users });
+                  }}
+                >
+                  {bulkBusy ? 'Đang thu hồi…' : 'Thu hồi phiên'}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+                  Bỏ chọn
+                </Button>
+              </div>
+            )}
+          </>
+        }
+        footer={{
+          meta,
+          pageSize,
+          totalUnfiltered: filtered ? totalUnfiltered : undefined,
+          onPageSize: (size, nextPage) => {
+            setPageSize(size);
+            setPage(nextPage);
+            setSelected(new Set());
+          },
+          onPage: (next) => {
+            setPage(next);
+            setSelected(new Set());
+          },
+        }}
+      />
+
+      <EmailAliases
+        onMessage={(tone, text) => flash(tone as BadgeTone, text)}
+        onMfaRequired={() => setMfaRequired(true)}
+      />
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={confirmText.title}
+        confirmLabel={confirmText.button}
+        danger={pending?.kind === 'delete' || suspending}
+        busy={pending?.kind === 'suspend' && !reason.trim()}
+        requireText={pending?.kind === 'delete' ? pending.user.username : undefined}
+        onConfirm={confirmPending}
+        onCancel={() => setPending(null)}
+      >
+        {pending?.kind === 'bulk' && (
+          <p>{pending.users.length} tài khoản sẽ bị đăng xuất khỏi mọi thiết bị.</p>
+        )}
+        {pending?.kind === 'revoke' && (
+          <p>@{target?.username} sẽ bị đăng xuất khỏi mọi thiết bị.</p>
+        )}
+        {pending?.kind === 'delete' && (
+          <p>Xoá @{target?.username} là thao tác không hoàn tác được.</p>
+        )}
+        {pending?.kind === 'suspend' && (
+          <label className="block">
+            <span className={labelCls}>
+              Lý do {suspending ? 'tạm khoá' : 'gỡ tạm khoá'} @{target?.username} (bắt buộc, ghi
+              nhật ký và gửi thư cho chủ tài khoản)
+            </span>
+            <textarea
+              className={inputCls}
+              rows={3}
+              maxLength={500}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
+        )}
+      </ConfirmDialog>
+
+      <Modal
+        closeButton={false}
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Tạo tài khoản"
+      >
         <form onSubmit={create} className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className={labelCls}>Tên đăng nhập</span>
@@ -600,241 +866,21 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
               autoComplete="new-password"
             />
           </label>
-          <div className="sm:col-span-2">
+          {createError && (
+            <p className="text-sm text-danger-ink sm:col-span-2" role="alert">
+              {createError}
+            </p>
+          )}
+          <div className="flex justify-end gap-2 sm:col-span-2">
+            <Button type="button" variant="secondary" onClick={() => setCreateOpen(false)}>
+              Huỷ
+            </Button>
             <Button type="submit" disabled={creating}>
               {creating ? 'Đang tạo…' : 'Tạo tài khoản'}
             </Button>
           </div>
         </form>
-      </Card>
-
-      <EmailAliases
-        onMessage={(tone, text) => flash(tone as BadgeTone, text)}
-        onMfaRequired={() => setMfaRequired(true)}
-      />
-
-      <Card className="mt-6 p-4">
-        <AccountFilters value={filter} onChange={setFilter} facets={facets} busy={loading} />
-      </Card>
-
-      {/* Danh sách tài khoản */}
-      <Card className="mt-6 p-0">
-        {/*
-          Vùng cuộn ngang PHẢI có tabindex và nhãn để cuộn được bằng bàn phím
-          (DATA_TABLE.md mục 7). Nó bọc RIÊNG cái bảng - chân vùng bản ghi nằm
-          NGOÀI nó, nếu không chân sẽ trôi ngang theo bảng và bộ chọn biến mất
-          khỏi màn hình đúng lúc người dùng cần nó.
-        */}
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label="Bảng tài khoản (cuộn ngang được)"
-          className="overflow-x-auto"
-        >
-          <table className="w-full min-w-[720px] text-sm" aria-busy={loading}>
-            <thead>
-              <tr className="border-b border-line text-left text-fg-muted">
-                <th className="w-10 px-4 py-3 font-medium">
-                  <input
-                    type="checkbox"
-                    aria-label="Chọn mọi tài khoản trên trang này"
-                    // "Chọn tất cả" chỉ chọn TRANG NÀY, không phải toàn bộ kết
-                    // quả lọc. Hộp kiểm nằm trong bảng thì nó nói về bảng; một ô
-                    // kiểm âm thầm chọn 4.000 người là cách gây ra thao tác mà
-                    // không ai lấy lại được.
-                    checked={
-                      selectableIds.length > 0 && selectableIds.every((id) => selected.has(id))
-                    }
-                    onChange={(e) =>
-                      setSelected(e.target.checked ? new Set(selectableIds) : new Set())
-                    }
-                  />
-                </th>
-                <th className="px-4 py-3 font-medium">Tài khoản</th>
-                <th className="px-4 py-3 font-medium">Vai trò</th>
-                <th className="px-4 py-3 font-medium">Đăng nhập được bằng</th>
-                <th className="px-4 py-3 font-medium">Nơi đăng nhập gần nhất</th>
-                <th className="px-4 py-3 font-medium">Tạo lúc</th>
-                <th className="px-4 py-3 font-medium">Đăng nhập gần nhất</th>
-                <th className="px-4 py-3 font-medium">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {!loading &&
-                rows.map((u) => {
-                  const isOwner = u.role === 'OWNER';
-                  return (
-                    <tr key={u.id} className="border-b border-line last:border-0">
-                      <td className="px-4 py-3">
-                        {/* OWNER không thao tác hàng loạt được - cùng luật với
-                            nút Xoá/Thu hồi từng hàng. Ẩn ô kiểm thay vì để nó
-                            bấm được rồi lọc ra sau: hiện lên là hứa. */}
-                        {!isOwner && (
-                          <input
-                            type="checkbox"
-                            aria-label={`Chọn tài khoản ${u.username}`}
-                            checked={selected.has(u.id)}
-                            onChange={(e) =>
-                              setSelected((prev) => {
-                                const next = new Set(prev);
-                                if (e.target.checked) next.add(u.id);
-                                else next.delete(u.id);
-                                return next;
-                              })
-                            }
-                          />
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-fg">{u.displayName || u.username}</div>
-                        <div className="text-fg-muted">
-                          @{u.username} · {u.email}
-                          {!u.emailVerified &&
-                            (emailGraceRemainingMs(null, u.createdAt) > 0
-                              ? ' · chưa xác minh (còn ân hạn)'
-                              : ' · chưa xác minh (quá hạn)')}
-                          {u.suspendedAt && (
-                            <span className="text-danger" title={u.suspendedReason ?? undefined}>
-                              {' '}
-                              · tạm khoá
-                            </span>
-                          )}
-                          {u.deletionScheduledAt ? (
-                            <span className="text-danger"> · hẹn xoá</span>
-                          ) : u.deactivatedAt ? (
-                            <span className="text-warning"> · vô hiệu hoá</span>
-                          ) : null}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        {isOwner ? (
-                          <Badge tone={ROLE_TONE.OWNER}>{ROLE_LABEL.OWNER}</Badge>
-                        ) : (
-                          <select
-                            // min-w: ô co theo cột hẹp thì nhãn "Đăng bài"/"Thành viên" bị cắt còn "Đăng b".
-                            className={inputCls + ' w-auto min-w-[8.5rem] py-1.5'}
-                            aria-label={`Vai trò của ${u.username}`}
-                            value={u.role}
-                            onChange={(e) => changeRole(u, e.target.value)}
-                          >
-                            {ASSIGNABLE.map((r) => (
-                              <option key={r.value} value={r.value}>
-                                {r.label}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap items-center gap-1">
-                          {(u.loginMethods ?? []).map((m) => (
-                            <Badge key={m} tone="neutral">
-                              {methodLabel(m)}
-                            </Badge>
-                          ))}
-                          {(u.loginMethods ?? []).length === 0 && (
-                            <span className="text-fg-muted">chưa đặt</span>
-                          )}
-                          {u.twoFactorEnabled && <Badge tone="success">2FA</Badge>}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-fg-secondary">
-                        <OriginCell ip={u.lastLoginIp} country={u.lastLoginCountry} />
-                      </td>
-                      <td className="px-4 py-3 text-fg-secondary whitespace-nowrap">
-                        {formatDateTimeVN(u.createdAt)}
-                      </td>
-                      <td className="px-4 py-3 text-fg-secondary whitespace-nowrap">
-                        {u.lastLoginAt ? (
-                          <>
-                            {formatDateTimeVN(u.lastLoginAt)}
-                            {u.lastLoginMethod && (
-                              <div className="text-xs text-fg-muted">
-                                bằng {methodLabel(u.lastLoginMethod.replace(/^oauth:/, ''))}
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          // Ô này từng VĨNH VIỄN trống với tài khoản chỉ dùng
-                          // GitHub/Google, vì đường OAuth không ghi gì cả. Nay
-                          // nó ghi - nên trống thật sự nghĩa là chưa đăng nhập
-                          // lại kể từ 26/08/2026.
-                          <span className="text-fg-muted">chưa có</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {isOwner ? (
-                          <span className="text-fg-muted">-</span>
-                        ) : (
-                          <div className="flex gap-2 whitespace-nowrap">
-                            <Button variant="secondary" size="sm" onClick={() => revoke(u)}>
-                              Thu hồi phiên
-                            </Button>
-                            <Button variant="secondary" size="sm" onClick={() => toggleSuspend(u)}>
-                              {u.suspendedAt ? 'Gỡ tạm khoá' : 'Tạm khoá'}
-                            </Button>
-                            <Button variant="danger" size="sm" onClick={() => remove(u)}>
-                              Xoá
-                            </Button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              {/*
-              Khung xương ĐÚNG SỐ DÒNG của trang đang tải (mục 4): bảng giữ
-              nguyên chiều cao thay vì co lại rồi giãn ra. Trang nhảy là lỗi bố
-              cục, không phải hiệu ứng.
-            */}
-              {loading &&
-                Array.from({ length: Math.max(1, Math.min(pageSize, meta.total || pageSize)) }).map(
-                  (_, i) => (
-                    <tr key={`skel-${i}`} className="border-b border-line last:border-0">
-                      <td colSpan={8} className="px-4 py-3">
-                        <span className="block h-4 w-full animate-pulse rounded bg-hovered" />
-                      </td>
-                    </tr>
-                  )
-                )}
-              {!loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-fg-muted">
-                    Chưa có tài khoản nào.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        {selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-line bg-subtle px-4 py-3">
-            <span className="text-sm text-fg-secondary">
-              Đã chọn {selected.size.toLocaleString('vi-VN')} tài khoản trên trang này
-            </span>
-            <Button variant="secondary" size="sm" disabled={bulkBusy} onClick={bulkRevoke}>
-              {bulkBusy ? 'Đang thu hồi…' : 'Thu hồi phiên'}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-              Bỏ chọn
-            </Button>
-          </div>
-        )}
-        <RecordFooter
-          meta={meta}
-          pageSize={pageSize}
-          loading={loading}
-          label="tài khoản"
-          totalUnfiltered={isFilterEmpty(filter) ? undefined : totalUnfiltered}
-          selectedCount={selected.size}
-          onClearSelection={() => setSelected(new Set())}
-          onPageSize={(size, nextPage) => {
-            setPageSize(size);
-            setPage(nextPage);
-          }}
-          onPage={setPage}
-        />
-      </Card>
+      </Modal>
       <Modal
         closeButton={false}
         open={stepUpPrompt !== null}
