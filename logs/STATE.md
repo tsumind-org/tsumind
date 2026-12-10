@@ -21,7 +21,8 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > CON1-b XONG ở nhánh `feat/con1-b-tong-quan` (PR xem `gh pr list`): thẻ số liệu theo vai trò, việc cần làm ngay, liên kết nhanh.
 > Backend: `useradmin/security` nhận `createdFrom` ⇒ số 24 giờ chỉ đúng sau khi Render nhận bản mới. Chưa deploy console.
 > Kế tiếp: CON1-d, rồi CON1-e. Việc chen: phiếu `WEB-0021` (logo mới Tsu Tmy LINK, MỞ).
-> auth-service: một lượt chạy đỏ 63 test/5 suite (792 giây), chạy lại 505/505 (354 giây) - chưa rõ nguyên nhân, nghi tải máy.
+> auth-service đỏ chập chờn ở máy dev khi load 13-17 (phiên khác build Rust/Flutter): quá hạn 5 giây của jest rồi lỗi dây chuyền;
+> chạy tay đạt 505/505 trên cùng mã ⇒ đẩy bằng `SKIP_TEST_CHAM=1`, CI kiểm lại.
 
 > 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-c)** - thêm trên khối "ECO-a0 + CON1-a" (#565 đã gộp).
 >
