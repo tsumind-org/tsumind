@@ -16,7 +16,19 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya muộn, UX3-a 5.3b-1)** - thêm trên khối "09/12/2026 khuya, UX3-a 5.3a".
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, ECO-a0 + CON1-a)**
+>
+> **ECO-a0 XONG** (#563 gộp, làn C rà opus ĐẠT): 8 logo bỏ ô nền (TsuScan dùng dấu trong suốt repo tsuscan; TsuTramon + 6 game
+> `build-eco-icons.js` mode `cut-bg` + bản `-light`), cổng `npm run eco:logo-kiem` trong CI. Bộ quy ước **v13.75.0** đã có cổng toàn hệ
+> `.standards/scripts/check-logo-nen.py` (điều phối báo 10/12: chạy trên eco sau #563 = 31 logo, 0 vi phạm) ⇒ lần đồng bộ bộ quy ước kế
+> (cần cho ECO-e, v13.73.0+) thay `eco:logo-kiem` bằng `python3 -I .standards/scripts/check-logo-nen.py --min-px 128 apps/frontend-main/public/eco/`.
+> Repo sản phẩm gửi logo trong suốt qua phiếu `WEB` (con HD-0092: HD-0115..0134) ⇒ đổi nguồn `build-eco-icons.js` sang URL đó.
+> **CON1-a XONG** ở nhánh `feat/con1-a-thanh-ben` (PR xem `gh pr list`): thanh bên trái + tìm nhanh Ctrl+K + menu avatar; trang mới
+> `id./signout`. Chưa deploy. Kế tiếp: CON1-c (thành phần dùng chung) → CON1-b → CON1-d → CON1-e; ECO-a sau ECO-a0.
+> Dev: console KHÔNG nằm trong `dev:local` - chạy `npm --workspace apps/console run dev` (cổng 3001); proxy dev hiện ở **8090**.
+> Đăng nhập `tsudev` dev cần TOTP (bí mật dev công khai trong `seed-dev-users.js`).
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (09/12/2026 khuya muộn, UX3-a 5.3b-1)** - thêm trên khối "09/12/2026 khuya, UX3-a 5.3a".
 >
 > 5.3b tách hai PR. 5.3b-1 (PLAN) ở nhánh `feat/ux3a-5.3b-logins-connected`: auth-service `security/logins` + `security/connected`
 > (+ `/revoke`, module `connectedApps.ts`), trang Phiên & thiết bị có "Đăng nhập gần đây", Ứng dụng kết nối hết "Sắp có". Không
