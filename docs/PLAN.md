@@ -373,7 +373,10 @@ Chủ dự án báo 10/12/2026 (ảnh `/security`): console không có ảnh đ�
 diện "quá đơn giản/thô sơ/thiếu chuyên nghiệp": 9 mục menu nằm ngang, nội dung là danh sách chữ trơn. Chủ dự án chọn bố cục **thanh bên
 trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: đen tuyền + xanh logo, chỉ Sáng · Tối · Hệ thống, token (không hex), AA.
 
-- [ ] CON1-a khung: thanh bên trái gom nhóm từ `lib/areas.ts` (thêm trường `group` + `icon`): **Nội dung** (Studio, Duyệt bài, Kiểm duyệt)
+- [x] CON1-a khung (xong 10/12/2026 - `ConsoleLayout` + `QuickJump` + `AccountMenu`; Đăng xuất qua trang mới `id./signout` tiếng Việt,
+      nút bấm POST, đích lọc `safeReturn` - thay trang mặc định tiếng Anh của next-auth; đo dev OWNER: axe 0 ở `/`, `/security`,
+      `/accounts`, `/projects`, `/studio` × Sáng/Tối × 1440/390, 390 không cuộn ngang, thu gọn áp trước khi vẽ, ngăn kéo bẫy focus +
+      Esc; test `consoleNav.test.ts`): thanh bên trái gom nhóm từ `lib/areas.ts` (thêm trường `group` + `icon`): **Nội dung** (Studio, Duyệt bài, Kiểm duyệt)
       · **Phát hành** (Dự án & phát hành, An ninh phát hành) · **Tài khoản** (Tài khoản & phân quyền) · **An ninh** (Nhật ký bảo mật); mục
       đang mở có nền nhấn + vạch xanh; thu gọn còn icon (nhớ trong localStorage, không nháy lúc vẽ); dưới 1024px thành ngăn kéo có nút mở,
       bẫy focus, Esc đóng. Thanh trên chỉ còn logo, đường dẫn vụn, ô tìm nhanh (Ctrl+K nhảy tới khu), nút avatar mở menu (tên + `@username` + vai trò, Hồ sơ ở `id.`, Về tsumind.com, Đăng xuất). Bộ chọn chế độ giữ ở chân thanh bên/chân trang cạnh `© TsuMIND`

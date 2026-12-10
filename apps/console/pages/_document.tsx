@@ -6,9 +6,10 @@ import type { DocumentContext, DocumentInitialProps } from 'next/document';
  * chế độ hiển thị - CSP của console không có `'unsafe-inline'` cho script và không có băm cố định.
  *
  * Script chế độ: đọc cùng khoá `tsudev-theme` với tsudev.com (Sáng · Tối · Hệ thống; `warm` cũ ⇒ Sáng); không đọc gợi
- * ý phiên hay chủ đề Pro - console không cần.
+ * ý phiên hay chủ đề Pro - console không cần. Cùng lúc đặt `data-nav="thu"` nếu thanh bên đã thu gọn (CON1-a,
+ * khoá `tsu-console-nav`) để bề rộng thanh bên đúng ngay lần vẽ đầu.
  */
-const THEME_SCRIPT = `(function(){var m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var s=localStorage.getItem('tsudev-theme');if(s==='dark'||s==='light'){m=s}else if(s==='warm'){m='light'}}catch(e){}document.documentElement.setAttribute('data-theme',m)})();`;
+const THEME_SCRIPT = `(function(){var m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var s=localStorage.getItem('tsudev-theme');if(s==='dark'||s==='light'){m=s}else if(s==='warm'){m='light'}}catch(e){}document.documentElement.setAttribute('data-theme',m);try{if(localStorage.getItem('tsu-console-nav')==='thu')document.documentElement.setAttribute('data-nav','thu')}catch(e){}})();`;
 
 /**
  * Trusted Types - chính sách `default`, định nghĩa TRƯỚC mọi script khác:

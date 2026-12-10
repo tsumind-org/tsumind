@@ -28,6 +28,8 @@ const nextConfig = {
   poweredByHeader: false,
   experimental: { externalDir: true },
   transpilePackages: ['@tsumind/ui', 'next-auth'],
+  // Chỉ báo dev của Next nằm góc dưới trái - đúng chỗ nút "Thu gọn thanh bên" (CON1-a) - và chặn bấm. Chỉ ảnh hưởng dev.
+  devIndicators: false,
   outputFileTracingIncludes: {
     '**': ['../../node_modules/jose/dist/browser/**', '../../node_modules/@panva/hkdf/dist/web/**'],
   },

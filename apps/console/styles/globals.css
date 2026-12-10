@@ -87,3 +87,29 @@ img.ProseMirror-separator {
 :root:not([data-theme='light']) .tsu-logo-light {
   display: none;
 }
+
+/* Thanh bên trái của console (CON1-a). Bề rộng do CSS quyết định theo `data-nav` trên <html> - script chống nháy ở
+   `_document.tsx` đặt thuộc tính TRƯỚC khi vẽ, nên tải lại trang ở trạng thái thu gọn không bị nhảy bố cục. */
+.tsu-cnav {
+  width: 15rem;
+  transition: width 0.15s ease;
+}
+html[data-nav='thu'] .tsu-cnav {
+  width: 4rem;
+}
+html[data-nav='thu'] .tsu-cnav .tsu-cnav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html[data-nav='thu'] .tsu-cnav .tsu-cnav-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsu-cnav {
+    transition: none;
+  }
+}
