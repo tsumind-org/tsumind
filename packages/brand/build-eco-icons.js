@@ -66,9 +66,6 @@ const SOURCES = {
   // TsuSwico, TsuDisk, Sound Db, TsuContact (logo trên ô nền tối) chuyển sang SVG xoá nền 24/11/2026:
   // `build-vector-marks.js`.
   qulythuchi: { src: 'https://qulythuchi.tsudev.com/brand/logo-qulythuchi.png', mode: 'no-white' },
-  // Phiếu WEB-0008 (05/12/2026): Tsu Tmy LINK có logo riêng (dải lụa xanh + vàng kim). Logo minh hoạ, KHÔNG vector hoá
-  // (BRAND_ASSETS 15.4 - bằng chứng ở repo sản phẩm); dùng dấu nền trong suốt website đã phục vụ, đọc rõ ở cả Sáng/Tối.
-  tmylink: { src: 'https://tmylink.tsumind.com/brand/tmylink-mark-128.png' },
   // Phiếu WEB-0003 + WEB-0011 (08/12/2026): TsuScan có logo riêng (cú + tia quét) nhưng scan.tsumind.com CHƯA lên mạng ⇒
   // dùng tệp gốc = `assets/brand/dist/app-icon/tsuscan-app-icon-squircle-512.png` ở `main` repo tsuscan (ô navy bo góc sẵn,
   // góc trong suốt, đọc rõ ở cả Sáng/Tối). Website lên ⇒ đổi sang URL của nó và xoá tệp.

@@ -131,7 +131,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       ECOSYSTEM_APPS.filter((x) => x.logoLight)
         .map((x) => x.id)
         .sort()
-    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'trafficmonitor']);
+    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'tmylink', 'trafficmonitor']);
   });
 
   it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {

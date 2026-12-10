@@ -370,8 +370,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // + gói Scoop `tsutmylink` (suy từ catalog) ⇒ Windows có bản tải (phiếu WEB-0002 3c/3d); winget chưa có (winget-pkgs
       // #496348 chờ duyệt). Android có bản tải từ v26.12.0803 (09/12/2026, phiếu WEB-0012: APK ký riêng trên Release, Google
       // Play sau). Danh mục "văn phòng / công việc" của phiếu
-      // chưa có trong `EcoCategory` ⇒ xếp "Tiện ích". Logo riêng từ 05/12/2026 (phiếu WEB-0008, dấu nền trong suốt của
-      // website, `build-eco-icons.js`); `tint`/`icon` chỉ còn là dự phòng.
+      // chưa có trong `EcoCategory` ⇒ xếp "Tiện ích". Logo mới 10/12/2026 (phiếu WEB-0021): hai SVG chép nguyên từ
+      // `tmylink.tsumind.com/brand/`; `tint`/`icon` chỉ còn là dự phòng.
       name: 'Tsu Tmy LINK',
       tagline:
         'Bàn làm việc số cho cán bộ xã, phường: mọi hệ thống, văn bản và hạn xử lý ở một chỗ; dữ liệu chỉ ở trên máy.',
@@ -382,7 +382,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Trang Release, không link thẳng tệp có số phiên bản (WEB-0002 3c).
       releases: 'https://github.com/TsuTmyLINK/tsutmylink/releases/latest',
       repo: 'TsuTmyLINK/tsutmylink',
-      logo: '/eco/tmylink.webp',
+      logo: '/eco/tmylink.svg',
+      logoLight: '/eco/tmylink-light.svg',
       tint: ['#8a6a2b', '#4d3a14'],
       icon: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
     },
