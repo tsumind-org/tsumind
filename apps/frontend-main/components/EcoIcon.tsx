@@ -20,26 +20,12 @@ type Props = {
   tint: readonly [string, string];
   icon: string;
   size?: number;
-  /**
-   * Logo là Ô NỀN ĐẶC bo góc (sáu trò chơi - `mark-tile` ở build-eco-icons.js): thêm viền
-   * hairline để ô tối không chìm vào nền Tối và ô trắng không chìm vào nền Sáng.
-   */
-  tile?: boolean;
   /** Logo ở MÀN ĐẦU: tải ngay (không lazy) với ưu tiên cao. `lazy` chờ trình duyệt dựng bố cục
    *  xong mới tải, nên logo màn đầu hiện muộn ~0,3-0,5 s trên ô trống (đo 25/11/2026, phiếu UX2). */
   eager?: boolean;
 };
 
-export default function EcoIcon({
-  name,
-  logo,
-  logoLight,
-  tint,
-  icon,
-  size = 48,
-  tile,
-  eager,
-}: Props) {
+export default function EcoIcon({ name, logo, logoLight, tint, icon, size = 48, eager }: Props) {
   const load = eager
     ? ({ loading: 'eager', fetchPriority: 'high' } as const)
     : ({ loading: 'lazy' } as const);
@@ -78,7 +64,7 @@ export default function EcoIcon({
         height={size}
         {...load}
         decoding="async"
-        className={`shrink-0 object-contain ${tile ? 'rounded-[22%] ring-1 ring-line' : ''}`}
+        className="shrink-0 object-contain"
         style={{ width: size, height: size }}
         data-eco-logo={name}
       />

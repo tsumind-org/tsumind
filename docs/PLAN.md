@@ -324,10 +324,15 @@ tác giả dùng **ảnh chân dung mặc định dạng avatar** (hình ngườ
 ước: HD-0090 (gỡ Pro, chuẩn modal Ủng hộ) + HD-0091 (modal xác nhận trước khi app mở trình duyệt). Mỗi mục một PR; nghiệm thu chung:
 axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` không tăng quá 2 KB, `prefers-reduced-motion` tắt chuyển động, CLS 0.
 
-- [ ] ECO-a0 (👤 10/12): logo app KHÔNG nền, KHÔNG chữ thừa trên thẻ trang chủ + `/apps` (vd. TsuScan đang có nền). Nguồn sự thật là
+- [x] ECO-a0 (👤 10/12): logo app KHÔNG nền, KHÔNG chữ thừa trên thẻ trang chủ + `/apps` (vd. TsuScan đang có nền). Nguồn sự thật là
       repo sản phẩm: xin bản SVG hoặc PNG/WebP trong suốt >= 512 px qua phiếu `WEB`/`LO` tới repo đó; script `eco:logo-kiem` dò logo còn
       nền (4 góc đục alpha) + nằm trong CI. Trong lúc chờ: tách nền màu đồng nhất bằng ngưỡng + khử răng cưa ở kích thước GỐC, xuất WebP
       lossless/SVG (không phóng to, không nén mất dữ liệu). Quy tắc toàn hệ: phiếu HD-0092 (bộ quy ước)
+      Xong 10/12/2026: 8 logo còn ô nền (TsuScan, TsuTramon, 6 trò chơi). TsuScan dùng dấu trong suốt repo tsuscan đã có
+      (`tsuscan-mark-512.png`); 7 logo còn lại `build-eco-icons.js` mode `cut-bg` (lan vùng nền từ mép ô ở 512 px, khử nhân viền, WebP
+      lossless) + bản `-light` khi > 20% nét chìm vào nền trang (đổi nét chìm sang màu nền ô gốc) ⇒ `EcoGame.logoLight`. Cổng
+      `npm run eco:logo-kiem` (4 góc đục, hoặc 4 giữa cạnh đục + phủ >= 85%) chạy trong CI qua `test/ecoLogoTransparent.test.ts`.
+      Phiếu con HD-0092 tới từng repo sản phẩm do điều phối gửi (HD-0115..0134) ⇒ repo có dấu trong suốt thì đổi nguồn sang URL đó
 - [ ] ECO-a: logo app làm hình chìm trên thẻ (`EcoAppCard`, `HomeShowcase`): CSS nền + lớp phủ token, không thêm `<img>` vào LCP, chữ trên
       nền đạt AA (thêm cặp vào `categoryPattern.test.ts`); thẻ nhóm "Hệ thống / Tệp & dữ liệu / Mạng & chia sẻ / Tiện ích / Trò chơi trên
       web / Cài bằng một lệnh" bỏ icon phía trên, thay hình chìm cùng kiểu - mỗi nhóm một biểu tượng riêng hợp nội dung (vẽ SVG bằng

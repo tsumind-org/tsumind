@@ -139,7 +139,7 @@ function GameCarousel() {
               alt={`Logo ${g.name}`}
               width={128}
               height={128}
-              className="h-28 w-28 rounded-2xl shadow-2xl ring-1 ring-white/20 md:h-32 md:w-32"
+              className="h-28 w-28 rounded-2xl bg-black/35 object-contain p-3 shadow-2xl ring-1 ring-white/20 backdrop-blur-sm md:h-32 md:w-32"
             />
           ) : (
             <span className="flex h-28 w-28 items-center justify-center rounded-2xl bg-black/30 text-white">
