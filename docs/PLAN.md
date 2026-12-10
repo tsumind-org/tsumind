@@ -382,7 +382,7 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
       bẫy focus, Esc đóng. Thanh trên chỉ còn logo, đường dẫn vụn, ô tìm nhanh (Ctrl+K nhảy tới khu), nút avatar mở menu (tên + `@username` + vai trò, Hồ sơ ở `id.`, Về tsumind.com, Đăng xuất). Bộ chọn chế độ giữ ở chân thanh bên/chân trang cạnh `© TsuMIND`
 - [ ] CON1-b Tổng quan: thẻ số liệu theo vai trò (bài chờ duyệt, bản phát hành chờ niêm phong, sự kiện bảo mật 24 giờ, tài khoản mới 7
       ngày) đọc từ endpoint đã có - thiếu thì thêm endpoint đếm ở backend (gác quyền như route gốc); việc cần làm ngay; liên kết nhanh
-- [ ] CON1-c thành phần dùng chung trong `apps/console/components/ui/`: tiêu đề trang (h1 + mô tả + nút hành động), thẻ, bảng dữ liệu (cột,
+- [x] CON1-c (xong 10/12/2026: `PageHeader`, `Panel`/`StatCard`, `StatusBadge`, `Toolbar`/`SearchInput`/`FilterSelect`, `DataTable` + `lib/table.ts`, test `consoleUi.test.ts`; chưa khu nào dùng - đo giao diện ở CON1-b/d) thành phần dùng chung trong `apps/console/components/ui/`: tiêu đề trang (h1 + mô tả + nút hành động), thẻ, bảng dữ liệu (cột,
       sắp xếp, lọc, phân trang, hàng rỗng/đang nạp/lỗi có chữ), nhãn trạng thái màu theo `--status-*`, ô tìm, nút phụ. Chỉ console dùng ⇒ ở
       app; nếu `id.` cần ⇒ chuyển `@tsumind/ui` sau
 - [ ] CON1-d áp cho từng khu: Nhật ký bảo mật (bảng: thời điểm, sự kiện có nhãn màu, tài khoản, nhà cung cấp, IP, thiết bị; lọc theo loại/
