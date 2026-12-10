@@ -16,7 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 tối, CON1-d2)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d3)**
+>
+> CON1-d3 (Dự án & phát hành + An ninh phát hành) XONG ở nhánh `feat/con1-d3-du-an-an-ninh` (PR xem `gh pr list`); chỉ sửa
+> console, CHƯA deploy (CON1-e). Kế tiếp: CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) → CON1-e. Phiếu MỞ chờ làm: WEB-0024, WEB-0025,
+> HD-0193 (cần sync bộ quy ước 13.79.0). Dev: lượt đầu biên dịch chậm khi máy tải nặng, đăng nhập có thể quá hạn - chạy lại.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 tối, CON1-d2)**
 >
 > CON1-d2 (Tài khoản & phân quyền) XONG ở nhánh `feat/con1-d2-tai-khoan` (PR xem `gh pr list`); backend theo Auto Sync Render,
 > console CHƯA deploy (CON1-e). Kế tiếp: CON1-d3 (Dự án & phát hành + An ninh phát hành). Chờ làm: WEB-0024, Dependabot
