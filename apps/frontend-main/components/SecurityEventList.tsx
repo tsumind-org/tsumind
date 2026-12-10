@@ -3,10 +3,8 @@ import { formatDateTimeVN } from '../lib/format';
 import { hienIp } from '../lib/ip';
 
 /**
- * Danh sách sự kiện bảo mật, dùng chung cho hai bề mặt:
- *  - `variant="user"`: "Hoạt động gần đây" của chính chủ ở /settings/security.
- *  - `variant="admin"`: console OWNER xuyên tài khoản ở /admin/security (thêm cột
- *    tài khoản).
+ * Danh sách "Hoạt động gần đây" của chính chủ (`id.`). Console OWNER xuyên tài khoản dựng bảng riêng
+ * (`apps/console/pages/security.tsx`) nhưng dùng chung bản đồ nhãn và `deviceOf` ở đây.
  *
  * Nhãn loại sự kiện sống ở ĐÂY (một bản đồ), không rải trong JSX: thêm loại mới
  * chỉ sửa một chỗ, và loại chưa có nhãn vẫn hiện mã thô thay vì biến mất.
@@ -20,13 +18,13 @@ export type SecurityEvent = {
   actorName: string | null;
   note: string | null;
   createdAt: string;
-  // Chỉ có ở variant admin:
+  // Chỉ có ở phản hồi `useradmin/security` (console):
   userId?: string;
   username?: string;
   userDisplayName?: string | null;
 };
 
-const LABELS: Record<string, string> = {
+export const SECURITY_EVENT_LABELS: Record<string, string> = {
   login: 'Đăng nhập',
   account_created: 'Tạo tài khoản',
   email_verified: 'Xác minh email',
@@ -56,7 +54,7 @@ const LABELS: Record<string, string> = {
   verify_code_blocked: 'Khoá nhập mã xác minh (sai quá nhiều lần)',
 };
 
-const label = (type: string): string => LABELS[type] ?? type;
+export const securityEventLabel = (type: string): string => SECURITY_EVENT_LABELS[type] ?? type;
 
 /** Rút gọn User-Agent thành "Trình duyệt · Hệ điều hành" cho người đọc. */
 export function deviceOf(ua: string | null): string | null {
@@ -87,13 +85,7 @@ export function deviceOf(ua: string | null): string | null {
   return parts.length ? parts.join(' · ') : ua.slice(0, 40);
 }
 
-export const SecurityEventList = ({
-  events,
-  variant = 'user',
-}: {
-  events: SecurityEvent[];
-  variant?: 'user' | 'admin';
-}) => {
+export const SecurityEventList = ({ events }: { events: SecurityEvent[] }) => {
   if (events.length === 0) {
     return <p className="text-sm text-fg-muted">Chưa có sự kiện nào.</p>;
   }
@@ -107,13 +99,7 @@ export const SecurityEventList = ({
             className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5"
           >
             <div className="min-w-0">
-              <span className="text-sm font-medium text-fg">{label(e.type)}</span>
-              {variant === 'admin' && (
-                <span className="ml-2 text-sm text-fg-muted">
-                  @{e.username}
-                  {e.userDisplayName ? ` (${e.userDisplayName})` : ''}
-                </span>
-              )}
+              <span className="text-sm font-medium text-fg">{securityEventLabel(e.type)}</span>
               {e.byAdmin && (
                 <span className="ml-2 text-xs text-warning">
                   bởi quản trị{e.actorName ? ` (${e.actorName})` : ''}

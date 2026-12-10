@@ -3172,17 +3172,32 @@ app.post(
     // Lọc theo tài khoản đổi TỔNG SỐ chứ không chỉ đổi danh sách - đếm phải
     // dùng ĐÚNG `where` của truy vấn, nếu không dòng tóm tắt nói "12 / 4.000"
     // trong khi bảng chỉ có 12 bản ghi.
-    // `createdFrom`: thẻ "sự kiện 24 giờ" ở Tổng quan console (CON1-b); giá trị hỏng ⇒ bỏ qua như useradmin/list.
+    // `createdFrom`: thẻ "sự kiện 24 giờ" ở Tổng quan console (CON1-b) + bộ lọc khoảng ngày (CON1-d); giá trị
+    // hỏng ⇒ bỏ qua như useradmin/list. `q` tìm trong tên đăng nhập / tên hiển thị của chủ sự kiện.
     const createdFrom = dateOrNull(req.body?.createdFrom)
+    const createdTo = dateOrNull(req.body?.createdTo)
+    const type = str(req.body?.type, 40).trim()
+    const q = str(req.body?.q, 60).trim()
+    const match = { contains: q, mode: 'insensitive' as const }
     const where = {
       ...(userId ? { userId } : {}),
-      ...(createdFrom ? { createdAt: { gte: createdFrom } } : {}),
+      ...(type ? { type } : {}),
+      ...(q ? { user: { OR: [{ username: match }, { displayName: match }] } } : {}),
+      ...(createdFrom || createdTo
+        ? {
+            createdAt: {
+              ...(createdFrom ? { gte: createdFrom } : {}),
+              ...(createdTo ? { lte: createdTo } : {}),
+            },
+          }
+        : {}),
     }
+    const order = req.body?.order === 'asc' ? ('asc' as const) : ('desc' as const)
     const [total, rows] = await Promise.all([
       prisma.securityEvent.count({ where }),
       prisma.securityEvent.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: order },
         skip: paging.skip,
         take: paging.take,
         select: {

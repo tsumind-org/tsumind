@@ -98,7 +98,7 @@ type FilterSelectProps = {
 export function FilterSelect({ label, value, onChange, options, disabled }: FilterSelectProps) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-w-0 max-w-full flex-col gap-1">
       <label htmlFor={id} className="text-xs text-fg-muted">
         {label}
       </label>
@@ -107,7 +107,7 @@ export function FilterSelect({ label, value, onChange, options, disabled }: Filt
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className={`${control} pl-2 pr-7`}
+        className={`${control} max-w-full pl-2 pr-7`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -115,6 +115,36 @@ export function FilterSelect({ label, value, onChange, options, disabled }: Filt
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+type DateInputProps = {
+  label: string;
+  /** `YYYY-MM-DD` hoặc rỗng. */
+  value: string;
+  onChange: (value: string) => void;
+  min?: string;
+  max?: string;
+};
+
+/** Ô chọn ngày của bộ lọc khoảng ngày - `<input type="date">` thật, cùng khuôn với `FilterSelect`. */
+export function DateInput({ label, value, onChange, min, max }: DateInputProps) {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 max-w-full flex-col gap-1">
+      <label htmlFor={id} className="text-xs text-fg-muted">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="date"
+        value={value}
+        min={min || undefined}
+        max={max || undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${control} px-2`}
+      />
     </div>
   );
 }
