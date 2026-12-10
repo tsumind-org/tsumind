@@ -58,7 +58,6 @@ const SIZE = 128;
 const SOURCES = {
   // ECO-a0: website phục vụ ô nền đặc 128px; tệp gốc 512px ở repo tsutramon (`assets/brand/mark-tsutramon.png`) ⇒ 'cut-bg'.
   trafficmonitor: { src: 'source/eco/trafficmonitor.png', mode: 'cut-bg' },
-  files: { src: 'https://files.tsudev.com/android-chrome-512x512.png' },
   lotus: { src: 'https://lotus.tsudev.com/android-chrome-512x512.png' },
   compass: { src: 'https://compass.tsudev.com/icon-512.png' },
   cwico: { src: 'https://cwico.tsudev.com/brand/logo-cwico.png' },

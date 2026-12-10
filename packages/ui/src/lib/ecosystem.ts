@@ -401,7 +401,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       website: 'https://files.tsumind.com', // phiếu 20261202-WEB1
       repo: 'tsumind-org/tsufiles',
       upstream: 'KnifeLemon/Filee',
-      logo: '/eco/files.webp',
+      // Phiếu WEB-0022 (10/12/2026): SVG nền trong suốt của files.tsumind.com, một tệp cho cả Sáng/Tối.
+      logo: '/eco/files.svg',
       tint: ['#7c3aed', '#4c1d95'],
       icon: 'M6 3h7l5 5v4M6 3v18h6M13 3v5h5M14.5 17H21M18.5 14.5 21 17l-2.5 2.5',
     },
