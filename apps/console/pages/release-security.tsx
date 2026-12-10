@@ -1,8 +1,15 @@
 import React, { useCallback, useState } from 'react';
 import Seo from '../components/Seo';
 import { useSession, signIn } from '../lib/session';
-import { Card, Button, SectionHeading, Badge, Modal, Input, Stat } from '@tsumind/ui';
+import { useRouter } from 'next/router';
+import { Card, Button, Badge, Modal, Input } from '@tsumind/ui';
 import { Layout } from '../components/Layout';
+import { DataTable, type Column } from '../components/ui/DataTable';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Panel, StatCard } from '../components/ui/Panel';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { FilterSelect, Toolbar } from '../components/ui/Toolbar';
+import { PLATFORMS, releaseFilterFromQuery, type ReleaseFilter } from '../lib/releaseFilters';
 import type { BadgeTone } from '@tsumind/ui';
 import type { PageMeta } from '@tsumind/types';
 
@@ -62,7 +69,9 @@ type HistoryItem = {
   createdAt: string;
 };
 
-const STATE_LABEL: Record<State, { label: string; tone: BadgeTone }> = {
+type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
+const STATE_LABEL: Record<State, { label: string; tone: Tone }> = {
   OK: { label: 'An toàn', tone: 'success' },
   CHUA_NIEM_PHONG: { label: 'Chưa niêm phong', tone: 'warning' },
   KHOA_DA_NGHI: { label: 'Khoá đã nghỉ', tone: 'info' },
@@ -70,10 +79,9 @@ const STATE_LABEL: Record<State, { label: string; tone: BadgeTone }> = {
   NGHI_MA_DOC: { label: 'Nghi mã độc', tone: 'danger' },
   DA_THU_HOI: { label: 'Đã thu hồi', tone: 'neutral' },
   CHU_KY_LOI: { label: 'Chữ ký lỗi', tone: 'danger' },
-  DUONG_DAN_NGOAI: { label: 'Đường dẫn ngoài', tone: 'outline' },
+  DUONG_DAN_NGOAI: { label: 'Đường dẫn ngoài', tone: 'neutral' },
 };
 const STATES = Object.keys(STATE_LABEL) as State[];
-const PLATFORMS = ['ANDROID', 'WINDOWS', 'MACOS', 'LINUX', 'WEB', 'SOURCE'];
 
 const SCAN_LABEL: Record<string, string> = {
   CHUA_QUET: 'Chưa quét (thiếu khoá)',
@@ -133,12 +141,14 @@ export default function ReleaseSecurity() {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Partial<Record<State, number>>>({});
   const [vtConfigured, setVtConfigured] = useState(true);
-  const [stateFilter, setStateFilter] = useState('');
-  const [platformFilter, setPlatformFilter] = useState('');
+  const router = useRouter();
+  const [filter, setFilter] = useState<ReleaseFilter>({ state: '', platform: '' });
   const [denied, setDenied] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [booted, setBooted] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  // Lỗi tải bảng kê - KHÁC "không có bản nào" (DATA_TABLE.md mục 9).
+  const [error, setError] = useState<{ code?: number } | null>(null);
   const [notice, setNotice] = useState<{ tone: BadgeTone; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [chain, setChain] = useState<{
@@ -152,27 +162,46 @@ export default function ReleaseSecurity() {
   const [dialogError, setDialogError] = useState('');
 
   const paging = useUrlPaging('admin-release-security');
-  const { page, setPage, pageSize, meta } = paging;
-  useUrlPagingSync([paging]);
+  const { page, setPage, pageSize, setPageSize, meta } = paging;
+  // Nhận bộ lọc TỪ URL một lần khi router sẵn sàng, ngay trong render - lượt ghi ngược không thấy bộ lọc rỗng.
+  const [adopted, setAdopted] = useState(false);
+  if (router.isReady && !adopted) {
+    setAdopted(true);
+    setFilter(releaseFilterFromQuery(router.query, STATES));
+  }
+  useUrlPagingSync([paging], adopted ? filter : undefined);
+  const applyFilter = (next: ReleaseFilter) => {
+    setFilter(next);
+    setPage(1);
+  };
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
-      if (!paging.ready || mfaRequired) return;
+      if (!paging.ready || !adopted || mfaRequired) return;
       setLoading(true);
+      setError(null);
       const qs = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
-      if (stateFilter) qs.set('state', stateFilter);
-      if (platformFilter) qs.set('platform', platformFilter);
-      const r = await api('GET', `release-security?${qs}`);
+      if (filter.state) qs.set('state', filter.state);
+      if (filter.platform) qs.set('platform', filter.platform);
+      let r: Awaited<ReturnType<typeof api>>;
+      try {
+        r = await api('GET', `release-security?${qs}`);
+      } catch {
+        if (signal?.aborted) return;
+        setLoading(false);
+        return setError({});
+      }
       if (signal?.aborted) return;
       setLoading(false);
-      setBooted(true);
       if (isMfaRequired(r.status, r.data)) return setMfaRequired(true);
       if (r.status === 401 || r.status === 403) return setDenied(true);
+      if (!r.ok) return setError({ code: r.status });
       const body = r.data as {
         items?: Row[];
         summary?: Partial<Record<State, number>>;
         virusTotalConfigured?: boolean;
       } & Partial<PageMeta>;
+      setLoaded(true);
       setRows(Array.isArray(body.items) ? body.items : []);
       setSummary(body.summary ?? {});
       setVtConfigured(body.virusTotalConfigured !== false);
@@ -186,7 +215,7 @@ export default function ReleaseSecurity() {
     },
     // `paging` cố ý không nằm trong deps: object mới mỗi lần dựng.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [page, pageSize, paging.ready, mfaRequired, stateFilter, platformFilter]
+    [page, pageSize, paging.ready, adopted, mfaRequired, filter]
   );
 
   useLoader(load, status === 'authenticated');
@@ -268,7 +297,7 @@ export default function ReleaseSecurity() {
     </Layout>
   );
 
-  if (status === 'loading' || (status === 'authenticated' && !booted && loading))
+  if (status === 'loading')
     return shell(<Card className="p-8 text-center text-fg-muted">Đang tải…</Card>);
   if (status === 'unauthenticated')
     return shell(
@@ -291,30 +320,168 @@ export default function ReleaseSecurity() {
   const canhBao =
     (summary.LECH_TOAN_VEN ?? 0) + (summary.NGHI_MA_DOC ?? 0) + (summary.CHU_KY_LOI ?? 0);
 
+  // `null` = không đọc được (thẻ hiện "-"), không bao giờ vẽ số 0 giả.
+  const count = (n: number) => (loaded ? n : error ? null : '…');
+
+  const columns: Column<Row>[] = [
+    {
+      key: 'release',
+      header: 'Bản phát hành',
+      className: 'min-w-52',
+      cell: (r) => (
+        <div className="py-1">
+          <div className="font-medium text-fg">{r.project.name}</div>
+          <div className="text-fg-muted">
+            {r.version} · {r.platform}
+            {r.arch ? `/${r.arch}` : ''} · {r.channel}
+          </div>
+          <div className="text-xs text-fg-muted">
+            {r.publishedAt ? `Công bố ${formatDateTimeVN(r.publishedAt)}` : 'Chưa công bố'} ·{' '}
+            {r.downloadCount} lượt tải
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'file',
+      header: 'Tệp',
+      hideBelow: 'lg',
+      cell: (r) => (
+        <div className="max-w-48">
+          <div className="break-all text-fg-secondary">{r.fileName ?? NO_DATE}</div>
+          <div className="text-xs text-fg-muted">{fmtSize(r.fileSize)}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'hash',
+      header: 'sha256 · khoá',
+      hideBelow: 'lg',
+      className: 'font-mono text-xs',
+      cell: (r) => (
+        <>
+          {r.sha256 ? (
+            <button
+              type="button"
+              className="text-link hover:underline"
+              title="Sao chép sha256"
+              aria-label={`${r.sha256.slice(0, 12)}… - sao chép sha256 của ${r.project.name} ${r.version}`}
+              onClick={() => navigator.clipboard?.writeText(r.sha256 as string)}
+            >
+              {r.sha256.slice(0, 12)}…
+            </button>
+          ) : (
+            NO_DATE
+          )}
+          <div className="text-fg-muted">{r.signingKid ?? NO_DATE}</div>
+        </>
+      ),
+    },
+    {
+      key: 'integrity',
+      header: 'Kiểm toàn vẹn',
+      hideBelow: 'md',
+      className: 'text-xs',
+      cell: (r) =>
+        r.hasFile ? (
+          <div className="flex flex-col items-start gap-1">
+            <span className="text-fg-secondary">
+              {r.lastIntegrityAt ? formatDateTimeVN(r.lastIntegrityAt) : 'Chưa kiểm'}
+            </span>
+            {r.integrityStale && <Badge tone="warning">Quá 24 giờ</Badge>}
+          </div>
+        ) : (
+          <span className="text-fg-muted">Không có tệp</span>
+        ),
+    },
+    {
+      key: 'scan',
+      header: 'Quét',
+      hideBelow: 'lg',
+      className: 'text-xs',
+      cell: (r) => (
+        <span className="text-fg-secondary">
+          {r.scanResult ? (SCAN_LABEL[r.scanResult.status] ?? r.scanResult.status) : NO_DATE}
+          {r.scanResult?.malicious ? ` (${r.scanResult.malicious} máy quét)` : ''}
+        </span>
+      ),
+    },
+    {
+      key: 'state',
+      header: 'Trạng thái',
+      cell: (r) => (
+        <div data-state={r.state}>
+          <StatusBadge tone={STATE_LABEL[r.state]?.tone ?? 'neutral'}>
+            {STATE_LABEL[r.state]?.label ?? r.state}
+          </StatusBadge>
+          {(r.stateDetail || r.revokeReason) && (
+            <div className="mt-1 max-w-56 text-xs text-fg-muted">
+              {r.revokeReason ?? r.stateDetail}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Thao tác</span>,
+      align: 'right',
+      cell: (r) => (
+        <div className="flex flex-wrap justify-end gap-1">
+          {r.hasFile && r.sha256 && (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy === r.id}
+              onClick={() => checkIntegrity(r)}
+            >
+              {busy === r.id ? 'Đang băm…' : 'Kiểm lại'}
+            </Button>
+          )}
+          {r.revokedAt ? (
+            <Button size="sm" variant="secondary" onClick={() => openGuarded('restore', r)}>
+              Khôi phục
+            </Button>
+          ) : (
+            <Button size="sm" variant="danger" onClick={() => openGuarded('revoke', r)}>
+              Thu hồi
+            </Button>
+          )}
+          {r.state === 'KHOA_DA_NGHI' && (
+            <Button size="sm" variant="secondary" onClick={() => openGuarded('resign', r)}>
+              Ký lại
+            </Button>
+          )}
+          <Button size="sm" variant="ghost" onClick={() => openHistory(r)}>
+            Lịch sử
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return shell(
     <>
-      <SectionHeading headingAs="h1" eyebrow="Quản trị" title="An ninh phát hành" />
-      <p className="mt-2 text-sm text-fg-muted">
-        Theo dõi, kiểm tra và thu hồi mọi tệp phần mềm đang phát hành. Máy chủ băm lại tệp trong kho
-        hai lần mỗi ngày; tệp lệch sha256 đã ký bị gỡ công bố tự động.
-      </p>
+      <PageHeader
+        eyebrow="Phát hành"
+        title="An ninh phát hành"
+        description="Theo dõi, kiểm tra và thu hồi mọi tệp phần mềm đang phát hành. Máy chủ băm lại tệp trong kho hai lần mỗi ngày; tệp lệch sha256 đã ký bị gỡ công bố tự động."
+        actions={
+          <Button variant="secondary" size="sm" onClick={() => load()}>
+            Làm mới
+          </Button>
+        }
+      />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="p-4">
-          <Stat value={summary.OK ?? 0} label="An toàn" />
-        </Card>
-        <Card className="p-4">
-          <Stat value={canhBao} label="Cần xử lý ngay" />
-        </Card>
-        <Card className="p-4">
-          <Stat
-            value={(summary.CHUA_NIEM_PHONG ?? 0) + (summary.KHOA_DA_NGHI ?? 0)}
-            label="Cần chú ý"
-          />
-        </Card>
-        <Card className="p-4">
-          <Stat value={summary.DA_THU_HOI ?? 0} label="Đã thu hồi" />
-        </Card>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard label="An toàn" value={count(summary.OK ?? 0)} icon="check-circle" />
+        <StatCard label="Cần xử lý ngay" value={count(canhBao)} icon="warning" />
+        <StatCard
+          label="Cần chú ý"
+          value={count((summary.CHUA_NIEM_PHONG ?? 0) + (summary.KHOA_DA_NGHI ?? 0))}
+          icon="info"
+        />
+        <StatCard label="Đã thu hồi" value={count(summary.DA_THU_HOI ?? 0)} icon="x-circle" />
       </div>
 
       {!vtConfigured && (
@@ -332,6 +499,7 @@ export default function ReleaseSecurity() {
             <span className="text-fg-secondary">{notice.text}</span>
           </span>
           <button
+            type="button"
             className="text-fg-muted hover:text-fg"
             onClick={() => setNotice(null)}
             aria-label="Đóng"
@@ -341,227 +509,82 @@ export default function ReleaseSecurity() {
         </Card>
       )}
 
-      <div className="mt-6 flex flex-wrap items-end gap-3">
-        <label className="text-sm text-fg-secondary">
-          Trạng thái
-          <select
-            className="mt-1 block rounded-md border border-line-control bg-surface px-2 py-1.5 text-fg"
-            value={stateFilter}
-            onChange={(e) => {
-              setStateFilter(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">Tất cả</option>
-            {STATES.map((s) => (
-              <option key={s} value={s}>
-                {STATE_LABEL[s].label} ({summary[s] ?? 0})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm text-fg-secondary">
-          Nền tảng
-          <select
-            className="mt-1 block rounded-md border border-line-control bg-surface px-2 py-1.5 text-fg"
-            value={platformFilter}
-            onChange={(e) => {
-              setPlatformFilter(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">Tất cả</option>
-            {PLATFORMS.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button variant="secondary" size="sm" onClick={() => load()}>
-          Làm mới
-        </Button>
+      <div className="mt-6">
+        <DataTable
+          label="Bảng kê an ninh phát hành"
+          noun="bản phát hành"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          loading={loading}
+          hasLoaded={loaded}
+          error={error}
+          onRetry={() => load()}
+          filtered={Boolean(filter.state || filter.platform)}
+          onClearFilters={() => applyFilter({ state: '', platform: '' })}
+          empty={{ explain: 'Chưa có bản phát hành nào - thêm ở khu Dự án & phát hành.' }}
+          toolbar={
+            <Toolbar>
+              <FilterSelect
+                label="Trạng thái"
+                value={filter.state}
+                onChange={(state) => applyFilter({ ...filter, state })}
+                options={[
+                  { value: '', label: 'Tất cả' },
+                  ...STATES.map((s) => ({
+                    value: s,
+                    label: `${STATE_LABEL[s].label} (${summary[s] ?? 0})`,
+                  })),
+                ]}
+              />
+              <FilterSelect
+                label="Nền tảng"
+                value={filter.platform}
+                onChange={(platform) => applyFilter({ ...filter, platform })}
+                options={[
+                  { value: '', label: 'Tất cả' },
+                  ...PLATFORMS.map((p) => ({ value: p, label: p })),
+                ]}
+              />
+            </Toolbar>
+          }
+          footer={{
+            meta,
+            pageSize,
+            onPageSize: (size, nextPage) => {
+              setPageSize(size);
+              setPage(nextPage);
+            },
+            onPage: setPage,
+          }}
+        />
       </div>
 
-      <Card className="mt-4 overflow-hidden p-0">
-        {rows.length === 0 ? (
-          <p className="p-8 text-center text-fg-muted">
-            {loading ? 'Đang tải…' : 'Không có bản phát hành nào.'}
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-4xl text-left text-sm">
-              <thead className="bg-subtle text-xs uppercase text-fg-muted">
-                <tr>
-                  <th className="px-3 py-2">Bản phát hành</th>
-                  <th className="px-3 py-2">Tệp</th>
-                  <th className="px-3 py-2">sha256 · khoá</th>
-                  <th className="px-3 py-2">Kiểm toàn vẹn</th>
-                  <th className="px-3 py-2">Quét</th>
-                  <th className="px-3 py-2">Trạng thái</th>
-                  <th className="px-3 py-2 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-line align-top" data-state={r.state}>
-                    <td className="px-3 py-2">
-                      <div className="font-medium text-fg">{r.project.name}</div>
-                      <div className="text-fg-muted">
-                        {r.version} · {r.platform}
-                        {r.arch ? `/${r.arch}` : ''} · {r.channel}
-                      </div>
-                      <div className="text-xs text-fg-muted">
-                        {r.publishedAt
-                          ? `Công bố ${formatDateTimeVN(r.publishedAt)}`
-                          : 'Chưa công bố'}{' '}
-                        · {r.downloadCount} lượt tải
-                      </div>
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="break-all text-fg-secondary">{r.fileName ?? NO_DATE}</div>
-                      <div className="text-xs text-fg-muted">{fmtSize(r.fileSize)}</div>
-                    </td>
-                    <td className="px-3 py-2 font-mono text-xs">
-                      {r.sha256 ? (
-                        <button
-                          className="text-link hover:underline"
-                          title="Sao chép sha256"
-                          onClick={() => navigator.clipboard?.writeText(r.sha256 as string)}
-                        >
-                          {r.sha256.slice(0, 12)}…
-                        </button>
-                      ) : (
-                        NO_DATE
-                      )}
-                      <div className="text-fg-muted">{r.signingKid ?? NO_DATE}</div>
-                    </td>
-                    <td className="px-3 py-2 text-xs">
-                      {r.hasFile ? (
-                        <>
-                          <div className="text-fg-secondary">
-                            {r.lastIntegrityAt ? formatDateTimeVN(r.lastIntegrityAt) : 'Chưa kiểm'}
-                          </div>
-                          {r.integrityStale && <Badge tone="warning">Quá 24 giờ</Badge>}
-                        </>
-                      ) : (
-                        <span className="text-fg-muted">Không có tệp</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 text-xs text-fg-secondary">
-                      {r.scanResult
-                        ? (SCAN_LABEL[r.scanResult.status] ?? r.scanResult.status)
-                        : NO_DATE}
-                      {r.scanResult?.malicious ? ` (${r.scanResult.malicious} máy quét)` : ''}
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge tone={STATE_LABEL[r.state]?.tone ?? 'neutral'}>
-                        {STATE_LABEL[r.state]?.label ?? r.state}
-                      </Badge>
-                      {(r.stateDetail || r.revokeReason) && (
-                        <div className="mt-1 max-w-56 text-xs text-fg-muted">
-                          {r.revokeReason ?? r.stateDetail}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap justify-end gap-1">
-                        {r.hasFile && r.sha256 && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={busy === r.id}
-                            onClick={() => checkIntegrity(r)}
-                          >
-                            {busy === r.id ? 'Đang băm…' : 'Kiểm lại'}
-                          </Button>
-                        )}
-                        {r.revokedAt ? (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => openGuarded('restore', r)}
-                          >
-                            Khôi phục
-                          </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => openGuarded('revoke', r)}
-                          >
-                            Thu hồi
-                          </Button>
-                        )}
-                        {r.state === 'KHOA_DA_NGHI' && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => openGuarded('resign', r)}
-                          >
-                            Ký lại
-                          </Button>
-                        )}
-                        <Button size="sm" variant="ghost" onClick={() => openHistory(r)}>
-                          Lịch sử
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {meta.total_pages > 1 && (
-          <div className="flex items-center justify-between border-t border-line px-3 py-2 text-sm">
-            <span className="text-fg-muted">
-              Trang {meta.page}/{meta.total_pages} · {meta.total} bản
-            </span>
-            <span className="flex gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Trước
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={page >= meta.total_pages}
-                onClick={() => setPage(page + 1)}
-              >
-                Sau
-              </Button>
-            </span>
-          </div>
-        )}
-      </Card>
-
-      <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="text-sm">
-          <div className="font-medium text-fg">Nhật ký chỉ-thêm</div>
-          <div className="text-fg-muted">
-            {chain
-              ? chain.ok
-                ? `Chuỗi băm nguyên vẹn - ${chain.total} dòng.`
-                : `ĐỨT CHUỖI tại ${chain.breaks.length} chỗ trên ${chain.total} dòng: có dòng nhật ký đã bị xoá.`
-              : 'Mỗi dòng mang băm của dòng trước; xoá một dòng ở giữa làm đứt chuỗi.'}
-          </div>
-        </div>
-        <span className="flex items-center gap-2">
-          {chain && (
-            <Badge tone={chain.ok ? 'success' : 'danger'}>
-              {chain.ok ? 'Nguyên vẹn' : 'Đứt chuỗi'}
-            </Badge>
-          )}
-          <Button size="sm" variant="secondary" disabled={busy === 'chain'} onClick={checkChain}>
-            Kiểm chuỗi
-          </Button>
-        </span>
-      </Card>
+      <Panel
+        className="mt-6"
+        title="Nhật ký chỉ-thêm"
+        description="Mỗi dòng mang băm của dòng trước; xoá một dòng ở giữa làm đứt chuỗi."
+        actions={
+          <>
+            {chain && (
+              <Badge tone={chain.ok ? 'success' : 'danger'}>
+                {chain.ok ? 'Nguyên vẹn' : 'Đứt chuỗi'}
+              </Badge>
+            )}
+            <Button size="sm" variant="secondary" disabled={busy === 'chain'} onClick={checkChain}>
+              Kiểm chuỗi
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-fg-secondary" role="status">
+          {chain
+            ? chain.ok
+              ? `Chuỗi băm nguyên vẹn - ${chain.total} dòng.`
+              : `ĐỨT CHUỖI tại ${chain.breaks.length} chỗ trên ${chain.total} dòng: có dòng nhật ký đã bị xoá.`
+            : 'Chưa kiểm trong phiên này.'}
+        </p>
+      </Panel>
 
       <Modal
         closeButton={false}
