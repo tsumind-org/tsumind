@@ -3172,7 +3172,12 @@ app.post(
     // Lọc theo tài khoản đổi TỔNG SỐ chứ không chỉ đổi danh sách - đếm phải
     // dùng ĐÚNG `where` của truy vấn, nếu không dòng tóm tắt nói "12 / 4.000"
     // trong khi bảng chỉ có 12 bản ghi.
-    const where = userId ? { userId } : {}
+    // `createdFrom`: thẻ "sự kiện 24 giờ" ở Tổng quan console (CON1-b); giá trị hỏng ⇒ bỏ qua như useradmin/list.
+    const createdFrom = dateOrNull(req.body?.createdFrom)
+    const where = {
+      ...(userId ? { userId } : {}),
+      ...(createdFrom ? { createdAt: { gte: createdFrom } } : {}),
+    }
     const [total, rows] = await Promise.all([
       prisma.securityEvent.count({ where }),
       prisma.securityEvent.findMany({
