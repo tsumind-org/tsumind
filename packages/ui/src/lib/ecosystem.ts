@@ -291,7 +291,6 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       repo: 'tsumind-org/tsutramon',
       upstream: 'zhongyang219/TrafficMonitor',
       logo: '/eco/trafficmonitor.webp',
-      logoLight: '/eco/trafficmonitor-light.webp',
       tint: ['#4f46e5', '#312e81'],
       icon: 'M4.5 17a7.5 7.5 0 1 1 15 0M12 17l3.6-5.2M7.6 13.4h.01M12 9.6v.01M16.4 13.4h.01',
     },

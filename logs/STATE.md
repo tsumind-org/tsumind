@@ -19,8 +19,8 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, CON1-d1)**
 >
 > CON1-d1 (Nhật ký bảo mật) XONG ở nhánh `feat/con1-d1-nhat-ky-bao-mat` (PR xem `gh pr list`). Bộ lọc mới cần Render nhận bản
-> auth-service (Auto Sync khi gộp); console chưa deploy (CON1-e). Kế tiếp: CON1-d2 (Tài khoản & phân quyền). Phiếu chờ: WEB-0023
-> (logo TsuTramon, nguồn đã lên main). Đo console dev: proxy 8090; `signIn` của e2e quá hạn ở lần biên dịch đầu nhưng vẫn đăng nhập.
+> auth-service (Auto Sync khi gộp); console chưa deploy (CON1-e). #570 đã gộp. Kế tiếp: CON1-d2 (Tài khoản & phân quyền). WEB-0018 + WEB-0023
+> (logo TsuTramon) đóng ở nhánh `chore/web-0023-logo-tsutramon`; cần deploy `tsumind.com` sau khi gộp. Đo console dev: proxy 8090; `signIn` của e2e quá hạn ở lần biên dịch đầu nhưng vẫn đăng nhập.
 
 > 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-b)**
 >
