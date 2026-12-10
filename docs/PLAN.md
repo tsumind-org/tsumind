@@ -362,6 +362,31 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
 
 Thứ tự: ECO-a0 → ECO-a → ECO-g → ECO-h → ECO-b → ECO-c → ECO-d → ECO-e (khi có ADR) → ECO-f. Chen sau VR1 nếu KN-0050 sắp áp toàn hệ.
 
+## Phase CON1 - Làm lại giao diện console: thanh bên trái kiểu bảng điều khiển (chủ dự án chốt 10/12/2026)
+
+Chủ dự án báo 10/12/2026 (ảnh `/security`): console không có ảnh đại diện (sửa ở #561 - `ConsoleLayout` chưa từng gắn `Avatar`) và giao
+diện "quá đơn giản/thô sơ/thiếu chuyên nghiệp": 9 mục menu nằm ngang, nội dung là danh sách chữ trơn. Chủ dự án chọn bố cục **thanh bên
+trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: đen tuyền + xanh logo, chỉ Sáng · Tối · Hệ thống, token (không hex), AA.
+
+- [ ] CON1-a khung: thanh bên trái gom nhóm từ `lib/areas.ts` (thêm trường `group` + `icon`): **Nội dung** (Studio, Duyệt bài, Kiểm duyệt)
+      · **Phát hành** (Dự án & phát hành, An ninh phát hành) · **Tài khoản** (Tài khoản & phân quyền) · **An ninh** (Nhật ký bảo mật); mục
+      đang mở có nền nhấn + vạch xanh; thu gọn còn icon (nhớ trong localStorage, không nháy lúc vẽ); dưới 1024px thành ngăn kéo có nút mở,
+      bẫy focus, Esc đóng. Thanh trên chỉ còn logo, đường dẫn vụn, ô tìm nhanh (Ctrl+K nhảy tới khu), nút avatar mở menu (tên, `@username ·
+  vai trò`, Hồ sơ ở `id.`, Về tsumind.com, Đăng xuất). Bộ chọn chế độ giữ ở chân thanh bên/chân trang cạnh `© TsuMIND`
+- [ ] CON1-b Tổng quan: thẻ số liệu theo vai trò (bài chờ duyệt, bản phát hành chờ niêm phong, sự kiện bảo mật 24 giờ, tài khoản mới 7
+      ngày) đọc từ endpoint đã có - thiếu thì thêm endpoint đếm ở backend (gác quyền như route gốc); việc cần làm ngay; liên kết nhanh
+- [ ] CON1-c thành phần dùng chung trong `apps/console/components/ui/`: tiêu đề trang (h1 + mô tả + nút hành động), thẻ, bảng dữ liệu (cột,
+      sắp xếp, lọc, phân trang, hàng rỗng/đang nạp/lỗi có chữ), nhãn trạng thái màu theo `--status-*`, ô tìm, nút phụ. Chỉ console dùng ⇒ ở
+      app; nếu `id.` cần ⇒ chuyển `@tsumind/ui` sau
+- [ ] CON1-d áp cho từng khu: Nhật ký bảo mật (bảng: thời điểm, sự kiện có nhãn màu, tài khoản, nhà cung cấp, IP, thiết bị; lọc theo loại/
+      tài khoản/khoảng ngày), Tài khoản & phân quyền, Dự án & phát hành, An ninh phát hành, Duyệt bài, Kiểm duyệt, Studio (giữ trình soạn)
+- [ ] CON1-e nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
+      đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
+
+Ràng buộc: `Đối soát thanh toán` gỡ ở ECO-e (gỡ Pro) - CON1 không làm lại trang đó; nếu ECO-e chưa xong thì để mục đó ở nhóm Tài khoản
+nguyên dạng. Không đổi cổng quyền (vai trò ở client chỉ để vẽ, backend đọc DB). Thứ tự: CON1-a → c → b → d → e; chen trước ECO-b nếu chủ
+dự án muốn sớm (cùng làm thành phần kính mờ).
+
 ## Phase VR1 - Bí mật nâng bản kê riêng từng sản phẩm (phiếu HD-0065 từ tsufiles, 09/12/2026)
 
 Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một repo là nâng được `latest` của MỌI sản phẩm). Vùng `release-signing` +
