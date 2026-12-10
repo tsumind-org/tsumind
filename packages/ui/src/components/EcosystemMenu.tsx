@@ -187,7 +187,7 @@ const EcoMark = ({ item, base }: { item: EcoApp | EcoGame; base: string }) => {
             height={SIZE}
             loading="lazy"
             decoding="async"
-            className={`${cls} shrink-0 object-contain rounded-md`}
+            className={`${cls} shrink-0 object-contain`}
             style={{ width: SIZE, height: SIZE }}
           />
         ))}

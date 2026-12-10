@@ -56,8 +56,8 @@ const SIZE = 128;
 
 /** id (khớp `EcoApp.id`) → URL logo trên website CHÍNH THỨC của app. */
 const SOURCES = {
-  // ECO-a0: website phục vụ ô nền đặc 128px; tệp gốc 512px ở repo tsutramon (`assets/brand/mark-tsutramon.png`) ⇒ 'cut-bg'.
-  trafficmonitor: { src: 'source/eco/trafficmonitor.png', mode: 'cut-bg' },
+  // WEB-0023 (10/12/2026, HD-0119): website phục vụ chú cú viền trắng nền trong suốt - không bo góc (cắt tai cú).
+  trafficmonitor: { src: 'https://tramon.tsumind.com/brand/logo-tsutramon.png' },
   lotus: { src: 'https://lotus.tsudev.com/android-chrome-512x512.png' },
   compass: { src: 'https://compass.tsudev.com/icon-512.png' },
   cwico: { src: 'https://cwico.tsudev.com/brand/logo-cwico.png' },
@@ -71,7 +71,7 @@ const SOURCES = {
   // ECO-a0 (10/12/2026): dùng DẤU nền trong suốt repo tsuscan đã dựng sẵn (`assets/brand/dist/logo/tsuscan-mark-512.png`
   // ở `main`), thay ô navy bo góc. Website lên ⇒ đổi sang URL của nó và xoá tệp.
   scan: { src: 'source/eco/scan.png' },
-  // ECO-a0 (chủ dự án 10/12/2026: logo KHÔNG nền trên thẻ): sáu trò chơi + TsuTramon chỉ phục vụ ô nền đặc
+  // ECO-a0 (chủ dự án 10/12/2026: logo KHÔNG nền trên thẻ): sáu trò chơi chỉ phục vụ ô nền đặc
   // bo góc ⇒ 'cut-bg' xoá ô ở kích thước gốc 512px; bản Sáng/Tối riêng khi nét chìm vào nền trang. Repo sản
   // phẩm có dấu trong suốt (phiếu HD-0092 + LO gửi từng repo) ⇒ đổi sang URL đó, bỏ 'cut-bg'.
   'game-xin-chao-nui-cam': {
@@ -236,7 +236,7 @@ async function noWhite(buf, { inner = 12, outer = 40 } = {}) {
 
 /**
  * Mode 'cut-bg' (ECO-a0, chủ dự án 10/12/2026: logo KHÔNG nền trên thẻ): xoá NỀN Ô của logo vẽ sẵn trên ô
- * bo góc (sáu trò chơi, TsuTramon) ở KÍCH THƯỚC GỐC rồi mới thu nhỏ - không phóng to.
+ * bo góc (sáu trò chơi) ở KÍCH THƯỚC GỐC rồi mới thu nhỏ - không phóng to.
  * Nền = vùng lan từ MÉP ô (điểm đục giáp điểm trong suốt hoặc mép ảnh), mỗi bước chỉ sang điểm lệch màu
  * <= `local` so với điểm kề (đi được theo nền chuyển sắc) và <= `global` so với màu nền trung vị. Lòng logo
  * khép kín giữ nguyên. Viền một điểm ảnh: alpha theo độ lệch khỏi nền kề + khử nhân màu nền (khử răng cưa).
