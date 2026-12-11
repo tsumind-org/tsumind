@@ -2,7 +2,7 @@
  * TM5b (ADR-0006, B9): tsumind.com chính tắc, tsudev.com chỉ còn lớp mỏng cho app đã cài.
  *
  * - Đường miễn trừ (`/api/`, `/oidc/`, `/.well-known/`, `/install.*`) PHỤC VỤ tại chỗ trên tên cũ - app đã cài ghim
- *   issuer `tsudev.com/oidc`, JWKS, `/api/me/entitlements` (`htu` DPoP), bản kê phiên bản, lệnh cài một dòng.
+ *   issuer `tsudev.com/oidc`, JWKS, `/api/xd/*` (`htu` DPoP), bản kê phiên bản, lệnh cài một dòng.
  * - Còn lại 301 (GET/HEAD) / 308 (method khác) sang tên chính tắc, GIỮ path + query.
  * - Danh sách miễn trừ trong proxy.ts khớp `prod.legacyExempt` của config/topology.json.
  * - Host issuer gửi xuống auth-service CHỌN trong {chính tắc, tên cũ}; host lạ ⇒ chính tắc.
@@ -59,8 +59,7 @@ test('tên cũ: đường miễn trừ PHỤC VỤ tại chỗ, không lập ch�
     '/oidc/.well-known/openid-configuration',
     '/oidc/jwks',
     '/oidc/token',
-    '/api/me/entitlements',
-    '/api/rp/entitlements/status',
+    '/api/xd/scan',
     '/.well-known/webauthn',
     '/.well-known/tsudev/versions.json',
     '/install.sh',
@@ -106,8 +105,8 @@ test('Related Origin Requests công bố tên chính tắc (+ cổng id.) cho rp
   expect(o.every((u) => u.startsWith('https://') || u.startsWith('http://'))).toBe(true);
 });
 
-test('entitlementProxy gửi X-Forwarded-Host qua issuerHost (iss/htu theo tên app gọi)', () => {
-  const src = readFileSync(join(__dirname, '..', 'lib', 'entitlementProxy.ts'), 'utf8');
+test('appProxy gửi X-Forwarded-Host qua issuerHost (htu theo tên app gọi)', () => {
+  const src = readFileSync(join(__dirname, '..', 'lib', 'appProxy.ts'), 'utf8');
   expect(src).toMatch(/headers\['x-forwarded-host'\] = issuerHost\(req\.headers\.host\)/);
 });
 

@@ -12,12 +12,10 @@ import { Modal } from './components/Modal';
 import { Toast } from './components/Toast';
 import { Logo } from './components/Logo';
 import { Badge } from './components/Badge';
-import { TsuBadge } from './components/TsuBadge';
 import { SectionHeading } from './components/SectionHeading';
 import { Avatar } from './components/Avatar';
 import { Stat } from './components/Stat';
 import { ThemeToggle } from './components/ThemeToggle';
-import { ProThemePicker } from './components/ProThemePicker';
 import { Icon, PLATFORM_CHIP_CLASS, platformChipClass, platformInkClass } from './components/Icon';
 import { TableOfContents } from './components/TableOfContents';
 import { RecordFooter } from './components/RecordFooter';
@@ -81,12 +79,10 @@ export {
   Toast,
   Logo,
   Badge,
-  TsuBadge,
   SectionHeading,
   Avatar,
   Stat,
   ThemeToggle,
-  ProThemePicker,
   Icon,
   PLATFORM_CHIP_CLASS,
   platformChipClass,
@@ -96,25 +92,6 @@ export {
   usePageSize,
   pageAfterResize,
 };
-
-export {
-  BADGE_CACHE_KEY,
-  readBadgeCache,
-  writeBadgeCache,
-  fetchOwnBadge,
-  fetchOwnStatus,
-} from './lib/badgeCache';
-export {
-  PRO_THEME_KEY,
-  PRO_OK_KEY,
-  PRO_THEMES,
-  PRO_THEME_IDS,
-  isProThemeId,
-  readProTheme,
-  setProTheme,
-  setProEntitled,
-} from './lib/proTheme';
-export type { ProThemeId } from './lib/proTheme';
 
 export { AppGateModal } from './components/AppGateModal';
 export type { AppGateModalProps } from './components/AppGateModal';
@@ -126,7 +103,6 @@ export default Layout;
 // xuất chúng thì nơi dùng buộc phải viết `string` rồi đụng vào union bên trong -
 // đúng thứ đã xảy ra với `tone` của Badge ở trang quản trị dự án.
 export type { BadgeTone } from './components/Badge';
-export type { TsuBadgeValue } from './components/TsuBadge';
 export type {
   EcoApp,
   EcoAuthorship,

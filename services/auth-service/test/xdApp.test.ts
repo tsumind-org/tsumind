@@ -1,7 +1,7 @@
 // QR2b - vai XÁC NHẬN trong app (CROSS_DEVICE_LOGIN mục 1, 7): `/ent/xd/scan|approve|deny` bằng access token OIDC.
 //
 // Những cách hỏng mà site vẫn "chạy":
-//  1. Token thiếu scope `tsudev.xd` (vd. chỉ `tsudev.entitlements`) vẫn cho phép đăng nhập máy khác.
+//  1. Token thiếu scope `tsudev.xd` (vd. chỉ `profile`) vẫn cho phép đăng nhập máy khác.
 //  2. App của tài khoản B cho phép hộ phiên mà tài khoản A đã quét.
 //  3. Tài khoản bị khoá vẫn mở cửa cho thiết bị mới.
 //  4. Mã khớp từ app không gõ được ở thiết bị mới (lệch máy trạng thái với luồng trình duyệt).
@@ -60,7 +60,8 @@ afterAll(async () => {
 
 test('scope tsumind.xd + tsudev.xd có trong cấu hình OIDC (discovery công bố)', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../src/oidc.ts'), 'utf8')
-  expect(src).toMatch(/scopes: \[[^\]]*\.\.\.CUSTOM_SCOPES\]/)
+  expect(src).toMatch(/SUPPORTED_SCOPES[^=]*= \[[^\]]*\.\.\.CUSTOM_SCOPES,?\s*\]/)
+  expect(src).toMatch(/scopes: \[\.\.\.SUPPORTED_SCOPES\]/)
   const { CUSTOM_SCOPES } = require('../src/scopes')
   expect(CUSTOM_SCOPES).toEqual(expect.arrayContaining(['tsumind.xd', 'tsudev.xd']))
 })
@@ -76,7 +77,7 @@ test('không token / token lạ ⇒ 401, không chạm phiên', async () => {
 })
 
 test('token thiếu scope tsudev.xd ⇒ 403 insufficient_scope', async () => {
-  tokenFor(aId, ['openid', 'tsudev.entitlements'])
+  tokenFor(aId, ['openid', 'profile'])
   const c = await idPost('create-pull', {})
   const r = await appPost('scan', { id: c.body.id, k: c.body.k })
   expect(r.status).toBe(403)

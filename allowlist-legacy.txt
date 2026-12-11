@@ -17,11 +17,7 @@ packages/db/prisma/migrations/
 NOTICE:
 TRADEMARKS.md:
 # Nguyên văn bộ quy ước (PRODUCT_POLICY 3.7/7.5/7.6, APP_INTEGRITY 2.2-2.3) - đổi ở trung tâm trước, test đối chiếu.
-apps/frontend-main/lib/pay.ts:
-apps/frontend-main/lib/proRenewal.ts:
 packages/ui/src/lib/appGate.ts:
-services/auth-service/src/proReminders.ts:
-services/auth-service/test/proReminders.test.ts:
 
 # --- VĨNH VIỄN: định danh HỢP ĐỒNG đổi là gãy cài đặt/dữ liệu cũ (phiếu TM7 mục 3; TM7 B7b 04/12/2026) ---
 # Khớp theo NỘI DUNG dòng (tệp bất kỳ), không theo số dòng. Chỉ thêm token mà đổi tên là phá hợp đồng đã phát hành.

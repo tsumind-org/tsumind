@@ -33,6 +33,7 @@ regexes = [
   '''^mat-khau-moi-du-dai-p1-2026$''',
 ]
 
+# GIỮ sau khi gỡ Pro (ECO-e): quét toàn lịch sử git vẫn thấy tệp này ở commit cũ.
 # Purchase token giả của test kênh Google Play (B2, 20/11/2026). Token Play thật chỉ đi trong body request
 # từ app, không bao giờ nằm trong repo; tài khoản dịch vụ của test sinh khoá RSA lúc chạy.
 [[allowlists]]

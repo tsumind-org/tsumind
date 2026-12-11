@@ -80,6 +80,10 @@ const nextConfig = {
       { source: '/dieu-khoan', destination: '/terms', permanent: true },
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },
+      // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).
+      { source: '/pro', destination: '/ung-ho', permanent: true },
+      { source: '/pro/:path*', destination: '/ung-ho', permanent: true },
+      { source: '/chinh-sach-thanh-toan', destination: '/ung-ho', permanent: true },
       // CP3 (ADR-0005): điều hành và Studio chỉ còn ở trạm điều hành - Worker này không giữ mã của chúng. 308
       // (permanent) giữ query; GIỮ VÔ THỜI HẠN - bookmark và liên kết trong thư cũ trỏ vào đây.
       { source: '/admin', destination: `${CONSOLE_URL}/`, permanent: true },

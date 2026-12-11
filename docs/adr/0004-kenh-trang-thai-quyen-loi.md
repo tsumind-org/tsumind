@@ -1,5 +1,7 @@
 # ADR-0004: Kênh trạng thái quyền lợi, client `tsusync` hỏi thay, DPoP cho JWS
 
+> **ĐÃ GỠ (11/12/2026, ECO-e)**: cùng [ADR-0002](0002-may-chu-quyen-loi.md) - kênh `/ent/status`, `/api/rp/entitlements/*` không còn. Giữ làm lịch sử.
+
 - **Ngày**: 20/11/2026 (phiên tsudev-9d, phiếu `logs/handover/20261120-PRO2_*`)
 - **Trạng thái**: **ĐÃ CHẤP NHẬN**
 - **Hợp đồng**: tsudev-standards **v4.0.0** `docs/PRODUCT_POLICY.md` mục 7.2, 7.4 ("Kênh trạng thái", "Gắn khoá

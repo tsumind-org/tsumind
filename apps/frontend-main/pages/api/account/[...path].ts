@@ -60,11 +60,7 @@ const ALLOWED = new Set([
   'oauth/unlink',
   // ACC1: kiểm step-up trước khi rời trang sang nhà cung cấp để liên kết.
   'oauth/link-check',
-  // PRO-B bước B3: mua Pro / ủng hộ bằng VietQR (của chính mình) + Tài khoản → Huy hiệu.
-  'pay/status',
-  'pay/create',
-  'pay/badge',
-  // KHÔNG có `useradmin/*`, `alias/*`, `payadmin/*` (CP3): thao tác điều hành chỉ đi qua proxy của
+  // KHÔNG có `useradmin/*`, `alias/*` (CP3): thao tác điều hành chỉ đi qua proxy của
   // `apps/console`; backend cũng từ chối khẳng định vùng công khai ở các route đó.
 ]);
 
