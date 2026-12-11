@@ -24,6 +24,7 @@ const { issueStepUp } = require('@tsumind/auth')
 const { app } = require('../src/index')
 const { store } = require('../src/objectStore')
 const releaseSigning = require('../src/releaseSigning')
+const { kiemChuoiNhatKy } = require('../src/releaseSecurity')
 
 const ADMIN = 'test-admin-relsec'
 const OWNER = 'test-owner-relsec'
@@ -546,17 +547,21 @@ describe('nhật ký chỉ-thêm (G8)', () => {
     await request(app).post(`/api/admin/releases/${id}/integrity`).set(h)
     const dong = await nhatKy(id)
     expect(dong.length).toBeGreaterThanOrEqual(3)
-    const truoc = await request(app).get('/api/admin/release-security/audit-chain').set(h)
-    expect(truoc.status).toBe(200)
-    expect(truoc.body.breaks.map((b: { id: string }) => b.id)).not.toContain(dong[2].id)
+    // Gọi thẳng, không giới hạn: bước xoá bên dưới để lại chỗ đứt VĨNH VIỄN (nhật ký chỉ-thêm), nên DB dev
+    // chạy test nhiều lần sẽ có hơn 50 chỗ đứt và danh sách mặc định (LIMIT 50) cắt mất dòng cần tìm.
+    const truoc = await kiemChuoiNhatKy(1_000_000)
+    expect(truoc.breaks.map((b: { id: string }) => b.id)).not.toContain(dong[2].id)
 
     await prisma.$transaction([
       prisma.$executeRawUnsafe(`SET LOCAL tsudev.allow_audit_purge = 'on'`),
       prisma.$executeRawUnsafe(`DELETE FROM "TrustAuditLog" WHERE id = $1`, dong[1].id),
     ])
-    const sau = await request(app).get('/api/admin/release-security/audit-chain').set(h)
-    expect(sau.body.ok).toBe(false)
-    expect(sau.body.breaks.map((b: { id: string }) => b.id)).toContain(dong[2].id)
+    const sau = await kiemChuoiNhatKy(1_000_000)
+    expect(sau.breaks.length).toBeGreaterThan(0)
+    expect(sau.breaks.map((b: { id: string }) => b.id)).toContain(dong[2].id)
+    const http = await request(app).get('/api/admin/release-security/audit-chain').set(h)
+    expect(http.status).toBe(200)
+    expect(http.body.ok).toBe(false)
   })
 })
 

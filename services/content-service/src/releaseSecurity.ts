@@ -358,7 +358,7 @@ export async function luotKiemTheoLich(nganSachMs: number): Promise<BaoCaoLuotKi
  * chèn - không có bản cài thứ hai bằng TypeScript để lệch). Trả các dòng mà
  * chuỗi đứt NGAY TRƯỚC chúng.
  */
-export async function kiemChuoiNhatKy(): Promise<{
+export async function kiemChuoiNhatKy(gioiHan = 50): Promise<{
   total: number
   breaks: Array<{ id: string; createdAt: Date; action: string }>
 }> {
@@ -373,6 +373,6 @@ export async function kiemChuoiNhatKy(): Promise<{
     ) s
     WHERE "prevHash" IS DISTINCT FROM ky_vong
     ORDER BY "createdAt"
-    LIMIT 50`
+    LIMIT ${gioiHan}`
   return { total: Number(total), breaks }
 }
