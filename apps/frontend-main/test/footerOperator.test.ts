@@ -21,10 +21,10 @@ test('chân trang ghi đúng thông tin chủ sở hữu như lib/legal.ts', () 
   }
 });
 
-test('chân trang có liên kết chính sách thanh toán, hoàn tiền', () => {
+test('chân trang không còn liên kết chính sách thanh toán (đã gỡ cùng Pro, ECO-e)', () => {
   const src = readFileSync(
     join(__dirname, '../../../packages/ui/src/components/SiteFooter.tsx'),
     'utf8'
   );
-  expect(src).toContain("'/chinh-sach-thanh-toan'");
+  expect(src).not.toContain('/chinh-sach-thanh-toan');
 });

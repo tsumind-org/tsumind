@@ -4,10 +4,6 @@ import { Logo } from './Logo';
 import { Avatar } from './Avatar';
 import { hasAtLeastRole, isRole, ROLE_LABEL } from '@tsumind/types';
 import { saveAuthHint } from '../lib/authHint';
-import { TsuBadge } from './TsuBadge';
-import type { TsuBadgeValue } from './TsuBadge';
-import { fetchOwnStatus, readBadgeCache, writeBadgeCache } from '../lib/badgeCache';
-import { setProEntitled } from '../lib/proTheme';
 import { CONSOLE_URL, ID_URL } from '../lib/siteUrls';
 import { useNavBase, withBase } from '../lib/navBase';
 import { useDisclosure } from '../lib/useDisclosure';
@@ -110,29 +106,8 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
     else if (status === 'unauthenticated') saveAuthHint(null);
   }, [status, userName, canAuthor]);
 
-  // Huy hiệu Pro/Ủng hộ cạnh tên (PRODUCT_POLICY 4.1): bộ đệm 10 phút, hết hạn mới hỏi lại.
-  const [badge, setBadge] = useState<TsuBadgeValue | null>(null);
-  useEffect(() => {
-    if (status !== 'authenticated' || !userName) return;
-    const cached = readBadgeCache(userName);
-    const ac = new AbortController();
-    Promise.resolve().then(async () => {
-      if (cached) return setBadge(cached);
-      const { badge: b, proActive } = await fetchOwnStatus(ac.signal);
-      if (ac.signal.aborted) return;
-      // Chủ đề giao diện Pro (Q2) theo quyền lợi: chỉ áp khi máy chủ nói CÓ Pro; nói không ⇒ thôi
-      // áp (lựa chọn vẫn nhớ). Lỗi mạng (`null`) không đổi gì.
-      if (proActive !== null) setProEntitled(proActive);
-      writeBadgeCache(userName, b);
-      setBadge(b);
-    });
-    return () => ac.abort();
-  }, [status, userName]);
-
   const logout = () => {
-    writeBadgeCache('', null);
     saveAuthHint(null);
-    setProEntitled(false);
     signOut();
   };
 
@@ -197,7 +172,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
               name={userName}
               roleLabel={roleLabel}
               image={session?.user?.image || undefined}
-              badge={session ? badge : null}
               canAuthor={canAuthor}
               canConsole={canConsole}
               onLogout={logout}
@@ -315,12 +289,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
               >
                 Giao diện
               </a>
-              <a
-                href={to('/settings/badge')}
-                className="block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle"
-              >
-                Huy hiệu &amp; Pro
-              </a>
             </div>
           )}
         </nav>
@@ -348,7 +316,6 @@ type UserMenuProps = {
   /** Vai trò bằng chữ (`ROLE_LABEL`). Email KHÔNG hiện ở đây - chỉ ở trang tài khoản (giảm lộ khi chia sẻ màn hình). */
   roleLabel: string;
   image?: string;
-  badge?: TsuBadgeValue | null;
   canAuthor?: boolean;
   canConsole?: boolean;
   onLogout: () => void;
@@ -373,7 +340,6 @@ const UserMenu = ({
   name,
   roleLabel,
   image,
-  badge,
   canAuthor,
   canConsole,
   onLogout,
@@ -405,7 +371,6 @@ const UserMenu = ({
         <span className="hidden lg:inline max-w-36 truncate">
           {pending ? <span className="tsu-user-name" /> : name}
         </span>
-        {!pending && <TsuBadge badge={badge} className="hidden sm:inline-flex" />}
         <span className="sr-only lg:hidden">Tài khoản {pending ? '' : name}</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
@@ -427,7 +392,6 @@ const UserMenu = ({
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
                 <span className="truncate">{name}</span>
-                <TsuBadge badge={badge} />
               </p>
               {name && (
                 <p className="text-xs text-fg-muted truncate">
@@ -462,10 +426,6 @@ const UserMenu = ({
           <a href={to('/settings/appearance')} className={item}>
             <MenuIcon d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3Z" />
             Giao diện
-          </a>
-          <a href={to('/settings/badge')} className={item}>
-            <MenuIcon d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" />
-            Huy hiệu &amp; Pro
           </a>
           <div className={sep} />
           <button type="button" onClick={onLogout} className={item}>

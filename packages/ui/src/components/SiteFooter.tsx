@@ -62,7 +62,6 @@ const COLS: Col[] = [
       eco('Quyền riêng tư', '/privacy'),
       eco('Điều khoản', '/terms'),
       eco('Nội quy', '/rules'),
-      eco('Thanh toán, hoàn tiền', '/chinh-sach-thanh-toan'),
       // Trang bằng chứng an toàn tự kiểm chứng được (phiếu SEC2-e, 25/11/2026).
       eco('An toàn', '/security'),
     ],

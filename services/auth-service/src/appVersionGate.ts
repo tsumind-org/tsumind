@@ -1,6 +1,6 @@
+import { createHash } from 'crypto'
 import type { NextFunction, Request, Response } from 'express'
 import { prisma } from '@tsumind/db'
-import { jwkThumbprint } from './entitlements'
 import { findAccessToken } from './oidc'
 import { recordSecurityAudit, type SecurityAuditType } from './securityAudit'
 import { callerIp } from './throttle'
@@ -21,7 +21,7 @@ import { callerIp } from './throttle'
  * - Kênh khác / sản phẩm chưa có dòng ⇒ cho qua (chốt chặn theo KÊNH: chỉ kênh đã có bản mới
  *   tải được mới bị khoá).
  *
- * Gắn ở `/ent/*` (trừ `/ent/reminders` - cron) và `/oidc/me` (userinfo). BFF trình duyệt đi
+ * Gắn ở `/ent/*` và `/oidc/me` (userinfo). BFF trình duyệt đi
  * `/api/identity/*` nên không bao giờ qua cổng này. Đọc bảng lỗi ⇒ cho qua (không khoá người
  * dùng vì DB chập chờn; route phía sau tự lỗi nếu DB thật sự hỏng).
  */
@@ -98,6 +98,12 @@ async function channelRow(product: string, channel: string): Promise<Channel> {
 }
 
 /** `jkt` KHAI (chưa kiểm chữ ký) trong bằng chứng DPoP - chỉ để nhật ký so được hai lượt. */
+// Thumbprint RFC 7638 của JWK EC: SHA-256 trên JSON thành viên bắt buộc, thứ tự từ điển.
+function jwkThumbprint(jwk: { crv: string; kty: string; x: string; y: string }): string {
+  const canon = JSON.stringify({ crv: jwk.crv, kty: jwk.kty, x: jwk.x, y: jwk.y })
+  return createHash('sha256').update(canon).digest('base64url')
+}
+
 function claimedJkt(dpop: unknown): string | null {
   if (typeof dpop !== 'string' || dpop.length > 4096) return null
   try {

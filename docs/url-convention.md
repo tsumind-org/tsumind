@@ -35,7 +35,7 @@ lần cập nhật Node. Số cổng ở dev là cái giá đã cân nhắc, kh�
 
 **Tên cũ `tsudev.com` (+ `www.`) chỉ còn lớp mỏng** (`prod.legacyDomains`/`legacyExempt`, gỡ ở TM11): đường miễn
 trừ `/api/`, `/oidc/`, `/.well-known/`, `/install.sh`, `/install.ps1` PHỤC VỤ tại chỗ (app đã cài ghim issuer
-`tsudev.com/oidc`, JWKS, `/api/me/entitlements`, bản kê phiên bản, lệnh cài một dòng; kèm `noindex`), mọi đường khác
+`tsudev.com/oidc`, JWKS, `/api/xd/*`, bản kê phiên bản, lệnh cài một dòng; kèm `noindex`), mọi đường khác
 **301** (GET/HEAD) hoặc 308 sang `tsumind.com` giữ path + query. `id.tsudev.com` và `console.tsudev.com` 301 sang tên
 mới. Issuer OIDC theo host: `tsumind.com/oidc` chính tắc, `tsudev.com/oidc` cho app cũ (`lib/issuerHost.ts`).
 Test canh: `apps/frontend-main/test/legacyHost.test.ts`.

@@ -80,7 +80,7 @@ describe('khẳng định danh tính', () => {
     const block = s.slice(s.indexOf('new Set(['), s.indexOf(']);'));
     const actions = [...block.matchAll(/'([a-z-]+(?:\/[a-z-]+)?)'/g)].map((m) => m[1] as string);
     expect(actions.length).toBeGreaterThan(5);
-    for (const a of actions) expect(a).toMatch(/^(useradmin\/|alias\/|payadmin\/|step-up$)/);
+    for (const a of actions) expect(a).toMatch(/^(useradmin\/|alias\/|step-up$)/);
     expect(s).toContain('accessForwardHeaders(req.headers)');
   });
   test('proxy.ts xoá header chuyển tiếp do client tự đặt', () => {
@@ -115,7 +115,7 @@ describe('proxy điều hành (CP3)', () => {
   });
   test('mọi lời gọi /api/<miền>/ của trang điều hành có route proxy ở console', () => {
     const used = new Set<string>();
-    for (const f of code.concat('../frontend-main/lib/pay.ts', '../frontend-main/lib/mfa.ts'))
+    for (const f of code.concat('../frontend-main/lib/mfa.ts'))
       for (const m of read(f)
         .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
         .matchAll(/['`]\/api\/([a-z]+)\//g))

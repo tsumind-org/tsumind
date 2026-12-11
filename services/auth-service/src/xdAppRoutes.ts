@@ -14,7 +14,7 @@ import { accountIsLocked, callerCountry, callerIp } from './throttle'
  *   POST https://tsudev.com/api/xd/scan|approve|deny  (Authorization: Bearer <access token OIDC>)
  * BFF thấy header `Authorization` ⇒ chuyển tới đây (`/ent/xd/*`), KHÔNG kèm cookie phiên hay INTERNAL_API_TOKEN.
  *
- * Gắn NGOÀI `/api` như `/ent/me`: người gọi là app, mỗi request tự xác thực bằng access token có scope
+ * Gắn NGOÀI `/api` (như `/oidc`): người gọi là app, mỗi request tự xác thực bằng access token có scope
  * `tsudev.xd` (client chỉ xin được khi bảng `OAuthClient.scopes` có nó). Mở khoá cục bộ (sinh trắc/PIN, T8) là việc
  * của app TRƯỚC khi gọi `approve` - máy chủ không kiểm được, `tsudev_ui` bắt buộc ở phía widget.
  *

@@ -3,7 +3,6 @@ import { useSession } from 'next-auth/react';
 import { Avatar, Input, StickyBar } from '@tsumind/ui';
 
 import { Notice } from '../../../frontend-main/components/AuthShell';
-import { ProRenewalBannerAuto } from '../../../frontend-main/components/ProRenewalBanner';
 import { useLoader } from '../../../frontend-main/lib/useLoader';
 import SettingsLayout, { Section } from '../../components/SettingsLayout';
 import { post, saveError, type Msg } from '../../lib/accountApi';
@@ -68,7 +67,6 @@ export default function ProfilePage() {
       title="Hồ sơ"
       description="Thông tin này hiện CÔNG KHAI dưới mỗi bài viết bạn đăng."
     >
-      <ProRenewalBannerAuto enabled={status === 'authenticated'} />
       {msg && (
         <div className="mb-4">
           <Notice kind={msg.kind}>{msg.text}</Notice>

@@ -4,9 +4,9 @@
 // buộc phiên, ký khẳng định danh tính). `redeem` KHÔNG có ở đây - chỉ NextAuth phía máy chủ gọi.
 import type { NextApiRequest, NextApiResponse } from 'next';
 
+import { proxyApp } from '../../../lib/appProxy';
 import { clientIp } from '../../../lib/clientIp';
 import { XD_POLL_COOKIE, XD_TICKET_COOKIE, readCookie, xdCookie } from '../../../lib/crossDevice';
-import { proxyEntitlement } from '../../../lib/entitlementProxy';
 import { catchAllSegments, identityHeaders } from '../../../lib/identity';
 import { IDENTITY, internalHeaders } from '../../../lib/services';
 import { readSessionToken } from '../../../lib/sessionCookie';
@@ -49,7 +49,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (typeof authz === 'string' && /^Bearer\s/.test(authz)) {
     const appAction = APP_APPROVER.find((a) => a === action);
     if (!appAction) return res.status(404).json({ error: 'Không tìm thấy' });
-    return proxyEntitlement(req, res, `/ent/xd/${appAction}`, 'POST');
+    return proxyApp(req, res, `/ent/xd/${appAction}`, 'POST');
   }
 
   const input = (req.body || {}) as Record<string, unknown>;

@@ -1,5 +1,7 @@
 # ADR-0002: Máy chủ quyền lợi dùng chung (Pro / Ủng hộ / huy hiệu) đặt trong auth-service
 
+> **ĐÃ GỠ (11/12/2026, ECO-e, ADR-0030 bộ quy ước)**: chủ dự án quyết gỡ hẳn Pro; máy chủ quyền lợi, thanh toán VietQR động, nhắc gia hạn, huy hiệu và bốn bảng DB đã bị xoá (migration `20261211100000_go_pro`). Tài liệu giữ làm lịch sử, KHÔNG dựng lại nếu chưa có ADR mới.
+
 - **Ngày**: 19/11/2026 (phiên điều phối projects-d2, phase **T5** của phiếu `~/projects/logs/handover/20261119-01`)
 - **Trạng thái**: **ĐÃ CHẤP NHẬN** (20/11/2026, phiên điều phối projects-33, phase PRO-B của phiếu
   `~/projects/logs/handover/20261119-PRO1_*`) - có bổ sung (b1)-(b3) ở mục "Bổ sung PRO1" cuối tài liệu, khớp

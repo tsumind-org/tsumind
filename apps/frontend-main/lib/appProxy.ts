@@ -4,19 +4,14 @@ import { clientIp } from './clientIp';
 import { IDENTITY, edgeHeaders } from './services';
 import { issuerHost } from './issuerHost';
 
-/**
- * PRO-B (ADR-0002): proxy CÔNG KHAI tới máy chủ quyền lợi của auth-service (`/ent/*`).
- *
- *   GET /api/me/entitlements          → /ent/me       (access token OIDC, scope tsudev.entitlements)
- *   GET /api/rp/entitlements/{sub}    → /ent/rp/{sub} (private_key_jwt của máy chủ RP)
- *   POST /api/rp/entitlements/status  → /ent/status   (PRO2: kênh trạng thái, ADR-0004)
- *   POST /api/rp/entitlements/play    → /ent/play     (B2: biên nhận Google Play, phiếu QT5)
- *   POST /api/xd/scan|approve|deny    → /ent/xd/*     (QR2b: app xác nhận đăng nhập QR, kèm Bearer)
- *
- * Service tự xác thực từng request - proxy chỉ chuyển ĐÚNG các header cần, không kèm
- * cookie phiên tsudev và không kèm INTERNAL_API_TOKEN (người gọi không phải BFF).
- * IP thật lấy từ CF-Connecting-IP (lib/clientIp.ts) cho giới hạn tần suất của service.
- */
+// Proxy CÔNG KHAI tới auth-service `/ent/*` cho app gọi bằng access token OIDC:
+//
+//   POST /api/xd/scan|approve|deny    -> /ent/xd/*     (QR2b: app xác nhận đăng nhập QR, kèm Bearer)
+//
+// Service tự xác thực từng request - proxy chỉ chuyển ĐÚNG các header cần, không kèm
+// cookie phiên và không kèm INTERNAL_API_TOKEN (người gọi không phải BFF).
+// IP thật lấy từ CF-Connecting-IP (lib/clientIp.ts) cho giới hạn tần suất của service.
+//
 // `cf-ipcountry` do Cloudflare đặt - đăng nhập QR so quốc gia hai thiết bị (CROSS_DEVICE_LOGIN T1).
 const PASS_REQ = [
   'authorization',
@@ -29,7 +24,7 @@ const PASS_REQ = [
   'x-tsu-app',
 ];
 
-export async function proxyEntitlement(
+export async function proxyApp(
   req: NextApiRequest,
   res: NextApiResponse,
   upstream: string,
@@ -45,7 +40,7 @@ export async function proxyEntitlement(
     const v = req.headers[h];
     if (typeof v === 'string' && v.length <= 4096) headers[h] = v;
   }
-  // TM5b: `iss` của JWS quyền lợi và `htu` DPoP theo tên miền app gọi (lib/issuerHost.ts).
+  // TM5b: `htu` theo tên miền app gọi (lib/issuerHost.ts).
   headers['x-forwarded-host'] = issuerHost(req.headers.host);
   const ip = clientIp(req.headers, req.socket?.remoteAddress);
   if (ip) headers['x-forwarded-for'] = ip;
@@ -67,6 +62,6 @@ export async function proxyEntitlement(
     if (ra) res.setHeader('Retry-After', ra);
     res.status(up.status).send(Buffer.from(await up.arrayBuffer()));
   } catch {
-    res.status(502).json({ error: 'entitlements_unavailable' });
+    res.status(502).json({ error: 'upstream_unavailable' });
   }
 }

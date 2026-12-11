@@ -73,7 +73,7 @@ afterAll(async () => {
 
 const meWith = (h: Record<string, string>) =>
   request(app)
-    .get(`/ent/me?t=${stamp}`)
+    .post(`/ent/xd/scan?t=${stamp}`)
     .set({ 'x-forwarded-for': '203.0.113.77', ...h })
 
 describe('định dạng và so phiên bản', () => {
@@ -122,13 +122,15 @@ describe('cổng trên /ent và /oidc/me', () => {
     expect(r.status).toBe(400)
     expect(r.body).toEqual({ error: 'app_header_invalid' })
     await waitFor(() =>
-      prisma.securityAuditLog.findFirst({ where: { type: 'app_header_invalid', path: `/ent/me` } })
+      prisma.securityAuditLog.findFirst({
+        where: { type: 'app_header_invalid', path: '/ent/xd/scan' },
+      })
     )
   })
 
   test('thiếu header: chưa bật X_TSU_APP_REQUIRED ⇒ cho qua; bật ⇒ 400 app_header_required', async () => {
     const lenient = await meWith({})
-    expect(lenient.status).toBe(401) // tới route quyền lợi - thiếu token
+    expect(lenient.status).toBe(401) // tới route xác nhận QR - thiếu token
     process.env.X_TSU_APP_REQUIRED = '1'
     const strict = await meWith({})
     expect(strict.status).toBe(400)
@@ -162,7 +164,7 @@ describe('cổng trên /ent và /oidc/me', () => {
       ipPrefix: '203.0.113.0/24',
       version: '26.11.2501',
       channel: 'github',
-      path: '/ent/me',
+      path: '/ent/xd/scan',
     })
     expect(row.jktHash).toMatch(/^[0-9a-f]{64}$/)
     expect(JSON.stringify(row)).not.toContain('203.0.113.77')
@@ -179,13 +181,10 @@ describe('cổng trên /ent và /oidc/me', () => {
     expect((await meWith({ 'X-Tsu-App': `khong-co-${stamp}/1.0.0/github` })).status).toBe(401)
   })
 
-  test('mọi nhánh của /ent mà app gọi đều qua cổng; /ent/reminders (cron) thì không', async () => {
+  test('mọi nhánh của /ent mà app gọi đều qua cổng', async () => {
     const old = { 'X-Tsu-App': `${SP}/1.0.0/github` }
-    expect((await request(app).get('/ent/rp/abc').set(old)).status).toBe(426)
-    expect((await request(app).post('/ent/status').set(old).send({})).status).toBe(426)
-    expect((await request(app).post('/ent/play').set(old).send({})).status).toBe(426)
     expect((await request(app).post('/ent/xd/scan').set(old).send({})).status).toBe(426)
-    expect((await request(app).post('/ent/reminders/run').set(old).send({})).status).not.toBe(426)
+    expect((await request(app).post('/ent/xd/approve').set(old).send({})).status).toBe(426)
   })
 
   test('userinfo /oidc/me qua cổng', async () => {
@@ -225,14 +224,13 @@ describe('quét nguồn: mọi route app nằm sau cổng', () => {
   const root = path.join(__dirname, '..', '..', '..')
   const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8')
 
-  test('index.ts: cổng /ent đứng sau /ent/reminders và TRƯỚC mọi mount khác của /ent; /oidc/me trước provider', () => {
+  test('index.ts: cổng /ent đứng TRƯỚC mọi mount khác của /ent; /oidc/me trước provider', () => {
     const src = read('services/auth-service/src/index.ts')
     const gate = src.indexOf("app.use('/ent', appVersionGate)")
     expect(gate).toBeGreaterThan(-1)
-    expect(src.indexOf("app.use('/ent/reminders'")).toBeLessThan(gate)
     const mounts = [...src.matchAll(/app\.(use|get|post|put|delete|all)\(\s*['"`](\/ent[^'"`]*)/g)]
     for (const m of mounts) {
-      if (m[2] === '/ent/reminders' || m.index === gate) continue
+      if (m.index === gate) continue
       expect(`${m[2]}@${m.index! > gate}`).toBe(`${m[2]}@true`)
     }
     const me = src.indexOf("app.use('/oidc/me', appVersionGate)")
@@ -240,8 +238,8 @@ describe('quét nguồn: mọi route app nằm sau cổng', () => {
     expect(me).toBeLessThan(src.indexOf("app.use('/oidc', oidcHandler)"))
   })
 
-  test('proxy Next chuyển x-tsu-app; mọi route /api/me, /api/rp, /api/xd đi qua proxyEntitlement', () => {
-    expect(read('apps/frontend-main/lib/entitlementProxy.ts')).toMatch(/'x-tsu-app'/)
+  test('proxy Next chuyển x-tsu-app; mọi route /api/xd đi qua proxyApp', () => {
+    expect(read('apps/frontend-main/lib/appProxy.ts')).toMatch(/'x-tsu-app'/)
     expect(read('apps/frontend-main/pages/api/oidc/[...path].ts')).toMatch(/'x-tsu-app'/)
     const walk = (d: string): string[] =>
       fs
@@ -249,12 +247,12 @@ describe('quét nguồn: mọi route app nằm sau cổng', () => {
         .flatMap((e: { name: string; isDirectory(): boolean }) =>
           e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]
         )
-    const files = ['me', 'rp', 'xd'].flatMap((d) =>
+    const files = ['xd'].flatMap((d) =>
       fs.existsSync(path.join(root, `apps/frontend-main/pages/api/${d}`))
         ? walk(`apps/frontend-main/pages/api/${d}`)
         : []
     )
     expect(files.length).toBeGreaterThan(0)
-    for (const f of files) expect(`${f}:${/proxyEntitlement\(/.test(read(f))}`).toBe(`${f}:true`)
+    for (const f of files) expect(`${f}:${/proxyApp\(/.test(read(f))}`).toBe(`${f}:true`)
   })
 })

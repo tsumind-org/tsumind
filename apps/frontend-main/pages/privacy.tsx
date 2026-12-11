@@ -97,10 +97,10 @@ const SECTIONS = [
         </p>
         <p>
           Đăng nhập tài khoản TsuMIND (trực tiếp hoặc qua Google/GitHub) là tuỳ chọn và chỉ phục vụ:
-          (1) định danh bạn; (2) ghi nhận đóng góp, ủng hộ và quyền lợi TsuMIND Pro; (3) ghi nhận
-          sản phẩm TsuMIND bạn đã dùng; (4) chống lạm dụng, tấn công và truy cập trái phép. Với
-          Google và GitHub, chúng tôi chỉ xin quyền đọc định danh cơ bản (tên, email, ảnh đại diện)
-          - không xin quyền truy cập Drive, ảnh, danh bạ hay kho mã của bạn.
+          (1) định danh bạn; (2) ghi nhận đóng góp; (3) ghi nhận sản phẩm TsuMIND bạn đã dùng; (4)
+          chống lạm dụng, tấn công và truy cập trái phép. Với Google và GitHub, chúng tôi chỉ xin
+          quyền đọc định danh cơ bản (tên, email, ảnh đại diện) - không xin quyền truy cập Drive,
+          ảnh, danh bạ hay kho mã của bạn.
         </p>
         <div className="overflow-x-auto">
           <table>
@@ -124,11 +124,6 @@ const SECTIONS = [
                 </td>
                 <td>(1)</td>
                 <td>Tới khi gỡ liên kết</td>
-              </tr>
-              <tr>
-                <td>Giao dịch TsuMIND Pro / Ủng hộ</td>
-                <td>(2), nghĩa vụ kế toán và thuế</td>
-                <td>Theo thời hạn pháp luật kế toán yêu cầu</td>
               </tr>
               <tr>
                 <td>
