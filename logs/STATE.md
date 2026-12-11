@@ -16,7 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, ECO-e XONG)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026 tối, chuyển ký bản kê XONG)**
+>
+> XONG: sync 13.79.0 + cổng nền tảng dừng (#584); gỡ cột RP `OAuthClient` (#586, Neon đã áp); #89 css-what vá (#588, svgo 4.1.0); chuyển ký bản kê sang `tsu-versions-2026b` (`scripts/chuyen-khoa-ban-ke.sh` #591, chạy 11/12, deploy Render `dep-dce12qafngtc73bb3lp0`, JWKS chỉ còn khoá mới, khoá cũ KHÔNG vào RETIRED); `key-continuity` ký lại (#592/#593, run 48812646281), deploy frontend (Worker `95346371`), production đạt.
+> Còn lại: (1) WEB-0028: `/apps` đổi thẻ TsuScan sang "Bản thử nghiệm Android" trỏ `scan.tsumind.com#tai-ve` (chưa nâng `latest`, chờ token VR1 + `nang-ban-ke.py`); (2) Dependabot #590 đã Approve nhưng `behind`, Dependabot chưa rebase (KHÔNG `update-branch`: `duyet-pr.py` từ chối PR Dependabot có commit merge của máy); (3) phiếu HD-0198..0201 bốn repo gỡ khoá `tsu-versions-2026` (chờ họ); HD-0194..0196 gỡ kênh RP (chờ); (4) 👤 huỷ `~/.config/tsudev/keys/tsu-versions-2026.env` + `versions-signing-2026.env` (agent bị chặn đọc thư mục khoá), xoá `PLAY_SERVICE_ACCOUNT_JSON`/`PLAY_PACKAGES` ở Render, tạo lại `upload.jks`; (5) thẻ `deploy-2026.12.11.4` mới gắn ở máy, chưa đẩy (hook pre-push chặn thẻ; chủ dự án đẩy với SKIP_TEST_CHAM=1); (6) theo dõi refresh token scope `tsudev.entitlements` và thử vòng refresh OIDC sau khi #590 (oidc-provider 9.16) lên production.
+> Bẫy mới: test `releaseSecurity` để lại chỗ đứt chuỗi nhật ký VĨNH VIỄN ở DB dev (đã sửa test dùng `kiemChuoiNhatKy(1_000_000)`); `duyet-pr.py` từ chối khi check `Bảo vệ bản quyền` trùng tên trên cùng SHA, cách thoát: `@dependabot recreate` (commit mới).
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, ECO-e XONG)**
 >
 > ECO-e (gỡ Pro, ADR-0030) XONG: #582 gộp (rà độc lập opus: DUYỆT), Neon production đã migrate `20261211100000_go_pro` (sao lưu `~/tsudev-backups/truoc-go-pro-*.dump.age`; trước đó có 1 Entitlement, 6 EntitlementEvent, 11 PaymentIntent -
 > dữ liệu thử của chủ dự án), deploy `deploy-2026.12.11.3` (frontend + console). Nghiệm thu đạt: `/pro` và `/chinh-sach-thanh-toan` 308 về `/ung-ho`, `/api/auth/providers` chỉ github+google, `prod:dem-noi-dung` đạt, Render `/health` 200, `/oidc/jwks` 200.
