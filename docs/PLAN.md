@@ -10,7 +10,7 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 - [x] Nhóm A (XK-0001 mục 3): `EDGE_SIGNING_KEY*`, `INTERNAL_*`, `NEXTAUTH_SECRET`, token cron qua `_PREV` bằng API tầng 1 (PR #498,
       `scripts/xoay-bi-mat.sh`); đo đầu-cuối + log Render sạch; `NEWSROOM_TICK_TOKEN` gỡ; tệp cũ đã huỷ (05/12)
 - [ ] Khoá bản kê: [x] sinh `tsu-versions-2026b` [x] JWKS công bố cả hai (`VERSIONS_SIGNING_KEYS_NEXT`) [x] phiếu HD-0029 (tsucwico,
-      tsutmylink, tsuguard, tsudisk) - [ ] khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
+      tsutmylink, tsuguard, tsudisk) - [ ] (11/12: HOÃN theo HD-0197 - tsutmylink/tsudisk đã phát hành ghim cả hai, tsucwico/tsuguard chưa có bản công khai, bản cũ còn người dùng) khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
 - [x] Khoá bản phát hành: [x] chủ dự án chạy `scripts/xoay-khoa-phat-hanh.sh` (05/12) ⇒ ký bằng `tsu-2026-12-97f5c9`, JWKS có cả kid cũ
       `tsu-2026-08-efdb94` (RETIRED); [x] đo Neon 05/12: `ProjectRelease` 0 dòng ⇒ không bản nào cần ký lại; [x] script thêm
       `--go-kid <kid>` (từ chối kid đang ký / còn bản ký bằng kid) [x] chủ dự án chạy `--go-kid tsu-2026-08-efdb94` 05/12
