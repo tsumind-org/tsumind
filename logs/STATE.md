@@ -22,7 +22,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > dữ liệu thử của chủ dự án), deploy `deploy-2026.12.11.3` (frontend + console). Nghiệm thu đạt: `/pro` và `/chinh-sach-thanh-toan` 308 về `/ung-ho`, `/api/auth/providers` chỉ github+google, `prod:dem-noi-dung` đạt, Render `/health` 200, `/oidc/jwks` 200.
 > **Còn lại**: (1) ~~sync 13.79.0 + cổng nền tảng dừng~~ XONG 11/12 (nhánh `chore/standards-v13.79.0`, test ui 379 + frontend 803 đạt);
 > (2) 👤 xoá giá trị `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGES` ở Render (đã gỡ khỏi `render.yaml`); (3) theo dõi: app cài sẵn đã cấp scope `tsudev.entitlements` có refresh token còn chạy không (suy đoán oidc-provider bỏ scope lạ, chưa kiểm);
-> (4) ~~phiếu HD~~ ĐÃ GỬI 11/12: HD-0194 sound-db, HD-0195 qulythuchi, HD-0196 tsusync (chờ họ xử lý); (5) gỡ cột `OAuthClient` của kênh RP (`rp*`, `statusSubs`) ở migration sau; (6) ~~JSDoc `claimedJkt`~~ đã sửa.
+> (4) ~~phiếu HD~~ ĐÃ GỬI 11/12: HD-0194 sound-db, HD-0195 qulythuchi, HD-0196 tsusync (chờ họ xử lý); (5) ~~gỡ cột `OAuthClient` kênh RP~~ XONG 11/12 (migration `20261211150000_go_cot_rp_oauthclient`, Neon đã áp, sao lưu `truoc-go-cot-rp-*.dump.age`; `RpSubject`/`DeletedSubject` giữ có chủ đích); (6) ~~JSDoc `claimedJkt`~~ đã sửa.
 
 > 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, HD-0193 + WEB-0024)**
 >
