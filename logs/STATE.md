@@ -18,9 +18,9 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d3)**
 >
+> WEB-0025 (Tsu Tmy LINK màu coban, bỏ nền tảng dừng) gộp #575 - CHƯA deploy frontend: deploy cùng CON1-e.
 > CON1-d3 (Dự án & phát hành + An ninh phát hành) XONG ở nhánh `feat/con1-d3-du-an-an-ninh` (PR xem `gh pr list`); chỉ sửa
-> console, CHƯA deploy (CON1-e). Kế tiếp: CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) → CON1-e. Phiếu MỞ chờ làm: WEB-0024, WEB-0025,
-> HD-0193 (cần sync bộ quy ước 13.79.0). Dev: lượt đầu biên dịch chậm khi máy tải nặng, đăng nhập có thể quá hạn - chạy lại.
+> console, CHƯA deploy (CON1-e). Kế tiếp: CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) → CON1-e. Phiếu MỞ chờ làm: WEB-0024, HD-0193 (cần sync bộ quy ước 13.79.0). Dev: lượt đầu biên dịch chậm khi máy tải nặng, đăng nhập có thể quá hạn - chạy lại.
 
 > 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 tối, CON1-d2)**
 >
