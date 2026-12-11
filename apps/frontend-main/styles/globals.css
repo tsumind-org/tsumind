@@ -913,16 +913,6 @@
 .tsu-editor table {
   table-layout: fixed;
 }
-/* Thanh công cụ DÍNH ngay dưới thanh tiêu đề Studio (cao thay đổi theo bề rộng -
-   WorkspaceLayout đo bằng ResizeObserver và đặt --studio-bar-h). Chỉ từ lg: màn
-   hẹp đã có thanh tiêu đề dính chiếm gần 1/5 chiều cao. */
-@media (min-width: 64rem) {
-  .tsu-editor-toolbar {
-    position: sticky;
-    top: calc(4rem + var(--studio-bar-h, 0px));
-    z-index: 20;
-  }
-}
 .tsu-editor td,
 .tsu-editor th {
   position: relative;

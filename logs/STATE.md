@@ -16,7 +16,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d3)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d4)**
+>
+> CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) XONG ở nhánh `feat/con1-d4-noi-dung` (PR xem `gh pr list`); chỉ sửa console + `Modal` dùng chung
+> (`h3`→`h2`) + dời CSS thanh công cụ trình soạn từ frontend-main sang console. CHƯA deploy. Kế tiếp: **CON1-e** (nghiệm thu đủ khu theo
+> ADMIN + OWNER, deploy console + frontend cùng WEB-0025). Mẹo đo dev: console KHÔNG nằm trong `dev:local` (chạy `npm --workspace apps/console
+run dev`, proxy 8090, bật DB bằng `npm run db:up`); đăng nhập bằng `e2e/tests/helpers/login.js` (có TOTP + ô đồng ý). Phiếu MỞ: WEB-0024, HD-0193.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d3)**
 >
 > WEB-0025 (Tsu Tmy LINK màu coban, bỏ nền tảng dừng) gộp #575 - CHƯA deploy frontend: deploy cùng CON1-e.
 > CON1-d3 (Dự án & phát hành + An ninh phát hành) XONG ở nhánh `feat/con1-d3-du-an-an-ninh` (PR xem `gh pr list`); chỉ sửa

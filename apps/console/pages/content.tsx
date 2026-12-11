@@ -1,9 +1,21 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { useRouter } from 'next/router';
 import Seo from '../components/Seo';
-import { useSession, signIn } from '../lib/session';
-import { MAIN_URL, Card, Button, Badge, SectionHeading, RecordFooter, Modal } from '@tsumind/ui';
-import { Layout } from '../components/Layout';
+import { useSession } from '../lib/session';
+import { MAIN_URL, Badge, Button, Card, type BadgeTone } from '@tsumind/ui';
 import type { PageMeta } from '@tsumind/types';
+import { Layout } from '../components/Layout';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { DataTable, type Column } from '../components/ui/DataTable';
+import { PageHeader } from '../components/ui/PageHeader';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { FilterSelect, Toolbar } from '../components/ui/Toolbar';
+import {
+  MODERATION_DEFAULT,
+  moderationFilterFromQuery,
+  moderationFilterToQuery,
+  type ModerationFilter,
+} from '../lib/contentFilters';
 import { useUrlPaging, useUrlPagingSync } from '../../frontend-main/lib/useUrlPaging';
 import { formatDateTimeVN } from '../../frontend-main/lib/format';
 import { isMfaRequired } from '../../frontend-main/lib/mfa';
@@ -13,19 +25,16 @@ import { useLoader } from '../../frontend-main/lib/useLoader';
 export { getServerSideProps } from '../lib/ssr';
 
 /**
- * Kiểm duyệt nội dung (bài viết, tài liệu) cho ADMIN.
+ * Kiểm duyệt nội dung (bài viết, tài liệu) cho ADMIN; bảng CON1-d4.
  *
- * Lý do tồn tại: route của tác giả chỉ gỡ được bài CỦA CHÍNH MÌNH, nên hàng chục
- * tài liệu trùng lặp do Toà soạn AI (đã gỡ 29/10/2026) sinh ra không ai gỡ được
- * qua giao diện. Bộ lọc "Toà soạn AI" đọc cột `authoredByAgentId` - một dấu hiệu
- * CHÍNH XÁC, không phải đoán theo tiêu đề.
+ * Lý do tồn tại: route của tác giả chỉ gỡ được bài CỦA CHÍNH MÌNH, nên hàng chục tài liệu trùng lặp do Toà soạn AI
+ * (đã gỡ 29/10/2026) sinh ra không ai gỡ được qua giao diện. Bộ lọc "Toà soạn AI" đọc cột `authoredByAgentId` - một
+ * dấu hiệu CHÍNH XÁC, không phải đoán theo tiêu đề.
  *
- * Chỉ ẩn (xoá mềm) và khôi phục; mọi thao tác ghi nhật ký quản trị ở máy chủ.
- * Trang gác bằng UX; cổng thật là requireAdmin() của content-service.
+ * Chỉ ẩn (xoá mềm) và khôi phục; mọi thao tác ghi nhật ký quản trị ở máy chủ. Trang gác bằng UX; cổng thật là
+ * requireAdmin() của content-service.
  */
-type Kind = 'post' | 'doc';
-type State = 'active' | 'deleted';
-type Origin = 'all' | 'agent' | 'human';
+type Kind = ModerationFilter['kind'];
 type Row = {
   id: string;
   slug: string;
@@ -37,103 +46,73 @@ type Row = {
 };
 
 const KIND_LABEL: Record<Kind, string> = { post: 'Bài viết', doc: 'Tài liệu' };
-const ORIGIN_LABEL: Record<Origin, string> = {
-  all: 'Mọi nguồn',
-  agent: 'Toà soạn AI (đã gỡ)',
-  human: 'Người viết',
-};
-
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: [T, string][];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="inline-flex rounded-lg border border-line bg-surface p-0.5"
-    >
-      {options.map(([v, text]) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={`px-3 h-8 rounded-md text-sm font-medium transition-colors ${
-            value === v ? 'bg-glow text-link' : 'text-fg-secondary hover:bg-hovered hover:text-fg'
-          }`}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export default function AdminContent() {
-  const { data: session, status } = useSession();
-  const [kind, setKind] = useState<Kind>('doc');
-  const [state, setState] = useState<State>('active');
-  const [origin, setOrigin] = useState<Origin>('agent');
+  const { status } = useSession();
+  const router = useRouter();
+  const [filter, setFilter] = useState<ModerationFilter>(MODERATION_DEFAULT);
   const [rows, setRows] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  // Lỗi tải danh sách - KHÁC "không có mục nào" (DATA_TABLE.md mục 9).
+  const [error, setError] = useState<{ code?: number } | null>(null);
+  const [denied, setDenied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ tone: BadgeTone; text: string } | null>(null);
   /// 403 MFA_REQUIRED ⇒ thay trang bằng hướng dẫn bật 2FA và thôi gọi API.
   const [mfaRequired, setMfaRequired] = useState(false);
+
   const paging = useUrlPaging('admin-content');
   const { page, setPage, pageSize, setPageSize, meta } = paging;
-  useUrlPagingSync([paging]);
+  // Nhận bộ lọc TỪ URL một lần khi router sẵn sàng, ngay trong render - lượt ghi ngược không thấy bộ lọc rỗng.
+  const [adopted, setAdopted] = useState(false);
+  if (router.isReady && !adopted) {
+    setAdopted(true);
+    setFilter(moderationFilterFromQuery(router.query));
+  }
+  useUrlPagingSync([paging], adopted ? moderationFilterToQuery(filter) : undefined);
+  // Đổi bộ lọc ⇒ về trang 1 (trang 4 của một tập khác là trang rỗng) và bỏ chọn (mục đã chọn không còn trên bảng).
+  const applyFilter = (next: ModerationFilter) => {
+    setFilter(next);
+    setPage(1);
+    setSelected(new Set());
+  };
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
-      if (!paging.ready || mfaRequired) return;
+      if (!paging.ready || !adopted || mfaRequired) return;
       setLoading(true);
+      setError(null);
       const q = new URLSearchParams({
-        kind,
-        state,
+        kind: filter.kind,
+        state: filter.state,
         page: String(page),
         page_size: String(pageSize),
       });
-      if (origin !== 'all') q.set('origin', origin);
-      const res = await fetch(`/api/content/admin/content?${q}`, { signal });
+      if (filter.origin !== 'all') q.set('origin', filter.origin);
+      const res = await fetch(`/api/content/admin/content?${q}`, { signal }).catch(() => null);
+      if (signal?.aborted) return;
       setLoading(false);
-      if (!res.ok) {
-        if (isMfaRequired(res.status, await res.json().catch(() => null))) {
-          setMfaRequired(true);
-          return;
-        }
-        setMsg({ tone: 'danger', text: 'Không tải được danh sách. Bạn có quyền quản trị không?' });
-        return;
-      }
-      const body = (await res.json()) as { data?: Row[]; meta?: PageMeta };
-      setRows(Array.isArray(body.data) ? body.data : []);
-      if (body.meta) paging.setMeta(body.meta);
+      if (!res) return setError({});
+      const body = await res.json().catch(() => null);
+      if (signal?.aborted) return;
+      if (isMfaRequired(res.status, body)) return setMfaRequired(true);
+      if (res.status === 401 || res.status === 403) return setDenied(true);
+      if (!res.ok) return setError({ code: res.status });
+      const data = body as { data?: Row[]; meta?: PageMeta } | null;
+      setLoaded(true);
+      setRows(Array.isArray(data?.data) ? data.data : []);
+      if (data?.meta) paging.setMeta(data.meta);
       setSelected(new Set());
     },
     // `paging` cố ý không nằm trong deps: nó là object mới mỗi lần dựng.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [kind, state, origin, page, pageSize, paging.ready, mfaRequired]
+    [filter, page, pageSize, paging.ready, adopted, mfaRequired]
   );
 
-  useLoader(load, !!session);
-
-  // Đổi bộ lọc ⇒ về trang 1 (trang 4 của một tập khác là trang rỗng).
-  const resetTo =
-    <T,>(set: (v: T) => void) =>
-    (v: T) => {
-      set(v);
-      setPage(1);
-    };
+  useLoader(load, status === 'authenticated');
 
   const allOnPage = rows.length > 0 && rows.every((r) => selected.has(r.slug));
   const toggleAll = () => setSelected(allOnPage ? new Set() : new Set(rows.map((r) => r.slug)));
@@ -145,7 +124,8 @@ export default function AdminContent() {
       return next;
     });
 
-  const action = state === 'active' ? 'hide' : 'restore';
+  const action = filter.state === 'active' ? 'hide' : 'restore';
+  const noun = KIND_LABEL[filter.kind].toLowerCase();
   const selectedRows = useMemo(() => rows.filter((r) => selected.has(r.slug)), [rows, selected]);
 
   const apply = async () => {
@@ -153,253 +133,234 @@ export default function AdminContent() {
     const res = await fetch('/api/content/admin/content/bulk', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ kind, action, slugs: [...selected] }),
-    });
+      body: JSON.stringify({ kind: filter.kind, action, slugs: [...selected] }),
+    }).catch(() => null);
     setBusy(false);
     setConfirmOpen(false);
-    if (!res.ok) {
-      const e = (await res.json().catch(() => ({}))) as { error?: string };
-      if (isMfaRequired(res.status, e)) {
-        setMfaRequired(true);
-        return;
-      }
-      setMsg({ tone: 'danger', text: e.error || 'Thao tác thất bại.' });
+    const body = (await res?.json().catch(() => ({}))) as { error?: string; changed?: string[] };
+    if (!res?.ok) {
+      if (res && isMfaRequired(res.status, body)) return setMfaRequired(true);
+      setNotice({ tone: 'danger', text: body?.error || 'Thao tác thất bại - thử lại sau.' });
       return;
     }
-    const body = (await res.json()) as { changed: string[] };
-    setMsg({
+    setNotice({
       tone: 'success',
-      text: `${action === 'hide' ? 'Đã ẩn' : 'Đã khôi phục'} ${body.changed.length} ${KIND_LABEL[
-        kind
-      ].toLowerCase()}. Trang công khai cập nhật trong tối đa 5 phút.`,
+      text: `${action === 'hide' ? 'Đã ẩn' : 'Đã khôi phục'} ${body.changed?.length ?? 0} ${noun}. Trang công khai cập nhật trong tối đa 5 phút.`,
     });
     load();
   };
 
-  if (status === 'loading')
-    return (
-      <Layout>
-        <Seo title="Kiểm duyệt nội dung" path="/content" noindex />
-        <Card className="p-8 text-center text-fg-muted">Đang tải…</Card>
-      </Layout>
-    );
-
-  if (!session)
-    return (
-      <Layout>
-        <Seo title="Kiểm duyệt nội dung" path="/content" noindex />
-        <div className="max-w-md mx-auto px-4 py-16 text-center">
-          <h1 className="text-2xl font-bold text-fg mb-2">Kiểm duyệt nội dung</h1>
-          <p className="text-fg-muted mb-4">Đăng nhập bằng tài khoản quản trị.</p>
-          <Button onClick={() => signIn()}>Đăng nhập</Button>
-        </div>
-      </Layout>
-    );
-
-  if (mfaRequired)
-    return (
-      <Layout bare>
-        <Seo title="Kiểm duyệt nội dung" path="/content" noindex />
-        <div className="px-4 py-16">
-          <MfaRequiredNotice />
-        </div>
-      </Layout>
-    );
-
-  return (
-    <Layout bare>
+  const shell = (children: React.ReactNode) => (
+    <Layout>
       <Seo title="Kiểm duyệt nội dung" path="/content" noindex />
-      <div className="max-w-6xl mx-auto px-4 py-10">
-        <a href="/" className="text-sm text-link hover:underline">
-          ← Quản trị
-        </a>
-        <SectionHeading
-          headingAs="h1"
-          className="mt-3"
-          eyebrow="Kiểm duyệt"
-          title="Bài viết & tài liệu"
+      {children}
+    </Layout>
+  );
+
+  if (mfaRequired) return shell(<MfaRequiredNotice />);
+  if (denied)
+    return shell(
+      <Card className="mx-auto max-w-md p-8 text-center">
+        <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
+        <p className="text-fg-secondary">Trang này dành cho quản trị viên.</p>
+      </Card>
+    );
+
+  const columns: Column<Row>[] = [
+    {
+      key: 'select',
+      header: (
+        <input
+          type="checkbox"
+          aria-label="Chọn cả trang"
+          checked={allOnPage}
+          onChange={toggleAll}
+          disabled={rows.length === 0}
+          className="h-4 w-4 align-middle accent-(--primary)"
         />
-        <p className="-mt-3 mb-6 text-sm text-fg-muted max-w-3xl">
-          Ẩn hàng loạt nội dung trùng lặp hoặc kém chất lượng - nhất là nội dung do Toà soạn AI (đã
-          gỡ) sinh ra. Ẩn là xoá mềm: khôi phục được ở thẻ “Đã ẩn”, và mọi thao tác được ghi vào
-          nhật ký quản trị.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 mb-4">
-          <Segmented<Kind>
-            label="Loại nội dung"
-            value={kind}
-            onChange={resetTo(setKind)}
-            options={[
-              ['doc', 'Tài liệu'],
-              ['post', 'Bài viết'],
-            ]}
-          />
-          <Segmented<State>
-            label="Trạng thái"
-            value={state}
-            onChange={resetTo(setState)}
-            options={[
-              ['active', 'Đang hiện'],
-              ['deleted', 'Đã ẩn'],
-            ]}
-          />
-          <Segmented<Origin>
-            label="Nguồn"
-            value={origin}
-            onChange={resetTo(setOrigin)}
-            options={(['agent', 'human', 'all'] as Origin[]).map((o) => [o, ORIGIN_LABEL[o]])}
-          />
-        </div>
-
-        {msg && (
-          <div
-            role="status"
-            className={`mb-4 rounded-lg border px-4 py-3 text-sm ${
-              msg.tone === 'success'
-                ? 'bg-success-tint text-success-ink border-transparent'
-                : 'bg-danger-tint text-danger-ink border-transparent'
-            }`}
+      ),
+      className: 'w-10',
+      cell: (r) => (
+        <input
+          type="checkbox"
+          aria-label={`Chọn ${r.title}`}
+          checked={selected.has(r.slug)}
+          onChange={() => toggle(r.slug)}
+          className="h-4 w-4 align-middle accent-(--primary)"
+        />
+      ),
+    },
+    {
+      key: 'title',
+      header: 'Tiêu đề',
+      className: 'min-w-56',
+      cell: (r) => (
+        <div className="py-1">
+          <a
+            href={`${MAIN_URL}/${filter.kind === 'post' ? 'blog' : 'docs'}/${r.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-fg hover:text-link"
           >
-            {msg.text}
-          </div>
-        )}
+            {r.title}
+          </a>
+          <div className="max-w-md truncate font-mono text-xs text-fg-muted">{r.slug}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'origin',
+      header: 'Nguồn',
+      hideBelow: 'md',
+      cell: (r) =>
+        r.origin === 'agent' ? (
+          <StatusBadge tone="warning">Toà soạn AI</StatusBadge>
+        ) : (
+          <StatusBadge tone="neutral">Người viết</StatusBadge>
+        ),
+    },
+    {
+      key: 'length',
+      header: 'Độ dài',
+      hideBelow: 'md',
+      align: 'right',
+      className: 'font-mono text-xs text-fg-muted',
+      cell: (r) => r.contentLength.toLocaleString('vi-VN'),
+    },
+    {
+      key: 'at',
+      header: filter.state === 'active' ? 'Tạo lúc' : 'Ẩn lúc',
+      hideBelow: 'sm',
+      className: 'whitespace-nowrap text-xs text-fg-muted',
+      cell: (r) => formatDateTimeVN(filter.state === 'active' ? r.createdAt : r.deletedAt),
+    },
+  ];
 
-        <Card className="overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-line bg-subtle">
-            <label className="inline-flex items-center gap-2 text-sm text-fg-secondary">
-              <input
-                type="checkbox"
-                checked={allOnPage}
-                onChange={toggleAll}
-                disabled={rows.length === 0}
-                className="h-4 w-4 accent-(--primary)"
-              />
-              Chọn cả trang
-            </label>
-            <Button
-              size="sm"
-              variant={action === 'hide' ? 'danger' : 'primary'}
-              disabled={selected.size === 0 || busy}
-              onClick={() => setConfirmOpen(true)}
-            >
-              {action === 'hide' ? 'Ẩn' : 'Khôi phục'} {selected.size || ''} mục đã chọn
-            </Button>
-          </div>
+  const filtered =
+    filter.kind !== MODERATION_DEFAULT.kind ||
+    filter.state !== MODERATION_DEFAULT.state ||
+    filter.origin !== MODERATION_DEFAULT.origin;
 
-          {loading ? (
-            <div className="p-8 text-center text-fg-muted">Đang tải…</div>
-          ) : rows.length === 0 ? (
-            <div className="p-8 text-center text-fg-muted">Không có mục nào khớp bộ lọc.</div>
-          ) : (
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-fg-muted">
-                <tr className="border-b border-line">
-                  <th className="w-10 px-4 py-2" />
-                  <th className="px-2 py-2 font-medium">Tiêu đề</th>
-                  <th className="px-2 py-2 font-medium hidden md:table-cell">Nguồn</th>
-                  <th className="px-2 py-2 font-medium hidden md:table-cell text-right">Độ dài</th>
-                  <th className="px-4 py-2 font-medium hidden sm:table-cell">
-                    {state === 'active' ? 'Tạo lúc' : 'Ẩn lúc'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr
-                    key={r.id}
-                    className={`border-b border-line last:border-0 ${
-                      selected.has(r.slug) ? 'bg-glow' : 'hover:bg-hovered'
-                    }`}
-                  >
-                    <td className="px-4 py-2.5">
-                      <input
-                        type="checkbox"
-                        aria-label={`Chọn ${r.title}`}
-                        checked={selected.has(r.slug)}
-                        onChange={() => toggle(r.slug)}
-                        className="h-4 w-4 accent-(--primary)"
-                      />
-                    </td>
-                    <td className="px-2 py-2.5">
-                      <a
-                        href={`${MAIN_URL}/${kind === 'post' ? 'blog' : 'docs'}/${r.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-medium text-fg hover:text-link"
-                      >
-                        {r.title}
-                      </a>
-                      <div className="font-mono text-xs text-fg-muted truncate max-w-md">
-                        {r.slug}
-                      </div>
-                    </td>
-                    <td className="px-2 py-2.5 hidden md:table-cell">
-                      <Badge tone={r.origin === 'agent' ? 'warning' : 'neutral'}>
-                        {r.origin === 'agent' ? 'Toà soạn AI' : 'Người viết'}
-                      </Badge>
-                    </td>
-                    <td className="px-2 py-2.5 hidden md:table-cell text-right font-mono text-xs text-fg-muted">
-                      {r.contentLength.toLocaleString('vi-VN')}
-                    </td>
-                    <td className="px-4 py-2.5 hidden sm:table-cell text-xs text-fg-muted">
-                      {formatDateTimeVN(state === 'active' ? r.createdAt : r.deletedAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+  return shell(
+    <>
+      <PageHeader
+        eyebrow="Nội dung"
+        title="Kiểm duyệt nội dung"
+        description="Ẩn hàng loạt nội dung trùng lặp hoặc kém chất lượng - nhất là nội dung do Toà soạn AI (đã gỡ) sinh ra. Ẩn là xoá mềm: khôi phục được ở trạng thái “Đã ẩn”, mọi thao tác ghi vào nhật ký quản trị."
+        actions={
+          <Button
+            size="sm"
+            variant={action === 'hide' ? 'danger' : 'primary'}
+            disabled={selected.size === 0 || busy}
+            onClick={() => setConfirmOpen(true)}
+          >
+            {action === 'hide' ? 'Ẩn' : 'Khôi phục'} {selected.size || ''} mục đã chọn
+          </Button>
+        }
+      />
 
-          <div className="px-4">
-            <RecordFooter
-              meta={meta}
-              pageSize={pageSize}
-              loading={loading}
-              label={KIND_LABEL[kind].toLowerCase()}
-              selectedCount={selected.size}
-              onClearSelection={() => setSelected(new Set())}
-              onPageSize={(size, nextPage) => {
-                setPageSize(size);
-                setPage(nextPage);
-              }}
-              onPage={setPage}
-            />
-          </div>
+      {notice && (
+        <Card className="mb-4 flex items-start justify-between gap-3 p-4 text-sm" role="status">
+          <span>
+            <Badge tone={notice.tone}>{notice.tone === 'success' ? 'Xong' : 'Chú ý'}</Badge>{' '}
+            <span className="text-fg-secondary">{notice.text}</span>
+          </span>
+          <button
+            type="button"
+            className="text-fg-muted hover:text-fg"
+            onClick={() => setNotice(null)}
+            aria-label="Đóng thông báo"
+          >
+            ×
+          </button>
         </Card>
-      </div>
+      )}
 
-      <Modal
-        closeButton={false}
+      <DataTable
+        label={`Danh sách ${noun} để kiểm duyệt`}
+        noun={noun}
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        loading={loading}
+        hasLoaded={loaded}
+        error={error}
+        onRetry={() => load()}
+        filtered={filtered}
+        onClearFilters={() => applyFilter(MODERATION_DEFAULT)}
+        empty={{
+          title: 'Không còn nội dung cần dọn',
+          explain: 'Không có tài liệu nào do Toà soạn AI sinh đang hiện trên trang công khai.',
+        }}
+        toolbar={
+          <Toolbar>
+            <FilterSelect
+              label="Loại"
+              value={filter.kind}
+              onChange={(kind) => applyFilter({ ...filter, kind: kind as Kind })}
+              options={[
+                { value: 'doc', label: 'Tài liệu' },
+                { value: 'post', label: 'Bài viết' },
+              ]}
+            />
+            <FilterSelect
+              label="Trạng thái"
+              value={filter.state}
+              onChange={(state) =>
+                applyFilter({ ...filter, state: state as ModerationFilter['state'] })
+              }
+              options={[
+                { value: 'active', label: 'Đang hiện' },
+                { value: 'deleted', label: 'Đã ẩn' },
+              ]}
+            />
+            <FilterSelect
+              label="Nguồn"
+              value={filter.origin}
+              onChange={(origin) =>
+                applyFilter({ ...filter, origin: origin as ModerationFilter['origin'] })
+              }
+              options={[
+                { value: 'agent', label: 'Toà soạn AI (đã gỡ)' },
+                { value: 'human', label: 'Người viết' },
+                { value: 'all', label: 'Mọi nguồn' },
+              ]}
+            />
+          </Toolbar>
+        }
+        footer={{
+          meta,
+          pageSize,
+          selectedCount: selected.size,
+          onClearSelection: () => setSelected(new Set()),
+          onPageSize: (size, nextPage) => {
+            setPageSize(size);
+            setPage(nextPage);
+          },
+          onPage: setPage,
+        }}
+      />
+
+      <ConfirmDialog
         open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        title={`${action === 'hide' ? 'Ẩn' : 'Khôi phục'} ${selectedRows.length} ${KIND_LABEL[
-          kind
-        ].toLowerCase()}?`}
+        title={`${action === 'hide' ? 'Ẩn' : 'Khôi phục'} ${selectedRows.length} ${noun}?`}
+        confirmLabel={busy ? 'Đang xử lý…' : action === 'hide' ? 'Ẩn' : 'Khôi phục'}
+        danger={action === 'hide'}
+        busy={busy}
+        onConfirm={apply}
+        onCancel={() => setConfirmOpen(false)}
       >
-        <p className="text-sm text-fg-secondary">
+        <p>
           {action === 'hide'
-            ? 'Các mục sẽ biến khỏi trang công khai và tìm kiếm. Bạn khôi phục được bất cứ lúc nào ở thẻ “Đã ẩn”.'
+            ? 'Các mục sẽ biến khỏi trang công khai và tìm kiếm. Bạn khôi phục được bất cứ lúc nào ở trạng thái “Đã ẩn”.'
             : 'Các mục sẽ hiện lại trên trang công khai.'}
         </p>
-        <ul className="mt-3 max-h-48 overflow-auto text-sm text-fg list-disc pl-5">
+        <ul className="mt-3 max-h-48 list-disc overflow-auto pl-5 text-fg">
           {selectedRows.map((r) => (
             <li key={r.id}>{r.title}</li>
           ))}
         </ul>
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmOpen(false)}>
-            Huỷ
-          </Button>
-          <Button
-            variant={action === 'hide' ? 'danger' : 'primary'}
-            disabled={busy}
-            onClick={apply}
-          >
-            {busy ? 'Đang xử lý…' : action === 'hide' ? 'Ẩn' : 'Khôi phục'}
-          </Button>
-        </div>
-      </Modal>
-    </Layout>
+      </ConfirmDialog>
+    </>
   );
 }

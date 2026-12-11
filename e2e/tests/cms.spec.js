@@ -35,7 +35,7 @@ test('AUTHOR viết → gửi duyệt → duyệt → bài hiện ở /blog', as
   const mod = await modCtx.newPage();
   await signIn(mod, MAIN, 'tsudev');
   await mod.goto(`${CONSOLE}/review`, { waitUntil: 'networkidle' });
-  const row = mod.locator('li', { hasText: title });
+  const row = mod.locator('tr', { hasText: title });
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'Duyệt' }).click();
   await expect(mod.getByText(`"${title}": Đã đăng.`)).toBeVisible();
