@@ -1,5 +1,7 @@
 import React, { useCallback, useState } from 'react';
-import { Card, Button, Input, Badge, Icon, RecordFooter } from '@tsumind/ui';
+import { Card, Button, Input, Badge, Icon } from '@tsumind/ui';
+import { ConfirmDialog } from './ConfirmDialog';
+import { DataTable, type Column } from './ui/DataTable';
 import { viWordCount } from '@tsumind/search';
 import { formatDateTimeVN } from '../../frontend-main/lib/format';
 import { renderMarkdown } from '../../frontend-main/lib/md';
@@ -55,26 +57,31 @@ export default function AuthorDocs({
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  // Lỗi tải danh sách - KHÁC "chưa có tài liệu nào" (DATA_TABLE.md mục 9).
+  const [error, setError] = useState<{ code?: number } | null>(null);
+  const [removing, setRemoving] = useState<AuthorDoc | null>(null);
   const { page, setPage, pageSize, setPageSize, meta } = paging;
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
       if (!paging.ready) return;
       setLoading(true);
+      setError(null);
       const res = await fetch(`/api/content/author/docs?page=${page}&page_size=${pageSize}`, {
         signal,
-      });
+      }).catch(() => null);
+      if (signal?.aborted) return;
       setLoading(false);
-      if (res.status === 403) {
+      if (res?.status === 403) {
         onDenied();
         return;
       }
-      if (!res.ok) {
-        setMsg({ tone: 'error', text: 'Không tải được danh sách tài liệu.' });
-        return;
-      }
-      const body = (await res.json()) as { data?: AuthorDoc[]; meta?: PageMeta };
-      if (Array.isArray(body?.data)) setDocs(body.data);
+      if (!res?.ok) return setError({ code: res?.status });
+      const body = (await res.json().catch(() => ({}))) as { data?: AuthorDoc[]; meta?: PageMeta };
+      if (signal?.aborted) return;
+      setLoaded(true);
+      setDocs(Array.isArray(body?.data) ? body.data : []);
       if (body?.meta) paging.setMeta(body.meta);
     },
     // `paging` cố ý không nằm trong deps: nó là object mới mỗi lần dựng.
@@ -140,16 +147,89 @@ export default function AuthorDocs({
     load();
   };
 
-  const remove = async (slug: string) => {
-    if (typeof window !== 'undefined' && !window.confirm(`Xoá tài liệu "${slug}"?`)) return;
-    const res = await fetch(`/api/content/author/docs/${slug}`, { method: 'DELETE' });
-    if (!res.ok) {
+  const remove = async () => {
+    if (!removing) return;
+    const slug = removing.slug;
+    setBusy(true);
+    const res = await fetch(`/api/content/author/docs/${encodeURIComponent(slug)}`, {
+      method: 'DELETE',
+    }).catch(() => null);
+    setBusy(false);
+    setRemoving(null);
+    if (!res?.ok) {
       setMsg({ tone: 'error', text: 'Xoá không thành công.' });
       return;
     }
+    setMsg({ tone: 'ok', text: `Đã xoá tài liệu "${removing.title}".` });
     if (editingSlug === slug) reset();
     load();
   };
+
+  const columns: Column<AuthorDoc>[] = [
+    {
+      key: 'title',
+      header: 'Tài liệu',
+      className: 'min-w-56',
+      cell: (d) => (
+        <div className="py-1">
+          <button
+            type="button"
+            className="text-left font-medium text-fg hover:text-link"
+            onClick={() => startEdit(d)}
+          >
+            {d.title}
+          </button>
+          <div className="max-w-md truncate font-mono text-xs text-fg-muted">{d.slug}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'category',
+      header: 'Nhóm',
+      hideBelow: 'sm',
+      cell: (d) => <Badge tone="neutral">{d.category}</Badge>,
+    },
+    {
+      key: 'position',
+      header: 'Thứ tự',
+      hideBelow: 'md',
+      align: 'right',
+      className: 'font-mono text-xs text-fg-muted',
+      cell: (d) => d.position,
+    },
+    {
+      key: 'updatedAt',
+      header: 'Sửa lần cuối',
+      hideBelow: 'md',
+      className: 'whitespace-nowrap text-xs text-fg-muted',
+      cell: (d) => formatDateTimeVN(d.updatedAt),
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Thao tác</span>,
+      align: 'right',
+      cell: (d) => (
+        <div className="flex justify-end gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => startEdit(d)}
+            aria-label={`Sửa ${d.title}`}
+          >
+            <Icon name="edit" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setRemoving(d)}
+            aria-label={`Xoá ${d.title}`}
+          >
+            <Icon name="trash" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   const fieldClass =
     'rounded-md border border-line bg-base px-3 py-2.5 text-sm text-fg outline-hidden focus:border-primary';
@@ -254,49 +334,44 @@ export default function AuthorDocs({
         </Card>
       )}
 
-      <div className="space-y-3">
-        {!loading && docs.length === 0 && (
-          <Card className="p-6 text-fg-muted">Chưa có tài liệu nào.</Card>
-        )}
-        {docs.map((d) => (
-          <Card key={d.id} className="p-5 flex flex-wrap items-start gap-4">
-            <div className="flex-1 min-w-[16rem]">
-              <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                <span className="font-semibold text-fg">{d.title}</span>
-                <span className="font-mono text-xs text-fg-muted">{d.slug}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge tone="neutral">{d.category}</Badge>
-                <span className="text-xs text-fg-muted">#{d.position}</span>
-                <span className="text-xs text-fg-muted">
-                  Sửa lần cuối {formatDateTimeVN(d.updatedAt)}
-                </span>
-              </div>
-            </div>
-            <div className="flex shrink-0 gap-1">
-              <Button size="sm" variant="ghost" onClick={() => startEdit(d)}>
-                <Icon name="edit" />
-                Sửa
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => remove(d.slug)}>
-                <Icon name="trash" />
-                Xoá
-              </Button>
-            </div>
-          </Card>
-        ))}
-        <RecordFooter
-          meta={meta}
-          pageSize={pageSize}
-          loading={loading}
-          label="tài liệu"
-          onPageSize={(size, nextPage) => {
+      <DataTable
+        label="Tài liệu của site"
+        noun="tài liệu"
+        columns={columns}
+        rows={docs}
+        rowKey={(d) => d.id}
+        loading={loading}
+        hasLoaded={loaded}
+        error={error}
+        onRetry={() => load()}
+        empty={{
+          title: 'Chưa có tài liệu nào',
+          explain:
+            'Viết tài liệu đầu tiên bằng biểu mẫu phía trên - nó hiện ở /docs ngay khi đăng.',
+        }}
+        footer={{
+          meta,
+          pageSize,
+          onPageSize: (size, nextPage) => {
             setPageSize(size);
             setPage(nextPage);
-          }}
-          onPage={setPage}
-        />
-      </div>
+          },
+          onPage: setPage,
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!removing}
+        title="Xoá tài liệu?"
+        confirmLabel={busy ? 'Đang xoá…' : 'Xoá tài liệu'}
+        danger
+        busy={busy}
+        onConfirm={remove}
+        onCancel={() => setRemoving(null)}
+      >
+        Tài liệu <strong className="text-fg">{removing?.title}</strong> (
+        <code>{removing?.slug}</code>) sẽ bị gỡ khỏi /docs.
+      </ConfirmDialog>
     </>
   );
 }

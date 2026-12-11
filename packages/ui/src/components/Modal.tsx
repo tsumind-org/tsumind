@@ -79,7 +79,7 @@ export const Modal = ({ open, onClose, title, children, closeButton = true }: Mo
         {title && (
           <div className="border-b border-line px-sp6 py-sp4">
             {/* Tiêu đề 20px/600 - §5. */}
-            <h3 className="text-h3 font-semibold text-fg">{title}</h3>
+            <h2 className="text-h3 font-semibold text-fg">{title}</h2>
           </div>
         )}
         {/* max-h + overflow: thân dài phải cuộn TRONG hộp thoại, không đẩy phần

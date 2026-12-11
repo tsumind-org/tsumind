@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useSession } from '../../lib/session';
-import { Button, Card, Icon, Badge, EmptyState } from '@tsumind/ui';
+import { Button, Card, Icon, Badge, EmptyState, type IconName } from '@tsumind/ui';
+import { StatCard } from '../../components/ui/Panel';
 import { WorkspaceLayout } from '../../components/WorkspaceLayout';
 import { formatDateTimeVN } from '../../../frontend-main/lib/format';
 import { useLoader } from '../../../frontend-main/lib/useLoader';
@@ -26,11 +27,11 @@ type Overview = {
 
 const num = (n: number) => n.toLocaleString('vi-VN');
 
-const STATS: { key: PostStatus; label: string }[] = [
-  { key: 'DRAFT', label: 'Nháp của tôi' },
-  { key: 'PENDING', label: 'Chờ duyệt' },
-  { key: 'SCHEDULED', label: 'Hẹn giờ' },
-  { key: 'PUBLISHED', label: 'Đã công bố' },
+const STATS: { key: PostStatus; label: string; icon: IconName }[] = [
+  { key: 'DRAFT', label: 'Nháp của tôi', icon: 'edit' },
+  { key: 'PENDING', label: 'Chờ duyệt', icon: 'clock' },
+  { key: 'SCHEDULED', label: 'Hẹn giờ', icon: 'calendar' },
+  { key: 'PUBLISHED', label: 'Đã công bố', icon: 'check-circle' },
 ];
 
 export default function StudioOverview() {
@@ -81,27 +82,23 @@ export default function StudioOverview() {
         />
       )}
 
-      <section aria-label="Số liệu" className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
+      <section aria-label="Số liệu" className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {STATS.map((s) => (
-          <a
+          <StatCard
             key={s.key}
+            label={s.label}
+            icon={s.icon}
             href={`/studio/posts?status=${s.key}`}
-            className="rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong"
-          >
-            <p className="text-2xl font-semibold text-fg tabular-nums">
-              {data ? num(data.counts[s.key] ?? 0) : '-'}
-            </p>
-            <p className="text-sm text-fg-muted">{s.label}</p>
-          </a>
+            value={data ? (data.counts[s.key] ?? 0) : failed ? null : '…'}
+          />
         ))}
-        <div className="col-span-2 lg:col-span-1 rounded-lg border border-line bg-surface p-4">
-          <p className="text-2xl font-semibold text-fg tabular-nums">
-            {data?.views ? num(data.views.last30) : '-'}
-          </p>
-          <p className="text-sm text-fg-muted">
-            Lượt xem {data?.views?.windowDays ?? 30} ngày
-            {data?.views && <> · tổng {num(data.views.total)}</>}
-          </p>
+        <div className="col-span-2 lg:col-span-1">
+          <StatCard
+            label={`Lượt xem ${data?.views?.windowDays ?? 30} ngày`}
+            icon="eye"
+            value={data?.views ? data.views.last30 : failed || data ? null : '…'}
+            hint={data?.views ? `Tổng ${num(data.views.total)}` : undefined}
+          />
         </div>
       </section>
 

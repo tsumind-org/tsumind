@@ -395,7 +395,11 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
   - [x] d3 Dự án & phát hành + An ninh phát hành (11/12/2026: `DataTable`, bản phát hành mở thành khối dưới bảng, lọc trạng thái/nền
         tảng lưu trên URL, lỗi tải không còn trông như rỗng, `ConfirmDialog` thay `confirm()`; đo dev OWNER: axe 0 ở Sáng/Tối ×
         1440/1024/390, không cuộn ngang trang)
-  - [ ] d4 Duyệt bài, Kiểm duyệt, Studio
+  - [x] d4 Duyệt bài, Kiểm duyệt, Studio (11/12/2026: `DataTable` + bộ lọc/từ khoá trên URL (`lib/contentFilters.ts`), `ConfirmDialog`
+        thay `prompt()`/`confirm()`/`Modal` tự dựng, xem bài trong hộp thoại; Studio bỏ thanh bên lồng thứ hai, thành dải tab
+        ngang, `StatCard` ở Tổng quan, trình soạn giữ nguyên; CSS thanh công cụ trình soạn chuyển sang console (top 3.5rem);
+        `Modal` dùng chung đổi `h3` → `h2` (axe `heading-order` ở mọi hộp thoại); đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390
+        × 6 trang + hộp thoại, không cuộn ngang, thanh công cụ dính khít thanh tiêu đề)
 - [ ] CON1-e nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
       đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
 

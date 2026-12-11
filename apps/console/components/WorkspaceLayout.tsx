@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useSyncExternalStore } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { useSession, signIn } from '../lib/session';
 import { MAIN_URL, Button, Icon, EmptyState } from '@tsumind/ui';
 import { Layout } from './Layout';
@@ -7,10 +7,12 @@ import { hasAtLeastRole } from '@tsumind/types';
 import Seo from './Seo';
 
 /**
- * Vỏ trang của vùng Studio (TDD 4.1, 8.1 - ED-03, UX1-a): thanh bên thu gọn được
- * + thanh tiêu đề dính (đường dẫn vụn + hành động) + vùng làm việc.
+ * Vỏ trang của vùng Studio (TDD 4.1, 8.1 - ED-03, UX1-a; CON1-d4): thanh tiêu đề dính (đường dẫn vụn + hành động)
+ * + dải tab ngang của Studio + vùng làm việc.
  *
- * Bọc trong khung của trạm điều hành (CP3: Studio chạy ở console.tsumind.com).
+ * Bọc trong khung của trạm điều hành (CP3: Studio chạy ở console.tsumind.com). Thanh bên trái của console đã là
+ * điều hướng chính, nên Studio KHÔNG vẽ thêm thanh bên thứ hai (hai cột menu cạnh nhau ăn mất vùng soạn - bỏ ở
+ * CON1-d4); các mục con thành tab ngang dưới tiêu đề, chỉ ở trang cấp khu (trình soạn có `parent` thì không vẽ).
  *
  * Gác ở đây chỉ để dọn giao diện. Cổng quyền THẬT là `requireAuthor` của
  * content-service (đọc `User.role` trong DB, fail closed) - trang nhận 403 thì
@@ -45,32 +47,6 @@ const NAV: NavItem[] = [
   },
 ];
 
-// Trạng thái thu gọn sống ở localStorage. `useSyncExternalStore` thay cho
-// useState + useEffect: HTML dựng sẵn luôn vẽ bản MỞ (server snapshot), trình
-// duyệt đọc lựa chọn đã nhớ ngay lần hydrat - không lệch hydrat, không vi phạm
-// `set-state-in-effect`.
-const COLLAPSE_KEY = 'tsu-studio-nav';
-const listeners = new Set<() => void>();
-const readCollapsed = () => {
-  try {
-    return window.localStorage.getItem(COLLAPSE_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-const subscribe = (fn: () => void) => {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-};
-const setCollapsed = (v: boolean) => {
-  try {
-    window.localStorage.setItem(COLLAPSE_KEY, v ? '1' : '0');
-  } catch {
-    /* chế độ riêng tư: chỉ nhớ trong phiên */
-  }
-  listeners.forEach((fn) => fn());
-};
-
 type Props = {
   section: StudioSection;
   /** Tiêu đề trang (h1) và `<title>`. */
@@ -99,7 +75,6 @@ export function WorkspaceLayout({
   children,
 }: Props) {
   const { data: session, status } = useSession();
-  const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   // Chiều cao thanh tiêu đề dính đổi theo bề rộng (hành động xuống dòng) - đặt
   // thành biến CSS trên vùng nội dung để thanh công cụ trình soạn dính NGAY dưới
   // nó (`.tsu-editor-toolbar`). Ghi thẳng style: không cần vẽ lại React.
@@ -147,118 +122,85 @@ export function WorkspaceLayout({
     );
   }
 
-  const item = (n: NavItem) => {
-    const on = n.key === section;
-    const base = `flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm whitespace-nowrap transition-colors ${
-      collapsed ? 'md:justify-center md:px-0' : ''
-    }`;
-    const label = (
-      <span className={collapsed ? 'md:sr-only' : ''}>
-        {n.label}
-        {n.soon && <span className="ml-1.5 text-xs text-fg-muted">· {n.soon}</span>}
-      </span>
-    );
-    if (n.soon) {
-      return (
-        <span
-          key={n.key}
-          aria-disabled="true"
-          title={`${n.label} - ${n.soon}`}
-          className={`${base} text-fg-muted cursor-not-allowed`}
-        >
-          <Icon name={n.icon} size={16} />
-          {label}
-        </span>
-      );
-    }
-    return (
-      <a
-        key={n.key}
-        href={n.href}
-        title={collapsed ? n.label : undefined}
-        aria-current={on ? 'page' : undefined}
-        className={`${base} ${
-          on ? 'bg-subtle text-fg font-medium' : 'text-fg-secondary hover:bg-hovered hover:text-fg'
-        }`}
-      >
-        <span className={on ? 'text-primary' : ''}>
-          <Icon name={n.icon} size={16} />
-        </span>
-        {label}
-      </a>
-    );
-  };
+  const tabs = parent ? null : (
+    <nav aria-label="Studio" className="-mx-4 mb-5 overflow-x-auto border-b border-line px-4">
+      <ul className="flex gap-1">
+        {nav.map((n) => {
+          const on = n.key === section;
+          const base =
+            'flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors';
+          return (
+            <li key={n.key}>
+              {n.soon ? (
+                <span
+                  aria-disabled="true"
+                  title={`${n.label} - ${n.soon}`}
+                  className={`${base} cursor-not-allowed border-transparent text-fg-muted`}
+                >
+                  <Icon name={n.icon} size={16} />
+                  {n.label}
+                  <span className="text-xs">· {n.soon}</span>
+                </span>
+              ) : (
+                <a
+                  href={n.href}
+                  aria-current={on ? 'page' : undefined}
+                  className={`${base} ${
+                    on
+                      ? 'border-primary font-medium text-fg'
+                      : 'border-transparent text-fg-secondary hover:border-line-strong hover:text-fg'
+                  }`}
+                >
+                  <span className={on ? 'text-primary' : ''}>
+                    <Icon name={n.icon} size={16} />
+                  </span>
+                  {n.label}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
 
   return (
     <Layout bare>
       <Seo title={`${title} - Studio`} path={path} noindex />
-      <div className="max-w-7xl mx-auto px-4 py-6 md:flex md:gap-6">
-        {/* Màn hẹp: thanh bên thành dải tab cuộn ngang TRONG chính nó (trang không cuộn ngang). */}
-        <aside
-          className={`md:shrink-0 md:transition-[width] md:duration-fast ${
-            collapsed ? 'md:w-14' : 'md:w-52'
-          }`}
+      <div className="mx-auto max-w-6xl px-4 pb-8">
+        {/* Thanh tiêu đề DÍNH ngay dưới thanh trên của console (h-14): hành động chính luôn trong tầm tay khi cuộn
+            bài dài (ED-04). Cao đổi theo bề rộng ⇒ đo vào `--studio-bar-h` cho thanh công cụ trình soạn. */}
+        <div
+          ref={barRef}
+          className="sticky top-14 z-30 -mx-4 mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 pb-4 pt-6 backdrop-blur-md"
+          style={{ backgroundColor: 'color-mix(in srgb, var(--bg-base) 88%, transparent)' }}
         >
-          <nav
-            aria-label="Studio"
-            className="flex gap-1 overflow-x-auto pb-3 mb-4 border-b border-line md:sticky md:top-20 md:flex-col md:overflow-visible md:border-b-0 md:pb-0 md:mb-0"
-          >
-            <p
-              className={`hidden md:block px-2.5 pb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted ${
-                collapsed ? 'md:sr-only' : ''
-              }`}
+          <div className="min-w-0">
+            <nav
+              aria-label="Vị trí"
+              className="mb-1 text-xs font-medium uppercase tracking-wide text-fg-muted"
             >
-              Studio
-            </p>
-            {nav.map(item)}
-            <button
-              type="button"
-              onClick={() => setCollapsed(!collapsed)}
-              aria-pressed={collapsed}
-              aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-              title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-              className={`hidden md:flex mt-2 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-fg-muted hover:bg-hovered hover:text-fg ${
-                collapsed ? 'md:justify-center md:px-0' : ''
-              }`}
-            >
-              <span className={collapsed ? 'rotate-180' : ''}>
-                <Icon name="chevron-left" size={16} />
-              </span>
-              <span className={collapsed ? 'sr-only' : ''}>Thu gọn</span>
-            </button>
-          </nav>
-        </aside>
-
-        <div className="min-w-0 flex-1">
-          {/* Thanh tiêu đề DÍNH: hành động chính luôn trong tầm tay khi cuộn bài dài (ED-04). */}
-          <div
-            ref={barRef}
-            className="sticky top-16 z-30 -mx-4 px-4 py-3 mb-5 border-b border-line flex flex-wrap items-center justify-between gap-3 backdrop-blur-md"
-            style={{ backgroundColor: 'color-mix(in srgb, var(--bg-base) 88%, transparent)' }}
-          >
-            <div className="min-w-0">
-              <nav aria-label="Vị trí" className="text-xs text-fg-muted">
-                <a href="/studio" className="hover:text-fg">
-                  Studio
-                </a>
-                {parent && (
-                  <>
-                    <span aria-hidden="true"> / </span>
-                    <a href={parent.href} className="hover:text-fg">
-                      {parent.label}
-                    </a>
-                  </>
-                )}
-              </nav>
-              <h1 className="text-xl font-semibold text-fg truncate">{title}</h1>
-              {meta && <div className="mt-0.5 text-xs text-fg-muted">{meta}</div>}
-            </div>
-            {actions && session && !denied && (
-              <div className="flex flex-wrap items-center gap-2">{actions}</div>
-            )}
+              <a href="/studio" className="hover:text-fg">
+                Studio
+              </a>
+              {parent && (
+                <>
+                  <span aria-hidden="true"> / </span>
+                  <a href={parent.href} className="hover:text-fg">
+                    {parent.label}
+                  </a>
+                </>
+              )}
+            </nav>
+            <h1 className="truncate text-2xl font-semibold text-fg">{title}</h1>
+            {meta && <div className="mt-0.5 text-xs text-fg-muted">{meta}</div>}
           </div>
-          {body}
+          {actions && session && !denied && (
+            <div className="flex flex-wrap items-center gap-2">{actions}</div>
+          )}
         </div>
+        {session && !denied && tabs}
+        {body}
       </div>
     </Layout>
   );
