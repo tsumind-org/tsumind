@@ -8,7 +8,7 @@ import type { Installable, InstallTarget } from '@tsumind/ui';
  * Vì sao có bộ chọn hệ điều hành: trước 13/11/2026 khay chỉ có MỘT dòng winget; người
  * chọn cả app Linux/macOS dễ chép lệnh sai terminal. Nay mỗi hệ điều hành một lệnh GỘP
  * riêng (`installPlan`), viết đúng cú pháp shell của nó - không bao giờ trộn winget với
- * apt/brew trên cùng một dòng. Tab chọn sẵn theo User-Agent (chỉ là gợi ý), tab không có
+ * apt/dnf trên cùng một dòng. Tab chọn sẵn theo User-Agent (chỉ là gợi ý), tab không có
  * sản phẩm nào cài được thì bị vô hiệu và ghi rõ số lượng.
  *
  * Khay chỉ vẽ sau khi người dùng bấm chọn (trạng thái phía trình duyệt), nên đọc

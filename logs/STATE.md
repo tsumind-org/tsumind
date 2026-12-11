@@ -16,7 +16,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-e)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, HD-0193 + WEB-0024)**
+>
+> Nhánh `feat/hd0193-an-nen-tang-dung`: giao diện hết nền tảng đã dừng (thẻ, tab modal tải, lệnh Homebrew/APT của app không làm Linux, đích macOS
+> của khay cài gộp, ghi chú `/apps`); `ADR0009_PAUSED`→`ADR0009_STOPPED`, bỏ `pausedPlatforms`/`ECO_PAUSED_LABEL`/`brew`. Cổng
+> `check-nen-tang-dung.py --cho-phep linux` đạt 0 vi phạm khi chạy tạm từ v13.79.0. **CHƯA sync 13.79.0 và CHƯA có cổng trong CI**: bản đó xoá
+> `pro-themes.css` + điều khoản Pro nên 5 test Pro/contrast đỏ - làm **ECO-e (gỡ Pro) trước**, rồi sync 13.79.0 và thêm bước
+> `python3 -I .standards/scripts/check-nen-tang-dung.py --cho-phep linux apps/frontend-main packages/ui/src README.md` vào `standards.yml`.
+> WEB-0024 xong (tagline TsuTramon đã sạch Pro/tài khoản/tra IP, `/ung-ho?app=tsutramon` giữ). Chưa deploy.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-e)**
 >
 > CON1 XONG (#578 gộp). Console deploy `6b07ec6d`, frontend `deploy-2026.12.11.1` (kèm WEB-0025); production đạt. Việc 👤: chủ dự án xem console sau Access.
 > Kế tiếp: Phase khác trong PLAN (WEB-0024, HD-0193). Đẩy thẻ deploy phải SKIP_TEST_CHAM=1 vì hook pre-push chỉ kiểm nhánh.

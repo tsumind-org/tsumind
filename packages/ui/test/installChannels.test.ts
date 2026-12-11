@@ -16,7 +16,7 @@ import { ECOSYSTEM_APPS, type EcoApp, type EcoPlatform } from '../src/lib/ecosys
 const CHANNELS: Record<Exclude<EcoPlatform, 'android'>, (a: EcoApp) => string[]> = {
   windows: (a) =>
     [a.winget && `winget ${a.winget}`, a.scoop && `scoop ${a.scoop}`].filter(Boolean) as string[],
-  apple: (a) => (a.brew ? [`brew ${a.brew}`] : []),
+  apple: () => [], // macOS đã dừng (HD-0193): không còn kênh Homebrew
   linux: (a) => (a.pkg ? [`apt/dnf ${a.pkg}`] : []),
 };
 

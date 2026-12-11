@@ -95,21 +95,9 @@ export function AuthorBadges({
   );
 }
 
-/**
- * Ghi chú trên khối lệnh cài: kiến trúc gói APT/DNF, và với nền tảng tạm dừng (ADR-0009) nói rõ gói hiện có là
- * bản cuối - lệnh vẫn hiện vì gói còn trong kho (phiếu 20261202-WEB1 mục 3), nhưng người cài phải biết nó không
- * nhận bản mới.
- */
+/** Ghi chú trên khối lệnh cài: kiến trúc gói APT/DNF (chỉ app có Linux đang làm, HD-0193). */
 export function installNote(app: EcoApp): string | undefined {
-  const paused = (p: EcoApp['platforms'][number]) => app.pausedPlatforms.includes(p);
-  const notes: string[] = [];
-  if (app.pkgArch)
-    notes.push(
-      `Gói APT/DNF: ${app.pkgArch}${paused('linux') ? ' - tạm dừng phát triển, không nhận bản mới' : ''}`
-    );
-  if (app.brew && paused('apple'))
-    notes.push('Homebrew (macOS): tạm dừng phát triển, không nhận bản mới');
-  return notes.length ? notes.join(' · ') : undefined;
+  return app.pkgArch ? `Gói APT/DNF: ${app.pkgArch}` : undefined;
 }
 
 /**
@@ -223,11 +211,7 @@ export default function EcoAppCard({
           ))}
       </div>
 
-      <PlatformRow
-        platforms={app.platforms}
-        paused={app.pausedPlatforms}
-        other={app.otherPlatforms}
-      />
+      <PlatformRow platforms={app.platforms} other={app.otherPlatforms} />
     </article>
   );
 }

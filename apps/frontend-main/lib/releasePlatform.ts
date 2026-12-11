@@ -1,10 +1,10 @@
-import { ADR0009_PAUSED, ADR0009_CONTINUING } from '@tsumind/ui';
+import { ADR0009_STOPPED, ADR0009_CONTINUING } from '@tsumind/ui';
 import type { EcoPlatform } from '@tsumind/ui';
 import type { ReleasePlatform } from './types';
 
 /**
  * Nền tảng bản phát hành (`ReleasePlatform` của `/projects`) ⇒ nền tảng của danh bạ hệ sinh thái. Chỉ ánh xạ
- * nền tảng có trong chính sách ADR-0009; WEB/SOURCE không có nghĩa "tạm dừng".
+ * nền tảng có trong chính sách ADR-0009; WEB/SOURCE không thuộc nhóm đã dừng.
  */
 const ECO_OF: Partial<Record<ReleasePlatform, EcoPlatform>> = {
   WINDOWS: 'windows',
@@ -14,13 +14,13 @@ const ECO_OF: Partial<Record<ReleasePlatform, EcoPlatform>> = {
 };
 
 /**
- * Nền tảng này của dự án có đang TẠM DỪNG phát triển theo ADR-0009 không (Phase UX3-m). Bản đã phát hành vẫn
- * tải được, nhưng người tải phải biết nó không nhận bản mới. Ngoại lệ mục 4 (`ADR0009_CONTINUING`) tra theo
+ * Nền tảng này của dự án đã DỪNG theo ADR-0009 chưa (HD-0193): giao diện không dẫn tới bản của nó (bản cũ vẫn
+ * ở Release, không gỡ). Ngoại lệ mục 4 (`ADR0009_CONTINUING`) tra theo
  * `slug` dự án - cùng khoá với `id` của danh bạ khi hai bên trùng tên (vd. `lotus`).
  */
-export function isPausedRelease(platform: ReleasePlatform, projectSlug: string): boolean {
+export function isStoppedRelease(platform: ReleasePlatform, projectSlug: string): boolean {
   const eco = ECO_OF[platform];
-  if (!eco || !ADR0009_PAUSED.includes(eco)) return false;
+  if (!eco || !ADR0009_STOPPED.includes(eco)) return false;
   return !(ADR0009_CONTINUING[projectSlug] ?? []).includes(eco);
 }
 

@@ -23,7 +23,7 @@ import InstallTray from '../components/InstallTray';
  * Danh sách ứng dụng của hệ sinh thái TsuMIND - học theo winstall.app:
  *   - tìm nhanh (bỏ dấu tiếng Việt, khớp tên + mô tả) và lọc theo nền tảng/nhóm;
  *   - chọn NHIỀU app/game (ô tròn hoặc bấm vùng trống của thẻ) rồi lấy MỘT lệnh cài
- *     gộp cho từng hệ điều hành (InstallTray) - winget không bao giờ chung dòng với apt/brew;
+ *     gộp cho từng hệ điều hành (InstallTray) - winget không bao giờ chung dòng với apt/dnf;
  *   - mỗi thẻ có nút mở website riêng của sản phẩm / trang tải ở TAB MỚI.
  *
  * Trang TĨNH (không getStaticProps/ISR): dữ liệu là danh mục `ECOSYSTEM_APPS`
@@ -35,7 +35,7 @@ import InstallTray from '../components/InstallTray';
  * (react-hooks 7 cấm set-state-in-effect).
  */
 
-/** Bốn kênh gói của hệ sinh thái - lệnh THÊM NGUỒN (một lần cho mỗi máy). */
+/** Ba kênh gói của hệ sinh thái - lệnh THÊM NGUỒN (một lần cho mỗi máy). */
 const CHANNELS: { name: string; os: string; icon: IconName; setup: string; note: string }[] = [
   {
     name: 'winget',
@@ -52,29 +52,21 @@ const CHANNELS: { name: string; os: string; icon: IconName; setup: string; note:
     note: 'Cài không cần quyền quản trị; cập nhật: scoop update *.',
   },
   {
-    name: 'Homebrew',
-    os: 'macOS / Linux',
-    icon: 'apple',
-    setup: 'brew tap tsumind-org/tap',
-    // ADR-0009: macOS/Linux tạm dừng phát triển (trừ Lotus Share trên Linux) - gói cũ vẫn cài được.
-    note: 'Cập nhật cùng mọi gói khác: brew upgrade. macOS đang tạm dừng phát triển: gói hiện có là bản cuối.',
-  },
-  {
     name: 'APT / DNF',
     os: 'Ubuntu, Debian, Fedora',
     icon: 'linux',
     setup: `curl -fsSL ${PKG_REPO.keyring} | sudo tee /usr/share/keyrings/tsudev.gpg >/dev/null`,
-    note: 'Kho pkg.tsumind.com ký GPG; apt/dnf tự kiểm chữ ký. Linux tạm dừng phát triển (trừ Lotus Share) - thẻ từng app ghi rõ.',
+    note: 'Kho pkg.tsumind.com ký GPG; apt/dnf tự kiểm chữ ký. Hiện dành cho Lotus Share.',
   },
 ];
 
 const SOURCES: [string, string][] = [
   ['tsumind-org/scoop-bucket', 'https://github.com/tsumind-org/scoop-bucket'],
-  ['tsumind-org/homebrew-tap', 'https://github.com/tsumind-org/homebrew-tap'],
   ['tsumind-org/linux-packages', PKG_REPO.source],
 ];
 
-const PLATFORMS: EcoPlatform[] = ['windows', 'android', 'apple', 'linux'];
+// Chỉ nền tảng đang làm (HD-0193). Thêm phần tử khi nền tảng mới bắt đầu được làm.
+const PLATFORMS: EcoPlatform[] = ['windows', 'android', 'linux'];
 const CATEGORIES = Object.keys(ECO_CATEGORY_LABEL) as EcoCategory[];
 
 const chip = (on: boolean) =>
@@ -130,7 +122,7 @@ export default function AppsPage() {
       <Seo
         title="Danh sách ứng dụng"
         path="/apps"
-        description="Mọi ứng dụng và trò chơi của hệ sinh thái TsuMIND ở một chỗ: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều app một lượt bằng một lệnh cho Windows, macOS hay Linux."
+        description="Mọi ứng dụng và trò chơi của hệ sinh thái TsuMIND ở một chỗ: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều app một lượt bằng một lệnh cho Windows hay Linux."
       />
       <PageHeader
         title={
@@ -138,7 +130,7 @@ export default function AppsPage() {
             Danh sách <span className="tsu-text-gradient">ứng dụng</span>
           </>
         }
-        description="Miễn phí, không quảng cáo; nhãn OPEN/PRIVATE cho biết repo mã nguồn trên GitHub công khai hay riêng tư. Tìm app bạn cần, mở website riêng của sản phẩm hoặc tải bản mới nhất. Chọn nhiều app để lấy một lệnh cài tất cả - riêng cho Windows, macOS hay Linux."
+        description="Miễn phí, không quảng cáo; nhãn OPEN/PRIVATE cho biết repo mã nguồn trên GitHub công khai hay riêng tư. Tìm app bạn cần, mở website riêng của sản phẩm hoặc tải bản mới nhất. Chọn nhiều app để lấy một lệnh cài tất cả - riêng cho Windows hay Linux."
         crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Ứng dụng' }]}
       />
 
@@ -288,7 +280,7 @@ export default function AppsPage() {
           <div className="mt-5 rounded-md border border-primary/40 bg-subtle p-4">
             <div className="text-sm font-medium text-fg">Một lệnh cho mọi máy</div>
             <dl className="mt-2 grid gap-2 text-xs md:grid-cols-[max-content_1fr] md:gap-x-4">
-              <dt className="text-fg-secondary">Linux, macOS</dt>
+              <dt className="text-fg-secondary">Linux</dt>
               <dd className="min-w-0 break-all font-mono text-fg">
                 curl -fsSL https://tsudev.com/install.sh | sh -s -- &lt;tên-gói&gt; [tên-gói …]
               </dd>
@@ -300,8 +292,8 @@ export default function AppsPage() {
             </dl>
             <p className="mt-2 text-xs text-fg-muted">
               Thay <code>&lt;tên-gói&gt;</code> bằng <code>--list</code> (Windows:{' '}
-              <code>-List</code>) để xem gói có thể cài. Script chỉ gọi winget, Scoop, Homebrew, apt
-              hoặc dnf - đọc trước khi chạy:{' '}
+              <code>-List</code>) để xem gói có thể cài. Script chỉ gọi winget, Scoop, apt hoặc dnf
+              - đọc trước khi chạy:{' '}
               <a href="/install.sh" className="text-link underline">
                 install.sh
               </a>{' '}

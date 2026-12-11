@@ -11,6 +11,7 @@ import {
 import type { IconName } from '@tsumind/ui';
 
 import DownloadModal from './DownloadModal';
+import { isStoppedRelease } from '../lib/releasePlatform';
 import type { ProjectWithReleases, ReleasePlatform } from '../lib/types';
 
 /**
@@ -76,7 +77,9 @@ export default function DownloadSection({ items, failed }: DownloadSectionProps)
         />
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map(({ project, releases }) => {
+          {items.map(({ project, releases: tatCa }) => {
+            // Bản của nền tảng đã dừng không dẫn từ giao diện (HD-0193).
+            const releases = tatCa.filter((r) => !isStoppedRelease(r.platform, project.slug));
             // Nền tảng nào có bản, theo thứ tự cố định - không theo thứ tự dữ
             // liệu, để ba thẻ cạnh nhau không xếp icon lệch nhau.
             const nenTang = THU_TU.filter((p) => releases.some((r) => r.platform === p));
