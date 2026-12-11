@@ -36,6 +36,11 @@ updates:
     commit-message:
       prefix: 'chore(deps)'
     ignore:
+      # next 16.5.x đọc functions-config-manifest.json bằng require động: OpenNext (@opennextjs/cloudflare 1.20.19)
+      # trả 500 cho MỌI trang trên Workers (sự cố 12/12/2026, #590 đã quay về). Chỉ bỏ dòng này sau khi một bản
+      # OpenNext hỗ trợ được thử bằng `wrangler versions upload`, không thử thẳng trên production.
+      - dependency-name: 'next'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
       - dependency-name: '@prisma/*'
         update-types: ['version-update:semver-major']
       - dependency-name: 'prisma'
