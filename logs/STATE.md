@@ -23,7 +23,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > `check-nen-tang-dung.py --cho-phep linux` đạt 0 vi phạm khi chạy tạm từ v13.79.0. **CHƯA sync 13.79.0 và CHƯA có cổng trong CI**: bản đó xoá
 > `pro-themes.css` + điều khoản Pro nên 5 test Pro/contrast đỏ - làm **ECO-e (gỡ Pro) trước**, rồi sync 13.79.0 và thêm bước
 > `python3 -I .standards/scripts/check-nen-tang-dung.py --cho-phep linux apps/frontend-main packages/ui/src README.md` vào `standards.yml`.
-> WEB-0024 xong (tagline TsuTramon đã sạch Pro/tài khoản/tra IP, `/ung-ho?app=tsutramon` giữ). Chưa deploy.
+> WEB-0024 xong (tagline TsuTramon đã sạch Pro/tài khoản/tra IP, `/ung-ho?app=tsutramon` giữ). ĐÃ GỘP #580 và DEPLOY `deploy-2026.12.11.2` (Worker `tsumind` `9087fb0f`); `prod:dem-noi-dung` đạt, `/api/auth/providers` chỉ provider thật.
 
 > 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-e)**
 >
