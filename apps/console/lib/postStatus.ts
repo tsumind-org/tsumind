@@ -18,3 +18,12 @@ export const STATUS_LABEL: Record<PostStatus, { text: string; tone: BadgeTone }>
   PUBLISHED: { text: 'Đã đăng', tone: 'success' },
   ARCHIVED: { text: 'Lưu trữ', tone: 'outline' },
 };
+
+/** Sắc của `StatusBadge` (console, CON1-d4) - chỉ năm sắc trạng thái, nên "Lưu trữ" (outline) về trung tính. */
+export const STATUS_BADGE_TONE: Record<PostStatus, 'success' | 'warning' | 'info' | 'neutral'> = {
+  DRAFT: 'neutral',
+  PENDING: 'warning',
+  SCHEDULED: 'info',
+  PUBLISHED: 'success',
+  ARCHIVED: 'neutral',
+};

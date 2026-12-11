@@ -50,7 +50,7 @@ import { LEGACY_MAIN_URLS } from '../../packages/ui/src/lib/siteUrls';
 // `fs` để đọc `_document.tsx`. `test/csp.test.ts` tính lại băm TỪ NGUỒN và bắt
 // lệch (giống cách themeTokens.test.ts canh màu chép ra ngoài).
 // ---------------------------------------------------------------------------
-const THEME_SCRIPT_HASH = 'sha256-i+ZRDYchvv9EqbLxr8XsHxr2QnkQpcA2Zfwf6HFT5rQ=';
+const THEME_SCRIPT_HASH = 'sha256-h6wfmO95RYTohJ//VaLrnap1eOLX6gyDRAqUNMecxPg=';
 const CF_INSIGHTS = 'https://static.cloudflareinsights.com';
 // P1.7 Turnstile: script widget + iframe thử thách đều ở origin này.
 const CF_TURNSTILE = 'https://challenges.cloudflare.com';
@@ -91,7 +91,7 @@ function withCsp(res: NextResponse): NextResponse {
 
 /**
  * TM5b (ADR-0006, B9): đường tên CŨ (`prod.legacyDomains`) còn PHỤC VỤ tại chỗ - app đã cài ghim issuer
- * `tsudev.com/oidc`, JWKS, `/api/me/entitlements` (`htu` DPoP theo host), bản kê `/.well-known/*`, lệnh cài một dòng.
+ * `tsudev.com/oidc`, JWKS, `/api/xd/*` (`htu` DPoP theo host), bản kê `/.well-known/*`, lệnh cài một dòng.
  * Khớp `prod.legacyExempt` của config/topology.json (`test/legacyHost.test.ts` canh). So bằng tiền tố.
  */
 export const LEGACY_EXEMPT = ['/api/', '/oidc/', '/.well-known/', '/install.sh', '/install.ps1'];

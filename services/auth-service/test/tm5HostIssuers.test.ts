@@ -4,7 +4,6 @@
 import { loginRpId, rp } from '../src/passkey'
 import { allMainUrls, altMainUrls, idUrlFor } from '../src/siteUrls'
 import { oidcIssuerForHost, oidcIssuers } from '../src/oidc'
-import { meEntitlementsHtu, rpAssertionAudiences } from '../src/entitlementRoutes'
 
 const saved = { ...process.env }
 beforeEach(() => {
@@ -48,16 +47,6 @@ test('không cấu hình tên phụ ⇒ đúng MỘT issuer như trước TM5', 
   process.env.SITE_URL = 'https://tsudev.com'
   expect(oidcIssuers()).toEqual(['https://tsudev.com/oidc'])
   expect(oidcIssuerForHost('tsumind.com')).toBe('https://tsudev.com/oidc')
-})
-
-test('quyền lợi: htu theo host trong danh sách, aud RP nhận mọi tên', () => {
-  expect(meEntitlementsHtu('tsudev.com')).toBe('https://tsudev.com/api/me/entitlements')
-  expect(meEntitlementsHtu('ke-gian.example')).toBe('https://tsumind.com/api/me/entitlements')
-  expect(meEntitlementsHtu()).toBe('https://tsumind.com/api/me/entitlements')
-  expect(rpAssertionAudiences()).toEqual([
-    'https://tsumind.com/api/rp/entitlements',
-    'https://tsudev.com/api/rp/entitlements',
-  ])
 })
 
 test('passkey: khoá MỚI buộc tên chính tắc; rpID cũ chỉ khi trang hỏi rõ và nằm trong danh sách', () => {

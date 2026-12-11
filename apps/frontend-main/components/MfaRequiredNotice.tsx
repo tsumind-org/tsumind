@@ -9,10 +9,17 @@ import { MFA_SETUP_PATH } from '../lib/mfa';
  * thứ hai - nên nói "không có quyền" là chỉ sai đường: họ sẽ đi hỏi xin quyền
  * thay vì tự bật 2FA trong một phút.
  */
-export function MfaRequiredNotice({ className = '' }: { className?: string }) {
+export function MfaRequiredNotice({
+  className = '',
+  heading: Heading = 'h1',
+}: {
+  className?: string;
+  // Trang đã có h1 của riêng nó (vd. Tổng quan của console) thì hạ xuống h2: mỗi trang đúng một h1.
+  heading?: 'h1' | 'h2';
+}) {
   return (
     <Card role="alert" className={`mx-auto max-w-md p-8 text-center ${className}`}>
-      <h1 className="mb-2 text-lg font-semibold text-fg">Cần bật xác thực hai lớp</h1>
+      <Heading className="mb-2 text-lg font-semibold text-fg">Cần bật xác thực hai lớp</Heading>
       <p className="mb-4 text-fg-secondary">
         Tài khoản quản trị phải bật ứng dụng xác thực (TOTP) trước khi dùng các trang quản trị.
         Passkey hiện chưa được tính cho khu quản trị. Bật TOTP ở trang bảo mật tài khoản, rồi quay

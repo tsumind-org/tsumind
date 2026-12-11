@@ -10,7 +10,7 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 - [x] Nhóm A (XK-0001 mục 3): `EDGE_SIGNING_KEY*`, `INTERNAL_*`, `NEXTAUTH_SECRET`, token cron qua `_PREV` bằng API tầng 1 (PR #498,
       `scripts/xoay-bi-mat.sh`); đo đầu-cuối + log Render sạch; `NEWSROOM_TICK_TOKEN` gỡ; tệp cũ đã huỷ (05/12)
 - [ ] Khoá bản kê: [x] sinh `tsu-versions-2026b` [x] JWKS công bố cả hai (`VERSIONS_SIGNING_KEYS_NEXT`) [x] phiếu HD-0029 (tsucwico,
-      tsutmylink, tsuguard, tsudisk) - [ ] khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
+      tsutmylink, tsuguard, tsudisk) - [ ] (11/12: HOÃN theo HD-0197 - tsutmylink/tsudisk đã phát hành ghim cả hai, tsucwico/tsuguard chưa có bản công khai, bản cũ còn người dùng) khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
 - [x] Khoá bản phát hành: [x] chủ dự án chạy `scripts/xoay-khoa-phat-hanh.sh` (05/12) ⇒ ký bằng `tsu-2026-12-97f5c9`, JWKS có cả kid cũ
       `tsu-2026-08-efdb94` (RETIRED); [x] đo Neon 05/12: `ProjectRelease` 0 dòng ⇒ không bản nào cần ký lại; [x] script thêm
       `--go-kid <kid>` (từ chối kid đang ký / còn bản ký bằng kid) [x] chủ dự án chạy `--go-kid tsu-2026-08-efdb94` 05/12
@@ -355,7 +355,7 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       chưa có tài khoản. Website không xử lý thanh toán. Nút "Ủng hộ" ở chân trang ⇒ cổng bản quyền (làn C, rà opus)
 - [ ] ⏰ **15/12/2026** (👤 hẹn làm sau 14/12): agent nhắc + hướng dẫn chủ dự án dựng kênh quốc tế theo
       [`docs/huong-dan-kenh-ung-ho.md`](huong-dan-kenh-ung-ho.md) (dòng `⏰ KUH` ở STATE); nhận URL công khai ⇒ ghim vào ECO-d
-- [ ] ECO-e: gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
+- [x] ECO-e (XONG 11/12/2026: #582, Neon đã migrate, deploy-2026.12.11.3): gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
       `PaymentIntent` (Neon `pg_dump` 18 + `age` TRƯỚC, migrate TRƯỚC gộp); gỡ `entitlements.ts`, `entitlementRoutes.ts`, `paymentRoutes.ts`,
       `proReminders.ts`, `playBilling.ts`, claim quyền lợi trong `oidc.ts`; `/pro` + `/chinh-sach-thanh-toan` 308 ⇒ `/ung-ho`;
       `/settings/badge` bỏ "Mã thanh toán"; console `thanh-toan` gỡ; cron nhắc gia hạn gỡ; test quét nguồn chặn "Pro" mọc lại. Rà opus làn C
@@ -380,14 +380,27 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
       · **Phát hành** (Dự án & phát hành, An ninh phát hành) · **Tài khoản** (Tài khoản & phân quyền) · **An ninh** (Nhật ký bảo mật); mục
       đang mở có nền nhấn + vạch xanh; thu gọn còn icon (nhớ trong localStorage, không nháy lúc vẽ); dưới 1024px thành ngăn kéo có nút mở,
       bẫy focus, Esc đóng. Thanh trên chỉ còn logo, đường dẫn vụn, ô tìm nhanh (Ctrl+K nhảy tới khu), nút avatar mở menu (tên + `@username` + vai trò, Hồ sơ ở `id.`, Về tsumind.com, Đăng xuất). Bộ chọn chế độ giữ ở chân thanh bên/chân trang cạnh `© TsuMIND`
-- [ ] CON1-b Tổng quan: thẻ số liệu theo vai trò (bài chờ duyệt, bản phát hành chờ niêm phong, sự kiện bảo mật 24 giờ, tài khoản mới 7
+- [x] CON1-b (xong 10/12/2026: `lib/overview.ts` + `pages/index.tsx`; `useradmin/security` thêm lọc `createdFrom`; đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390, không cuộn ngang) Tổng quan: thẻ số liệu theo vai trò (bài chờ duyệt, bản phát hành chờ niêm phong, sự kiện bảo mật 24 giờ, tài khoản mới 7
       ngày) đọc từ endpoint đã có - thiếu thì thêm endpoint đếm ở backend (gác quyền như route gốc); việc cần làm ngay; liên kết nhanh
 - [x] CON1-c (xong 10/12/2026: `PageHeader`, `Panel`/`StatCard`, `StatusBadge`, `Toolbar`/`SearchInput`/`FilterSelect`, `DataTable` + `lib/table.ts`, test `consoleUi.test.ts`; chưa khu nào dùng - đo giao diện ở CON1-b/d) thành phần dùng chung trong `apps/console/components/ui/`: tiêu đề trang (h1 + mô tả + nút hành động), thẻ, bảng dữ liệu (cột,
       sắp xếp, lọc, phân trang, hàng rỗng/đang nạp/lỗi có chữ), nhãn trạng thái màu theo `--status-*`, ô tìm, nút phụ. Chỉ console dùng ⇒ ở
       app; nếu `id.` cần ⇒ chuyển `@tsumind/ui` sau
 - [ ] CON1-d áp cho từng khu: Nhật ký bảo mật (bảng: thời điểm, sự kiện có nhãn màu, tài khoản, nhà cung cấp, IP, thiết bị; lọc theo loại/
       tài khoản/khoảng ngày), Tài khoản & phân quyền, Dự án & phát hành, An ninh phát hành, Duyệt bài, Kiểm duyệt, Studio (giữ trình soạn)
-- [ ] CON1-e nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
+  - [x] d1 Nhật ký bảo mật (10/12/2026: `DataTable` + lọc tài khoản/loại/khoảng ngày lưu trên URL, đảo chiều; `useradmin/security`
+        thêm `q`/`type`/`createdTo`/`order`; đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390, không cuộn ngang trang)
+  - [x] d2 Tài khoản & phân quyền (10/12/2026: `DataTable` + sắp xếp ở máy chủ (`useradmin/list` nhận `sort`/`order`, danh sách
+        trắng 3 cột), cột trạng thái, tạo trong hộp thoại, `ConfirmDialog` thay `confirm()`/`prompt()`, bí danh thư dạng bảng; đo dev
+        OWNER: axe 0 ở Sáng/Tối × 1440/1024/390 + trong hộp thoại, bảng vừa khung ở 1440, trang không cuộn ngang)
+  - [x] d3 Dự án & phát hành + An ninh phát hành (11/12/2026: `DataTable`, bản phát hành mở thành khối dưới bảng, lọc trạng thái/nền
+        tảng lưu trên URL, lỗi tải không còn trông như rỗng, `ConfirmDialog` thay `confirm()`; đo dev OWNER: axe 0 ở Sáng/Tối ×
+        1440/1024/390, không cuộn ngang trang)
+  - [x] d4 Duyệt bài, Kiểm duyệt, Studio (11/12/2026: `DataTable` + bộ lọc/từ khoá trên URL (`lib/contentFilters.ts`), `ConfirmDialog`
+        thay `prompt()`/`confirm()`/`Modal` tự dựng, xem bài trong hộp thoại; Studio bỏ thanh bên lồng thứ hai, thành dải tab
+        ngang, `StatCard` ở Tổng quan, trình soạn giữ nguyên; CSS thanh công cụ trình soạn chuyển sang console (top 3.5rem);
+        `Modal` dùng chung đổi `h3` → `h2` (axe `heading-order` ở mọi hộp thoại); đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390
+        × 6 trang + hộp thoại, không cuộn ngang, thanh công cụ dính khít thanh tiêu đề)
+- [x] CON1-e (11/12/2026: XONG, đã deploy console `6b07ec6d` + frontend `deploy-2026.12.11.1`, `prod:dem-noi-dung` đạt; nghiệm thu dev - typecheck + 172 test console xanh; axe 0, một h1, không cuộn ngang ở 8 trang x Sáng/Tối x 1440/1024/390 cho CẢ OWNER (`tsudev`) và ADMIN (`alice` nâng tạm + TOTP tạm, đã trả về MEMBER); bắt được 1 lỗi: Tổng quan của ADMIN chưa bật 2FA có HAI h1 - `MfaRequiredNotice` nhận prop `heading`; chủ dự án xem console sau Access) nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
       đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
 
 Ràng buộc: `Đối soát thanh toán` gỡ ở ECO-e (gỡ Pro) - CON1 không làm lại trang đó; nếu ECO-e chưa xong thì để mục đó ở nhóm Tài khoản

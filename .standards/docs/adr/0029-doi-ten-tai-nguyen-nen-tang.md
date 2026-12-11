@@ -87,10 +87,19 @@ hiện có không thấy Worker/Pages/R2/D1 (chỉ DNS/Analytics) ⇒ mỗi phi�
 | `tsumind-org/tsutramon` | Pages `tsudev-trafficmonitor` (`tramon.tsudev.com`, `trafficmonitor.tsudev.com`) | Pages; trước khi chuyển xác định updater các bản đã cài gọi host nào: tên miền tuỳ chỉnh hoặc GitHub ⇒ `_redirects` là đủ; gọi thẳng `tsudev-trafficmonitor.pages.dev` ⇒ dự án cũ giữ đủ tệp và deploy song song mỗi lần phát hành tới khi bản kê đã ký trỏ hết sang host mới |
 | `tsumind-org/linux-packages` | Worker + R2 `pkg-tsudev` (đã `TMNC-EXCEPTION`) | Worker theo 2.2; bucket giữ (2.2 R2) |
 | `tsumind-org/tsusync` | Mô tả repo "TsuDEV Sync ... sản phẩm tsudev ... TsuDEV Pro" | Tên hiển thị (2.1) |
-| `tsumind-org/tsumind-infra` (phiên điều phối) | CNAME trỏ `tsudev-*.pages.dev`, `tsudev-sso-2pvu.onrender.com` | Sửa CNAME khi từng repo báo dự án mới sẵn sàng |
+| `tsumind-org/tsumind-infra` (phiên điều phối) | CNAME trỏ `tsudev-*.pages.dev`, `tsudev-sso-2pvu.onrender.com`; Worker `tsudev-mta-sts` (`mta-sts.tsudev.com`, bổ sung 09/12 - phiếu XD-0039) | Sửa CNAME khi từng repo báo dự án mới sẵn sàng; `tsudev-mta-sts` giữ tới khi zone `tsudev.com` không còn nhận thư (đã có `tsumind-mta-sts`) |
+| `tsumind-org/tsuswico` | Worker `tsudev-swico` (bổ sung 09/12 - phiếu XD-0038; đã có `tsuswico`) | Xác minh không còn route/cron rồi xử lý như Worker cũ ở 2.2 bước 7 |
 
 ### 5.2. Tên bất khả xâm phạm mới
 
 `tsudev-nuicam3d`, `tsudev-nuicam3d-studio`, `tsudev-ban-do-3d`, `tsudev-ban-do-3d-studio`, `tsudev-chu-chim-vo-canh`, `tsudev-lat-manh-ghep`,
-`tsudev-luyen-go-phim`, `tsudev-noi-hinh-giong-nhau`, `tsudev-xin-chao-nui-cam`, `tsudev-trafficmonitor` (`.pages.dev`): `MUST NOT` xoá dự án
-Pages mang tên này.
+`tsudev-luyen-go-phim`, `tsudev-noi-hinh-giong-nhau`, `tsudev-xin-chao-nui-cam`, `tsudev-trafficmonitor`, `tsudev` (bổ sung 09/12) (`.pages.dev`):
+`MUST NOT` xoá dự án Pages mang tên này.
+
+### 5.3. Bổ sung 09/12/2026 (phiếu HD-0064 từ tsutmylink - kiểm kê GET toàn tài khoản)
+
+- HD-0064 trùng phạm vi ADR này ⇒ gộp vào phiếu mẹ `HD-0062` và các phiếu con đã phát, không mở đợt mới. Kiểm kê GET 09/12 thêm 2 Worker
+  (`tsudev-mta-sts`, `tsudev-swico`, mục 5.1) và dự án Pages `tsudev` (repo `tsumind-org/tsumind` đối chiếu trong phiếu con của mình).
+- Tên tiếng Việt bỏ dấu (`la-ban-*`, `ban-do-3d-*`): KHÔNG đổi trong đợt này. `NAMING_CONVENTION.md` mục 20 chỉ áp định danh mới; đổi tên
+  Pages = tạo dự án mới + thêm tên bất khả xâm phạm mà không có lợi ích cho người dùng. Xét lại khi chính sản phẩm đó đổi tên có kế hoạch.
+- Mô tả/tên hiển thị mọi dự án (HD-0064 mục 2 điểm 7) đã thuộc mục 2.1: mỗi repo tự rà khi nhận phiếu con, cổng `check-naming.sh`.

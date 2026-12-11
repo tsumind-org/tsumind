@@ -51,20 +51,18 @@ const SECTIONS = [
             truy cập passkey).
           </li>
         </ul>
-        <h3>Gói TsuMIND Pro</h3>
+        <h3>Miễn phí và ủng hộ tự nguyện</h3>
         <p>
-          Ứng dụng TsuMIND miễn phí; dự án gắn nhãn OPEN công khai mã nguồn trên GitHub. Bạn dùng
-          được đầy đủ tính năng cốt lõi mà không phải trả tiền.{' '}
-          <strong>TsuMIND Pro là gói dịch vụ trả phí không bắt buộc</strong>: người dùng tự chọn mua
-          để ủng hộ tác giả duy trì và phát triển dự án, đổi lại tài khoản nhận thêm các quyền lợi
-          liệt kê ở <a href="/pro">trang Pro</a>. Giá, thanh toán, hoàn tiền và khiếu nại theo{' '}
-          <a href="/chinh-sach-thanh-toan">Chính sách thanh toán, hoàn tiền và khiếu nại</a>.
+          Mọi ứng dụng TsuMIND đều miễn phí; dự án gắn nhãn OPEN công khai mã nguồn trên GitHub. Bạn
+          dùng được đầy đủ tính năng mà không phải trả tiền. Nếu muốn, bạn có thể{' '}
+          <a href="/ung-ho">ủng hộ tự nguyện</a> để tác giả duy trì và phát triển dự án; khoản ủng
+          hộ không đổi lấy quyền lợi hay tính năng nào.
         </p>
         <p>
           Mã nguồn các dự án gắn nhãn OPEN được phát hành theo giấy phép mở ghi ở từng dự án; dự án
           gắn nhãn PRIVATE không công khai mã nguồn. Bản phái sinh (fork) do bên khác phát hành
-          không được dùng tên &quot;TsuMIND Pro&quot; và không được dùng máy chủ quyền lợi hay tài
-          khoản của tsumind.com để phục vụ người dùng của họ.
+          không được dùng tên TsuMIND và không được dùng tài khoản của tsumind.com để phục vụ người
+          dùng của họ.
         </p>
         <p>
           Chúng tôi có quyền bổ sung, thay đổi hoặc ngừng cung cấp một phần dịch vụ. Với thay đổi

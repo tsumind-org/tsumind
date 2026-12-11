@@ -9,7 +9,7 @@ import {
   ecoAuthorLine,
   ecoAuthorship,
   ecoContributorsLabel,
-  ADR0009_PAUSED,
+  ADR0009_STOPPED,
   ADR0009_CONTINUING,
 } from '../src/lib/ecosystem';
 import CONTRIBUTORS_JSON from '../src/lib/contributors.json';
@@ -72,12 +72,9 @@ describe('mục Trò chơi (phiếu 20261112-02)', () => {
 describe('thẻ trò chơi có bản cài (phiếu 20261113-01)', () => {
   const go = ECO_GAMES.find((g) => g.id === 'luyen-go-phim');
 
-  it('Luyện Gõ Phím sinh đúng hai lệnh APT/DNF cho gói tsudev-luyen-go-phim', () => {
-    const cmds = installCommands(go!);
-    expect(cmds.map((c) => c.channel)).toEqual(['APT', 'DNF']);
-    expect(cmds[0]?.cmd).toMatch(/sudo apt install tsudev-luyen-go-phim$/);
-    expect(cmds[1]?.cmd).toMatch(/sudo dnf install tsudev-luyen-go-phim$/);
-    expect(go?.pkgArch).toBe('Linux x86-64');
+  it('Luyện Gõ Phím không còn lệnh APT/DNF: Linux đã dừng (HD-0193)', () => {
+    expect(go?.pkg).toBeUndefined();
+    expect(installCommands(go!).map((c) => c.channel)).not.toContain('APT');
   });
 
   it('game không có `pkg` thì không có lệnh nào', () => {
@@ -123,7 +120,11 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
   });
 
   it('logo SVG (xoá nền, 24/11/2026) luôn có bản nền Sáng đi kèm, có tệp thật', () => {
-    for (const a of ECOSYSTEM_APPS.filter((x) => x.logo?.endsWith('.svg'))) {
+    // Sản phẩm giao một SVG đạt tương phản ở cả hai nền thì khai ở đây (TsuFiles, WEB-0022).
+    const ONE_FILE = ['files'];
+    for (const a of ECOSYSTEM_APPS.filter(
+      (x) => x.logo?.endsWith('.svg') && !ONE_FILE.includes(x.id)
+    )) {
       expect([a.id, a.logoLight]).toEqual([a.id, a.logo!.replace(/\.svg$/, '-light.svg')]);
       expect([a.id, existsSync(join(PUBLIC, a.logoLight!))]).toEqual([a.id, true]);
     }
@@ -131,7 +132,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       ECOSYSTEM_APPS.filter((x) => x.logoLight)
         .map((x) => x.id)
         .sort()
-    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'trafficmonitor']);
+    ).toEqual(['contact', 'disk', 'sounddb', 'swico', 'tmylink']);
   });
 
   it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {
@@ -169,12 +170,19 @@ describe('gói APT/RPM suy từ catalog.json của kho, không gõ tay (phiếu 
 
   it('mọi gói của 3 kho có website trùng một sản phẩm đều được ghép (không gói nào lạc)', () => {
     const all = [...ECOSYSTEM_APPS, ...ECO_GAMES] as { website?: string; [k: string]: unknown }[];
-    for (const kind of ['pkg', 'scoop', 'brew'] as const) {
-      for (const p of PKG_CATALOG[kind] as { name: string; homepage: string }[]) {
-        const owner = all.find((x) => x.website === p.homepage);
-        if (!owner) continue;
-        expect([kind, p.name, owner[kind]]).toEqual([kind, p.name, p.name]);
-      }
+    for (const p of PKG_CATALOG.scoop as { name: string; homepage: string }[]) {
+      const owner = all.find((x) => x.website === p.homepage);
+      if (!owner) continue;
+      expect(['scoop', p.name, owner.scoop]).toEqual(['scoop', p.name, p.name]);
+    }
+    // APT/RPM chỉ ghép cho app có Linux đang làm; Homebrew (macOS đã dừng) không bao giờ hiện (HD-0193).
+    for (const x of all) {
+      const linux = ADR0009_CONTINUING[x.id as string]?.includes('linux') ?? false;
+      expect({ id: x.id, brew: 'brew' in x, pkgHien: x.pkg !== undefined && !linux }).toEqual({
+        id: x.id,
+        brew: false,
+        pkgHien: false,
+      });
     }
   });
 
@@ -189,9 +197,8 @@ describe('gói APT/RPM suy từ catalog.json của kho, không gõ tay (phiếu 
     expect((PKG_CATALOG.scoop as { name: string }[]).map((p) => p.name)).not.toContain(
       'tsudev-swico'
     );
-    expect(by('files')?.brew).toBe('tsufiles');
     expect(by('files')?.scoop).toBe('tsufiles');
-    expect(by('lotus')?.brew).toBe('lotus-share');
+    expect(by('lotus')?.pkg).toBe('lotus-share');
     // Gói chuyển tiếp `tsudev-lotus` (replacedBy) KHÔNG được hiện.
     expect(JSON.stringify(PKG_CATALOG)).not.toContain('tsudev-lotus');
   });
@@ -202,9 +209,9 @@ describe('gói APT/RPM suy từ catalog.json của kho, không gõ tay (phiếu 
 });
 
 describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /apps, 13/11/2026)', () => {
-  const a = { name: 'A', winget: 'tsudev.A', scoop: 'a', brew: 'a', pkg: 'tsudev-a' };
+  const a = { name: 'A', winget: 'tsudev.A', scoop: 'a', pkg: 'tsudev-a' };
   const b = { name: 'B', scoop: 'b', pkg: 'tsudev-b' };
-  const c = { name: 'C', brew: 'c' };
+  const c = { name: 'C' };
   const d = { name: 'D' };
 
   it('Windows: winget ưu tiên, Scoop cho phần còn lại, bucket thêm MỘT lần, nối bằng ; (PowerShell 5.1)', () => {
@@ -218,7 +225,7 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
       { name: 'B', channel: 'Scoop' },
     ]);
     expect(p.missing).toEqual(['D']);
-    expect(p.cmd).not.toMatch(/&&|apt|brew|dnf/);
+    expect(p.cmd).not.toMatch(/&&|apt|dnf/);
   });
 
   it('scoop install nhận nhiều gói trong MỘT lệnh', () => {
@@ -227,10 +234,8 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
     );
   });
 
-  it('macOS: một lệnh brew cho mọi cask, không lẫn winget/apt', () => {
-    const p = installPlan([a, c, b], 'macos');
-    expect(p.cmd).toBe('brew install --cask tsumind-org/tap/a tsumind-org/tap/c');
-    expect(p.missing).toEqual(['B']);
+  it('không còn đích macOS (HD-0193)', () => {
+    expect(INSTALL_TARGETS.map((t) => t.id)).toEqual(['windows', 'debian', 'fedora']);
   });
 
   it('Debian: thêm kho một lần (signed-by), apt install mọi gói, nối bằng &&', () => {
@@ -258,7 +263,7 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
 
   it('đoán hệ điều hành từ User-Agent', () => {
     expect(guessInstallTarget('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('windows');
-    expect(guessInstallTarget('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)')).toBe('macos');
+    expect(guessInstallTarget('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)')).toBe('windows');
     expect(guessInstallTarget('Mozilla/5.0 (X11; Fedora; Linux x86_64)')).toBe('fedora');
     expect(guessInstallTarget('Mozilla/5.0 (X11; Linux x86_64)')).toBe('debian');
     expect(guessInstallTarget('Mozilla/5.0 (Linux; Android 14)')).toBe('windows');
@@ -369,37 +374,28 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
   });
 });
 
-describe('ADR-0009: Linux, macOS, iOS tạm dừng phát triển (phiếu 20261202-PH3, 20261202-WEB1)', () => {
+describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã dừng (phiếu 20261210-HD-0193)', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { readFileSync, readdirSync } = require('node:fs');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { join } = require('node:path');
 
-  it('nền tảng tạm dừng = platforms ∩ {macOS/iOS, Linux} trừ ngoại lệ, không gõ tay', () => {
+  it('platforms chỉ chứa nền tảng đang làm: không có nền tảng đã dừng, trừ ngoại lệ mục 4', () => {
     for (const app of ECOSYSTEM_APPS) {
       const keep = ADR0009_CONTINUING[app.id] ?? [];
-      const want = app.platforms.filter((p) => ADR0009_PAUSED.includes(p) && !keep.includes(p));
-      expect({ id: app.id, paused: app.pausedPlatforms }).toEqual({ id: app.id, paused: want });
+      const dung = app.platforms.filter((p) => ADR0009_STOPPED.includes(p) && !keep.includes(p));
+      expect({ id: app.id, dung }).toEqual({ id: app.id, dung: [] });
     }
   });
 
-  it('Windows và Android không bao giờ bị đánh dấu tạm dừng', () => {
-    for (const app of ECOSYSTEM_APPS) {
-      expect(app.pausedPlatforms).not.toContain('windows');
-      expect(app.pausedPlatforms).not.toContain('android');
-    }
-  });
-
-  it('TsuFiles: chỉ Windows còn phát triển, website files.tsumind.com (WEB1)', () => {
+  it('TsuFiles: chỉ Windows, website files.tsumind.com; không lệnh APT/Homebrew', () => {
     const files = ECOSYSTEM_APPS.find((a) => a.id === 'files')!;
     expect(files.website).toBe('https://files.tsumind.com');
-    expect(files.pausedPlatforms.sort()).toEqual(['apple', 'linux']);
-    expect(files.platforms.filter((p) => !files.pausedPlatforms.includes(p))).toEqual(['windows']);
-    // Gói APT vẫn ghép được qua homepage cũ của kho - lệnh cài không biến mất khỏi thẻ.
-    expect(files.pkg).toBeTruthy();
+    expect(files.platforms).toEqual(['windows']);
+    expect(files.pkg).toBeUndefined();
   });
 
-  it('otherPlatforms: "tạm dừng" chỉ cho nền tảng ADR-0009 dừng, không trùng platforms, "không áp dụng" có lý do', () => {
+  it('otherPlatforms: không trùng platforms, không còn trạng thái cho nền tảng đã dừng, "không áp dụng" có lý do', () => {
     for (const app of ECOSYSTEM_APPS) {
       const keep = ADR0009_CONTINUING[app.id] ?? [];
       for (const o of app.otherPlatforms ?? []) {
@@ -410,18 +406,13 @@ describe('ADR-0009: Linux, macOS, iOS tạm dừng phát triển (phiếu 202612
             p,
             dup: false,
           });
-        if (o.status === 'paused') {
-          for (const p of o.icons) {
-            expect(ADR0009_PAUSED).toContain(p);
-            expect(keep).not.toContain(p);
-          }
-        } else if (o.status === 'soon') {
-          // "Sắp có" không được che một nền tảng ADR-0009 đang dừng (trừ ngoại lệ mục 4).
+        if (o.status === 'soon') {
+          // "Sắp có" không được che một nền tảng đang dừng (trừ ngoại lệ mục 4).
           for (const p of o.icons)
             expect({
               id: app.id,
               p,
-              dung: ADR0009_PAUSED.includes(p) && !keep.includes(p),
+              dung: ADR0009_STOPPED.includes(p) && !keep.includes(p),
             }).toEqual({
               id: app.id,
               p,
@@ -429,46 +420,42 @@ describe('ADR-0009: Linux, macOS, iOS tạm dừng phát triển (phiếu 202612
             });
         } else {
           expect(o.reason).toBeTruthy();
+          for (const p of o.icons) expect(ADR0009_STOPPED).not.toContain(p);
         }
       }
     }
   });
 
-  it('TsuDisk (WEB1, WEB2): website disk.tsumind.com, Windows + Linux/macOS tạm dừng + điện thoại không áp dụng', () => {
+  it('TsuDisk (WEB1, WEB2): website disk.tsumind.com, chỉ Windows + điện thoại không áp dụng', () => {
     const disk = ECOSYSTEM_APPS.find((a) => a.id === 'disk')!;
     expect(disk.website).toBe('https://disk.tsumind.com');
     expect(disk.platforms).toEqual(['windows']);
-    expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([
-      ['Linux, macOS', 'paused'],
-      ['Android, iOS', 'na'],
-    ]);
+    expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android, iOS', 'na']]);
   });
 
-  it('Tsu Tmy LINK (WEB-0002, WEB-0012): Windows + Android có bản tải (trang Release, Scoop từ catalog)', () => {
+  it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, có bản tải (trang Release, Scoop từ catalog)', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'tmylink')!;
     expect(t.website).toBe('https://tmylink.tsumind.com');
     expect(t.platforms).toEqual(['windows', 'android']);
     expect(t.releases).toBe('https://github.com/TsuTmyLINK/tsutmylink/releases/latest');
     expect(t.scoop).toBe('tsutmylink');
-    expect(t.winget ?? t.brew ?? t.pkg).toBeUndefined();
-    expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([
-      ['Linux, macOS, iOS', 'paused'],
-    ]);
+    expect(t.winget ?? t.pkg).toBeUndefined();
+    expect(t.otherPlatforms).toBeUndefined();
   });
 
-  it('TsuScan (WEB-0013): website đã ra mắt, chưa có bản tải', () => {
+  it('TsuScan (WEB-0013): website đã ra mắt, chưa có bản tải, chỉ nêu Windows + Android "sắp có"', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'scan')!;
     expect(t.website).toBe('https://scan.tsumind.com');
     expect(t.platforms).toEqual([]);
     expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([
       ['Windows, Android', 'soon'],
-      ['Linux, macOS, iOS', 'paused'],
     ]);
   });
 
-  it('Lotus Share làm Linux song song (ngoại lệ ADR-0009 mục 4), macOS/iOS vẫn dừng', () => {
+  it('Lotus Share làm Linux song song (ngoại lệ ADR-0009 mục 4): còn Linux, không macOS/iOS', () => {
     const lotus = ECOSYSTEM_APPS.find((a) => a.id === 'lotus')!;
-    expect(lotus.pausedPlatforms).toEqual(['apple']);
+    expect(lotus.platforms).toEqual(['windows', 'android', 'linux']);
+    expect(lotus.pkg).toBeTruthy();
   });
 
   it('mỗi ngoại lệ có dòng tương ứng trong bảng mục 4 của ADR-0009 (bản sao .standards)', () => {

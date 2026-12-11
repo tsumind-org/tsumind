@@ -57,7 +57,7 @@ export default function Home({
     <Layout active="/" bare>
       <Seo
         path="/"
-        description="Hệ sinh thái phần mềm TsuMIND: tìm, tải và cài ứng dụng cho Windows, Android, macOS, Linux - website riêng từng sản phẩm, winget, SHA-256 và chữ ký Ed25519."
+        description="Hệ sinh thái phần mềm TsuMIND: tìm, tải và cài ứng dụng cho Windows, Android - website riêng từng sản phẩm, winget, SHA-256 và chữ ký Ed25519."
       />
 
       {/* ---------- HERO NGẮN ----------
@@ -79,8 +79,8 @@ export default function Home({
             </span>
           </h1>
           <p className="mt-5 mx-auto max-w-2xl text-base md:text-lg text-fg-secondary text-pretty">
-            Mở website riêng của từng sản phẩm, hoặc cài bằng một lệnh qua winget, Scoop, Homebrew,
-            APT/DNF có chữ ký.
+            Mở website riêng của từng sản phẩm, hoặc cài bằng một lệnh qua winget, Scoop, APT/DNF có
+            chữ ký.
           </p>
 
           <form
@@ -288,8 +288,8 @@ export default function Home({
                 Tải về rồi mà Windows cảnh báo?
               </h2>
               <p className="mt-3 text-fg-secondary max-w-lg mx-auto">
-                Dự án cá nhân không có chứng chỉ ký mã thương mại. Cài qua winget, Scoop, Homebrew
-                hoặc kho APT/DNF thì trình quản lý gói tự kiểm SHA-256 và chữ ký cho bạn.
+                Dự án cá nhân không có chứng chỉ ký mã thương mại. Cài qua winget, Scoop hoặc kho
+                APT/DNF thì trình quản lý gói tự kiểm SHA-256 và chữ ký cho bạn.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Button as="a" href="/apps#cai-bang-lenh">

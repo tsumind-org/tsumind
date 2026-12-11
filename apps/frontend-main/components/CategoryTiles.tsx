@@ -76,13 +76,13 @@ function tiles(): Tile[] {
     icon: 'play',
     marks: ECO_GAMES,
   });
-  const installable = ECOSYSTEM_APPS.filter((a) => a.winget || a.scoop || a.brew || a.pkg);
+  const installable = ECOSYSTEM_APPS.filter((a) => a.winget || a.scoop || a.pkg);
   out.push({
     key: 'install',
     href: '#cai-bang-lenh',
     motion: 'type',
     title: 'Cài bằng một lệnh',
-    note: `${installable.length} app qua winget · Scoop · Homebrew · APT/DNF`,
+    note: `${installable.length} app qua winget · Scoop · APT/DNF`,
     icon: 'code',
     marks: [],
   });

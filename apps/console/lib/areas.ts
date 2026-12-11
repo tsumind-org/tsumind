@@ -68,14 +68,6 @@ export const AREAS: Area[] = [
     icon: 'users',
   },
   {
-    href: '/thanh-toan',
-    label: 'Đối soát thanh toán',
-    desc: 'Xác nhận chuyển khoản VietQR cho Pro và ủng hộ. Chỉ chủ sở hữu, bắt buộc 2FA.',
-    min: 'OWNER',
-    group: 'Tài khoản',
-    icon: 'tag',
-  },
-  {
     href: '/security',
     label: 'Nhật ký bảo mật',
     desc: 'Sự kiện bảo mật xuyên tài khoản. Chỉ chủ sở hữu.',

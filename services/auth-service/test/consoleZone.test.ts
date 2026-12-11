@@ -82,11 +82,9 @@ describe('route useradmin chỉ nhận vùng console', () => {
   })
 
   // CP3: mọi route điều hành của auth-service chỉ nhận vùng console - kể cả useradmin/security (trước CP3 còn
-  // miễn), payadmin và alias.
+  // miễn) và alias.
   test.each([
     ['post', '/api/identity/useradmin/security'],
-    ['post', '/api/identity/payadmin/list'],
-    ['post', '/api/identity/payadmin/confirm'],
     ['post', '/api/identity/alias/list'],
     ['post', '/api/identity/alias/create'],
   ])('CP3: %s %s với vùng main ⇒ 403 console_required', async (method, url) => {

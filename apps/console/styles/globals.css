@@ -113,3 +113,15 @@ html[data-nav='thu'] .tsu-cnav .tsu-cnav-chevron {
     transition: none;
   }
 }
+
+/* Thanh công cụ trình soạn DÍNH ngay dưới thanh tiêu đề Studio: thanh trên của console cao 3.5rem (h-14) cộng
+   chiều cao thanh tiêu đề mà WorkspaceLayout đo bằng ResizeObserver vào --studio-bar-h (đổi theo bề rộng). Chỉ từ
+   lg: màn hẹp đã có thanh tiêu đề dính chiếm gần 1/5 chiều cao. Chuyển từ globals.css của frontend-main (CON1-d4) -
+   trình soạn chỉ sống ở console, và bản cũ tính theo thanh 4rem đã bỏ nên hở 0.5rem. */
+@media (min-width: 64rem) {
+  .tsu-editor-toolbar {
+    position: sticky;
+    top: calc(3.5rem + var(--studio-bar-h, 0px));
+    z-index: 20;
+  }
+}

@@ -14,9 +14,9 @@ export function visiblePart(cmd: string): string {
   return parts.length > 1 ? `… ${last}` : last;
 }
 
-/** Lệnh hiện ra đã tự nói tên kênh (winget/scoop/brew …) - khỏi lặp nhãn. */
+/** Lệnh hiện ra đã tự nói tên kênh (winget/scoop/apt …) - khỏi lặp nhãn. */
 function selfNamed(channel: string, cmd: string): boolean {
-  const word = channel === 'Homebrew' ? 'brew' : channel.toLowerCase();
+  const word = channel.toLowerCase();
   return visiblePart(cmd).replace(/^… /, '').startsWith(`${word} `);
 }
 

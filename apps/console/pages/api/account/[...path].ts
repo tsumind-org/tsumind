@@ -1,4 +1,4 @@
-// Proxy CÓ PHIÊN của trạm điều hành tới auth-service (CP2, CP3). `useradmin/*`, `payadmin/*` và bí danh thư nội bộ
+// Proxy CÓ PHIÊN của trạm điều hành tới auth-service (CP2, CP3). `useradmin/*` và bí danh thư nội bộ
 // chỉ đi qua đây - proxy công khai của tsumind.com không còn chuyển chúng.
 //
 // Khác proxy của tsumind.com ở ba điểm, mỗi điểm là một lớp của CONTROL_PLANE.md mục 3:
@@ -8,7 +8,7 @@
 //
 // Bề mặt useradmin khớp BỐN chỗ trong một commit (CLAUDE.md): route auth-service + ASSIGNABLE_ROLES, ALLOWED ở đây,
 // `services/auth-service/test/useradmin.test.ts` + `consoleZone.test.ts`, và `pages/accounts.tsx` (nhật ký bảo mật:
-// `pages/security.tsx`; thanh toán: `pages/thanh-toan.tsx`).
+// `pages/security.tsx`).
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import {
@@ -30,9 +30,6 @@ export const CONSOLE_ACCOUNT_ALLOWED = new Set([
   'useradmin/suspend',
   'useradmin/delete',
   'useradmin/security',
-  'payadmin/list',
-  'payadmin/confirm',
-  'payadmin/reject',
   'alias/list',
   'alias/create',
   'alias/delete',

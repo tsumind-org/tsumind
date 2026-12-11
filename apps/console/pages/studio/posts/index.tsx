@@ -1,22 +1,30 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useSession } from '../../../lib/session';
-import { MAIN_URL, Badge, Button, EmptyState, Icon, Modal, RecordFooter } from '@tsumind/ui';
+import { MAIN_URL, Button, Card, Icon } from '@tsumind/ui';
 import { WorkspaceLayout } from '../../../components/WorkspaceLayout';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
+import { DataTable, type Column } from '../../../components/ui/DataTable';
+import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { FilterSelect, SearchInput, Toolbar } from '../../../components/ui/Toolbar';
 import { formatDateTimeVN } from '../../../../frontend-main/lib/format';
 import { useLoader } from '../../../../frontend-main/lib/useLoader';
 import { useUrlPaging, useUrlPagingSync } from '../../../../frontend-main/lib/useUrlPaging';
-import { POST_STATUSES, STATUS_LABEL, type PostStatus } from '../../../lib/postStatus';
+import {
+  POST_STATUSES,
+  STATUS_BADGE_TONE,
+  STATUS_LABEL,
+  type PostStatus,
+} from '../../../lib/postStatus';
 
 export { getServerSideProps } from '../../../lib/ssr';
 
 /**
- * `/studio/posts` - bảng bài viết của tác giả (TDD 8.3, ED-02, IA-04). Tách khỏi
- * `/author` cũ: MỘT danh sách mỗi URL, lọc theo trạng thái (chip có số đếm), tìm
- * theo chữ, sắp xếp - tất cả sống trên URL (`status`, `q`, `sort`, `page`,
+ * `/studio/posts` - bảng bài viết của tác giả (TDD 8.3, ED-02, IA-04; bảng CON1-d4). MỘT danh sách mỗi URL, lọc
+ * theo trạng thái (kèm số đếm), tìm theo chữ, sắp xếp - tất cả sống trên URL (`status`, `q`, `sort`, `page`,
  * `page_size`) để liên kết chia sẻ mở đúng chỗ. Máy chủ lọc (`postListFilter`).
  *
- * Màn 390 px: mỗi bài là một khối xếp dọc, không phải bảng cuộn ngang.
+ * Màn 390 px: cột phụ ẩn, ngày + lượt xem gói dưới tiêu đề; bảng cuộn ngang trong khung riêng, trang không cuộn.
  */
 type Row = {
   id: string;
@@ -41,6 +49,10 @@ const asStatus = (v: unknown): PostStatus | '' =>
   POST_STATUSES.includes(v as PostStatus) ? (v as PostStatus) : '';
 const asSort = (v: unknown): string => (SORTS.some((s) => s.id === v) ? String(v) : 'newest');
 const num = (n: number) => n.toLocaleString('vi-VN');
+const when = (p: Row) =>
+  p.status === 'SCHEDULED' && p.publishedAt
+    ? `Hẹn ${formatDateTimeVN(p.publishedAt)}`
+    : `Sửa ${formatDateTimeVN(p.updatedAt)}`;
 
 export default function StudioPosts() {
   const router = useRouter();
@@ -48,20 +60,17 @@ export default function StudioPosts() {
   const paging = useUrlPaging('studio-posts');
   const { page, setPage, pageSize, setPageSize, meta } = paging;
 
-  // Bộ lọc nhận từ URL MỘT lần khi router sẵn sàng (cùng lý do với useUrlPaging):
-  // chỉnh trong render theo `router.isReady`, không trong effect.
+  // Bộ lọc nhận từ URL MỘT lần khi router sẵn sàng (cùng lý do với useUrlPaging): chỉnh trong render theo
+  // `router.isReady`, không trong effect.
   const [adopted, setAdopted] = useState(false);
   const [status, setStatus] = useState<PostStatus | ''>('');
   const [sort, setSort] = useState('newest');
   const [q, setQ] = useState('');
-  const [typed, setTyped] = useState('');
   if (router.isReady && !adopted) {
     setAdopted(true);
     setStatus(asStatus(router.query.status));
     setSort(asSort(router.query.sort));
-    const q0 = typeof router.query.q === 'string' ? router.query.q.slice(0, 200) : '';
-    setQ(q0);
-    setTyped(q0);
+    setQ(typeof router.query.q === 'string' ? router.query.q.trim().slice(0, 200) : '');
   }
   useUrlPagingSync([paging], {
     status,
@@ -69,21 +78,13 @@ export default function StudioPosts() {
     sort: sort === 'newest' ? '' : sort,
   });
 
-  // Gõ tìm: đợi 300 ms ngừng gõ rồi mới hỏi máy chủ.
-  useEffect(() => {
-    if (typed === q) return;
-    const t = setTimeout(() => {
-      setQ(typed.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [typed, q, setPage]);
-
   const [rows, setRows] = useState<Row[]>([]);
   const [counts, setCounts] = useState<Record<PostStatus, number> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [denied, setDenied] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // Lỗi tải - KHÁC "chưa có bài nào" (DATA_TABLE.md mục 9).
+  const [error, setError] = useState<{ code?: number } | null>(null);
   const [removing, setRemoving] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -95,6 +96,7 @@ export default function StudioPosts() {
     async (signal?: AbortSignal) => {
       if (!paging.ready || !adopted) return;
       setLoading(true);
+      setError(null);
       const qs = new URLSearchParams({
         page: String(page),
         page_size: String(pageSize),
@@ -106,14 +108,14 @@ export default function StudioPosts() {
       if (signal?.aborted) return;
       setLoading(false);
       if (res?.status === 403) return setDenied(true);
-      if (!res?.ok) return setFailed(true);
-      setFailed(false);
-      const body = (await res.json()) as {
+      if (!res?.ok) return setError({ code: res?.status });
+      const body = (await res.json().catch(() => ({}))) as {
         data?: Row[];
         meta?: typeof meta;
         counts?: Record<PostStatus, number>;
       };
       if (signal?.aborted) return;
+      setLoaded(true);
       setRows(Array.isArray(body.data) ? body.data : []);
       if (body.counts) setCounts(body.counts);
       if (body.meta) paging.setMeta(body.meta);
@@ -123,11 +125,6 @@ export default function StudioPosts() {
     [page, pageSize, paging.ready, adopted, status, q, sort, nonce]
   );
   useLoader(load, !!session);
-
-  const chooseStatus = (s: PostStatus | '') => {
-    setStatus(s);
-    setPage(1);
-  };
 
   const remove = async () => {
     if (!removing) return;
@@ -142,9 +139,95 @@ export default function StudioPosts() {
   };
 
   const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : null;
-  const chips: { id: PostStatus | ''; label: string; n: number | null }[] = [
-    { id: '', label: 'Tất cả', n: total },
-    ...POST_STATUSES.map((s) => ({ id: s, label: STATUS_LABEL[s].text, n: counts?.[s] ?? null })),
+  const countOf = (n: number | null | undefined) => (n == null ? '' : ` (${num(n)})`);
+
+  const columns: Column<Row>[] = [
+    {
+      key: 'title',
+      header: 'Bài viết',
+      className: 'min-w-56',
+      cell: (p) => (
+        <div className="py-1">
+          <a
+            href={`/studio/posts/${encodeURIComponent(p.slug)}`}
+            className="break-words font-medium text-fg hover:text-link"
+          >
+            {p.title || '(chưa có tiêu đề)'}
+          </a>
+          <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-fg-muted">
+            <span className="md:hidden">{when(p)}</span>
+            {p.tags.slice(0, 3).map((t) => (
+              <span key={t}>#{t}</span>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      cell: (p) => (
+        <StatusBadge tone={STATUS_BADGE_TONE[p.status]}>{STATUS_LABEL[p.status].text}</StatusBadge>
+      ),
+    },
+    {
+      key: 'when',
+      header: 'Cập nhật',
+      hideBelow: 'md',
+      className: 'whitespace-nowrap text-xs text-fg-muted',
+      cell: when,
+    },
+    {
+      key: 'views',
+      header: 'Lượt xem',
+      hideBelow: 'lg',
+      align: 'right',
+      className: 'font-mono text-xs text-fg-muted',
+      cell: (p) => (typeof p.views === 'number' ? num(p.views) : '-'),
+    },
+    {
+      key: 'actions',
+      header: <span className="sr-only">Thao tác</span>,
+      align: 'right',
+      cell: (p) => {
+        const href = `/studio/posts/${encodeURIComponent(p.slug)}`;
+        return (
+          <div className="flex justify-end gap-1">
+            <Button size="sm" variant="ghost" as="a" href={href} aria-label={`Sửa bài ${p.title}`}>
+              <Icon name="edit" />
+            </Button>
+            {p.status === 'PUBLISHED' && (
+              <Button
+                size="sm"
+                variant="ghost"
+                as="a"
+                href={`${MAIN_URL}/blog/${encodeURIComponent(p.slug)}`}
+                aria-label={`Xem bài ${p.title} trên blog`}
+              >
+                <Icon name="eye" />
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              as="a"
+              href={`${href}/history`}
+              aria-label={`Lịch sử bài ${p.title}`}
+            >
+              <Icon name="clock" />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setRemoving(p)}
+              aria-label={`Xoá bài ${p.title}`}
+            >
+              <Icon name="trash" />
+            </Button>
+          </div>
+        );
+      },
+    },
   ];
 
   return (
@@ -160,202 +243,98 @@ export default function StudioPosts() {
         </Button>
       }
     >
-      <div
-        role="group"
-        aria-label="Lọc theo trạng thái"
-        className="flex gap-1.5 overflow-x-auto pb-1 mb-4"
-      >
-        {chips.map((c) => {
-          const on = c.id === status;
-          return (
-            <button
-              key={c.id || 'all'}
-              type="button"
-              aria-pressed={on}
-              onClick={() => chooseStatus(c.id)}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors ${
-                on
-                  ? 'border-primary bg-subtle text-fg font-medium'
-                  : 'border-line text-fg-secondary hover:text-fg hover:border-line-strong'
-              }`}
-            >
-              {c.label}
-              {c.n != null && (
-                <span className="text-xs text-fg-muted tabular-nums">{num(c.n)}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3 mb-4">
-        <label className="flex-1 min-w-48">
-          <span className="sr-only">Tìm bài viết</span>
-          <span className="flex items-center gap-2 h-9 px-3 rounded-md border border-line-control bg-surface focus-within:border-primary">
-            <Icon name="search" size={15} />
-            <input
-              type="search"
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              placeholder="Tìm theo tiêu đề hoặc nội dung…"
-              maxLength={200}
-              className="w-full bg-transparent text-sm text-fg outline-hidden placeholder:text-fg-muted"
-            />
-          </span>
-        </label>
-        <label className="flex items-center gap-2 text-sm text-fg-secondary">
-          Sắp xếp
-          <select
-            value={sort}
-            onChange={(e) => {
-              setSort(asSort(e.target.value));
-              setPage(1);
-            }}
-            className="h-9 rounded-md border border-line-control bg-surface px-2 text-sm text-fg"
-          >
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
       {note && (
-        <p role="status" className="mb-3 text-sm text-fg-secondary">
+        <Card className="mb-4 p-4 text-sm text-fg-secondary" role="status">
           {note}
-        </p>
+        </Card>
       )}
 
-      {failed ? (
-        <EmptyState
-          kind="failed"
-          title="Không tải được danh sách bài"
-          explain="Máy chủ nội dung không trả lời. Thử lại sau ít phút."
-          action={{ label: 'Thử lại', onClick: reload }}
-        />
-      ) : !loading && rows.length === 0 ? (
-        <EmptyState
-          icon="edit"
-          title={q || status ? 'Không có bài nào khớp bộ lọc' : 'Bạn chưa có bài nào'}
-          explain={
-            q || status
-              ? 'Bỏ bớt bộ lọc hoặc đổi từ khoá.'
-              : 'Bài mới bắt đầu là bản nháp - chỉ bạn thấy cho tới khi gửi duyệt.'
-          }
-          action={
-            q || status
-              ? {
-                  label: 'Xoá bộ lọc',
-                  onClick: () => {
-                    setTyped('');
-                    setQ('');
-                    chooseStatus('');
-                  },
-                }
-              : { label: 'Viết bài', href: '/studio/posts/new' }
-          }
-        />
-      ) : (
-        <ul
-          className="divide-y divide-line rounded-lg border border-line bg-surface"
-          aria-busy={loading}
-        >
-          {rows.map((p) => {
-            const href = `/studio/posts/${encodeURIComponent(p.slug)}`;
-            const scheduled =
-              p.status === 'SCHEDULED' && p.publishedAt
-                ? `Hẹn ${formatDateTimeVN(p.publishedAt)}`
-                : `Sửa ${formatDateTimeVN(p.updatedAt)}`;
-            return (
-              <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-                <div className="min-w-0 flex-1 basis-64">
-                  <a href={href} className="font-medium text-fg hover:text-link break-words">
-                    {p.title || '(chưa có tiêu đề)'}
-                  </a>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
-                    <Badge tone={STATUS_LABEL[p.status].tone}>{STATUS_LABEL[p.status].text}</Badge>
-                    <span>{scheduled}</span>
-                    {typeof p.views === 'number' && <span>· {num(p.views)} lượt xem</span>}
-                    {p.tags.slice(0, 3).map((t) => (
-                      <span key={t}>#{t}</span>
-                    ))}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button size="sm" variant="ghost" as="a" href={href}>
-                    <Icon name="edit" />
-                    Sửa
-                  </Button>
-                  {p.status === 'PUBLISHED' && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      as="a"
-                      href={`${MAIN_URL}/blog/${encodeURIComponent(p.slug)}`}
-                      aria-label={`Xem bài ${p.title} trên blog`}
-                    >
-                      <Icon name="eye" />
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    as="a"
-                    href={`${href}/history`}
-                    aria-label={`Lịch sử bài ${p.title}`}
-                  >
-                    <Icon name="clock" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setRemoving(p)}
-                    aria-label={`Xoá bài ${p.title}`}
-                  >
-                    <Icon name="trash" />
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {rows.length > 0 && (
-        <RecordFooter
-          meta={meta}
-          pageSize={pageSize}
-          loading={loading}
-          label="bài viết"
-          onPageSize={(size, nextPage) => {
+      <DataTable
+        label="Bài viết của tôi"
+        noun="bài viết"
+        columns={columns}
+        rows={rows}
+        rowKey={(p) => p.id}
+        loading={loading}
+        hasLoaded={loaded}
+        error={error}
+        onRetry={reload}
+        filtered={Boolean(q || status)}
+        onClearFilters={() => {
+          setQ('');
+          setStatus('');
+          setPage(1);
+        }}
+        empty={{
+          title: 'Bạn chưa có bài nào',
+          explain: 'Bài mới bắt đầu là bản nháp - chỉ bạn thấy cho tới khi gửi duyệt.',
+          action: (
+            <Button as="a" href="/studio/posts/new" size="sm">
+              <Icon name="plus" />
+              Viết bài
+            </Button>
+          ),
+        }}
+        toolbar={
+          <Toolbar>
+            <SearchInput
+              label="Tìm bài viết"
+              placeholder="Tìm theo tiêu đề hoặc nội dung…"
+              value={q}
+              onSearch={(v) => {
+                setQ(v);
+                setPage(1);
+              }}
+            />
+            <FilterSelect
+              label="Trạng thái"
+              value={status}
+              onChange={(v) => {
+                setStatus(asStatus(v));
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: `Tất cả${countOf(total)}` },
+                ...POST_STATUSES.map((s) => ({
+                  value: s,
+                  label: `${STATUS_LABEL[s].text}${countOf(counts?.[s])}`,
+                })),
+              ]}
+            />
+            <FilterSelect
+              label="Sắp xếp"
+              value={sort}
+              onChange={(v) => {
+                setSort(asSort(v));
+                setPage(1);
+              }}
+              options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
+            />
+          </Toolbar>
+        }
+        footer={{
+          meta,
+          pageSize,
+          onPageSize: (size, nextPage) => {
             setPageSize(size);
             setPage(nextPage);
-          }}
-          onPage={setPage}
-        />
-      )}
+          },
+          onPage: setPage,
+        }}
+      />
 
-      <Modal
+      <ConfirmDialog
         open={!!removing}
-        onClose={() => setRemoving(null)}
         title="Xoá bài viết?"
-        closeButton={false}
+        confirmLabel={busy ? 'Đang xoá…' : 'Xoá bài'}
+        danger
+        busy={busy}
+        onConfirm={remove}
+        onCancel={() => setRemoving(null)}
       >
-        <p className="text-sm text-fg-secondary">
-          Bài <strong className="text-fg">{removing?.title}</strong> sẽ bị gỡ khỏi Studio và trang
-          công khai (trang đã lưu đệm có thể còn tới 5 phút).
-        </p>
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setRemoving(null)}>
-            Huỷ
-          </Button>
-          <Button variant="danger" onClick={remove} disabled={busy}>
-            {busy ? 'Đang xoá…' : 'Xoá bài'}
-          </Button>
-        </div>
-      </Modal>
+        Bài <strong className="text-fg">{removing?.title}</strong> sẽ bị gỡ khỏi Studio và trang
+        công khai (trang đã lưu đệm có thể còn tới 5 phút).
+      </ConfirmDialog>
     </WorkspaceLayout>
   );
 }

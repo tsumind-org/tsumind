@@ -4,11 +4,10 @@
  *
  * - Bảng `OAuthClient.scopes` KHÔNG phải sửa: client được cấp một tên thì được xin cả tên kia (`expandClientScopes`),
  *   nên không cần thay đổi dữ liệu production.
- * - Đường kiểm quyền (`/ent/me`, `/ent/xd/*`) chấp nhận BẤT KỲ tên nào trong cặp (`hasScope`).
+ * - Đường kiểm quyền (`/ent/xd/*`) chấp nhận BẤT KỲ tên nào trong cặp (`hasScope`).
  * - Gỡ tên cũ ở TM11: xoá cột trái của `PAIRS` - mọi nơi khác đọc từ đây.
  */
 const PAIRS: ReadonlyArray<readonly [legacy: string, current: string]> = [
-  ['tsudev.entitlements', 'tsumind.entitlements'],
   ['tsudev.xd', 'tsumind.xd'],
 ]
 
@@ -26,8 +25,6 @@ const namesOf = (current: string): string[] => {
   return other ? [current, other] : [current]
 }
 
-/** `tsumind.entitlements` + `tsudev.entitlements`: access token đọc được `/api/me/entitlements` (PRO-B). */
-export const ENTITLEMENT_SCOPES = namesOf('tsumind.entitlements')
 /** `tsumind.xd` + `tsudev.xd`: app đã đăng nhập làm thiết bị xác nhận đăng nhập QR (QR2b). */
 export const XD_SCOPES = namesOf('tsumind.xd')
 

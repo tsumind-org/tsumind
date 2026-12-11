@@ -150,6 +150,36 @@ describe('phạm vi đọc', () => {
     expect(usernames.has(U2)).toBe(true)
   })
 
+  test('useradmin/security: lọc `createdFrom` áp cho cả `total` lẫn danh sách', async () => {
+    const future = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    const none = await authPost('useradmin/security', OWN, { userId: u1Id, createdFrom: future })
+    expect(none.status).toBe(200)
+    expect(none.body.meta.total).toBe(0)
+    expect(none.body.data).toEqual([])
+    const all = await authPost('useradmin/security', OWN, {
+      userId: u1Id,
+      createdFrom: new Date(0).toISOString(),
+    })
+    expect(all.body.meta.total).toBe(await prisma.securityEvent.count({ where: { userId: u1Id } }))
+  })
+
+  test('useradmin/security: lọc theo loại, tên tài khoản, khoảng ngày và đảo chiều', async () => {
+    const search = (body: Record<string, unknown>) =>
+      authPost('useradmin/security', OWN, { q: U1.toUpperCase(), ...body })
+    const byName = await search({})
+    expect(byName.body.meta.total).toBe(
+      await prisma.securityEvent.count({ where: { userId: u1Id } })
+    )
+    const byType = await search({ type: 'login' })
+    expect(byType.body.meta.total).toBeGreaterThan(0)
+    expect(byType.body.data.every((e: { type: string }) => e.type === 'login')).toBe(true)
+    const before = await search({ createdTo: new Date(0).toISOString() })
+    expect(before.body.meta.total).toBe(0)
+    const asc = await authPost('useradmin/security', OWN, { order: 'asc', page_size: 50 })
+    const times = asc.body.data.map((e: { createdAt: string }) => Date.parse(e.createdAt))
+    expect(times).toEqual(times.slice().sort((a: number, b: number) => a - b))
+  })
+
   test('useradmin/security: lọc theo userId thì `total` đếm theo ĐÚNG bộ lọc', async () => {
     const res = await authPost('useradmin/security', OWN, { userId: u1Id, page_size: 200 })
     expect(res.status).toBe(200)

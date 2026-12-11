@@ -32,6 +32,11 @@ jobs:
       - name: Đối chiếu với bộ quy ước trung tâm
         run: ./scripts/sync-standards.sh --check
 
+      # ADR-0009: Linux/macOS/iOS đã dừng - giao diện KHÔNG được nhắc tới nền tảng đã dừng
+      # (Linux còn phép vì Lotus Share; chỗ nào cần thì cấu hình --cho-phep).
+      - name: Kiểm nền tảng đã dừng
+        run: python3 -I .standards/scripts/check-nen-tang-dung.py --cho-phep linux apps/frontend-main packages/ui/src README.md
+
       # BRAND_ASSETS.md mục 12.2 buộc repo con tự chặn khi thiếu tài sản nhận diện.
       # Kiểm cả SỰ TỒN TẠI lẫn HÌNH DẠNG: thiếu file thì trang vẫn chạy và không gì
       # đỏ lên - tab trình duyệt chỉ lặng lẽ trống, đúng loại hỏng im lặng mà bộ quy

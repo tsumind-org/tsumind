@@ -152,6 +152,16 @@ describe('liệt kê & tạo', () => {
     expect(huge.body.data.length).toBeLessThanOrEqual(200)
   }, 20000)
 
+  test('sắp xếp theo cột trong danh sách trắng; cột lạ quay về mới tạo trước', async () => {
+    const names = async (body: Record<string, unknown>) =>
+      (await post('list', OWNER, { ...body, page_size: 50 })).body.data.map(
+        (r: { username: string }) => r.username
+      )
+    const asc = await names({ sort: 'username', order: 'asc' })
+    expect(await names({ sort: 'username', order: 'desc' })).toEqual([...asc].reverse())
+    expect(await names({ sort: 'passwordHash', order: 'asc' })).toEqual(await names({}))
+  }, 20000)
+
   test('trang vượt quá trang cuối trả mảng rỗng kèm meta đúng, KHÔNG 404', async () => {
     const res = await post('list', OWNER, { page: 9999, page_size: 10 })
     expect(res.status).toBe(200)

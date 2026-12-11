@@ -81,11 +81,8 @@ import {
   verifyTotp,
 } from './totp'
 import { deviceLabel, shouldAlertNewDevice } from './device'
-import { entitlementRouter } from './entitlementRoutes'
 import { isClientId, listConnectedApps, revokeConnectedApp } from './connectedApps'
 import { xdAppRouter } from './xdAppRoutes'
-import { proReminderRouter } from './proReminders'
-import { payAdminRouter, payRouter } from './paymentRoutes'
 import {
   sendMail,
   verifyEmailHtml,
@@ -128,17 +125,11 @@ app.use((req, res, next) => {
 
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'auth-service' }))
 
-// PRO-B (ADR-0002): máy chủ quyền lợi - công khai cho app/máy chủ RP, NGOÀI `/api` (như
-// `/oidc`), mỗi route tự xác thực bằng access token OIDC hoặc private_key_jwt.
-// PRO2 2.4: thư nhắc gia hạn - `/run` cho cron (tự kiểm INTERNAL_API_TOKEN), `/unsubscribe`
-// công khai (HMAC trong link). Gắn TRƯỚC `/ent` để không bị giới hạn tần suất của quyền lợi.
-app.use('/ent/reminders', proReminderRouter)
-// INT1-b: cổng `X-Tsu-App` (400/426) cho MỌI route app gọi dưới `/ent` - SAU `/ent/reminders`
-// (cron, không phải app), TRƯỚC mọi router khác của `/ent`. `test/appVersionGate.test.ts` canh thứ tự.
+// `/ent`: route công khai cho app, NGOÀI `/api` (như `/oidc`), mỗi route tự xác thực bằng access token OIDC.
+// INT1-b: cổng `X-Tsu-App` (400/426) cho MỌI route app gọi dưới `/ent`, TRƯỚC mọi router khác của `/ent`. `test/appVersionGate.test.ts` canh thứ tự.
 app.use('/ent', appVersionGate)
 // QR2b: vai xác nhận QR trong app (access token OIDC scope `tsudev.xd`) - giới hạn tần suất riêng, gắn TRƯỚC `/ent`.
 app.use('/ent/xd', xdAppRouter)
-app.use('/ent', entitlementRouter)
 
 // ---------------------------------------------------------------------------
 // Cổng nội bộ
@@ -884,7 +875,7 @@ app.use('/api/identity/security', auth)
 // Vòng đời tài khoản (vô hiệu hoá / hẹn xoá).
 app.use('/api/identity/account', auth)
 app.use('/api/identity/oidc', auth)
-// CỔNG VÙNG ĐIỀU HÀNH (ADR-0005 L5): `useradmin/*`, `payadmin/*`, `alias/*` chỉ nhận khẳng định danh tính do Worker
+// CỔNG VÙNG ĐIỀU HÀNH (ADR-0005 L5): `useradmin/*`, `alias/*` chỉ nhận khẳng định danh tính do Worker
 // `console.` ký. Cổng quyền (OWNER đọc từ DB + TOTP) vẫn nằm trong từng route.
 const consoleGate = requireConsole('auth-service')
 // Giới hạn tần suất cho bề mặt điều hành (CP3), đặt TRƯỚC cổng xác thực/vùng: đếm theo tài khoản (`sub` của khẳng
@@ -895,9 +886,6 @@ const consoleRateLimit = createRateLimit({
   max: Number(process.env.RATE_LIMIT_CONSOLE_MAX) || 300,
   keyOf: identityKey,
 })
-// PRO-B bước B3: mua Pro / ủng hộ bằng VietQR + OWNER xác nhận (paymentRoutes.ts).
-app.use('/api/identity/pay', auth, payRouter)
-app.use('/api/identity/payadmin', consoleRateLimit, auth, consoleGate, payAdminRouter)
 
 /** Số ngày ân hạn trước khi tài khoản hẹn-xoá bị purge vĩnh viễn. */
 const ACCOUNT_DELETION_GRACE_MS = 30 * 24 * 60 * 60 * 1000
@@ -2673,11 +2661,23 @@ app.post(
     if (!(await requireOwner(req, res))) return
     const paging = parsePaging(req.body ?? {})
     const where = buildUserFilter(req.body ?? {})
+    // Sắp xếp (CON1-d2): chỉ ba cột trong danh sách trắng, giá trị lạ ⇒ mặc định mới tạo trước. `id` phá hoà để
+    // lật trang không lặp/sót bản ghi; chưa đăng nhập lần nào luôn nằm cuối.
+    const dir = req.body?.order === 'asc' ? ('asc' as const) : ('desc' as const)
+    const sort = str(req.body?.sort, 20)
+    const orderBy: Prisma.UserOrderByWithRelationInput[] = [
+      sort === 'username'
+        ? { username: dir }
+        : sort === 'lastLoginAt'
+          ? { lastLoginAt: { sort: dir, nulls: 'last' } }
+          : { createdAt: sort === 'createdAt' ? dir : 'desc' },
+      { id: 'asc' },
+    ]
     const [total, rows, unfiltered, facets] = await Promise.all([
       prisma.user.count({ where }),
       prisma.user.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy,
         skip: paging.skip,
         take: paging.take,
         select: USER_SELECT,
@@ -3172,12 +3172,32 @@ app.post(
     // Lọc theo tài khoản đổi TỔNG SỐ chứ không chỉ đổi danh sách - đếm phải
     // dùng ĐÚNG `where` của truy vấn, nếu không dòng tóm tắt nói "12 / 4.000"
     // trong khi bảng chỉ có 12 bản ghi.
-    const where = userId ? { userId } : {}
+    // `createdFrom`: thẻ "sự kiện 24 giờ" ở Tổng quan console (CON1-b) + bộ lọc khoảng ngày (CON1-d); giá trị
+    // hỏng ⇒ bỏ qua như useradmin/list. `q` tìm trong tên đăng nhập / tên hiển thị của chủ sự kiện.
+    const createdFrom = dateOrNull(req.body?.createdFrom)
+    const createdTo = dateOrNull(req.body?.createdTo)
+    const type = str(req.body?.type, 40).trim()
+    const q = str(req.body?.q, 60).trim()
+    const match = { contains: q, mode: 'insensitive' as const }
+    const where = {
+      ...(userId ? { userId } : {}),
+      ...(type ? { type } : {}),
+      ...(q ? { user: { OR: [{ username: match }, { displayName: match }] } } : {}),
+      ...(createdFrom || createdTo
+        ? {
+            createdAt: {
+              ...(createdFrom ? { gte: createdFrom } : {}),
+              ...(createdTo ? { lte: createdTo } : {}),
+            },
+          }
+        : {}),
+    }
+    const order = req.body?.order === 'asc' ? ('asc' as const) : ('desc' as const)
     const [total, rows] = await Promise.all([
       prisma.securityEvent.count({ where }),
       prisma.securityEvent.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: order },
         skip: paging.skip,
         take: paging.take,
         select: {

@@ -226,8 +226,7 @@ bật được xác thực (test `services/content-service/test/xoayPrev.test.ts
 Chuẩn: `.standards/docs/APP_INTEGRITY.md` mục 2.1 + 4, `PRODUCT_POLICY.md` 7.7. Mã:
 `services/auth-service/src/appVersionGate.ts`, `securityAudit.ts`, bảng `SecurityAuditLog`.
 
-Mọi API mà app gọi - `/api/me/entitlements`, `/api/rp/entitlements/*`, `/api/xd/*` (tức `/ent/*` của auth-service, trừ
-`/ent/reminders` của cron) và OIDC userinfo `/oidc/me` - đi qua cổng header `X-Tsu-App: <ma-san-pham>/<phiên bản>/<kênh>`:
+Mọi API mà app gọi - `/api/xd/*` (tức `/ent/xd/*` của auth-service; các đường quyền lợi Pro đã gỡ ở ECO-e) và OIDC userinfo `/oidc/me` - đi qua cổng header `X-Tsu-App: <ma-san-pham>/<phiên bản>/<kênh>`:
 
 | Lượt gọi                                                                 | Kết quả                                                  |
 | ------------------------------------------------------------------------ | -------------------------------------------------------- |
@@ -239,7 +238,7 @@ Mọi API mà app gọi - `/api/me/entitlements`, `/api/rp/entitlements/*`, `/ap
 
 - Bản thử của chính `latest` (`26.11.2601-beta.1`) là CŨ hơn `26.11.2601`. Cổng đệm bảng 60 giây trong tiến trình -
   nâng `latest` có hiệu lực ở cổng chậm nhất 1 phút. Đọc bảng lỗi ⇒ cho qua (không khoá người dùng vì DB chập chờn).
-- BFF trình duyệt đi `/api/identity/*`, không qua cổng. Proxy Next (`lib/entitlementProxy.ts`, `pages/api/oidc/[...path].ts`)
+- BFF trình duyệt đi `/api/identity/*`, không qua cổng. Proxy Next (`lib/appProxy.ts`, `pages/api/oidc/[...path].ts`)
   PHẢI chuyển header `x-tsu-app`; `services/auth-service/test/appVersionGate.test.ts` quét nguồn canh cả thứ tự mount.
 - **Vì sao thiếu header chưa bị 400 ngay**: bản app đã cài hôm nay (tsudisk, tsuswico, máy chủ RP của qulythuchi...) chưa
   gửi header; 400 cho chúng là khoá người dùng khi chưa có bản để cập nhật. Chủ dự án bật `X_TSU_APP_REQUIRED=1` trên

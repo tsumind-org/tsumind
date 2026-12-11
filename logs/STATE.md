@@ -16,7 +16,67 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-c)** - thêm trên khối "ECO-a0 + CON1-a" (#565 đã gộp).
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, ECO-e XONG)**
+>
+> ECO-e (gỡ Pro, ADR-0030) XONG: #582 gộp (rà độc lập opus: DUYỆT), Neon production đã migrate `20261211100000_go_pro` (sao lưu `~/tsudev-backups/truoc-go-pro-*.dump.age`; trước đó có 1 Entitlement, 6 EntitlementEvent, 11 PaymentIntent -
+> dữ liệu thử của chủ dự án), deploy `deploy-2026.12.11.3` (frontend + console). Nghiệm thu đạt: `/pro` và `/chinh-sach-thanh-toan` 308 về `/ung-ho`, `/api/auth/providers` chỉ github+google, `prod:dem-noi-dung` đạt, Render `/health` 200, `/oidc/jwks` 200.
+> **Còn lại**: (1) ~~sync 13.79.0 + cổng nền tảng dừng~~ XONG 11/12 (nhánh `chore/standards-v13.79.0`, test ui 379 + frontend 803 đạt);
+> (2) 👤 xoá giá trị `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGES` ở Render (đã gỡ khỏi `render.yaml`); (3) theo dõi: app cài sẵn đã cấp scope `tsudev.entitlements` có refresh token còn chạy không (suy đoán oidc-provider bỏ scope lạ, chưa kiểm);
+> (4) ~~phiếu HD~~ ĐÃ GỬI 11/12: HD-0194 sound-db, HD-0195 qulythuchi, HD-0196 tsusync (chờ họ xử lý); (5) ~~gỡ cột `OAuthClient` kênh RP~~ XONG 11/12 (migration `20261211150000_go_cot_rp_oauthclient`, Neon đã áp, sao lưu `truoc-go-cot-rp-*.dump.age`; `RpSubject`/`DeletedSubject` giữ có chủ đích); (6) ~~JSDoc `claimedJkt`~~ đã sửa.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, HD-0193 + WEB-0024)**
+>
+> Nhánh `feat/hd0193-an-nen-tang-dung`: giao diện hết nền tảng đã dừng (thẻ, tab modal tải, lệnh Homebrew/APT của app không làm Linux, đích macOS
+> của khay cài gộp, ghi chú `/apps`); `ADR0009_PAUSED`→`ADR0009_STOPPED`, bỏ `pausedPlatforms`/`ECO_PAUSED_LABEL`/`brew`. Cổng
+> `check-nen-tang-dung.py --cho-phep linux` đạt 0 vi phạm khi chạy tạm từ v13.79.0. **CHƯA sync 13.79.0 và CHƯA có cổng trong CI**: bản đó xoá
+> `pro-themes.css` + điều khoản Pro nên 5 test Pro/contrast đỏ - làm **ECO-e (gỡ Pro) trước**, rồi sync 13.79.0 và thêm bước
+> `python3 -I .standards/scripts/check-nen-tang-dung.py --cho-phep linux apps/frontend-main packages/ui/src README.md` vào `standards.yml`.
+> WEB-0024 xong (tagline TsuTramon đã sạch Pro/tài khoản/tra IP, `/ung-ho?app=tsutramon` giữ). ĐÃ GỘP #580 và DEPLOY `deploy-2026.12.11.2` (Worker `tsumind` `9087fb0f`); `prod:dem-noi-dung` đạt, `/api/auth/providers` chỉ provider thật.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-e)**
+>
+> CON1 XONG (#578 gộp). Console deploy `6b07ec6d`, frontend `deploy-2026.12.11.1` (kèm WEB-0025); production đạt. Việc 👤: chủ dự án xem console sau Access.
+> Kế tiếp: Phase khác trong PLAN (WEB-0024, HD-0193). Đẩy thẻ deploy phải SKIP_TEST_CHAM=1 vì hook pre-push chỉ kiểm nhánh.
+> Mẹo đo: proxy dev ở cổng 8090 (không phải 8080); ADMIN dev = nâng tạm `alice` + chép TotpCredential của `tsudev`, nhớ trả về.
+> Phiếu MỞ: WEB-0024, HD-0193.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d4)**
+>
+> CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) XONG ở nhánh `feat/con1-d4-noi-dung` (đã gộp #577; E2E `cms`/`react-hooks-7` đã sửa theo bảng mới); chỉ sửa console + `Modal` dùng chung
+> (`h3`→`h2`) + dời CSS thanh công cụ trình soạn từ frontend-main sang console. CHƯA deploy. Kế tiếp: **CON1-e** (nghiệm thu đủ khu theo
+> ADMIN + OWNER, deploy console + frontend cùng WEB-0025). Mẹo đo dev: console KHÔNG nằm trong `dev:local` (chạy `npm --workspace apps/console
+run dev`, proxy 8090, bật DB bằng `npm run db:up`); đăng nhập bằng `e2e/tests/helpers/login.js` (có TOTP + ô đồng ý). Phiếu MỞ: WEB-0024, HD-0193.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d3)**
+>
+> WEB-0025 (Tsu Tmy LINK màu coban, bỏ nền tảng dừng) gộp #575 - CHƯA deploy frontend: deploy cùng CON1-e.
+> CON1-d3 (Dự án & phát hành + An ninh phát hành) XONG ở nhánh `feat/con1-d3-du-an-an-ninh` (PR xem `gh pr list`); chỉ sửa
+> console, CHƯA deploy (CON1-e). Kế tiếp: CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) → CON1-e. Phiếu MỞ chờ làm: WEB-0024, HD-0193 (cần sync bộ quy ước 13.79.0). Dev: lượt đầu biên dịch chậm khi máy tải nặng, đăng nhập có thể quá hạn - chạy lại.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 tối, CON1-d2)**
+>
+> CON1-d2 (Tài khoản & phân quyền) XONG ở nhánh `feat/con1-d2-tai-khoan` (PR xem `gh pr list`); backend theo Auto Sync Render,
+> console CHƯA deploy (CON1-e). Kế tiếp: CON1-d3 (Dự án & phát hành + An ninh phát hành). Chờ làm: WEB-0024, Dependabot
+> (#519, #521, #522, #564 + cảnh báo 89 `css-what`). Máy vừa khởi động lại thì `npm run db:up` trước khi chạy test auth-service.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026 chiều, CON1-d1)**
+>
+> CON1-d1 (Nhật ký bảo mật) XONG, #570 đã gộp (backend theo Auto Sync Render); console CHƯA deploy (CON1-e). WEB-0018 + WEB-0023
+> (logo TsuTramon) đóng ở #571, đã deploy `deploy-2026.12.10.4` (Worker `tsumind` `96aaeed5`), `prod:dem-noi-dung` đạt khi đo lại.
+> Kế tiếp: CON1-d2 (Tài khoản & phân quyền). Chờ làm: **WEB-0024** (TsuTramon gỡ Pro/tài khoản/tra IP) và cảnh báo Dependabot 89
+> (`css-what` < 8.1.0, phụ thuộc dev, mức medium). Bẫy phiên này: đừng bọc deploy bằng `timeout` ngắn (cắt giữa chừng khi máy tải
+> nặng); đo console dev bằng proxy 8090.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-b)**
+>
+> CON1-b XONG ở nhánh `feat/con1-b-tong-quan` (PR xem `gh pr list`): thẻ số liệu theo vai trò, việc cần làm ngay, liên kết nhanh.
+> Backend: `useradmin/security` nhận `createdFrom` ⇒ số 24 giờ chỉ đúng sau khi Render nhận bản mới. Chưa deploy console.
+> Kế tiếp: CON1-d, rồi CON1-e (deploy console ở đây). #567 đã gộp. `WEB-0021` + `WEB-0022` xong (#568), đã deploy
+> `deploy-2026.12.10.3` (Worker `tsumind` `d45e786f`).
+> auth-service đỏ chập chờn ở máy dev khi load 13-17 (phiên khác build Rust/Flutter): quá hạn 5 giây của jest rồi lỗi dây chuyền;
+> chạy tay đạt 505/505 trên cùng mã ⇒ đẩy bằng `SKIP_TEST_CHAM=1`, CI kiểm lại.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (10/12/2026, CON1-c)** - thêm trên khối "ECO-a0 + CON1-a" (#565 đã gộp).
 >
 > **CON1-c XONG** ở nhánh `feat/con1-c-thanh-phan-ui`: `apps/console/components/ui/` (import thẳng từng tệp) + `lib/table.ts`;
 > `DataTable` nhận sắp xếp/phân trang từ máy chủ, `footer` là props của `RecordFooter`, `hasLoaded` phân biệt tải lần đầu. Chưa khu nào

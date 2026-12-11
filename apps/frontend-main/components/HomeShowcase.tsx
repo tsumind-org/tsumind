@@ -232,8 +232,7 @@ function AppsVisual() {
             này chỉ vẽ `logo` nên ở chế độ Sáng logo trắng chìm vào nền (chủ dự án báo). */}
         {withLogo.flatMap((a, k) => {
           const delay = { animationDelay: `${(k % 4) * 0.4 + Math.floor(k / 4) * 0.2}s` };
-          const base =
-            'tsu-sc-float h-14 w-14 rounded-xl shadow-lg ring-1 ring-line md:h-16 md:w-16';
+          const base = 'tsu-sc-float h-14 w-14 object-contain md:h-16 md:w-16';
           const variants: [string, string][] = a.logoLight
             ? [
                 [a.logo!, 'tsu-eco-dark'],
