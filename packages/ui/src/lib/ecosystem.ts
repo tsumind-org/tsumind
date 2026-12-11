@@ -46,11 +46,10 @@ export type EcoOtherPlatform = {
   /** Biểu tượng hiện trước nhãn, theo thứ tự. */
   icons: readonly EcoPlatform[];
   /**
-   * `paused` = tạm dừng phát triển (ADR-0009, chỉ nền tảng trong `ADR0009_PAUSED`); `na` = không áp dụng (kèm
-   * `reason`); `soon` = đang phát triển, chưa có bản tải (phiếu `20261203-WEB2` Tsu Tmy LINK) - chỉ cho nền tảng
-   * KHÔNG bị ADR-0009 dừng.
+   * `na` = không áp dụng (kèm `reason`); `soon` = đang phát triển, chưa có bản tải (phiếu `20261203-WEB2`
+   * Tsu Tmy LINK). KHÔNG có trạng thái cho nền tảng đã dừng: giao diện không nhắc tới chúng (HD-0193).
    */
-  status: 'paused' | 'na' | 'soon';
+  status: 'na' | 'soon';
   /** Lý do (hiện ở `title`) - bắt buộc với `na`. */
   reason?: string;
 };
@@ -70,14 +69,8 @@ export type EcoApp = {
   category: EcoCategory;
   platforms: EcoPlatform[];
   /**
-   * Nền tảng trong `platforms` đang TẠM DỪNG PHÁT TRIỂN (ADR-0009 bộ quy ước v12.0.0): bản đã phát hành vẫn
-   * tải được, không nhận bản mới. KHÔNG gõ tay - suy từ `ADR0009_PAUSED` trừ `ADR0009_CONTINUING`.
-   */
-  pausedPlatforms: EcoPlatform[];
-  /**
    * Nền tảng CHƯA từng phát hành mà website sản phẩm vẫn nêu trạng thái (phiếu `20261203-WEB2` TsuDisk) - hiện sau
-   * `platforms`. Nhãn tự viết vì `apple` gộp macOS với iOS mà hai bên có thể khác trạng thái. `paused` CHỈ hợp lệ
-   * cho nền tảng trong `ADR0009_PAUSED` (test canh); `na` = nền tảng không cho loại app này chạy, kèm `reason`.
+   * `platforms`. `na` = nền tảng không cho loại app này chạy, kèm `reason`.
    */
   otherPlatforms?: readonly EcoOtherPlatform[];
   /** Trang sản phẩm riêng - mở tab mới. */
@@ -94,8 +87,6 @@ export type EcoApp = {
   winget?: string;
   /** Gói Scoop (bucket tsumind-org/scoop-bucket) - suy từ catalog của bucket, không gõ tay. */
   scoop?: string;
-  /** Cask Homebrew (tap tsumind-org/homebrew-tap) - suy từ catalog của tap, không gõ tay. */
-  brew?: string;
   /**
    * Gói trong kho APT/RPM `pkg.tsumind.com` - KHÔNG gõ tay: suy từ bản chụp
    * `pkgCatalog.generated.ts` (catalog.json của kho) theo `website` = `homepage`.
@@ -169,15 +160,16 @@ function withCatalog<
     pkg?: string;
     pkgArch?: string;
     scoop?: string;
-    brew?: string;
   },
 >(item: T): T {
   const sites = [item.website, ...(item.oldWebsites ?? [])];
   const find = (list: readonly { name: string; homepage: string; arch: readonly string[] }[]) =>
     list.find((p) => sites.some((w) => sameSite(p.homepage, w)));
-  const pkg = find(PKG_CATALOG.pkg);
+  // Homebrew (macOS) không bao giờ hiện: macOS đã dừng (HD-0193). Gói APT/RPM chỉ hiện cho app có Linux đang làm.
+  const pkg = ADR0009_CONTINUING[(item as { id?: string }).id ?? '']?.includes('linux')
+    ? find(PKG_CATALOG.pkg)
+    : undefined;
   const scoop = find(PKG_CATALOG.scoop);
-  const brew = find(PKG_CATALOG.brew);
   return {
     ...item,
     ...(pkg && {
@@ -188,16 +180,15 @@ function withCatalog<
         .join(' · ')}`,
     }),
     ...(scoop && { scoop: scoop.name }),
-    ...(brew && { brew: brew.name }),
   };
 }
 
 /**
- * Thứ tự nền tảng tuyệt đối Website → Windows → Android (ADR-0009, bộ quy ước v12.0.0, chủ dự án chốt 02/12/2026):
- * Linux, macOS, iOS DỪNG cho mọi sản phẩm tới khi chủ dự án ấn định ngày. Website ghi "Tạm dừng phát triển"
- * thay vì "Sắp có"; bản đã phát hành giữ nguyên (không gỡ gói khỏi kho).
+ * Thứ tự nền tảng tuyệt đối Website → Windows → Android (ADR-0009, chủ dự án chốt 02/12/2026): nền tảng dưới đây
+ * DỪNG cho mọi sản phẩm. Giao diện KHÔNG hiện thẻ, tab, lệnh cài hay ghi chú nào của chúng (HD-0151/HD-0193,
+ * 10/12/2026); bản đã phát hành giữ ở kho, không dẫn từ giao diện.
  */
-export const ADR0009_PAUSED: readonly EcoPlatform[] = ['apple', 'linux'];
+export const ADR0009_STOPPED: readonly EcoPlatform[] = ['apple', 'linux'];
 
 /**
  * Ngoại lệ ADR-0009 mục 4 - nền tảng chủ dự án đã ấn định cho phát triển tiếp. Thêm dòng ở đây CHỈ khi bảng mục 4
@@ -207,28 +198,15 @@ export const ADR0009_CONTINUING: Readonly<Record<string, readonly EcoPlatform[]>
   lotus: ['linux'], // Lotus Share làm Linux song song (ngoại lệ trong yêu cầu gốc).
 };
 
-/** Nhãn hiển thị của nền tảng tạm dừng (ADR-0009 mục 2.4 điểm 2). */
-export const ECO_PAUSED_LABEL = 'Tạm dừng phát triển';
-
-function withPlatformPolicy(app: EcoAppInput): EcoAppInput & Pick<EcoApp, 'pausedPlatforms'> {
-  const continuing = ADR0009_CONTINUING[app.id] ?? [];
-  return {
-    ...app,
-    pausedPlatforms: app.platforms.filter(
-      (p) => ADR0009_PAUSED.includes(p) && !continuing.includes(p)
-    ),
-  };
-}
-
-/** Dữ liệu khai tay của một app - nhãn, số contributors, nền tảng tạm dừng KHÔNG nằm ở đây (suy ra). */
-type EcoAppInput = Omit<EcoApp, 'openSource' | 'contributors' | 'pausedPlatforms'>;
+/** Dữ liệu khai tay của một app - nhãn và số contributors KHÔNG nằm ở đây (suy ra). */
+type EcoAppInput = Omit<EcoApp, 'openSource' | 'contributors'>;
 
 /**
  * Ghép từ bản chụp GitHub `contributors.json` (`npm run eco:contributors`) theo `repo`: nhãn OPEN khi và chỉ
  * khi repo `public` (PRODUCT_POLICY 3.7.7); repo không public thì 0 contributors và bỏ liên kết Releases
  * trỏ vào chính repo đó (repo private không được có nút/liên kết nguồn).
  */
-function withGithub(app: EcoAppInput & Pick<EcoApp, 'pausedPlatforms'>): EcoApp {
+function withGithub(app: EcoAppInput): EcoApp {
   const visibility: Record<string, string> = CONTRIBUTORS.visibility;
   const counts: Record<string, number> = CONTRIBUTORS.repos;
   const open = Boolean(app.repo && visibility[app.repo] === 'public');
@@ -342,10 +320,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         'Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi phân vùng Recovery chắn đường.',
       category: 'system',
       platforms: ['windows'],
-      // Linux/macOS chưa từng phát hành - website sản phẩm ghi "tạm dừng" (ADR-0009), điện thoại không áp dụng
-      // (phiếu 20261203-WEB2, đo disk.tsumind.com 03/12/2026).
+      // Điện thoại không áp dụng (phiếu 20261203-WEB2, đo disk.tsumind.com 03/12/2026).
       otherPlatforms: [
-        { label: 'Linux, macOS', icons: ['linux', 'apple'], status: 'paused' },
         {
           label: 'Android, iOS',
           icons: ['android'],
@@ -395,9 +371,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       tagline:
         'Chuyển đổi tệp ngoại tuyến bằng kéo thả - hơn 260 định dạng, không tải tệp lên mạng.',
       category: 'files',
-      // Linux + macOS tạm dừng phát triển ở bản 2.4.1 (ADR-0009; phiếu 20261202-WEB1, tsufiles ADR-0008) - giữ trong
-      // `platforms` vì bản cuối vẫn tải được; nhãn "tạm dừng" suy từ ADR0009_PAUSED.
-      platforms: ['windows', 'apple', 'linux'],
+      // Chỉ nền tảng đang làm (HD-0193, 11/12/2026): bản cuối của macOS/Linux vẫn ở Release, không dẫn từ giao diện.
+      platforms: ['windows'],
       website: 'https://files.tsumind.com', // phiếu 20261202-WEB1
       repo: 'tsumind-org/tsufiles',
       upstream: 'KnifeLemon/Filee',
@@ -412,12 +387,12 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // doi-ten-lotus-share.md): repo, gói APT/RPM, Scoop, Homebrew đều là `lotus-share`; gói cũ
       // `tsudev-lotus` chỉ còn là gói chuyển tiếp. Đo 12/11/2026. Đo 04/12/2026: lotus.tsumind.com 200 và cả hai tên
       // khai canonical tên mới (tên cũ vẫn 200, là homepage gói ở kho). Phiếu WEB-0014 (09/12/2026): tagline theo câu mô tả ngắn
-      // của website (bỏ "giao diện tiếng Việt" - mọi sản phẩm chỉ tiếng Việt, ADR-0021); macOS/iOS "Tạm dừng" suy từ ADR0009_PAUSED.
+      // của website (bỏ "giao diện tiếng Việt" - mọi sản phẩm chỉ tiếng Việt, ADR-0021); chỉ liệt kê nền tảng đang làm (HD-0193).
       name: 'Lotus Share',
       tagline:
         'Gửi tệp và tin nhắn giữa điện thoại, máy tính trong cùng mạng Wi-Fi, không cần Internet, mã hóa đầu cuối.',
       category: 'network',
-      platforms: ['windows', 'android', 'apple', 'linux'],
+      platforms: ['windows', 'android', 'linux'],
       website: 'https://lotus.tsumind.com',
       releases: 'https://github.com/tsumind-org/lotus-share/releases/latest',
       repo: 'tsumind-org/lotus-share',
@@ -433,7 +408,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       name: 'Sound Db',
       tagline: 'Máy đo âm thanh chính xác: dB, phổ FFT, octave, cao độ - có cả bản chạy trên web.',
       category: 'utility',
-      platforms: ['android', 'apple', 'windows', 'linux'],
+      platforms: ['android', 'windows'],
       // Tên miền đổi 20/11/2026 (sound-db ADR-0007, phiếu SDB2); tên cũ giữ vĩnh viễn qua chuyển hướng.
       website: 'https://sound.tsudev.com',
       oldWebsites: ['https://sounddb.tsudev.com'],
@@ -454,7 +429,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       tagline:
         'Quản lý thu chi cá nhân, dữ liệu mã hóa và chỉ ở trên máy: không tài khoản, không máy chủ.',
       category: 'utility',
-      platforms: ['android', 'windows', 'linux'],
+      platforms: ['android', 'windows'],
       website: 'https://qulythuchi.tsumind.com', // đo 03/12/2026: qulythuchi.tsudev.com 301 sang đây
       oldWebsites: ['https://qulythuchi.tsudev.com'],
       repo: 'tsumind-org/qulythuchi',
@@ -506,7 +481,6 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: [],
       otherPlatforms: [
         { label: 'Windows, Android', icons: ['windows', 'android'], status: 'soon' },
-        { label: 'Linux, macOS, iOS', icons: ['linux', 'apple'], status: 'paused' },
       ],
       website: 'https://scan.tsumind.com',
       repo: 'tsumind-org/tsuscan',
@@ -517,7 +491,6 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
   ] as EcoAppInput[]
 )
   .map(withCatalog)
-  .map(withPlatformPolicy)
   .map(withGithub);
 
 /**
@@ -678,7 +651,7 @@ export function dnfCommand(pkg: string): string {
 }
 
 /** Các kênh gói một sản phẩm có thể có - dùng chung cho app và trò chơi. */
-export type Installable = Partial<Pick<EcoApp, 'winget' | 'scoop' | 'brew' | 'pkg'>>;
+export type Installable = Partial<Pick<EcoApp, 'winget' | 'scoop' | 'pkg'>>;
 
 /** Mọi lệnh cài bằng terminal của một app/game, theo thứ tự ưu tiên (tsudev-standards PACKAGING.md). */
 export function installCommands(app: Installable): { channel: string; cmd: string }[] {
@@ -689,8 +662,6 @@ export function installCommands(app: Installable): { channel: string; cmd: strin
       channel: 'Scoop',
       cmd: `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/${app.scoop}`,
     });
-  if (app.brew)
-    out.push({ channel: 'Homebrew', cmd: `brew install --cask tsumind-org/tap/${app.brew}` });
   if (app.pkg) {
     out.push({ channel: 'APT', cmd: aptCommand(app.pkg) });
     out.push({ channel: 'DNF', cmd: dnfCommand(app.pkg) });
@@ -703,17 +674,16 @@ export function installCommands(app: Installable): { channel: string; cmd: strin
  * và một nhóm kênh - lệnh winget KHÔNG BAO GIỜ nằm chung dòng với apt/brew, vì người
  * dùng chép cả dòng vào một terminal duy nhất.
  */
-export type InstallTarget = 'windows' | 'macos' | 'debian' | 'fedora';
+export type InstallTarget = 'windows' | 'debian' | 'fedora';
 
 export const INSTALL_TARGETS: {
   id: InstallTarget;
   label: string;
   /** Shell mà lệnh gộp được viết cho - hiện cạnh lệnh. */
   shell: string;
-  icon: 'windows' | 'apple' | 'linux';
+  icon: 'windows' | 'linux';
 }[] = [
   { id: 'windows', label: 'Windows', shell: 'PowerShell', icon: 'windows' },
-  { id: 'macos', label: 'macOS', shell: 'Terminal (zsh/bash)', icon: 'apple' },
   { id: 'debian', label: 'Ubuntu / Debian', shell: 'bash', icon: 'linux' },
   { id: 'fedora', label: 'Fedora / RHEL', shell: 'bash', icon: 'linux' },
 ];
@@ -764,16 +734,6 @@ export function installPlan(items: Named[], target: InstallTarget): InstallPlan 
     return { cmd: steps.join('; '), steps, covered, missing };
   }
 
-  if (target === 'macos') {
-    const brew = items.filter((i) => i.brew);
-    if (brew.length) {
-      steps.push(`brew install --cask ${brew.map((i) => `tsumind-org/tap/${i.brew}`).join(' ')}`);
-      for (const i of brew) covered.push({ name: i.name, channel: 'Homebrew' });
-    }
-    for (const i of items) if (!i.brew) missing.push(i.name);
-    return { cmd: steps.join(' && '), steps, covered, missing };
-  }
-
   const pkgs = items.filter((i) => i.pkg);
   for (const i of items) if (!i.pkg) missing.push(i.name);
   if (pkgs.length) {
@@ -800,7 +760,6 @@ export function installPlan(items: Named[], target: InstallTarget): InstallPlan 
 /** Đoán hệ điều hành của người xem từ User-Agent - CHỈ để chọn sẵn tab, người dùng đổi được. */
 export function guessInstallTarget(ua: string): InstallTarget {
   if (/Windows/i.test(ua)) return 'windows';
-  if (/Mac OS X|Macintosh/i.test(ua) && !/iPhone|iPad/i.test(ua)) return 'macos';
   if (/Fedora|Red Hat|CentOS|Rocky|Alma/i.test(ua)) return 'fedora';
   if (/Linux|X11/i.test(ua) && !/Android/i.test(ua)) return 'debian';
   return 'windows';

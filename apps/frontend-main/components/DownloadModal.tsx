@@ -1,9 +1,9 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Modal, Button, Badge, Icon, ECO_PAUSED_LABEL } from '@tsumind/ui';
+import { Modal, Button, Badge, Icon } from '@tsumind/ui';
 import type { IconName } from '@tsumind/ui';
 
 import type { Project, ProjectRelease, ReleasePlatform } from '../lib/types';
-import { isPausedRelease, nextTab } from '../lib/releasePlatform';
+import { isStoppedRelease, nextTab } from '../lib/releasePlatform';
 
 /**
  * Hộp thoại tải về của một dự án.
@@ -190,8 +190,11 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
   }, [releases]);
 
   const coSan = useMemo(
-    () => THU_TU.filter((p) => (theoNenTang.get(p)?.length || 0) > 0),
-    [theoNenTang]
+    () =>
+      THU_TU.filter(
+        (p) => (theoNenTang.get(p)?.length || 0) > 0 && !isStoppedRelease(p, project.slug)
+      ),
+    [theoNenTang, project.slug]
   );
 
   const [dangChon, setDangChon] = useState<ReleasePlatform | null>(null);
@@ -213,7 +216,6 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
   }
 
   const dsHienTai = dangChon ? theoNenTang.get(dangChon) || [] : [];
-  const tamDung = dangChon ? isPausedRelease(dangChon, project.slug) : false;
 
   // ←/→/Home/End trên thanh tab (UX3-m): chọn VÀ dời focus sang tab mới - tab không chọn có tabIndex -1
   // nên Tab của bàn phím đi thẳng vào nội dung, đúng mẫu WAI-ARIA Tabs.
@@ -269,11 +271,6 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
                 >
                   <Icon name={NEN_TANG[p].icon} size={15} />
                   {NEN_TANG[p].nhan}
-                  {isPausedRelease(p, project.slug) && (
-                    <span className="text-xs text-fg-muted">
-                      <span aria-hidden="true">·</span> Tạm dừng
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -285,20 +282,6 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
             aria-labelledby={dangChon ? `${idGoc}-tab-${dangChon}` : undefined}
             className="mt-4 space-y-5"
           >
-            {/* ADR-0009: bản đã phát hành vẫn tải được, nhưng nói rõ nền tảng không nhận bản mới. */}
-            {tamDung && (
-              <p
-                className="flex items-start gap-2 rounded-md border border-line bg-subtle p-3 text-xs text-fg-secondary"
-                data-paused-note=""
-              >
-                <Icon name="pause" size={14} className="mt-0.5 shrink-0" />
-                <span>
-                  <strong className="font-semibold text-fg">{ECO_PAUSED_LABEL}</strong> trên nền
-                  tảng này - bản dưới đây là bản cuối, vẫn tải và dùng được nhưng không nhận bản
-                  mới.
-                </span>
-              </p>
-            )}
             {dsHienTai.map((r) => (
               <div key={r.id}>
                 <div className="flex flex-wrap items-center gap-2">

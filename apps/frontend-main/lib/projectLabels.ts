@@ -12,7 +12,7 @@ export const STATUS_LABEL: Record<string, string> = {
   WIP: 'Đang phát triển',
   BETA: 'Thử nghiệm',
   STABLE: 'Ổn định',
-  ARCHIVED: 'Ngừng phát triển',
+  ARCHIVED: 'Đã lưu trữ',
 };
 
 // `tone` khớp bộ tone của Badge trong @tsumind/ui. REGISTERED dùng `success` vì

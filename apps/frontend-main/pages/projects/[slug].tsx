@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isStoppedRelease } from '../../lib/releasePlatform';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
 import Seo from '../../components/Seo';
 import PageHeader from '../../components/PageHeader';
@@ -37,11 +38,13 @@ type ProjectDetailProps = {
 
 export default function ProjectDetail({
   project,
-  releases,
+  releases: tatCa,
   failed,
   slug,
   html,
 }: ProjectDetailProps) {
+  // Bản của nền tảng đã dừng không dẫn từ giao diện (HD-0193).
+  const releases = tatCa.filter((r) => !isStoppedRelease(r.platform, project?.slug ?? ''));
   const retrying = useRecoverBuildPlaceholder(failed);
   const [moTai, setMoTai] = useState(false);
   if (failed)
