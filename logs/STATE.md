@@ -16,9 +16,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d4)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-e)**
 >
-> CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) XONG ở nhánh `feat/con1-d4-noi-dung` (PR xem `gh pr list`); chỉ sửa console + `Modal` dùng chung
+> CON1-e: nghiệm thu dev XONG ở nhánh `feat/con1-e-nghiem-thu` (OWNER + ADMIN, 48 lượt mỗi vai trò, axe 0). Sửa 1 lỗi h1 kép ở Tổng quan
+> khi thiếu 2FA. CÒN: gộp PR, deploy console (`npm --workspace apps/console run deploy`) + frontend cùng WEB-0025, rồi chủ dự án xem sau Access.
+> Mẹo đo: proxy dev ở cổng 8090 (không phải 8080); ADMIN dev = nâng tạm `alice` + chép TotpCredential của `tsudev`, nhớ trả về.
+> Phiếu MỞ: WEB-0024, HD-0193.
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-d4)**
+>
+> CON1-d4 (Duyệt bài, Kiểm duyệt, Studio) XONG ở nhánh `feat/con1-d4-noi-dung` (đã gộp #577; E2E `cms`/`react-hooks-7` đã sửa theo bảng mới); chỉ sửa console + `Modal` dùng chung
 > (`h3`→`h2`) + dời CSS thanh công cụ trình soạn từ frontend-main sang console. CHƯA deploy. Kế tiếp: **CON1-e** (nghiệm thu đủ khu theo
 > ADMIN + OWNER, deploy console + frontend cùng WEB-0025). Mẹo đo dev: console KHÔNG nằm trong `dev:local` (chạy `npm --workspace apps/console
 run dev`, proxy 8090, bật DB bằng `npm run db:up`); đăng nhập bằng `e2e/tests/helpers/login.js` (có TOTP + ô đồng ý). Phiếu MỞ: WEB-0024, HD-0193.

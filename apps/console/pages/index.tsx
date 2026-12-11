@@ -102,7 +102,7 @@ export default function ConsoleHome() {
 
         {data?.mfa && (
           <div className="mb-6">
-            <MfaRequiredNotice />
+            <MfaRequiredNotice heading="h2" />
           </div>
         )}
         {specs.length > 0 && !data?.mfa && (
