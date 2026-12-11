@@ -73,6 +73,12 @@ reason = 'fixture test auth-service (khoá/mật khẩu giả, vector RFC 6238) 
 
 [[allow]]
 rule = 'generic-api-key'
+path = '''^services/auth\-service/test/entitlementPlay\.test\.ts$'''
+fingerprint = 'bba812d1525e1e54885a6f024ec54322'
+reason = 'fixture test auth-service (khoá/mật khẩu giả, vector RFC 6238) - cùng danh sách với .gitleaks.toml'
+
+[[allow]]
+rule = 'generic-api-key'
 path = '''^services/auth\-service/test/ownerMfaGate\.test\.ts$'''
 fingerprint = '3ff9d5f970f9f10fce67e286c936b90f'
 reason = 'fixture test auth-service (khoá/mật khẩu giả, vector RFC 6238) - cùng danh sách với .gitleaks.toml'
