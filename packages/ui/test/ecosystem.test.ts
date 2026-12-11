@@ -448,16 +448,16 @@ describe('ADR-0009: Linux, macOS, iOS tạm dừng phát triển (phiếu 202612
     ]);
   });
 
-  it('Tsu Tmy LINK (WEB-0002, WEB-0012): Windows + Android có bản tải (trang Release, Scoop từ catalog)', () => {
+  it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, có bản tải (trang Release, Scoop từ catalog)', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'tmylink')!;
     expect(t.website).toBe('https://tmylink.tsumind.com');
     expect(t.platforms).toEqual(['windows', 'android']);
     expect(t.releases).toBe('https://github.com/TsuTmyLINK/tsutmylink/releases/latest');
     expect(t.scoop).toBe('tsutmylink');
     expect(t.winget ?? t.brew ?? t.pkg).toBeUndefined();
-    expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([
-      ['Linux, macOS, iOS', 'paused'],
-    ]);
+    // WEB-0025 (HD-0193): không hiện nền tảng đã dừng phát triển.
+    expect(t.otherPlatforms).toBeUndefined();
+    expect(t.pausedPlatforms).toEqual([]);
   });
 
   it('TsuScan (WEB-0013): website đã ra mắt, chưa có bản tải', () => {
