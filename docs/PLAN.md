@@ -355,7 +355,7 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       chưa có tài khoản. Website không xử lý thanh toán. Nút "Ủng hộ" ở chân trang ⇒ cổng bản quyền (làn C, rà opus)
 - [ ] ⏰ **15/12/2026** (👤 hẹn làm sau 14/12): agent nhắc + hướng dẫn chủ dự án dựng kênh quốc tế theo
       [`docs/huong-dan-kenh-ung-ho.md`](huong-dan-kenh-ung-ho.md) (dòng `⏰ KUH` ở STATE); nhận URL công khai ⇒ ghim vào ECO-d
-- [ ] ECO-e: gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
+- [ ] ECO-e (mã xong, PR #582 chờ migrate Neon 👤 + gộp + deploy): gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
       `PaymentIntent` (Neon `pg_dump` 18 + `age` TRƯỚC, migrate TRƯỚC gộp); gỡ `entitlements.ts`, `entitlementRoutes.ts`, `paymentRoutes.ts`,
       `proReminders.ts`, `playBilling.ts`, claim quyền lợi trong `oidc.ts`; `/pro` + `/chinh-sach-thanh-toan` 308 ⇒ `/ung-ho`;
       `/settings/badge` bỏ "Mã thanh toán"; console `thanh-toan` gỡ; cron nhắc gia hạn gỡ; test quét nguồn chặn "Pro" mọc lại. Rà opus làn C

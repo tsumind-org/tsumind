@@ -16,7 +16,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, HD-0193 + WEB-0024)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, ECO-e - gỡ Pro, PR #582)**
+>
+> Mã xong ở nhánh `feat/eco-e-go-pro`, PR #582 (ĐÃ ĐẨY, CHƯA GỘP, CHƯA migrate). Test auth-service/ui/console/id/frontend-main xanh; lint/typecheck/format/tokens/topology xanh. Đẩy nhánh dùng `SKIP_TEST_CHAM=1` vì
+> `services/content-service/test/releaseSecurity.test.ts` (nhật ký phát hành G8) đỏ ở DB dev tích luỹ - không liên quan Pro, CI chạy DB sạch.
+> **Còn lại (theo thứ tự)**: (1) 👤 migrate Neon TRƯỚC khi gộp: bộ phân loại chặn agent đọc `~/.config/tsumind/neon-tsumind.env`, nên chủ dự án (hoặc phiên có tsu-kv) chạy
+> `pg_dump` 18 + mã hoá age + `DATABASE_URL=... npm run db:migrate` trên nhánh này (migration `20261211100000_go_pro` chỉ DROP 4 bảng + 2 enum; đếm hàng 4 bảng trước để ghi nhận);
+> (2) rà độc lập subagent opus (làn C: auth/OIDC + migration) rồi `duyet-pr.py --pr 582 --da-ra ... --ra-doc-lap ... --gop`; (3) deploy frontend + console + Render, nghiệm thu `/pro` 308, `/api/auth/providers`, `prod:dem-noi-dung`, `/health`;
+> (4) sau ECO-e: sync bộ quy ước 13.79.0 + thêm bước `check-nen-tang-dung.py` vào `standards.yml`; (5) 👤 xoá giá trị `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGES` ở Render (đã gỡ khỏi `render.yaml`);
+> (6) phiếu `HD` tới sound-db, qulythuchi, tsusync... còn gọi `/api/rp/entitlements/*` (nay 404) - ADR-0030 mục 3.7. Cột OAuthClient `rp*`/`statusSubs` dành cho kênh RP còn trong schema (gỡ ở migration sau).
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, HD-0193 + WEB-0024)**
 >
 > Nhánh `feat/hd0193-an-nen-tang-dung`: giao diện hết nền tảng đã dừng (thẻ, tab modal tải, lệnh Homebrew/APT của app không làm Linux, đích macOS
 > của khay cài gộp, ghi chú `/apps`); `ADR0009_PAUSED`→`ADR0009_STOPPED`, bỏ `pausedPlatforms`/`ECO_PAUSED_LABEL`/`brew`. Cổng
