@@ -97,13 +97,13 @@ async function channelRow(product: string, channel: string): Promise<Channel> {
   return row
 }
 
-/** `jkt` KHAI (chưa kiểm chữ ký) trong bằng chứng DPoP - chỉ để nhật ký so được hai lượt. */
 // Thumbprint RFC 7638 của JWK EC: SHA-256 trên JSON thành viên bắt buộc, thứ tự từ điển.
 function jwkThumbprint(jwk: { crv: string; kty: string; x: string; y: string }): string {
   const canon = JSON.stringify({ crv: jwk.crv, kty: jwk.kty, x: jwk.x, y: jwk.y })
   return createHash('sha256').update(canon).digest('base64url')
 }
 
+/** `jkt` KHAI (chưa kiểm chữ ký) trong bằng chứng DPoP - chỉ để nhật ký so được hai lượt. */
 function claimedJkt(dpop: unknown): string | null {
   if (typeof dpop !== 'string' || dpop.length > 4096) return null
   try {
