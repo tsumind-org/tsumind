@@ -18,8 +18,8 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (11/12/2026, CON1-e)**
 >
-> CON1-e: nghiệm thu dev XONG ở nhánh `feat/con1-e-nghiem-thu` (OWNER + ADMIN, 48 lượt mỗi vai trò, axe 0). Sửa 1 lỗi h1 kép ở Tổng quan
-> khi thiếu 2FA. CÒN: gộp PR, deploy console (`npm --workspace apps/console run deploy`) + frontend cùng WEB-0025, rồi chủ dự án xem sau Access.
+> CON1 XONG (#578 gộp). Console deploy `6b07ec6d`, frontend `deploy-2026.12.11.1` (kèm WEB-0025); production đạt. Việc 👤: chủ dự án xem console sau Access.
+> Kế tiếp: Phase khác trong PLAN (WEB-0024, HD-0193). Đẩy thẻ deploy phải SKIP_TEST_CHAM=1 vì hook pre-push chỉ kiểm nhánh.
 > Mẹo đo: proxy dev ở cổng 8090 (không phải 8080); ADMIN dev = nâng tạm `alice` + chép TotpCredential của `tsudev`, nhớ trả về.
 > Phiếu MỞ: WEB-0024, HD-0193.
 
