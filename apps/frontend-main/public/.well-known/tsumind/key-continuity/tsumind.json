@@ -21,11 +21,11 @@
       "public_key": "ld1fFoBdWmYU/iTKEq8/0x+0KBWOo2U2KJIVLL8TVBI=",
       "fingerprint": "sha256:bba58740bd3e052901b7ef605e79c2358983c73b29664f4f0d2172b5ea98aec8",
       "changed": true,
-      "status": "retiring",
+      "status": "retired",
       "reason": "compromised_suspected",
       "replaced_by": "tsu-versions-2026b",
-      "retire_date": "2026-12-31",
-      "note": "Khoá ký bản kê phiên bản /.well-known/tsudev/versions.json cũ. Nghi lộ (phiếu XK-0001): máy chủ chỉ còn ký tới retire_date để app đã cài kịp chuyển sang khoá mới, sau đó gỡ khỏi JWKS versions-jwks.json."
+      "retire_date": "2026-12-11",
+      "note": "Khoá ký bản kê phiên bản /.well-known/tsudev/versions.json cũ. Nghi lộ (phiếu XK-0001): máy chủ đã chuyển sang ký bằng khoá mới và gỡ khoá này khỏi JWKS versions-jwks.json ngày 11/12/2026 (sớm hơn kế hoạch 31/12/2026 vì chưa có người dùng thật nào còn ghim khoá cũ)."
     },
     {
       "id": "tsu-versions-2026b",
@@ -72,5 +72,5 @@
       "issuer": "https://token.actions.githubusercontent.com"
     }
   ],
-  "statement": "TsuDEV đổi tên thành TsuMIND (ngày hiệu lực ở trên); sản phẩm vẫn do cùng chủ dự án phát triển và phát hành. Cùng đợt này hai khoá ký cũ bị coi là có thể đã lộ và được THAY: khoá ký bản phát hành tsu-2026-08-efdb94 thôi dùng từ 05/12/2026, thay bằng tsu-2026-12-97f5c9; khoá ký bản kê phiên bản tsu-versions-2026 thôi dùng sau 31/12/2026, thay bằng tsu-versions-2026b. Từ các ngày đó, mọi chữ ký bằng khoá cũ là KHÔNG chính thức. Tệp này KHÔNG được ký bằng khoá cũ (chữ ký của khoá có thể đã lộ không chứng minh được gì); nó được ký bằng các khoá mới và bằng Sigstore từ CI nhánh main của repo tsumind-org/tsumind - tuyên bố thiếu chữ ký Sigstore hợp lệ là KHÔNG chính thức."
+  "statement": "TsuDEV đổi tên thành TsuMIND (ngày hiệu lực ở trên); sản phẩm vẫn do cùng chủ dự án phát triển và phát hành. Cùng đợt này hai khoá ký cũ bị coi là có thể đã lộ và được THAY: khoá ký bản phát hành tsu-2026-08-efdb94 thôi dùng từ 05/12/2026, thay bằng tsu-2026-12-97f5c9; khoá ký bản kê phiên bản tsu-versions-2026 thôi dùng từ 11/12/2026, thay bằng tsu-versions-2026b. Từ các ngày đó, mọi chữ ký bằng khoá cũ là KHÔNG chính thức. Tệp này KHÔNG được ký bằng khoá cũ (chữ ký của khoá có thể đã lộ không chứng minh được gì); nó được ký bằng các khoá mới và bằng Sigstore từ CI nhánh main của repo tsumind-org/tsumind - tuyên bố thiếu chữ ký Sigstore hợp lệ là KHÔNG chính thức."
 }

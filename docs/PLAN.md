@@ -9,7 +9,7 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 
 - [x] Nhóm A (XK-0001 mục 3): `EDGE_SIGNING_KEY*`, `INTERNAL_*`, `NEXTAUTH_SECRET`, token cron qua `_PREV` bằng API tầng 1 (PR #498,
       `scripts/xoay-bi-mat.sh`); đo đầu-cuối + log Render sạch; `NEWSROOM_TICK_TOKEN` gỡ; tệp cũ đã huỷ (05/12)
-- [ ] Khoá bản kê: [x] sinh `tsu-versions-2026b` [x] JWKS công bố cả hai (`VERSIONS_SIGNING_KEYS_NEXT`) [x] phiếu HD-0029 (tsucwico,
+- [x] Khoá bản kê (11/12/2026: máy chủ đã ký bằng `tsu-versions-2026b`, JWKS chỉ còn khoá mới, deploy Render `dep-dce12qafngtc73bb3lp0`; khoá cũ KHÔNG vào RETIRED; chờ bốn repo gỡ khoá cũ ở bản kế): [x] sinh `tsu-versions-2026b` [x] JWKS công bố cả hai (`VERSIONS_SIGNING_KEYS_NEXT`) [x] phiếu HD-0029 (tsucwico,
       tsutmylink, tsuguard, tsudisk) - [ ] (11/12: HOÃN theo HD-0197 - tsutmylink/tsudisk đã phát hành ghim cả hai, tsucwico/tsuguard chưa có bản công khai, bản cũ còn người dùng) khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
 - [x] Khoá bản phát hành: [x] chủ dự án chạy `scripts/xoay-khoa-phat-hanh.sh` (05/12) ⇒ ký bằng `tsu-2026-12-97f5c9`, JWKS có cả kid cũ
       `tsu-2026-08-efdb94` (RETIRED); [x] đo Neon 05/12: `ProjectRelease` 0 dòng ⇒ không bản nào cần ký lại; [x] script thêm
@@ -22,6 +22,7 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
       secret `KC_VERSIONS_SIGNING_KEY`/`KC_RELEASE_SIGNING_KEY` [x] #503 gộp `9dcdc59` [x] chạy workflow (run 47504816553, 05/12,
       tự kiểm `--sigstore` đạt; 2 chữ ký Ed25519 khoá mới kiểm lại ở máy đạt) [x] chép artifact vào `public/.well-known/tsumind/key-continuity/` + mục `/security` [x] CI cài cosign + `keyContinuity.test.ts` chạy `--sigstore` [x] deploy `deploy-2026.12.07.1` (07/12) + đo 2 tên miền: 6 tệp 200,
       đúng Content-Type, khớp từng byte; `linux-packages.json` kiểm thoát 0; `tsumind.json` kiểm `--sigstore` ở CI main `f19388b` (cùng byte)
+      [x] 11/12: ký lại sau chuyển ký (khoá bản kê cũ `retired`), run 48812646281
       [ ] thêm neo `pinned-in-app` khi app ghim khoá mới ĐÃ phát hành (HD-0029)
 - [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật) - [ ] khoá bản kê cũ sau khi app thay xong
 - [x] Nhóm B `NEON_API_KEY` (07/12): khoá cũ KHÔNG có trên máy (chỉ trong secret Worker, chỉ ghi; `tsu-kv` không có) ⇒ không tạo khoá mới bằng
