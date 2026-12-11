@@ -400,8 +400,8 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
         ngang, `StatCard` ở Tổng quan, trình soạn giữ nguyên; CSS thanh công cụ trình soạn chuyển sang console (top 3.5rem);
         `Modal` dùng chung đổi `h3` → `h2` (axe `heading-order` ở mọi hộp thoại); đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390
         × 6 trang + hộp thoại, không cuộn ngang, thanh công cụ dính khít thanh tiêu đề)
-- [~] CON1-e (11/12/2026: nghiệm thu dev XONG - typecheck + 172 test console xanh; axe 0, một h1, không cuộn ngang ở 8 trang x Sáng/Tối x 1440/1024/390 cho CẢ OWNER (`tsudev`) và ADMIN (`alice` nâng tạm + TOTP tạm, đã trả về MEMBER); bắt được 1 lỗi: Tổng quan của ADMIN chưa bật 2FA có HAI h1 - `MfaRequiredNotice` nhận prop `heading`; CÒN: deploy console + frontend, chủ dự án xem sau Access) nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
-  đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
+- [x] CON1-e (11/12/2026: XONG, đã deploy console `6b07ec6d` + frontend `deploy-2026.12.11.1`, `prod:dem-noi-dung` đạt; nghiệm thu dev - typecheck + 172 test console xanh; axe 0, một h1, không cuộn ngang ở 8 trang x Sáng/Tối x 1440/1024/390 cho CẢ OWNER (`tsudev`) và ADMIN (`alice` nâng tạm + TOTP tạm, đã trả về MEMBER); bắt được 1 lỗi: Tổng quan của ADMIN chưa bật 2FA có HAI h1 - `MfaRequiredNotice` nhận prop `heading`; chủ dự án xem console sau Access) nghiệm thu: typecheck + test console xanh; axe 0 lỗi ở cả Sáng/Tối (chờ >= 3s sau đổi chế độ); đo trình duyệt 1440/1024/390px
+      đủ mọi khu theo vai trò ADMIN + OWNER (dev, `bob`/`tsudev`); `contrast.test.ts` xanh; deploy console + chủ dự án xem sau Access
 
 Ràng buộc: `Đối soát thanh toán` gỡ ở ECO-e (gỡ Pro) - CON1 không làm lại trang đó; nếu ECO-e chưa xong thì để mục đó ở nhóm Tài khoản
 nguyên dạng. Không đổi cổng quyền (vai trò ở client chỉ để vẽ, backend đọc DB). Thứ tự: CON1-a → c → b → d → e; chen trước ECO-b nếu chủ
