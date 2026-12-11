@@ -20,7 +20,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 >
 > ECO-e (gỡ Pro, ADR-0030) XONG: #582 gộp (rà độc lập opus: DUYỆT), Neon production đã migrate `20261211100000_go_pro` (sao lưu `~/tsudev-backups/truoc-go-pro-*.dump.age`; trước đó có 1 Entitlement, 6 EntitlementEvent, 11 PaymentIntent -
 > dữ liệu thử của chủ dự án), deploy `deploy-2026.12.11.3` (frontend + console). Nghiệm thu đạt: `/pro` và `/chinh-sach-thanh-toan` 308 về `/ung-ho`, `/api/auth/providers` chỉ github+google, `prod:dem-noi-dung` đạt, Render `/health` 200, `/oidc/jwks` 200.
-> **Còn lại**: (1) sync bộ quy ước 13.79.0 + thêm bước `python3 -I .standards/scripts/check-nen-tang-dung.py --cho-phep linux apps/frontend-main packages/ui/src README.md` vào `standards.yml` (Phase kế, đã mở khoá);
+> **Còn lại**: (1) ~~sync 13.79.0 + cổng nền tảng dừng~~ XONG 11/12 (nhánh `chore/standards-v13.79.0`, test ui 379 + frontend 803 đạt);
 > (2) 👤 xoá giá trị `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGES` ở Render (đã gỡ khỏi `render.yaml`); (3) theo dõi: app cài sẵn đã cấp scope `tsudev.entitlements` có refresh token còn chạy không (suy đoán oidc-provider bỏ scope lạ, chưa kiểm);
 > (4) phiếu `HD` tới sound-db, qulythuchi, tsusync còn gọi `/api/rp/entitlements/*` (nay 404); (5) gỡ cột `OAuthClient` của kênh RP (`rp*`, `statusSubs`) ở migration sau; (6) chú thích JSDoc `claimedJkt` trong `appVersionGate.ts` bị `jwkThumbprint` chen giữa.
 
