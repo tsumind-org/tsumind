@@ -125,10 +125,12 @@ export default function DownloadSection({ items, failed }: DownloadSectionProps)
                 </div>
 
                 <div className="mt-4 flex items-center gap-3">
-                  <Button size="sm" onClick={() => setMo(project.slug)}>
-                    <Icon name="download" size={15} />
-                    Tải về
-                  </Button>
+                  {releases.length > 0 && (
+                    <Button size="sm" onClick={() => setMo(project.slug)}>
+                      <Icon name="download" size={15} />
+                      Tải về
+                    </Button>
+                  )}
                   {tongTai > 0 && <span className="text-xs text-fg-muted">{tongTai} lượt tải</span>}
                 </div>
 
