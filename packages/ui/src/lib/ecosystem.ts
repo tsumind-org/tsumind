@@ -49,7 +49,7 @@ export type EcoOtherPlatform = {
    * `na` = không áp dụng (kèm `reason`); `soon` = đang phát triển, chưa có bản tải (phiếu `20261203-WEB2`
    * Tsu Tmy LINK). KHÔNG có trạng thái cho nền tảng đã dừng: giao diện không nhắc tới chúng (HD-0193).
    */
-  status: 'na' | 'soon';
+  status: 'na' | 'soon' | 'beta';
   /** Lý do (hiện ở `title`) - bắt buộc với `na`. */
   reason?: string;
 };
@@ -59,6 +59,9 @@ export const ECO_NA_LABEL = 'Không áp dụng';
 
 /** Nhãn của nền tảng đang phát triển, chưa có bản tải (`EcoOtherPlatform.status = 'soon'`). */
 export const ECO_SOON_LABEL = 'Sắp có';
+
+/** Nhãn của nền tảng đã có bản thử nghiệm (Pre-release), chưa phải bản chính thức (`status = 'beta'`, WEB-0028). */
+export const ECO_BETA_LABEL = 'Bản thử nghiệm';
 
 export type EcoApp = {
   /** Khoá ổn định - dùng cho React key và tham số chọn nhiều. */
@@ -473,16 +476,19 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'scan',
       // Phiếu WEB-0011 (08/12/2026, dựng mới) + WEB-0013 (09/12/2026, ra mắt): scan.tsumind.com đo 200 ⇒ khai `website`.
-      // Chưa phát hành bản nào ⇒ `platforms` rỗng, Windows + Android "Sắp có" (P12 của tsuscan).
+      // WEB-0028 (11/12/2026): Android có bản thử nghiệm 26.12.1101-beta.1 (Pre-release) ⇒ `platforms` vẫn rỗng,
+      // Android "Bản thử nghiệm", Windows "Sắp có". Nút tải trỏ khối Tải về của website, không trỏ thẳng APK.
       // Logo riêng từ phiếu WEB-0003 (cú + tia quét), `build-eco-icons.js`.
       name: 'TsuScan',
       tagline: 'Quét giấy tờ, nhận dạng chữ tiếng Việt ngay trên máy, dữ liệu được mã hóa.',
       category: 'files',
       platforms: [],
       otherPlatforms: [
-        { label: 'Windows, Android', icons: ['windows', 'android'], status: 'soon' },
+        { label: 'Android', icons: ['android'], status: 'beta' },
+        { label: 'Windows', icons: ['windows'], status: 'soon' },
       ],
       website: 'https://scan.tsumind.com',
+      releases: 'https://scan.tsumind.com/#tai-ve',
       repo: 'tsumind-org/tsuscan',
       logo: '/eco/scan.webp',
       tint: ['#1e4f8f', '#0b1f3d'],

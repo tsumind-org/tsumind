@@ -406,7 +406,7 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
             p,
             dup: false,
           });
-        if (o.status === 'soon') {
+        if (o.status === 'soon' || o.status === 'beta') {
           // "Sắp có" không được che một nền tảng đang dừng (trừ ngoại lệ mục 4).
           for (const p of o.icons)
             expect({
@@ -443,13 +443,15 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(t.otherPlatforms).toBeUndefined();
   });
 
-  it('TsuScan (WEB-0013): website đã ra mắt, chưa có bản tải, chỉ nêu Windows + Android "sắp có"', () => {
+  it('TsuScan (WEB-0013, WEB-0028): Android bản thử nghiệm trỏ khối Tải về, Windows "sắp có"', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'scan')!;
     expect(t.website).toBe('https://scan.tsumind.com');
     expect(t.platforms).toEqual([]);
     expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([
-      ['Windows, Android', 'soon'],
+      ['Android', 'beta'],
+      ['Windows', 'soon'],
     ]);
+    expect(t.releases).toBe('https://scan.tsumind.com/#tai-ve');
   });
 
   it('Lotus Share làm Linux song song (ngoại lệ ADR-0009 mục 4): còn Linux, không macOS/iOS', () => {

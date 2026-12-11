@@ -1,5 +1,11 @@
 import React from 'react';
-import { Icon, ECO_PLATFORM_LABEL, ECO_NA_LABEL, ECO_SOON_LABEL } from '@tsumind/ui';
+import {
+  Icon,
+  ECO_PLATFORM_LABEL,
+  ECO_NA_LABEL,
+  ECO_SOON_LABEL,
+  ECO_BETA_LABEL,
+} from '@tsumind/ui';
 import type { EcoOtherPlatform, EcoPlatform, IconName } from '@tsumind/ui';
 
 /**
@@ -27,6 +33,7 @@ const LABEL: Record<Platform, string> = { ...ECO_PLATFORM_LABEL, web: 'Trình du
 const OTHER: Record<EcoOtherPlatform['status'], { label: string; title: string }> = {
   na: { label: ECO_NA_LABEL, title: '' },
   soon: { label: ECO_SOON_LABEL, title: 'Đang phát triển, chưa có bản tải về' },
+  beta: { label: ECO_BETA_LABEL, title: 'Đã có bản thử nghiệm, có thể còn lỗi' },
 };
 
 export default function PlatformRow({
