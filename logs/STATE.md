@@ -19,7 +19,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, đã nâng lại next 16.5.1 + OpenNext 1.21.0)**
 >
 > XONG: #600 gộp, deploy 3 Worker từ `main` `3f21b9d1` (thẻ `deploy-2026.12.12.3`; frontend `52f88d23`, console `4db72af6`, id `6fb83719`), đo mọi trang 200, `prod:dem-noi-dung` đạt. Đã đo TRƯỚC bằng `versions upload` + bật `previews_enabled` qua API (`wrangler versions upload` KHÔNG áp `preview_urls`; URL `<8 ký tự phiên bản>-<worker>.dev-nguyentrangtinhsu.workers.dev`), rồi tắt lại.
-> Bẫy: hai phiên cùng dựng `apps/frontend-main` ⇒ `Another next build process is already running`; kiểm `ps` trước khi dựng. `/projects` 307 về `/apps` ở production là chủ ý. Còn lại: thử vòng refresh OIDC với oidc-provider 9.16.1; mục XK1 còn chờ app ghim khoá mới (HD-0197).
+> Bẫy: hai phiên cùng dựng `apps/frontend-main` ⇒ `Another next build process is already running`; kiểm `ps` trước khi dựng. `/projects` 307 về `/apps` ở production là chủ ý. XONG 12/12: vòng refresh OIDC với oidc-provider 9.16.1 đạt (`node --test test/oidc.node.test.mjs` 13/13: xoay vòng, dùng lại ⇒ thu hồi grant, đổi `sessionVersion` ⇒ chết; sau cài lại node_modules phải `npx prisma generate` trong `packages/db`); scope cũ `tsudev.entitlements` bị `oidc.ts` lọc khỏi client nên không làm hỏng refresh. #589 xung đột (hạ OpenNext về 1.20.20) ⇒ đã `@dependabot recreate`. Còn lại: mục XK1 còn chờ app ghim khoá mới (HD-0197).
 
 > 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, SỰ CỐ next 16.5.1 đã khắc phục)**
 >
