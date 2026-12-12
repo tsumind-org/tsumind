@@ -16,7 +16,12 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, SỰ CỐ next 16.5.1 đã khắc phục)**
+> 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, đã nâng lại next 16.5.1 + OpenNext 1.21.0)**
+>
+> XONG: #600 gộp, deploy 3 Worker từ `main` `3f21b9d1` (thẻ `deploy-2026.12.12.3`; frontend `52f88d23`, console `4db72af6`, id `6fb83719`), đo mọi trang 200, `prod:dem-noi-dung` đạt. Đã đo TRƯỚC bằng `versions upload` + bật `previews_enabled` qua API (`wrangler versions upload` KHÔNG áp `preview_urls`; URL `<8 ký tự phiên bản>-<worker>.dev-nguyentrangtinhsu.workers.dev`), rồi tắt lại.
+> Bẫy: hai phiên cùng dựng `apps/frontend-main` ⇒ `Another next build process is already running`; kiểm `ps` trước khi dựng. `/projects` 307 về `/apps` ở production là chủ ý. Còn lại: thử vòng refresh OIDC với oidc-provider 9.16.1; mục XK1 còn chờ app ghim khoá mới (HD-0197).
+
+> 🔔 **(cũ) PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, SỰ CỐ next 16.5.1 đã khắc phục)**
 >
 > #590 (Dependabot, 13 gói) đã gộp + deploy 3 Worker: next 16.5.1 + OpenNext 1.20.19 ⇒ MỌI trang tsumind.com 500 (`Dynamic require of functions-config-manifest.json`); rollback cả 3 Worker (tsumind `7d620069`, console `5b057ca3`, id `91518068`), production đạt lại. Chi tiết: AKB `ISS-20261212-0135-217d`. PR `fix/ghim-next-16.4.6-opennext` ghim next 16.4.6 ở 3 app (giữ các nâng cấp còn lại của #590; backend Render đã chạy oidc-provider 9.16.1 + aws-sdk mới, /health 200) + chặn Dependabot next minor/major. Thẻ `deploy-2026.12.12.1` trỏ vào bản BUILD LỖI (đã rollback), KHÔNG dùng làm mốc khôi phục; mốc tốt gần nhất là `deploy-2026.12.11.5`.
 > Việc kế: (1) thử `@opennextjs/cloudflare` 1.21.0 + `@opennextjs/aws` 4.3.0 cùng next 16.5.x bằng `wrangler versions upload` (KHÔNG deploy thẳng), đo mọi trang rồi mới đề xuất nâng; (2) XONG 12/12: #598 gộp, deploy lại cả 3 Worker từ `main` (`deploy-2026.12.12.2`; frontend `ea62c643`, console `e9817306`, id `e1531097`), đo mọi trang 200, `prod:dem-noi-dung` đạt, providers chỉ github+google; (3) thử vòng refresh OIDC với oidc-provider 9.16.1 (đang chạy ở Render); (4) WEB-0028 đã xong, #597 gộp.
