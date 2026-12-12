@@ -58,6 +58,8 @@ const SIZE = 128;
 const SOURCES = {
   // WEB-0023 (10/12/2026, HD-0119): website phục vụ chú cú viền trắng nền trong suốt - không bo góc (cắt tai cú).
   trafficmonitor: { src: 'https://tramon.tsumind.com/brand/logo-tsutramon.png' },
+  // WEB-0032 (12/12/2026): TsuSwico đổi sang chú cú xanh nền trong suốt (raster, vector hoá làm mất chi tiết) - một bản cho cả Sáng/Tối.
+  swico: { src: 'https://swico.tsumind.com/brand/logo-swico-512.png' },
   lotus: { src: 'https://lotus.tsudev.com/android-chrome-512x512.png' },
   compass: { src: 'https://compass.tsudev.com/icon-512.png' },
   cwico: { src: 'https://cwico.tsudev.com/brand/logo-cwico.png' },
