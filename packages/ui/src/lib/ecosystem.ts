@@ -413,8 +413,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       category: 'utility',
       platforms: ['android', 'windows'],
       // Tên miền đổi 20/11/2026 (sound-db ADR-0007, phiếu SDB2); tên cũ giữ vĩnh viễn qua chuyển hướng.
-      website: 'https://sound.tsudev.com',
-      oldWebsites: ['https://sounddb.tsudev.com'],
+      website: 'https://sound.tsumind.com', // đo 12/12/2026: canonical đã là tên mới; tên cũ vẫn 200
+      oldWebsites: ['https://sound.tsudev.com', 'https://sounddb.tsudev.com'],
       releases: 'https://github.com/tsumind-org/sound-db/releases/latest',
       repo: 'tsumind-org/sound-db',
       logo: '/eco/sounddb.svg',
