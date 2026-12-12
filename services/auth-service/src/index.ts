@@ -1803,6 +1803,8 @@ app.post(
       displayName: user.displayName,
       bio: user.bio,
       avatarUrl: user.avatarUrl,
+      profilePublic: user.profilePublic,
+      profileWebsite: user.profileWebsite,
       role: user.role,
       hasPassword: Boolean(user.passwordHash),
       emailVerified: Boolean(user.emailVerifiedAt),
@@ -1830,10 +1832,35 @@ app.post(
     const displayName = optional(req.body?.displayName, MAX_DISPLAY_NAME)
     const bio = optional(req.body?.bio, MAX_BIO)
 
+    // Phase TEAM: chỉ ghi khi client gửi đúng kiểu; không có ⇒ giữ nguyên.
+    const data: Record<string, unknown> = { displayName, bio }
+    if (req.body?.profileWebsite !== undefined) {
+      const w = optional(req.body.profileWebsite, 200)
+      if (w !== null && !/^https:\/\/[^\s<>"']+$/i.test(w)) {
+        return res.status(400).json({ error: 'invalid_website' })
+      }
+      data.profileWebsite = w
+    }
+    if (req.body?.profilePublic !== undefined) {
+      if (typeof req.body.profilePublic !== 'boolean') {
+        return res.status(400).json({ error: 'invalid_request' })
+      }
+      if (req.body.profilePublic) {
+        // Đủ điều kiện: AUTHOR+ hoặc có GitHub đã liên kết qua OAuth (chống mở cho mọi tài khoản).
+        const gh = await prisma.oAuthAccount.count({
+          where: { userId: user.id, provider: 'github' },
+        })
+        if (!hasAtLeastRole(user.role, 'AUTHOR') && gh === 0) {
+          return res.status(403).json({ error: 'profile_not_eligible' })
+        }
+      }
+      data.profilePublic = req.body.profilePublic
+    }
+
     const updated = await prisma.user.update({
       where: { id: user.id },
-      data: { displayName, bio },
-      select: { displayName: true, bio: true },
+      data,
+      select: { displayName: true, bio: true, profilePublic: true, profileWebsite: true },
     })
     return res.json({ ok: true, ...updated })
   })

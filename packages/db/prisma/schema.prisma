@@ -31,6 +31,10 @@ model User {
   displayName String?
   avatarUrl   String?
   bio         String?
+  /// Phase TEAM: hồ sơ công khai ở /people/<username>. OPT-IN, mặc định tắt; tắt ⇒ 404.
+  profilePublic  Boolean @default(false)
+  /// Liên kết https do chính chủ khai (hiển thị công khai khi profilePublic).
+  profileWebsite String?
   role        Role     @default(MEMBER)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -118,6 +122,7 @@ model User {
 
   /// Trang quản trị lọc và sắp theo ba trục này. Không có chỉ mục thì mỗi lần
   /// lọc là một lượt quét toàn bảng.
+  @@index([profilePublic])
   @@index([lastLoginAt])
   @@index([lastLoginCountry])
   @@index([role, createdAt])
@@ -135,6 +140,8 @@ model OAuthAccount {
   /// Định danh ổn định do nhà cung cấp cấp. KHÔNG dùng email làm khoá - email
   /// đổi được, và tin vào email của bên thứ ba là đường chiếm tài khoản.
   providerAccountId String
+  /// Tên đăng nhập công khai ở nhà cung cấp (GitHub login) do OAuth xác minh; KHÔNG tự khai.
+  handle            String?
   createdAt         DateTime @default(now())
 
   @@unique([provider, providerAccountId])
