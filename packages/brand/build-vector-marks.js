@@ -4,7 +4,7 @@
  * Logo VECTOR nền trong suốt cho các sản phẩm có logo vẽ trên ô nền tối (24/11/2026).
  *
  *   node packages/brand/build-vector-marks.js            # mọi sản phẩm trong MARKS
- *   node packages/brand/build-vector-marks.js swico disk # chỉ vài id
+ *   node packages/brand/build-vector-marks.js disk sounddb # chỉ vài id
  *   node packages/brand/build-vector-marks.js --check    # CI: tệp đã commit có khớp dây chuyền không
  *
  * Vì sao: bốn logo (TsuSwico, TsuDisk, Sound Db, TsuContact) được giao dạng PNG 441-1024 px vẽ trên ô nền
@@ -47,12 +47,6 @@ const MIN_CONTRAST = 3;
  * "TsuDisk"; Sound Db bỏ dấu ✦ của công cụ tạo ảnh - cùng vùng với brand.json của repo đó). `colors`: số màu chủ đạo.
  */
 const MARKS = {
-  swico: {
-    src: `${RAW}/tsuswico/main/assets/brand/source/logo-swico.png`,
-    sha256: 'cb2f58a2f7344a6c065d5b959a9a1d9c300622403a36fb5f2dfe355fb5ee7bb8',
-    bg: '#2c3942',
-    colors: 1,
-  },
   disk: {
     src: `${RAW}/tsudisk/main/assets/brand/source/logo-tsudisk.png`,
     sha256: '933d93add9ee961863ef2586355a2c6527e0075871508e8ae16723a7febf1fa9',
