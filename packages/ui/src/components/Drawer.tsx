@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../lib/useFocusTrap';
 
 type DrawerProps = {
@@ -22,7 +23,9 @@ export const Drawer = ({ open, onClose, id, title, side = 'left', children }: Dr
   useFocusTrap(open, panel, onClose);
   if (!open) return null;
   const titleId = `${id}-title`;
-  return (
+  // Vẽ ra `document.body`: SiteHeader có `backdrop-blur` ⇒ tạo khối chứa cho phần tử `fixed` con, nên `fixed inset-0`
+  // chỉ phủ 64px của thanh header và ngăn kéo mất hết nội dung (lỗi menu di động chỉ còn chữ "Menu", 12/12/2026).
+  const node = (
     <div className="fixed inset-0 z-modal">
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- nền trang trí; Esc và nút Đóng là đường thoát bằng bàn phím */}
       <div
@@ -66,4 +69,5 @@ export const Drawer = ({ open, onClose, id, title, side = 'left', children }: Dr
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? node : createPortal(node, document.body);
 };
