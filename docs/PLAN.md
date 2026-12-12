@@ -23,8 +23,8 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
       tự kiểm `--sigstore` đạt; 2 chữ ký Ed25519 khoá mới kiểm lại ở máy đạt) [x] chép artifact vào `public/.well-known/tsumind/key-continuity/` + mục `/security` [x] CI cài cosign + `keyContinuity.test.ts` chạy `--sigstore` [x] deploy `deploy-2026.12.07.1` (07/12) + đo 2 tên miền: 6 tệp 200,
       đúng Content-Type, khớp từng byte; `linux-packages.json` kiểm thoát 0; `tsumind.json` kiểm `--sigstore` ở CI main `f19388b` (cùng byte)
       [x] 11/12: ký lại sau chuyển ký (khoá bản kê cũ `retired`), run 48812646281
-      [ ] thêm neo `pinned-in-app` khi app ghim khoá mới ĐÃ phát hành (HD-0029)
-- [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật) - [ ] khoá bản kê cũ sau khi app thay xong
+      [x] 12/12: KHÔNG thêm neo `pinned-in-app` (chủ đích): DISTRIBUTION_TRUST 2 điểm 5 coi nó chỉ là lời khai bổ sung, không thay được `sigstore`; thêm là phải ký lại toàn bộ tuyên bố mà không tăng độ tin cậy mật mã
+- [ ] Huỷ tệp khoá cũ trên máy: [x] nhóm A (05/12) - [ ] 👤 khoá phát hành cũ `tsu-2026-08-efdb94` (agent không được liệt kê thư mục bí mật; đây là mục DUY NHẤT còn mở của XK1) - [x] khoá bản kê cũ (đã `shred` 11/12)
 - [x] Nhóm B `NEON_API_KEY` (07/12): khoá cũ KHÔNG có trên máy (chỉ trong secret Worker, chỉ ghi; `tsu-kv` không có) ⇒ không tạo khoá mới bằng
       API được. [x] `scripts/xoay-neon-api-key.sh` (`--kiem`/`--dat`, token tầng 1, đo khoá mới đọc được hạn mức TRƯỚC khi đặt) [x] 👤 tạo
       khoá project-scoped `canh-site-cron-YYYYMMDD` ⇒ ghi `~/.config/tsumind/neon-tsumind-chi-doc.env` (600) [x] agent `--dat` 23:29 (đo khoá đọc được hạn mức TRƯỚC khi đặt) [x] 👤 xoá khoá Personal cũ
