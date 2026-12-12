@@ -447,7 +447,7 @@ tăng `--pt-a` mạch in lên 0,4 ⇒ 3 test đỏ); axe 0 critical/serious (`/`
 Quyết định agent (uỷ quyền 05/12; bảo mật/riêng tư đặt trước): hồ sơ công khai **chỉ tự bật (opt-in, mặc định tắt)** và chỉ cho
 AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - không mở cho mọi tài khoản (giữ tinh thần LG-02, chống spam/mạo danh).
 
-- [ ] ADR của repo `docs/adr/0008-ho-so-cong-khai.md` (khác ADR-0008 bộ quy ước): sửa LG-02 + mục "Không làm" của TDD v2 (bỏ loại trừ `/authors/[username]`, đặt tên `/people/[username]`; `/author*` cũ đã 308 sang `/studio`)
+- [x] ADR của repo `docs/adr/0008-origin-tai-khoan-va-ho-so-cong-khai.md` (12/12/2026; phương án C: giữ `id.` cho mọi thao tác xác thực, hồ sơ công khai + `/settings/profile` về `tsumind.com`) - bản gốc ghi `0008-ho-so-cong-khai.md`: (khác ADR-0008 bộ quy ước): sửa LG-02 + mục "Không làm" của TDD v2 (bỏ loại trừ `/authors/[username]`, đặt tên `/people/[username]`; `/author*` cũ đã 308 sang `/studio`)
 - [ ] Migration (Neon TRƯỚC merge): cờ `profilePublic`, liên kết GitHub đã xác minh qua OAuth (không tự khai), trường giới thiệu/liên kết
 - [ ] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
       các app đã đóng góp (theo `ecosystem.ts`), liên kết; ISR như trang đọc công khai
