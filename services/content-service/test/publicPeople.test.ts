@@ -3,6 +3,9 @@
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
 delete process.env.INTERNAL_API_TOKEN
 
+// Đánh dấu MODULE (tránh TS2451 trùng tên với test khác - chỉ lộ ở CI build sạch).
+export {}
+
 const request = require('supertest')
 const { prisma } = require('@tsumind/db')
 const { app } = require('../src/index')
