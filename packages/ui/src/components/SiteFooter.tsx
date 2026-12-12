@@ -109,7 +109,7 @@ const GUEST_LINKS: FooterLink[] = [
 ];
 const MEMBER_LINKS: FooterLink[] = [
   ['Bảo mật tài khoản', `${ID_URL}/settings/security`],
-  ['Hồ sơ tài khoản', `${ID_URL}/settings/profile`],
+  ['Hồ sơ tài khoản', '/settings/profile'],
 ];
 
 /**

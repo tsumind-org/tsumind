@@ -71,8 +71,8 @@ export default function ConfirmEmailChangePage() {
           Địa chỉ email mới đã được một tài khoản khác đăng ký trong lúc chờ xác nhận. Email của bạn
           không thay đổi. Hãy thử lại với một địa chỉ khác.
         </Notice>
-        <Button as="a" href="/settings/profile" variant="secondary" className="mt-4 w-full">
-          Về trang hồ sơ
+        <Button as="a" href="/settings/account" variant="secondary" className="mt-4 w-full">
+          Về trang tài khoản
         </Button>
       </AuthShell>
     );
@@ -81,10 +81,10 @@ export default function ConfirmEmailChangePage() {
   return (
     <AuthShell title="Không xác nhận được">
       <Notice kind="error">
-        Liên kết đã hết hạn hoặc đã được dùng. Vào trang hồ sơ và yêu cầu đổi email lại.
+        Liên kết đã hết hạn hoặc đã được dùng. Vào trang tài khoản và yêu cầu đổi email lại.
       </Notice>
-      <Button as="a" href="/settings/profile" variant="secondary" className="mt-4 w-full">
-        Về trang hồ sơ
+      <Button as="a" href="/settings/account" variant="secondary" className="mt-4 w-full">
+        Về trang tài khoản
       </Button>
     </AuthShell>
   );

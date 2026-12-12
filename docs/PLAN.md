@@ -448,10 +448,10 @@ Quyết định agent (uỷ quyền 05/12; bảo mật/riêng tư đặt trướ
 AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - không mở cho mọi tài khoản (giữ tinh thần LG-02, chống spam/mạo danh).
 
 - [x] ADR của repo `docs/adr/0008-origin-tai-khoan-va-ho-so-cong-khai.md` (12/12/2026; phương án C: giữ `id.` cho mọi thao tác xác thực, hồ sơ công khai + `/settings/profile` về `tsumind.com`) - bản gốc ghi `0008-ho-so-cong-khai.md`: (khác ADR-0008 bộ quy ước): sửa LG-02 + mục "Không làm" của TDD v2 (bỏ loại trừ `/authors/[username]`, đặt tên `/people/[username]`; `/author*` cũ đã 308 sang `/studio`)
-- [ ] Migration (Neon TRƯỚC merge): cờ `profilePublic`, liên kết GitHub đã xác minh qua OAuth (không tự khai), trường giới thiệu/liên kết
-- [ ] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
-      các app đã đóng góp (theo `ecosystem.ts`), liên kết; ISR như trang đọc công khai
-- [ ] `/settings/profile`: công tắc "Hiện hồ sơ công khai" + xem trước thẻ hồ sơ
+- [x] Migration (Neon TRƯỚC merge): cờ `profilePublic`, liên kết GitHub đã xác minh qua OAuth (không tự khai), trường giới thiệu/liên kết
+- [x] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
+      liên kết; ISR như trang đọc công khai. CHƯA làm: "các app đã đóng góp" theo người - `contributors.json` chỉ có SỐ người/repo, không có danh sách login ⇒ cần mở rộng `scripts/eco-contributors.js` (việc kế)
+- [x] `/settings/profile`: công tắc "Hiện hồ sơ công khai" + xem trước thẻ hồ sơ
 - [ ] Hồ sơ tắt/không đủ điều kiện ⇒ 404 (không lộ sự tồn tại tài khoản); `noindex` khi chưa có nội dung
 
 Nghiệm thu: E2E bật/tắt hồ sơ, test 404 cho hồ sơ tắt, axe 0 critical/serious, ISR giữ cache khi backend lỗi.

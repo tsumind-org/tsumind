@@ -19,7 +19,9 @@ describe('bảng mục Cài đặt', () => {
   });
 
   test('mỗi mục có trang, mỗi trang (trừ index) là một mục, và trang khai đúng `active`', () => {
-    const keys = SETTINGS_ITEMS.map((i) => i.key).sort();
+    const keys = SETTINGS_ITEMS.filter((i) => !i.home)
+      .map((i) => i.key)
+      .sort();
     expect(
       pages
         .filter((f) => f !== 'index.tsx')
@@ -36,8 +38,14 @@ describe('bảng mục Cài đặt', () => {
 
   test('cổng mở `/settings` + 8 mục, không mở đường lạ dưới /settings', () => {
     expect(isGatePath('/settings')).toBe(true);
-    for (const it of SETTINGS_ITEMS) expect(isGatePath(settingsPath(it.key))).toBe(true);
-    for (const p of ['/settings/x', '/settings/profile/x', '/settings/appearance']) {
+    for (const it of SETTINGS_ITEMS.filter((i) => !i.home))
+      expect(isGatePath(settingsPath(it.key))).toBe(true);
+    for (const p of [
+      '/settings/x',
+      '/settings/profile',
+      '/settings/profile/x',
+      '/settings/appearance',
+    ]) {
       expect({ p, gate: isGatePath(p) }).toEqual({ p, gate: false });
     }
   });
@@ -45,7 +53,7 @@ describe('bảng mục Cài đặt', () => {
   test('site chính chuyển 8 mục sang cổng id. và không giữ trang trùng', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { ID_PAGES } = require('../../frontend-main/next.config.js') as { ID_PAGES: string[] };
-    for (const it of SETTINGS_ITEMS) {
+    for (const it of SETTINGS_ITEMS.filter((i) => !i.home)) {
       expect(ID_PAGES).toContain(settingsPath(it.key));
       expect(existsSync(join(APP, '../frontend-main/pages', `${settingsPath(it.key)}.tsx`))).toBe(
         false

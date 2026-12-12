@@ -272,7 +272,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
                 </a>
               )}
               <a
-                href={`${ID_URL}/settings/profile`}
+                href={to('/settings/profile')}
                 className="block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle"
               >
                 Hồ sơ tài khoản
@@ -415,7 +415,7 @@ const UserMenu = ({
             </a>
           )}
           <div className={sep} />
-          <a href={`${ID_URL}/settings/profile`} className={item}>
+          <a href={to('/settings/profile')} className={item}>
             <MenuIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
             Hồ sơ tài khoản
           </a>

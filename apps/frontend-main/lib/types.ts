@@ -142,3 +142,14 @@ export type Project = {
   published?: boolean;
   sortOrder?: number;
 };
+
+/// Hồ sơ CÔNG KHAI (Phase TEAM). Không có email, vai trò hay id - chỉ trường người dùng chủ động bật.
+export type PublicProfile = {
+  username: string;
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  website: string | null;
+  /// Tên đăng nhập GitHub do OAuth xác minh (không tự khai); null nếu chưa liên kết.
+  github: string | null;
+};

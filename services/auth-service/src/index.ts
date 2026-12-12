@@ -525,6 +525,11 @@ async function generateUsername(base: string): Promise<string> {
 }
 
 const OAUTH_PROVIDERS = new Set(['github', 'google'])
+// Handle GitHub hop le (do OAuth xac minh o BFF). Rong/sai dinh dang => null.
+const oauthHandle = (provider: string, v: unknown): string | null => {
+  const h = str(v, 60)
+  return provider === 'github' && /^[A-Za-z0-9-]{1,39}$/.test(h) ? h : null
+}
 
 app.post(
   '/api/identity/oauth/upsert',
@@ -544,6 +549,11 @@ app.post(
       include: { user: true },
     })
     if (linked) {
+      // GitHub đổi tên đăng nhập được: làm tươi từ lần OAuth này (nguồn đã xác minh).
+      const h = oauthHandle(provider, req.body?.handle)
+      if (h && linked.handle !== h) {
+        await prisma.oAuthAccount.update({ where: { id: linked.id }, data: { handle: h } })
+      }
       // Đây LÀ một lần đăng nhập, không phải một lần tra cứu. Callback `signIn`
       // của next-auth chỉ chạy một lần cho mỗi lần đăng nhập (làm mới token đi
       // qua callback `jwt`), nên ghi ở đây không sinh ra lũ sự kiện - đã kiểm.
@@ -606,7 +616,12 @@ app.post(
       }
       try {
         await prisma.oAuthAccount.create({
-          data: { provider, providerAccountId, userId: emailOwner.id },
+          data: {
+            provider,
+            providerAccountId,
+            handle: oauthHandle(provider, req.body?.handle),
+            userId: emailOwner.id,
+          },
         })
       } catch (e) {
         // Đua: một request khác vừa liên kết đúng cặp này. Coi như đã liên kết.
@@ -643,7 +658,13 @@ app.post(
           displayName: name || username,
           role: 'MEMBER',
           emailVerifiedAt: null,
-          oauthAccounts: { create: { provider, providerAccountId } },
+          oauthAccounts: {
+            create: {
+              provider,
+              providerAccountId,
+              handle: oauthHandle(provider, req.body?.handle),
+            },
+          },
         },
       })
       logSecurity(user.id, 'account_created', req, { note: `oauth:${provider}` })
@@ -1719,7 +1740,14 @@ app.post(
     const same = await prisma.oAuthAccount.count({ where: { userId: user.id, provider } })
     if (same > 0) return res.status(409).json({ error: 'oauth_provider_already_linked' })
     try {
-      await prisma.oAuthAccount.create({ data: { provider, providerAccountId, userId: user.id } })
+      await prisma.oAuthAccount.create({
+        data: {
+          provider,
+          providerAccountId,
+          handle: oauthHandle(provider, req.body?.handle),
+          userId: user.id,
+        },
+      })
     } catch (e) {
       if ((e as { code?: string })?.code !== 'P2002') throw e
       return res.status(409).json({ error: 'oauth_linked_elsewhere' })

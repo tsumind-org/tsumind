@@ -10,6 +10,12 @@
  *
  * @type {import('next').NextConfig}
  */
+// Site chính (hồ sơ công khai, ADR-0008 repo) - cùng cách suy như config của frontend-main.
+const MAIN_URL = (
+  process.env.NEXT_PUBLIC_MAIN_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://tsumind.com' : 'http://tsudev.localhost:8080')
+).replace(/\/+$/, '');
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -28,7 +34,11 @@ const nextConfig = {
   },
 
   async redirects() {
-    return [{ source: '/', destination: '/settings/security', permanent: false }];
+    return [
+      { source: '/', destination: '/settings/security', permanent: false },
+      // ADR-0008 (repo): hồ sơ công khai ở tsumind.com; URL cũ giữ vô thời hạn.
+      { source: '/settings/profile', destination: `${MAIN_URL}/settings/profile`, permanent: true },
+    ];
   },
 
   async headers() {
