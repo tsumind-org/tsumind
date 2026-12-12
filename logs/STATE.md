@@ -16,6 +16,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026 tối)
+>
+> XONG: #609 (logo TsuScan, WEB-0031), #610 (logo TsuSwico, WEB-0032), #611 (menu di động: Drawer vẽ ra `document.body` vì `backdrop-blur` của
+> header khiến `fixed inset-0` chỉ phủ 64px; đo production panel 64px → 800px), #612 (ADR-0008 origin tài khoản). Deploy `tsumind` thẻ
+> `deploy-2026.12.12.4` + `tsumind-id` (`150934d6`); nghiệm thu `/api/auth/providers` chỉ provider thật, `/apps` có `scan.webp` + `swico.webp`.
+> Quyết định ADR-0008: `id.tsumind.com` GIỮ cho mọi thao tác xác thực/nhạy cảm (account, security, sessions, privacy, activity, connected);
+> hồ sơ công khai + `/settings/profile` về `tsumind.com` (Phase TEAM). Việc kế: Phase TEAM mục 2 (migration `profilePublic`, Neon TRƯỚC gộp).
+> Chưa làm: XD-0056 (cần phiên điều phối); console chưa deploy lại (không dùng Drawer di động).
+
 > 🔔 **TM7b 12/12 (phiên sau /clear)**: rà quét `gh-ra-quet.sh --sau` đạt ngưỡng RQ1; #607 gộp (sound-db ⇒ `sound.tsumind.com`). compass/pkg/contact/app-la-ban chưa đủ điều kiện (đo 12/12), không deploy (chỉ đổi dữ liệu danh bạ, chờ lần deploy kế). Phiếu XD-0057 (thiếu nhãn v13.88.0) do phiên tsufiles gửi bộ quy ước - chưa sync được.
 
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, đã nâng lại next 16.5.1 + OpenNext 1.21.0)**
