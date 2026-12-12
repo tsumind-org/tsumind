@@ -25,13 +25,13 @@
     "@tsumind/ui": "*",
     "dompurify": "3.5.1",
     "marked": "18.4.1",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "next-auth": "^4.24.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.19",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4.3.5",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
