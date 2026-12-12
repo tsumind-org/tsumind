@@ -72,10 +72,10 @@
   ],
   "products": {
     "trafficmonitor": "https://tramon.tsumind.com/security/",
-    "sounddb": "https://sound.tsudev.com/security/",
+    "sounddb": "https://sound.tsumind.com/security/",
     "qulythuchi": "https://qulythuchi.tsumind.com/security/"
   },
-  "productsChecked": "2026-12-03",
+  "productsChecked": "2026-12-12",
   "releaseKey": {
     "kid": "tsu-2026-12-97f5c9",
     "alg": "EdDSA (Ed25519)",
