@@ -16,6 +16,8 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 **TM7b 12/12 (phiên sau /clear)**: rà quét `gh-ra-quet.sh --sau` đạt ngưỡng RQ1; #607 gộp (sound-db ⇒ `sound.tsumind.com`). compass/pkg/contact/app-la-ban chưa đủ điều kiện (đo 12/12), không deploy (chỉ đổi dữ liệu danh bạ, chờ lần deploy kế). Phiếu XD-0057 (thiếu nhãn v13.88.0) do phiên tsufiles gửi bộ quy ước - chưa sync được.
+
 > 🔔 **PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026, đã nâng lại next 16.5.1 + OpenNext 1.21.0)**
 >
 > XONG: #600 gộp, deploy 3 Worker từ `main` `3f21b9d1` (thẻ `deploy-2026.12.12.3`; frontend `52f88d23`, console `4db72af6`, id `6fb83719`), đo mọi trang 200, `prod:dem-noi-dung` đạt. Đã đo TRƯỚC bằng `versions upload` + bật `previews_enabled` qua API (`wrangler versions upload` KHÔNG áp `preview_urls`; URL `<8 ký tự phiên bản>-<worker>.dev-nguyentrangtinhsu.workers.dev`), rồi tắt lại.
