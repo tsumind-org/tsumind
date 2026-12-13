@@ -16,6 +16,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 chiều, Phase TEAM còn 1 mục)
+>
+> XONG: #616 gộp - E2E `e2e/tests/team-profile.spec.js` (project `app`; MEMBER công tắc vô hiệu + `/people/alice` 404 giống đường
+> không tồn tại; AUTHOR bật ⇒ 200 + có ở `/team`, axe 0 critical/serious 3 trang × 2 chế độ; tắt ⇒ 404), công tắc `/settings/profile`
+> vô hiệu dưới AUTHOR, test làm tươi `handle` GitHub (`oauthLink.test.ts`; mã đã có từ #614). CHƯA deploy frontend (đổi nhỏ, gộp
+> vào lần deploy kế). Việc kế DUY NHẤT của TEAM: nhánh người đóng góp GitHub - `scripts/eco-contributors.js` ghi danh sách login đã
+> lọc + mở điều kiện bật/đọc hồ sơ ở auth-service/content-service + "app đã đóng góp" ở `/people` (nới điều kiện bảo mật ⇒ lập
+> phương án ở Plan Mode, rà độc lập opus). Bẫy máy: proxy dev nay ở cổng 8090; E2E dùng lại stack đang chạy bằng
+> `E2E_NO_WEBSERVER=1` (`E2E_REUSE_SERVER=1` vẫn cố dựng server); Playwright cần `npx playwright install chromium-headless-shell`.
+
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026, Phase TEAM)
 >
 > XONG: #614 gộp `ea628f74` (làn C, rà độc lập opus ĐẠT sau khi siết điều kiện): migration `20261212200000_ho_so_cong_khai` đã áp Neon
