@@ -414,16 +414,17 @@ Ràng buộc: `Đối soát thanh toán` gỡ ở ECO-e (gỡ Pro) - CON1 không
 nguyên dạng. Không đổi cổng quyền (vai trò ở client chỉ để vẽ, backend đọc DB). Thứ tự: CON1-a → c → b → d → e; chen trước ECO-b nếu chủ
 dự án muốn sớm (cùng làm thành phần kính mờ).
 
-## Phase VR1 - Bí mật nâng bản kê riêng từng sản phẩm (phiếu HD-0065 từ tsufiles, 09/12/2026)
+## Phase VR1 - Bí mật nâng bản kê riêng từng sản phẩm (phiếu HD-0065 từ tsufiles, 09/12/2026) - XONG 13/12/2026 (#627)
 
 Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một repo là nâng được `latest` của MỌI sản phẩm). Vùng `release-signing` +
 `backend-api`; làm SAU UX3-a 5.3b hoặc chen trước nếu KN-0050 sắp áp toàn hệ. Rà opus làn C (đổi xác thực).
 
-- [ ] Map `<sản phẩm> → SHA-256(bí mật)` phía máy chủ (biến môi trường dạng danh sách), so thời gian hằng, bí mật < 32 byte từ chối,
+- [x] Map `<sản phẩm> → SHA-256(bí mật)` phía máy chủ (biến môi trường dạng danh sách), so thời gian hằng, bí mật < 32 byte từ chối,
       `TrustAuditLog` ghi sản phẩm; (nên có) phạm vi kênh theo bí mật
-- [ ] Giai đoạn chuyển: bí mật chung còn nhận tới hạn ghi rõ, mỗi lượt dùng ghi cảnh báo kiểm toán; hết hạn gỡ
-- [ ] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles + tsuscan (WEB-0016) trước
-- [ ] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
+- [x] Giai đoạn chuyển: bí mật chung còn nhận tới hạn ghi rõ, mỗi lượt dùng ghi cảnh báo kiểm toán; hết hạn gỡ
+- [x] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles + tsuscan (WEB-0016) trước
+- [x] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
+- [ ] ⏰ 15/01/2027: gỡ `VERSIONS_RAISE_TOKEN` (Render, `render.yaml`, nhánh mã bí mật chung); trước đó cấp bí mật riêng cho repo còn lại (tsutmylink)
 - [ ] Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn
 
 Nghiệm thu: tiêu chí mục 6 phiếu HD-0065.
