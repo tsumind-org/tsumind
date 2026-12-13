@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { Layout, Avatar, Input, StickyBar } from '@tsumind/ui';
+import { hasAtLeastRole } from '@tsumind/types';
 
 import Seo from '../../components/Seo';
 import { Notice } from '../../components/AuthShell';
@@ -15,6 +16,7 @@ type Profile = {
   bio: string | null;
   profilePublic: boolean;
   profileWebsite: string | null;
+  role?: string;
 };
 type Form = { displayName: string; bio: string; website: string; isPublic: boolean };
 
@@ -31,6 +33,8 @@ export default function ProfileSettings() {
     isPublic: false,
   });
   const [username, setUsername] = useState('');
+  // Cùng điều kiện với auth-service (ADR-0008 mục 4): chỉ AUTHOR+ BẬT được. Hồ sơ đang bật thì vẫn cho TẮT (mọi vai trò).
+  const [eligible, setEligible] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async (signal?: AbortSignal) => {
@@ -44,6 +48,7 @@ export default function ProfileSettings() {
       isPublic: !!p.profilePublic,
     };
     setUsername(p.username);
+    setEligible(hasAtLeastRole(p.role, 'AUTHOR'));
     setSaved(next);
     setForm(next);
   }, []);
@@ -160,7 +165,8 @@ export default function ProfileSettings() {
                 className="mt-1"
                 checked={form.isPublic}
                 onChange={(e) => set('isPublic', e.target.checked)}
-                disabled={!saved}
+                disabled={!saved || (!eligible && !form.isPublic)}
+                aria-describedby={!eligible ? 'ho-so-dieu-kien' : undefined}
               />
               <label htmlFor="ho-so-cong-khai">
                 <span className="font-semibold">Hiện hồ sơ công khai</span>
@@ -169,6 +175,11 @@ export default function ProfileSettings() {
                   hiện ở /people/{username || '…'} và trang Đội ngũ. Tắt thì hồ sơ trả 404 sau tối
                   đa khoảng 1 giờ (bản lưu đệm của trang).
                 </span>
+                {saved && !eligible && (
+                  <span id="ho-so-dieu-kien" className="mt-1 block text-fg-secondary">
+                    Hiện chỉ tài khoản tác giả mới bật được hồ sơ công khai.
+                  </span>
+                )}
               </label>
             </div>
           </section>

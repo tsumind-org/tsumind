@@ -454,7 +454,11 @@ AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - khôn
 - [x] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
       liên kết; ISR như trang đọc công khai. CHƯA làm: "các app đã đóng góp" theo người - `contributors.json` chỉ có SỐ người/repo, không có danh sách login ⇒ cần mở rộng `scripts/eco-contributors.js` (việc kế)
 - [x] `/settings/profile`: công tắc "Hiện hồ sơ công khai" + xem trước thẻ hồ sơ
-- [ ] Hồ sơ tắt/không đủ điều kiện ⇒ 404 (không lộ sự tồn tại tài khoản); `noindex` khi chưa có nội dung
+- [x] Hồ sơ tắt/không đủ điều kiện ⇒ 404 (không lộ sự tồn tại tài khoản); `noindex` khi chưa có nội dung (13/12: `notFound` vẽ
+      trang 404 CHUNG, giống hệt đường không tồn tại; E2E `e2e/tests/team-profile.spec.js` bật/tắt + axe 0 critical/serious 2 chế độ)
+- [x] (13/12) `/settings/profile`: công tắc vô hiệu + lời giải thích với tài khoản dưới AUTHOR (hồ sơ đang bật vẫn TẮT được)
+- [ ] Nhánh người đóng góp GitHub: `scripts/eco-contributors.js` ghi danh sách login đã lọc ⇒ mở điều kiện bật hồ sơ + "app đã đóng góp"
+- [ ] Liên kết GitHub cũ `handle = null`: làm tươi ở lần đăng nhập GitHub kế
 
 Nghiệm thu: E2E bật/tắt hồ sơ, test 404 cho hồ sơ tắt, axe 0 critical/serious, ISR giữ cache khi backend lỗi.
 
