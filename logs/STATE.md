@@ -16,7 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 tối, Phase TEAM - mục cuối đã làm, chờ PR)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 tối) - ✅ Phase TEAM XONG, việc kế: Phase UX3-ic
+>
+> #618 gộp `e1b97e2b` (làn C, rà độc lập opus ĐẠT). Render live `e1b97e2b`; frontend thẻ `deploy-2026.12.13.2` (thẻ đẩy bằng
+> `SKIP_TEST_CHAM=1` - pre-push không kiểm được ref thẻ). Đo: `/team` 200 (câu chữ mới), `/people/<lạ>` 404, `/people/tsudev` 404 (chưa
+> bật - đúng), providers chỉ github+google, `prod:dem-noi-dung` ĐẠT. Việc kế: Phase UX3-ic (icon menu Hệ sinh thái di động).
+
+> (cũ) 13/12/2026 tối, Phase TEAM - mục cuối đã làm, chờ PR
 >
 > XONG trên nhánh `feat/team-nguoi-dong-gop-github`: nhánh người đóng góp GitHub - `scripts/eco-contributors.js` ghi
 > `packages/auth/src/eco-contributors.json` (khoá ID SỐ GitHub, không login; nằm trong `.prettierignore` vì `--check` so từng byte);
