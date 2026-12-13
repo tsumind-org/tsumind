@@ -4,3 +4,5 @@
 [toolchain]
 channel = "1.97.1"
 targets = ["wasm32-unknown-unknown"]
+# clippy cho cổng `clippy -D warnings` của job WASM (LANGUAGE_SELECTION 5.2 điểm 3). Không đổi byte .wasm.
+components = ["clippy"]

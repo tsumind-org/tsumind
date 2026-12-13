@@ -251,9 +251,9 @@ Nghiệm thu: không tệp vận hành nào trỏ `~/.config/tsudev/{render,neon
 
 ## Phase NN1b - Khoảng trống ngôn ngữ mạnh 5.2 (từ NN1, 03/12/2026)
 
-- [ ] `packages/trust-crypto`: tách ba hàm FFI `unsafe extern "C"` ra mô-đun riêng, `// SAFETY:` từng khối, lõi `#![deny(unsafe_code)]` (crate có FFI nên `forbid` chỉ đặt ở mô-đun lõi); dựng lại + commit `.wasm` (job WASM so khớp)
-- [ ] Job WASM thêm `cargo clippy -- -D warnings` + `cargo audit`/`cargo deny` (⛔ chạm workflow - cổng Bảo vệ bản quyền, chờ chủ dự án duyệt)
-- [ ] `docs/THREAT_MODEL.md` (STRIDE) tổng hợp từ `docs/security-plan.md` + ADR - đúng tên chuẩn
+- [x] (13/12: lõi `src/crypto.rs` forbid, `src/ffi.rs` SAFETY từng khối, `.wasm` dựng lại - môi trường tái lập đúng byte artifact cũ từ nguồn cũ) `packages/trust-crypto`: tách ba hàm FFI `unsafe extern "C"` ra mô-đun riêng, `// SAFETY:` từng khối, lõi `#![deny(unsafe_code)]` (crate có FFI nên `forbid` chỉ đặt ở mô-đun lõi); dựng lại + commit `.wasm` (job WASM so khớp)
+- [x] Job WASM thêm `cargo clippy -- -D warnings` (máy chủ + wasm) + `cargo audit --deny warnings` (cargo-audit 0.23.0 `--locked`); workflow ⇒ làn C ADR-0024 (rà độc lập opus)
+- [x] (13/12) `docs/THREAT_MODEL.md` (STRIDE) tổng hợp từ `docs/security-plan.md` + ADR - đúng tên chuẩn
 
 Nghiệm thu: job WASM xanh với clippy/audit; bảng 5.2 ở `docs/ARCHITECTURE.md` hết "Khoảng trống".
 

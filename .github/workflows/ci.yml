@@ -112,6 +112,17 @@ jobs:
         run: rustup show
       - name: Test Rust
         run: cargo test --release
+      # LANGUAGE_SELECTION 5.2 điểm 3: cảnh báo = lỗi, trên cả máy chủ (kèm test) lẫn target wasm thật.
+      - name: Clippy (-D warnings)
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --release --target wasm32-unknown-unknown -- -D warnings
+      # Phụ thuộc mật mã đối chiếu RustSec. Ghim phiên bản + `--locked` (lockfile của chính cargo-audit).
+      # `--deny warnings`: crate bị rút (yanked) hay hết bảo trì cũng đỏ - thành phần ký bản phát hành.
+      - name: cargo audit (RustSec)
+        run: |
+          cargo install cargo-audit --locked --version 0.23.0
+          cargo audit --deny warnings
       # Dựng bằng ĐÚNG script mà máy dev dùng, không phải `cargo build` trần.
       # Script đó gắn --remap-path-prefix; thiếu nó, thông điệp panic của các
       # crate phụ thuộc nhúng đường dẫn TUYỆT ĐỐI của máy dựng
