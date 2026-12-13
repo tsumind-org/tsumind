@@ -100,22 +100,24 @@ export default function UngHoPage() {
                   {rows.map((r) => (
                     <div key={r.key} className="flex items-center gap-3 px-4 py-3">
                       <dt className="w-32 shrink-0 text-sm text-fg-secondary">{r.label}</dt>
-                      <dd
-                        className={`min-w-0 flex-1 break-words text-fg ${r.mono ? 'font-mono text-base' : 'text-sm'}`}
-                      >
-                        {r.value}
-                      </dd>
-                      {r.mono && (
-                        <button
-                          type="button"
-                          onClick={() => copy(r.key, r.value)}
-                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded px-2 text-sm text-fg-secondary hover:bg-subtle hover:text-fg"
+                      <dd className="flex min-w-0 flex-1 items-center gap-3">
+                        <span
+                          className={`min-w-0 flex-1 break-words text-fg ${r.mono ? 'font-mono text-base' : 'text-sm'}`}
                         >
-                          <Icon name={copied === r.key ? 'check' : 'copy'} size={14} />
-                          <span aria-live="polite">{copied === r.key ? 'Đã chép' : 'Chép'}</span>
-                          <span className="sr-only"> {r.label.toLowerCase()}</span>
-                        </button>
-                      )}
+                          {r.value}
+                        </span>
+                        {r.mono && (
+                          <button
+                            type="button"
+                            onClick={() => copy(r.key, r.value)}
+                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded px-2 text-sm text-fg-secondary hover:bg-subtle hover:text-fg"
+                          >
+                            <Icon name={copied === r.key ? 'check' : 'copy'} size={14} />
+                            <span aria-live="polite">{copied === r.key ? 'Đã chép' : 'Chép'}</span>
+                            <span className="sr-only"> {r.label.toLowerCase()}</span>
+                          </button>
+                        )}
+                      </dd>
                     </div>
                   ))}
                 </dl>

@@ -25,6 +25,8 @@ const PRODUCT_SECURITY = trust.products as Record<string, string>;
 const RELEASE_KEY = trust.releaseKey;
 
 const link = 'text-link underline-offset-2 hover:underline';
+// Liên kết nằm giữa đoạn văn phải gạch chân sẵn, không chỉ phân biệt bằng màu (axe link-in-text-block).
+const inText = 'text-link underline underline-offset-2';
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 export default function SecurityPage() {
@@ -77,7 +79,7 @@ export default function SecurityPage() {
           <h2 id="bang-chung" className="text-xl font-semibold text-fg">
             Bằng chứng tự kiểm chứng được - tsumind.com
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-lg border border-line">
+          <div className="relative mt-4 overflow-x-auto rounded-lg border border-line">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-subtle text-left text-fg">
                 <tr>
@@ -116,16 +118,22 @@ export default function SecurityPage() {
             nhận giá trị khai từ người tải lên) và được ký Ed25519. So mã băm in trên trang tải với
             kết quả:
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-md border border-line bg-subtle p-3 font-mono text-sm text-fg">
+          <pre
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- vùng cuộn ngang cần focus được
+            tabIndex={0}
+            role="region"
+            aria-label="Lệnh tính SHA-256"
+            className="mt-3 overflow-x-auto rounded-md border border-line bg-subtle p-3 font-mono text-sm text-fg"
+          >
             {`# Windows (PowerShell)\nGet-FileHash .\\tep-cai-dat.exe -Algorithm SHA256\n\n# macOS / Linux\nsha256sum tep-cai-dat`}
           </pre>
           <p className="mt-3 text-fg-secondary">
             Khoá công khai để kiểm chữ ký:{' '}
-            <a className={link} href="/.well-known/tsudev-release-jwks.json">
+            <a className={inText} href="/.well-known/tsudev-release-jwks.json">
               /.well-known/tsudev-release-jwks.json
             </a>
             . Hướng dẫn chi tiết ở{' '}
-            <a className={link} href="/docs">
+            <a className={inText} href="/docs">
               Tài liệu
             </a>
             .
@@ -154,7 +162,7 @@ export default function SecurityPage() {
           </dl>
           <p className="mt-3 text-fg-secondary">
             Cách kiểm: mở{' '}
-            <a className={link} href="/.well-known/tsudev-release-jwks.json">
+            <a className={inText} href="/.well-known/tsudev-release-jwks.json">
               /.well-known/tsudev-release-jwks.json
             </a>{' '}
             trên cả <code>tsumind.com</code> và <code>tsudev.com</code> - hai nơi phải trả cùng{' '}
@@ -189,7 +197,13 @@ export default function SecurityPage() {
                       </a>
                     </dd>
                   </dl>
-                  <pre className="mt-2 overflow-x-auto rounded-md border border-line bg-subtle p-3 font-mono text-xs text-fg">
+                  <pre
+                    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- vùng cuộn ngang cần focus được
+                    tabIndex={0}
+                    role="region"
+                    aria-label={`Lệnh kiểm tuyên bố khoá của ${k.name}`}
+                    className="mt-2 overflow-x-auto rounded-md border border-line bg-subtle p-3 font-mono text-xs text-fg"
+                  >
                     <code>{`curl -fsSLO https://tsumind.com${file}
 curl -fsSLO https://tsumind.com${sig}
 ${k.verify}`}</code>
