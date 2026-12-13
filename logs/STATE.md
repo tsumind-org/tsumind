@@ -16,7 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase UX3-ic XONG (#620 gộp `b3345e3b`, deploy `deploy-2026.12.13.3`)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 đêm) - đóng phiếu WEB tồn
+>
+> Đối chiếu production `/apps` + bản kê: WEB-0015/0026/0027/0029/0033 ĐÃ XONG, không cần đổi mã (TsuFiles chỉ Windows, bản kê 26.12.1201;
+> Sound Db `sound.tsumind.com` chỉ Android + Windows; TsuSwico không còn "Pro"). WEB-0030 (Tsu Guard) GIỮ MỞ: `guard.tsumind.com` chưa
+> phân giải DNS, chưa thêm thẻ. Việc kế: chọn Phase kế trong `docs/PLAN.md`; XK1 vẫn chờ HD-0197.
+
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase UX3-ic XONG (#620 gộp `b3345e3b`, deploy `deploy-2026.12.13.3`)
 >
 > `EcoMark.tsx` dùng chung PC + di động; hàng di động 44px, logo thật cùng origin, glyph ở `id.`; axe 0; ảnh trước-sau ở
 > `docs/thiet-ke/anh/ux3-ic-menu-*`. Đo production 360px: 19/19 hàng 44px, 26 logo, 0 ảnh hỏng, 0 cuộn ngang; providers chỉ
