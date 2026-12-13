@@ -2839,8 +2839,12 @@ app.post(
   })
 )
 
+// Trần độ dài lý do của thao tác quản trị (đổi vai trò, tạm khoá) - hiển thị cho chính chủ + ghi nhật ký.
+const ADMIN_REASON_MAX = 500
+
 /** OWNER: phân quyền / thu hồi vai trò (đặt về MEMBER). KHÔNG cấp được OWNER.
- *  Đòi step-up (TOTP < 5 phút) - xem `POST /api/identity/step-up`. */
+ *  Đòi step-up (TOTP < 5 phút) - xem `POST /api/identity/step-up`.
+ *  Lý do BẮT BUỘC (AD-04, SEC-023): nhật ký kiểm toán phải trả lời được "vì sao" ai đó được nâng quyền. */
 app.post(
   '/api/identity/useradmin/role',
   asyncHandler(async (req, res) => {
@@ -2850,6 +2854,9 @@ app.post(
     const id = str(req.body?.id, 60)
     const role = str(req.body?.role, 20)
     if (!isAssignableRole(role)) return res.status(400).json({ error: 'invalid_role' })
+    const reason = str(req.body?.reason, ADMIN_REASON_MAX + 1).trim()
+    if (!reason) return res.status(400).json({ error: 'reason_required' })
+    if (reason.length > ADMIN_REASON_MAX) return res.status(400).json({ error: 'reason_too_long' })
 
     const target = await prisma.user.findUnique({
       where: { id },
@@ -2864,8 +2871,8 @@ app.post(
     if (!requireStepUp(req, res, actor)) return
 
     const user = await prisma.user.update({ where: { id }, data: { role }, select: USER_SELECT })
-    await auditUser(actor, 'user.role', id, target.username, `${target.role} -> ${role}`)
-    logSecurity(id, 'role_changed', req, { actor, note: `${target.role} → ${role}` })
+    await auditUser(actor, 'user.role', id, target.username, `${target.role} -> ${role}: ${reason}`)
+    logSecurity(id, 'role_changed', req, { actor, note: `${target.role} → ${role}: ${reason}` })
     sendAlert(target, 'Vai trò tài khoản vừa được thay đổi', `${target.role} → ${role}`)
     return res.json(publicUser(user))
   })
@@ -2896,9 +2903,6 @@ app.post(
   })
 )
 
-/** Trần độ dài lý do tạm khoá (hiển thị cho chính chủ + ghi nhật ký). */
-const SUSPEND_REASON_MAX = 500
-
 /**
  * OWNER: TẠM KHOÁ / GỠ tạm khoá (LG3, AUTH_AND_ACCOUNT 9.2 - "Quản trị viên" vào, "Quản trị
  * viên gỡ" ra). Body `{ id, suspended: boolean, reason }`; lý do BẮT BUỘC cả khi đặt lẫn gỡ -
@@ -2920,11 +2924,10 @@ app.post(
 
     const id = str(req.body?.id, 60)
     const suspended = req.body?.suspended
-    const reason = str(req.body?.reason, SUSPEND_REASON_MAX + 1).trim()
+    const reason = str(req.body?.reason, ADMIN_REASON_MAX + 1).trim()
     if (typeof suspended !== 'boolean') return res.status(400).json({ error: 'invalid_suspended' })
     if (!reason) return res.status(400).json({ error: 'reason_required' })
-    if (reason.length > SUSPEND_REASON_MAX)
-      return res.status(400).json({ error: 'reason_too_long' })
+    if (reason.length > ADMIN_REASON_MAX) return res.status(400).json({ error: 'reason_too_long' })
 
     const target = await prisma.user.findUnique({
       where: { id },

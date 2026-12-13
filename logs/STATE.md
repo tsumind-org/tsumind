@@ -16,7 +16,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase NN1b XONG (#623 gộp `1c9524d7`, làn C, rà độc lập opus ĐẠT)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - UX3-a 5.3b-2 XONG trên nhánh `feat/ux3-a-5-3b-2-totp-hop-thoai` (⇒ UX3-a XONG)
+>
+> Hộp ba bước bật TOTP ở `id.` (MD-09) + AD-04: `useradmin/role` bắt buộc lý do (đổi xác thực/quyền ⇒ làn C, rà opus), console đổi
+> vai trò qua `ConfirmDialog`, hết `window.confirm`. Test: auth-service 370, id 31, console 230, E2E `totp-setup` 2/2. Không migration.
+> Bẫy dev: DB dev có `bob` mang TOTP (lệch seed) - E2E dùng `alice`. WEB-0035 (tsuscan beta.2) ĐÓNG: `/apps` không ghim số phiên bản.
+> Việc kế: gộp PR (làn C) → deploy auth (Render tự dựng) + `id.` + console → Phase VR1 (bí mật nâng bản kê riêng, đã tới lượt sau UX3-a).
+
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase NN1b XONG (#623 gộp `1c9524d7`, làn C, rà độc lập opus ĐẠT)
 >
 > `trust-crypto`: lõi `src/crypto.rs` `forbid(unsafe_code)`, `unsafe` chỉ ở `src/ffi.rs` (`// SAFETY:` từng khối); job WASM thêm
 > `clippy -D warnings` + `cargo audit --deny warnings` - CI `main` xanh; `docs/THREAT_MODEL.md` STRIDE 8 ranh giới + R1-R8; bảng 5.2 ở

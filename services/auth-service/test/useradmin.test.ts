@@ -106,7 +106,9 @@ describe('cổng OWNER', () => {
   test('ADMIN (không phải OWNER) bị 403 ở MỌI thao tác', async () => {
     expect((await post('list', ADMIN)).status).toBe(403)
     expect((await post('create', ADMIN, { username: 'test-ua-x' })).status).toBe(403)
-    expect((await post('role', ADMIN, { id: 'x', role: 'ADMIN' })).status).toBe(403)
+    expect((await post('role', ADMIN, { id: 'x', role: 'ADMIN', reason: 'Kiểm thử' })).status).toBe(
+      403
+    )
     expect((await post('revoke', ADMIN, { id: 'x' })).status).toBe(403)
     expect((await post('delete', ADMIN, { id: 'x' })).status).toBe(403)
   }, 20000)
@@ -231,20 +233,59 @@ describe('liệt kê & tạo', () => {
 describe('phân quyền, thu hồi, xoá', () => {
   test('OWNER đổi vai trò MEMBER lên ADMIN', async () => {
     const id = (await prisma.user.findUnique({ where: { username: MEMBER } }))!.id
-    const res = await post('role', OWNER, { id, role: 'ADMIN', stepUp: await stepUpFor(OWNER) })
+    const res = await post('role', OWNER, {
+      id,
+      role: 'ADMIN',
+      reason: 'Kiểm thử',
+      stepUp: await stepUpFor(OWNER),
+    })
     expect(res.status).toBe(200)
     expect(await roleOf(MEMBER)).toBe('ADMIN')
   }, 20000)
 
+  // AD-04: đổi vai trò bắt buộc lý do - kiểm TRƯỚC step-up (lỗi đầu vào không đòi mã TOTP), và lý do vào nhật ký.
+  test('đổi vai trò thiếu lý do / lý do quá dài ⇒ 400, vai trò giữ nguyên', async () => {
+    const id = (await prisma.user.findUnique({ where: { username: MEMBER } }))!.id
+    const before = await roleOf(MEMBER)
+    const none = await post('role', OWNER, { id, role: 'AUTHOR', stepUp: await stepUpFor(OWNER) })
+    expect(none.status).toBe(400)
+    expect(none.body.error).toBe('reason_required')
+    const blank = await post('role', OWNER, { id, role: 'AUTHOR', reason: '   ' })
+    expect(blank.body.error).toBe('reason_required')
+    const long = await post('role', OWNER, { id, role: 'AUTHOR', reason: 'x'.repeat(501) })
+    expect(long.body.error).toBe('reason_too_long')
+    expect(await roleOf(MEMBER)).toBe(before)
+  }, 20000)
+
+  test('lý do đổi vai trò được ghi vào nhật ký kiểm toán', async () => {
+    const id = (await prisma.user.findUnique({ where: { username: MEMBER } }))!.id
+    const before = await roleOf(MEMBER)
+    const res = await post('role', OWNER, {
+      id,
+      role: 'AUTHOR',
+      reason: 'Cộng tác viên viết bài',
+      stepUp: await stepUpFor(OWNER),
+    })
+    expect(res.status).toBe(200)
+    const log = await prisma.trustAuditLog.findFirst({
+      where: { targetId: id, action: 'user.role' },
+      orderBy: { createdAt: 'desc' },
+    })
+    expect(log?.note).toBe(`${before} -> AUTHOR: Cộng tác viên viết bài`)
+    await prisma.user.update({ where: { id }, data: { role: before } })
+  }, 20000)
+
   test('KHÔNG cấp được OWNER qua đổi vai trò', async () => {
     const id = (await prisma.user.findUnique({ where: { username: MEMBER } }))!.id
-    expect((await post('role', OWNER, { id, role: 'OWNER' })).body.error).toBe('invalid_role')
+    expect((await post('role', OWNER, { id, role: 'OWNER', reason: 'Kiểm thử' })).body.error).toBe(
+      'invalid_role'
+    )
     expect(await roleOf(MEMBER)).toBe('MEMBER')
   }, 20000)
 
   test('OWNER không tự đổi vai trò mình, không đụng OWNER khác', async () => {
     const ownerId = (await prisma.user.findUnique({ where: { username: OWNER } }))!.id
-    const self = await post('role', OWNER, { id: ownerId, role: 'ADMIN' })
+    const self = await post('role', OWNER, { id: ownerId, role: 'ADMIN', reason: 'Kiểm thử' })
     expect(self.status).toBe(400)
     expect(self.body.error).toBe('cannot_change_self')
     expect(await roleOf(OWNER)).toBe('OWNER')
@@ -289,7 +330,11 @@ describe('step-up cho đổi vai trò và xoá', () => {
   const memberId = async () => (await prisma.user.findUnique({ where: { username: MEMBER } }))!.id
 
   test('thiếu token ⇒ 401 STEP_UP_REQUIRED, vai trò giữ nguyên', async () => {
-    const res = await post('role', OWNER, { id: await memberId(), role: 'ADMIN' })
+    const res = await post('role', OWNER, {
+      id: await memberId(),
+      role: 'ADMIN',
+      reason: 'Kiểm thử',
+    })
     expect(res.status).toBe(401)
     expect(res.body.code).toBe('STEP_UP_REQUIRED')
     expect(await roleOf(MEMBER)).toBe('MEMBER')
@@ -306,6 +351,7 @@ describe('step-up cho đổi vai trò và xoá', () => {
     const res = await post('role', OWNER, {
       id: await memberId(),
       role: 'ADMIN',
+      reason: 'Kiểm thử',
       stepUp: await stepUpFor(ADMIN),
     })
     expect(res.status).toBe(401)
@@ -318,13 +364,22 @@ describe('step-up cho đổi vai trò và xoá', () => {
       where: { username: OWNER },
       data: { sessionVersion: { increment: 1 } },
     })
-    const res = await post('role', OWNER, { id: await memberId(), role: 'ADMIN', stepUp: token })
+    const res = await post('role', OWNER, {
+      id: await memberId(),
+      role: 'ADMIN',
+      reason: 'Kiểm thử',
+      stepUp: token,
+    })
     expect(res.status).toBe(401)
     expect(await roleOf(MEMBER)).toBe('MEMBER')
   }, 20000)
 
   test('lỗi đầu vào vẫn trả trước, không đòi mã TOTP cho yêu cầu đã hỏng', async () => {
-    const res = await post('role', OWNER, { id: await memberId(), role: 'OWNER' })
+    const res = await post('role', OWNER, {
+      id: await memberId(),
+      role: 'OWNER',
+      reason: 'Kiểm thử',
+    })
     expect(res.status).toBe(400)
     expect(res.body.error).toBe('invalid_role')
   }, 20000)

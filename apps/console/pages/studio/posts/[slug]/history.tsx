@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useSession } from '../../../../lib/session';
-import { Button } from '@tsumind/ui';
+import { Button, ConfirmDialog } from '@tsumind/ui';
 
 import { WorkspaceLayout } from '../../../../components/WorkspaceLayout';
 import { Notice } from '../../../../../frontend-main/components/AuthShell';
@@ -27,6 +27,8 @@ export default function PostHistory() {
   const [current, setCurrent] = useState('');
   const [picked, setPicked] = useState<Full | null>(null);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  // AD-04: hỏi bằng ConfirmDialog thay `window.confirm`.
+  const [asking, setAsking] = useState(false);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -51,8 +53,8 @@ export default function PostHistory() {
   };
 
   const restore = async () => {
+    setAsking(false);
     if (!picked) return;
-    if (!window.confirm('Khôi phục bản này? Nội dung hiện tại vẫn còn trong lịch sử.')) return;
     const r = await fetch(
       `/api/content/author/posts/${encodeURIComponent(slug)}/revisions/${picked.id}/restore`,
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }
@@ -114,7 +116,7 @@ export default function PostHistory() {
                 <h2 className="text-sm font-semibold text-fg">
                   Bản {formatDateTimeVN(picked.createdAt)} → hiện tại
                 </h2>
-                <Button size="sm" onClick={restore}>
+                <Button size="sm" onClick={() => setAsking(true)}>
                   Khôi phục bản này
                 </Button>
               </div>
@@ -148,6 +150,15 @@ export default function PostHistory() {
           )}
         </section>
       </div>
+      <ConfirmDialog
+        open={asking}
+        title="Khôi phục bản này?"
+        confirmLabel="Khôi phục"
+        onConfirm={restore}
+        onCancel={() => setAsking(false)}
+      >
+        <p>Nội dung hiện tại vẫn còn trong lịch sử, có thể khôi phục lại sau.</p>
+      </ConfirmDialog>
     </WorkspaceLayout>
   );
 }

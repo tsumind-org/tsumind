@@ -200,7 +200,12 @@ describe('hành động admin ghi vào timeline target', () => {
     // Đổi vai trò đòi step-up (G7): token như thể OWNER vừa nhập đúng TOTP.
     const owner = (await prisma.user.findUnique({ where: { username: OWN } }))!
     const stepUp = issueStepUp(owner, process.env.INTERNAL_IDENTITY_SECRET as string).token
-    const res = await authPost('useradmin/role', OWN, { id: u2Id, role: 'AUTHOR', stepUp })
+    const res = await authPost('useradmin/role', OWN, {
+      id: u2Id,
+      role: 'AUTHOR',
+      reason: 'Kiểm thử',
+      stepUp,
+    })
     expect(res.status).toBe(200)
     const ev = await waitFor(
       () =>

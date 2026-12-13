@@ -128,7 +128,7 @@ module.exports = defineConfig({
       // bốn service, không cần MinIO.
       name: 'app',
       testMatch:
-        /(smoke|invite|release-security|react-hooks-7|cms|vi-ime|qr-login|studio|eco-cards|id-nav|layout-390|team-profile)\.spec\.js/,
+        /(smoke|invite|release-security|react-hooks-7|cms|vi-ime|qr-login|studio|eco-cards|id-nav|layout-390|team-profile|totp-setup)\.spec\.js/,
     },
     {
       // Cần MinIO + storage-service ⇒ chỉ chạy khi có full stack
