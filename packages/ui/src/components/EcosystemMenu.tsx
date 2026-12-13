@@ -9,6 +9,7 @@ import {
 } from '../lib/ecosystem';
 import { withBase } from '../lib/navBase';
 import { useDisclosure } from '../lib/useDisclosure';
+import { EcoMark } from './EcoMark';
 
 /**
  * Mega-menu "Hệ sinh thái" của header (TDD v2 mục 6.2, UI-02, MD-02 - UX3-a 5.2a).
@@ -18,9 +19,7 @@ import { useDisclosure } from '../lib/useDisclosure';
  * - Tên nhóm là `<p>` gắn `aria-labelledby` cho danh sách, KHÔNG `h2`: header đứng trước `h1` của trang, tiêu đề ở
  *   đây làm sai thứ tự tiêu đề (axe `heading-order`).
  * - Khối nội dung chỉ vẽ khi MỞ ⇒ logo không tải ở lần vẽ đầu (không cộng vào LCP/`budget:js` của trang).
- * - Biểu tượng: `EcoIcon` nằm ở frontend-main nên không dùng được ở đây ⇒ vẽ `<img>` logo thật khi header ở CÙNG
- *   origin với site chính (`base` trống). Ở cổng `id.`/`console.` (`base` là URL tuyệt đối) CSP `img-src 'self'` chặn ảnh
- *   của site chính ⇒ vẽ ô glyph (`tint` + `icon`) - không mạng, không nới CSP.
+ * - Biểu tượng: `EcoMark` (dùng chung với menu di động - logo thật cùng origin, ô glyph ở `id.`/`console.`).
  */
 
 const CATEGORY_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
@@ -164,54 +163,3 @@ const EcoLink = ({ href, item, base, onClick, compact }: EcoLinkProps) => (
     </span>
   </a>
 );
-
-const SIZE = 28;
-
-const EcoMark = ({ item, base }: { item: EcoApp | EcoGame; base: string }) => {
-  const light = 'logoLight' in item ? item.logoLight : undefined;
-  if (item.logo && !base) {
-    const pairs: Array<[string, string]> = light
-      ? [
-          [item.logo, 'tsu-eco-dark'],
-          [light, 'tsu-eco-light'],
-        ]
-      : [[item.logo, '']];
-    return (
-      <span className="inline-flex shrink-0" style={{ width: SIZE, height: SIZE }}>
-        {pairs.map(([src, cls]) => (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            width={SIZE}
-            height={SIZE}
-            loading="lazy"
-            decoding="async"
-            className={`${cls} shrink-0 object-contain`}
-            style={{ width: SIZE, height: SIZE }}
-          />
-        ))}
-      </span>
-    );
-  }
-  return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-md text-white"
-      style={{ width: SIZE, height: SIZE, backgroundColor: item.tint[0] }}
-      aria-hidden="true"
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d={item.icon} />
-      </svg>
-    </span>
-  );
-};

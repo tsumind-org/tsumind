@@ -464,18 +464,22 @@ AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - khôn
 
 Nghiệm thu: E2E bật/tắt hồ sơ, test 404 cho hồ sơ tắt, axe 0 critical/serious, ISR giữ cache khi backend lỗi.
 
-## Phase UX3-ic - Icon sản phẩm trong menu "Hệ sinh thái" trên di động (chủ dự án yêu cầu 12/12/2026; sau TEAM)
+## Phase UX3-ic - Icon sản phẩm trong menu "Hệ sinh thái" trên di động (chủ dự án yêu cầu 12/12/2026; sau TEAM) - XONG 13/12/2026
 
 Hiện trạng đo 12/12 (ảnh chủ dự án gửi, khung 400px): menu PC (`EcosystemMenu.tsx`) có logo từng sản phẩm; accordion di động
 `MobileEcosystem` (`SiteHeader.tsx`) chỉ có chữ tên app ⇒ khó phân biệt sản phẩm.
 
-- [ ] `MobileEcosystem`: mỗi dòng app/trò chơi có icon cùng nguồn với menu PC (`EcosystemMenu.tsx`: `<img>` logo thật khi cùng origin
+- [x] `MobileEcosystem`: mỗi dòng app/trò chơi có icon cùng nguồn với menu PC (`EcosystemMenu.tsx`: `<img>` logo thật khi cùng origin
       site chính; khác origin ⇒ ô glyph `tint` + `icon`, không mạng, không nới CSP) - rút phần vẽ icon thành MỘT thành phần dùng chung
       cho cả hai menu, không chép lại
-- [ ] Kích thước/bố cục: hàng cao >= 44px (vùng chạm), icon ~24-28px bo góc như PC, tên + (nếu vừa) nhãn trạng thái, `alt=""` (tên đã có chữ)
-- [ ] Hai chế độ Sáng/Tối (logo có bản nền sáng/tối như thẻ `EcoAppCard`), cú pháp lazy/`decoding="async"` để menu mở không giật
-- [ ] Test: quét nguồn canh `MobileEcosystem` và `EcosystemMenu` dùng chung một thành phần icon; mọi app/game trong `ecosystem.ts` có icon
+- [x] Kích thước/bố cục: hàng cao >= 44px (vùng chạm), icon ~24-28px bo góc như PC, tên + (nếu vừa) nhãn trạng thái, `alt=""` (tên đã có chữ)
+- [x] Hai chế độ Sáng/Tối (logo có bản nền sáng/tối như thẻ `EcoAppCard`), cú pháp lazy/`decoding="async"` để menu mở không giật
+- [x] Test: quét nguồn canh `MobileEcosystem` và `EcosystemMenu` dùng chung một thành phần icon; mọi app/game trong `ecosystem.ts` có icon
       hoặc glyph dự phòng; `contrast.test.ts` không đổi
+
+Kết quả 13/12: `packages/ui/src/components/EcoMark.tsx` dùng chung (PC 28px, di động 24px); đo dev 360/400: 18/18 hàng app/game
+44px (trước 37px), 26 ảnh logo (trước 0), 0 cuộn ngang; `id.` 18 ô glyph, 0 ảnh; axe 0 vi phạm (menu mở, Sáng + Tối, 360 + 1024).
+Ảnh `docs/thiet-ke/anh/ux3-ic-menu-*-{truoc,sau}.png` (768 là mega-menu PC - menu di động chỉ dưới `md`; PNG vì máy không có `cwebp`).
 
 Nghiệm thu: ảnh trước-sau 360/400/768 sáng + tối (`docs/thiet-ke/anh/`), axe 0 critical/serious khi mở menu, 0 cuộn ngang.
 

@@ -16,7 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 tối) - ✅ Phase TEAM XONG, việc kế: Phase UX3-ic
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase UX3-ic XONG trên nhánh `feat/ux3-ic-icon-menu-di-dong`
+>
+> `EcoMark.tsx` dùng chung PC + di động; hàng di động 44px, logo thật cùng origin, glyph ở `id.`; axe 0; ảnh trước-sau ở
+> `docs/thiet-ke/anh/ux3-ic-menu-*`. Việc kế: gộp PR (làn A, chỉ giao diện) → deploy frontend → đo menu di động production.
+> XD-0056 (tsuscan cần mục bản kê) phiên tsuscan nhắc lại 13/12 - cần phiên điều phối (Environment `versions`), không làm ở đây.
+
+> (cũ) 13/12/2026 tối - ✅ Phase TEAM XONG, việc kế: Phase UX3-ic
 >
 > #618 gộp `e1b97e2b` (làn C, rà độc lập opus ĐẠT). Render live `e1b97e2b`; frontend thẻ `deploy-2026.12.13.2` (thẻ đẩy bằng
 > `SKIP_TEST_CHAM=1` - pre-push không kiểm được ref thẻ). Đo: `/team` 200 (câu chữ mới), `/people/<lạ>` 404, `/people/tsudev` 404 (chưa
