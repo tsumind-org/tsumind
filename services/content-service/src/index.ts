@@ -3729,9 +3729,12 @@ app.post(
     if (kq.legacy) {
       // Biết repo nào chưa chuyển sang bí mật riêng (HD-0065 giai đoạn chuyển).
       ghiChu = ` | CẢNH BÁO: bí mật chung VERSIONS_RAISE_TOKEN (nhận tới ${raiseAuth.LEGACY_UNTIL_LABEL})`
-      console.warn(
-        `[versions] ${product}/${channel} nâng bằng bí mật chung - chuyển sang bí mật riêng (HD-0065)`
-      )
+      // Chỉ in khi tham số đúng khuôn (không có xuống dòng giả dòng log); sai khuôn thì nangPhienBan trả 400.
+      if (versions.PRODUCT_RE.test(product) && versions.CHANNEL_RE.test(channel)) {
+        console.warn(
+          `[versions] ${product}/${channel} nâng bằng bí mật chung - chuyển sang bí mật riêng (HD-0065)`
+        )
+      }
     }
     return nangPhienBan(req, res, { id: kq.actor, name: kq.actor }, ghiChu)
   })

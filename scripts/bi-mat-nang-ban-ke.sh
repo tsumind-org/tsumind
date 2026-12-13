@@ -28,10 +28,24 @@ set -a
 . "$CFG_DIR/render.env"
 set +a
 RD="https://api.render.com/v1/services/$RENDER_SERVICE"
-rd() { curl -sS -H "Authorization: Bearer $RENDER_API_KEY" -H 'accept: application/json' "$@"; }
+# Khoá Render qua --config từ process substitution (printf là builtin) - KHÔNG nằm trong đối số curl (ps, /proc).
+rd() { curl -sS --config <(printf 'header = "Authorization: Bearer %s"\n' "$RENDER_API_KEY") -H 'accept: application/json' "$@"; }
 gh_() { GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh "$@"; }
 
-render_get() { rd "$RD/env-vars?limit=100" | jq -j --arg k "$1" '.[] | select(.envVar.key == $k) | .envVar.value'; }
+render_get() { # KEY - duyệt mọi trang (cursor), không coi "không thấy ở trang 1" là rỗng
+  local cur="" page n
+  while :; do
+    page=$(rd "$RD/env-vars?limit=100${cur:+&cursor=$cur}")
+    jq -e 'type == "array"' <<<"$page" >/dev/null || { echo "✘ Render GET env-vars lỗi" >&2; exit 1; }
+    if jq -e --arg k "$1" 'any(.[]; .envVar.key == $k)' <<<"$page" >/dev/null; then
+      jq -j --arg k "$1" '.[] | select(.envVar.key == $k) | .envVar.value' <<<"$page"
+      return 0
+    fi
+    n=$(jq 'length' <<<"$page")
+    [ "$n" -ge 100 ] || return 0
+    cur=$(jq -r '.[-1].cursor' <<<"$page")
+  done
+}
 render_put() { # KEY (giá trị qua stdin)
   local body
   body=$(jq -Rs '{value: .}')
@@ -47,7 +61,7 @@ render_deploy() {
     st=$(rd "$RD/deploys/$id" | jq -r '.status')
     case "$st" in
       live) echo "✓ Render live ($id)"; return 0 ;;
-      build_failed | update_failed | canceled | deactivated) echo "✘ Render deploy $st" >&2; exit 1 ;;
+      build_failed | update_failed | pre_deploy_failed | canceled | deactivated) echo "✘ Render deploy $st" >&2; exit 1 ;;
     esac
     sleep 10
   done
@@ -55,6 +69,8 @@ render_deploy() {
   exit 1
 }
 
+# Tách mục y như parseRaiseConfig của máy chủ: `;`, khoảng trắng, xuống dòng.
+tach() { tr -s '; \t\r\n' '\n' | sed '/^$/d'; }
 tep_goc() { echo "$CFG_DIR/versions-raise-$1.env"; }
 bi_mat() { sed -n 's/^VERSIONS_RAISE_SECRET=//p' "$(tep_goc "$1")" | tr -d '\r\n'; }
 
@@ -62,7 +78,7 @@ kiem() {
   local cur sp r
   cur=$(render_get "$KEY")
   echo "Render $KEY - sản phẩm có mục riêng (chỉ tên + kênh):"
-  tr ';' '\n' <<<"$cur" | sed 's/^[[:space:]]*//' | awk -F: 'NF>=2 {print "  - " $1 (NF==3 ? " [" $3 "]" : " [mọi kênh]")}'
+  tach <<<"$cur" | awk -F: 'NF>=2 {print "  - " $1 (NF==3 ? " [" $3 "]" : " [mọi kênh]")}'
   if [ -n "$(render_get VERSIONS_RAISE_TOKEN)" ]; then echo "Render VERSIONS_RAISE_TOKEN (chung): CÓ"; else echo "Render VERSIONS_RAISE_TOKEN (chung): không"; fi
   echo "Tệp gốc:"
   for f in "$CFG_DIR"/versions-raise-*.env; do
@@ -102,9 +118,11 @@ dat() { # MODE SP REPO KÊNH
 
   # 2) Render: thay mục của sp, giữ nguyên mục khác.
   cur=$(render_get "$KEY")
-  moi=$(tr ';' '\n' <<<"$cur" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | awk -F: -v sp="$sp" 'NF && $1 != sp')
+  moi=$(tach <<<"$cur" | awk -F: -v sp="$sp" '$1 != sp')
   moi=$(printf '%s\n%s:%s:%s\n' "$moi" "$sp" "$hash" "$kenh" | sed '/^$/d' | paste -sd ';' -)
-  printf '%s' "$moi" | render_put "$KEY"
+  # Repo đã giữ bí mật mới: Render lỗi ở đây ⇒ pipeline của sp gãy cho tới khi chạy lại - báo rõ.
+  printf '%s' "$moi" | render_put "$KEY" ||
+    { echo "✘ $repo ĐÃ có bí mật mới nhưng Render chưa nhận - chạy lại: $0 --dat $sp $repo $kenh" >&2; exit 1; }
   echo "✓ Render $KEY: mục $sp [$kenh] (chỉ băm)"
 }
 
@@ -114,7 +132,11 @@ case "${1:-}" in
     mode=${1#--}
     [ $# -ge 4 ] || { echo "Dùng: $0 $1 <sp> <repo> <kênh,...> [--khong-deploy]" >&2; exit 2; }
     dat "$mode" "$2" "$3" "$4"
-    [ "${5:-}" = --khong-deploy ] || render_deploy
+    if [ "${5:-}" = --khong-deploy ]; then
+      echo "! CHƯA deploy: bí mật mới của $2 chưa có hiệu lực, pipeline $3 sẽ 401 tới khi chạy: $0 --deploy"
+    else
+      render_deploy
+    fi
     ;;
   --deploy) render_deploy ;;
   *) sed -n '3,16p' "$0"; exit 2 ;;

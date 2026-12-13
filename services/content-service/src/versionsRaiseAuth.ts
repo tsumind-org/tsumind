@@ -6,8 +6,8 @@
 // `VERSIONS_RAISE_TOKENS`: các mục cách nhau bằng `;` hoặc khoảng trắng/xuống dòng, mỗi mục
 //   <ma-san-pham>:<sha256 hex của bí mật>[:<kênh>,<kênh>...]
 // Máy chủ CHỈ giữ băm (lộ biến môi trường không lộ bí mật). Có danh sách kênh ⇒ bí mật chỉ nâng được các
-// kênh đó (403 `channel_not_allowed`). Mục sai định dạng bị BỎ (sản phẩm đó không xác thực được bằng mục
-// ấy) kèm log lỗi - không làm sập backend vì một lỗi gõ.
+// kênh đó (403 `channel_not_allowed`). Mục sai định dạng kèm log lỗi - không làm sập backend vì một lỗi gõ;
+// nếu mã sản phẩm đọc được thì sản phẩm đó bị VÔ HIỆU (không nhận bí mật nào, kể cả bí mật chung - fail closed).
 //
 // Bất biến (test `versionsRaiseAuth.test.ts`):
 //  1. Sản phẩm ĐÃ có bí mật riêng thì bí mật chung KHÔNG còn nâng được nó - bán kính thu hẹp ngay khi chuyển.
@@ -44,27 +44,35 @@ export function parseRaiseConfig(perProductRaw: string, legacyRaw: string): Rais
     const parts = item.split(':')
     const [product = '', hex = '', chans = ''] = parts
     // Thông báo lỗi chỉ mang mã sản phẩm + vị trí - KHÔNG mang băm hay phần còn lại của mục.
-    const label = PRODUCT_RE.test(product ?? '') ? product : '(mã sản phẩm sai)'
-    if (parts.length < 2 || parts.length > 3 || !PRODUCT_RE.test(product)) {
-      errors.push(`${label}: sai định dạng <sp>:<sha256>[:<kênh>,...]`)
+    if (!PRODUCT_RE.test(product)) {
+      errors.push('(mã sản phẩm sai): sai định dạng <sp>:<sha256>[:<kênh>,...] - bỏ mục')
+      continue
+    }
+    // Mã sản phẩm hợp lệ nhưng phần còn lại sai ⇒ VÔ HIỆU sản phẩm đó thay vì bỏ mục: bỏ mục là để sản phẩm
+    // quay về nhận bí mật chung - trái bất biến 1 chỉ vì một lỗi gõ.
+    const voHieu = (why: string) => {
+      errors.push(`${product}: ${why} - vô hiệu sản phẩm này`)
+      perProduct.set(product, { hash: Buffer.alloc(0), channels: [] })
+    }
+    if (parts.length < 2 || parts.length > 3) {
+      voHieu('sai định dạng <sp>:<sha256>[:<kênh>,...]')
       continue
     }
     if (!HEX64.test(hex)) {
-      errors.push(`${label}: băm phải là 64 ký tự hex thường`)
+      voHieu('băm phải là 64 ký tự hex thường')
       continue
     }
     let channels: string[] | null = null
     if (parts.length === 3) {
       channels = chans.split(',').filter(Boolean)
       if (!channels.length || !channels.every((c) => CHANNEL_RE.test(c))) {
-        errors.push(`${label}: danh sách kênh sai`)
+        voHieu('danh sách kênh sai')
         continue
       }
     }
     if (perProduct.has(product)) {
       // Hai mục cùng sản phẩm = cấu hình mơ hồ ⇒ bỏ CẢ HAI (fail closed), không đoán mục nào đúng.
-      errors.push(`${label}: khai hai lần - bỏ cả hai`)
-      perProduct.set(product, { hash: Buffer.alloc(0), channels: [] })
+      voHieu('khai hai lần')
       continue
     }
     perProduct.set(product, { hash: Buffer.from(hex, 'hex'), channels })
