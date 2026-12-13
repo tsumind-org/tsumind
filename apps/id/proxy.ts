@@ -31,7 +31,7 @@ export const GATE_PATHS: RegExp[] = [
   /^\/$/,
   /^\/(login|signup|forgot-password|reset-password|verify-email|confirm-email-change|revoke-sessions|signout)\/?$/,
   // Khu Cài đặt: `/settings` + 8 mục (lib/settingsNav.ts; test settingsNav.test.ts canh hai chiều).
-  /^\/settings(\/(profile|account|security|sessions|notifications|privacy|activity|connected))?\/?$/,
+  /^\/settings(\/(account|security|sessions|notifications|privacy|activity|connected))?\/?$/,
   /^\/oidc\/interaction\/[A-Za-z0-9_-]{1,64}\/?$/,
   /^\/x\/[A-Za-z0-9_-]{1,64}\/?$/,
   /^\/api\/(auth|identity|account|xd)\/.+$/,

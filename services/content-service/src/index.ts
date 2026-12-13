@@ -930,6 +930,68 @@ app.get(
   })
 )
 
+// Phase TEAM: hồ sơ công khai (opt-in). CHỈ trả trường công khai; tắt/không đủ điều kiện/tài khoản
+// ngưng hoạt động ⇒ 404 (không lộ sự tồn tại tài khoản). Không bao giờ trả email, role, id.
+const publicProfileWhere: Prisma.UserWhereInput = {
+  profilePublic: true,
+  deactivatedAt: null,
+  deletionScheduledAt: null,
+  suspendedAt: null,
+  // ADR-0008 mục 4: chỉ AUTHOR+ (cùng điều kiện với đường ghi ở auth-service). Nhánh người đóng góp GitHub chờ
+  // danh sách login đã xác minh - "có GitHub liên kết" không đủ vì đăng ký bằng GitHub đang mở.
+  role: { in: ['AUTHOR', 'MODERATOR', 'ADMIN', 'OWNER'] },
+}
+const publicProfileSelect = {
+  username: true,
+  displayName: true,
+  bio: true,
+  avatarUrl: true,
+  profileWebsite: true,
+  createdAt: true,
+  oauthAccounts: { where: { provider: 'github' }, select: { handle: true }, take: 1 },
+} satisfies Prisma.UserSelect
+const toPublicProfile = (u: {
+  username: string
+  displayName: string | null
+  bio: string | null
+  avatarUrl: string | null
+  profileWebsite: string | null
+  oauthAccounts: { handle: string | null }[]
+}) => ({
+  username: u.username,
+  displayName: u.displayName || u.username,
+  bio: u.bio,
+  avatarUrl: u.avatarUrl,
+  website: u.profileWebsite,
+  github: u.oauthAccounts[0]?.handle ?? null,
+})
+
+app.get(
+  '/api/people',
+  asyncHandler(async (req, res) => {
+    const take = Math.min(qInt(req.query.limit, 60), 100)
+    const rows = await prisma.user.findMany({
+      where: publicProfileWhere,
+      select: publicProfileSelect,
+      orderBy: [{ createdAt: 'asc' }],
+      take,
+    })
+    res.json(rows.map(toPublicProfile))
+  })
+)
+
+app.get(
+  '/api/people/:username',
+  asyncHandler(async (req, res) => {
+    const row = await prisma.user.findFirst({
+      where: { ...publicProfileWhere, username: req.params.username },
+      select: publicProfileSelect,
+    })
+    if (!row) return res.status(404).json({ error: 'Không tìm thấy hồ sơ', code: 'NOT_FOUND' })
+    res.json(toPublicProfile(row))
+  })
+)
+
 app.get(
   '/api/projects/:slug',
   asyncHandler(async (req, res) => {

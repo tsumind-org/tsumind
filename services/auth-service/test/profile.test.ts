@@ -188,4 +188,41 @@ describe('đổi mật khẩu', () => {
     expect(res.status).toBe(401)
     expect((await read(USER)).displayName).toBe('Tên cũ')
   })
+
+  test('bật hồ sơ công khai: MEMBER chưa liên kết GitHub bị 403, mặc định tắt', async () => {
+    expect((await read(USER)).profilePublic).toBe(false)
+    const res = await post('profile/update', USER, { profilePublic: true })
+    expect(res.status).toBe(403)
+    expect(res.body.error).toBe('profile_not_eligible')
+    expect((await read(USER)).profilePublic).toBe(false)
+  })
+
+  test('bật hồ sơ công khai: MEMBER có GitHub vẫn 403; AUTHOR bật/tắt được', async () => {
+    const u = await read(USER)
+    await prisma.oAuthAccount.create({
+      data: {
+        provider: 'github',
+        providerAccountId: 'test-gh-profile',
+        handle: 'test-gh',
+        userId: u.id,
+      },
+    })
+    expect((await post('profile/update', USER, { profilePublic: true })).status).toBe(403)
+    await prisma.user.update({ where: { id: u.id }, data: { role: 'AUTHOR' } })
+    const on = await post('profile/update', USER, { profilePublic: true })
+    expect(on.status).toBe(200)
+    expect(on.body.profilePublic).toBe(true)
+    const off = await post('profile/update', USER, { profilePublic: false })
+    expect(off.body.profilePublic).toBe(false)
+  })
+
+  test('profileWebsite chỉ nhận https; profilePublic phải là boolean', async () => {
+    expect(
+      (await post('profile/update', USER, { profileWebsite: 'javascript:alert(1)' })).status
+    ).toBe(400)
+    expect((await post('profile/update', USER, { profileWebsite: 'http://x.vn' })).status).toBe(400)
+    expect((await post('profile/update', USER, { profilePublic: 'true' })).status).toBe(400)
+    const ok = await post('profile/update', USER, { profileWebsite: 'https://x.vn/a' })
+    expect(ok.body.profileWebsite).toBe('https://x.vn/a')
+  })
 })

@@ -27,6 +27,8 @@ const ISR_PAGES = [
   'pages/docs/[slug].tsx',
   'pages/projects/index.tsx',
   'pages/projects/[slug].tsx',
+  'pages/team.tsx',
+  'pages/people/[username].tsx',
 ];
 
 describe('trang đọc công khai là ISR', () => {

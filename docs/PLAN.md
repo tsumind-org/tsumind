@@ -448,13 +448,30 @@ Quyết định agent (uỷ quyền 05/12; bảo mật/riêng tư đặt trướ
 AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - không mở cho mọi tài khoản (giữ tinh thần LG-02, chống spam/mạo danh).
 
 - [x] ADR của repo `docs/adr/0008-origin-tai-khoan-va-ho-so-cong-khai.md` (12/12/2026; phương án C: giữ `id.` cho mọi thao tác xác thực, hồ sơ công khai + `/settings/profile` về `tsumind.com`) - bản gốc ghi `0008-ho-so-cong-khai.md`: (khác ADR-0008 bộ quy ước): sửa LG-02 + mục "Không làm" của TDD v2 (bỏ loại trừ `/authors/[username]`, đặt tên `/people/[username]`; `/author*` cũ đã 308 sang `/studio`)
-- [ ] Migration (Neon TRƯỚC merge): cờ `profilePublic`, liên kết GitHub đã xác minh qua OAuth (không tự khai), trường giới thiệu/liên kết
-- [ ] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
-      các app đã đóng góp (theo `ecosystem.ts`), liên kết; ISR như trang đọc công khai
-- [ ] `/settings/profile`: công tắc "Hiện hồ sơ công khai" + xem trước thẻ hồ sơ
+- [x] (12/12, rà độc lập PR #614) Điều kiện bật hồ sơ TẠM chỉ AUTHOR+ ở cả đường ghi lẫn đường đọc: "có GitHub liên kết" KHÔNG đủ
+      (đăng ký GitHub mở). Nhánh người đóng góp GitHub chờ danh sách login đã xác minh từ `scripts/eco-contributors.js`
+- [x] Migration (Neon TRƯỚC merge): cờ `profilePublic`, liên kết GitHub đã xác minh qua OAuth (không tự khai), trường giới thiệu/liên kết
+- [x] `/team`: lưới người đóng góp (nguồn `contributors.json` GitHub công khai + hồ sơ đã bật); `/people/[username]`: ảnh, giới thiệu,
+      liên kết; ISR như trang đọc công khai. CHƯA làm: "các app đã đóng góp" theo người - `contributors.json` chỉ có SỐ người/repo, không có danh sách login ⇒ cần mở rộng `scripts/eco-contributors.js` (việc kế)
+- [x] `/settings/profile`: công tắc "Hiện hồ sơ công khai" + xem trước thẻ hồ sơ
 - [ ] Hồ sơ tắt/không đủ điều kiện ⇒ 404 (không lộ sự tồn tại tài khoản); `noindex` khi chưa có nội dung
 
 Nghiệm thu: E2E bật/tắt hồ sơ, test 404 cho hồ sơ tắt, axe 0 critical/serious, ISR giữ cache khi backend lỗi.
+
+## Phase UX3-ic - Icon sản phẩm trong menu "Hệ sinh thái" trên di động (chủ dự án yêu cầu 12/12/2026; sau TEAM)
+
+Hiện trạng đo 12/12 (ảnh chủ dự án gửi, khung 400px): menu PC (`EcosystemMenu.tsx`) có logo từng sản phẩm; accordion di động
+`MobileEcosystem` (`SiteHeader.tsx`) chỉ có chữ tên app ⇒ khó phân biệt sản phẩm.
+
+- [ ] `MobileEcosystem`: mỗi dòng app/trò chơi có icon cùng nguồn với menu PC (`EcosystemMenu.tsx`: `<img>` logo thật khi cùng origin
+      site chính; khác origin ⇒ ô glyph `tint` + `icon`, không mạng, không nới CSP) - rút phần vẽ icon thành MỘT thành phần dùng chung
+      cho cả hai menu, không chép lại
+- [ ] Kích thước/bố cục: hàng cao >= 44px (vùng chạm), icon ~24-28px bo góc như PC, tên + (nếu vừa) nhãn trạng thái, `alt=""` (tên đã có chữ)
+- [ ] Hai chế độ Sáng/Tối (logo có bản nền sáng/tối như thẻ `EcoAppCard`), cú pháp lazy/`decoding="async"` để menu mở không giật
+- [ ] Test: quét nguồn canh `MobileEcosystem` và `EcosystemMenu` dùng chung một thành phần icon; mọi app/game trong `ecosystem.ts` có icon
+      hoặc glyph dự phòng; `contrast.test.ts` không đổi
+
+Nghiệm thu: ảnh trước-sau 360/400/768 sáng + tối (`docs/thiet-ke/anh/`), axe 0 critical/serious khi mở menu, 0 cuộn ngang.
 
 ## Phase LO1 - Cổng `id.`: điều hướng về `tsumind.com` (phiếu `20261203-LO1`, từ tsutmylink)
 

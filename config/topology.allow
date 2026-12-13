@@ -40,6 +40,8 @@ apps/frontend-main/lib/services.ts
 apps/frontend-main/next.config.js
 # Cùng lý do (CP4): mặc định dev của ID/console khi thiếu biến, để E2E không bị đẩy sang production.
 apps/console/next.config.js
+# Cùng lý do (ADR-0008 repo): mặc định dev của site chính cho chuyển hướng /settings/profile khi thiếu biến.
+apps/id/next.config.js
 
 # Tài liệu quy ước URL: nói VỀ địa chỉ chính tắc, nên buộc phải in nó ra. Đây là
 # nơi con số được giải thích, không phải nơi nó bị hardcode lén.

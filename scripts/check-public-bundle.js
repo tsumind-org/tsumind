@@ -74,7 +74,6 @@ const ID_ONLY_PAGES = [
   'confirm-email-change',
   'revoke-sessions',
   'settings/security',
-  'settings/profile',
   'oidc/interaction/[uid]',
   'api/identity/[...path]',
   'api/account-link',

@@ -7,6 +7,7 @@ import type {
   Doc,
   Post,
   PostSearchResult,
+  PublicProfile,
   Project,
   ProjectRelease,
   ProjectWithReleases,
@@ -170,6 +171,9 @@ export const api = {
   },
   doc: (slug: string) => getJSON<Doc | null>(`${CONTENT}/api/docs/${seg(slug)}`, null),
   projects: (limit = 50) => getJSON<Project[]>(`${CONTENT}/api/projects?limit=${limit}`, []),
+  people: (limit = 60) => getJSON<PublicProfile[]>(`${CONTENT}/api/people?limit=${limit}`, []),
+  person: (username: string) =>
+    getJSON<PublicProfile | null>(`${CONTENT}/api/people/${seg(username)}`, null),
   project: (slug: string) => getJSON<Project | null>(`${CONTENT}/api/projects/${seg(slug)}`, null),
 
   /// Bản phát hành của MỘT dự án. Dùng ở trang chi tiết dự án.

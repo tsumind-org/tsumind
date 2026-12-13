@@ -1,7 +1,8 @@
 import React from 'react';
 
 import SettingsLayout from '../../components/SettingsLayout';
-import { SETTINGS_ITEMS, settingsPath } from '../../lib/settingsNav';
+import { MAIN_URL } from '@tsumind/ui';
+import { SETTINGS_ITEMS, settingsHref } from '../../lib/settingsNav';
 
 /**
  * `/settings` - danh sách mục (TDD v2 mục 10.1 "Di động: `/settings` là danh sách mục"). Cố ý là trang thật thay cho
@@ -18,7 +19,7 @@ export default function SettingsIndex() {
         {SETTINGS_ITEMS.map((it) => (
           <li key={it.key}>
             <a
-              href={settingsPath(it.key)}
+              href={settingsHref(it, MAIN_URL)}
               className="flex h-full min-h-11 flex-col rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-hovered"
             >
               <span className="flex items-center justify-between gap-2 text-sm font-semibold text-fg">

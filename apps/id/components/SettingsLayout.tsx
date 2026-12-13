@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { Avatar, Button, Layout } from '@tsumind/ui';
+import { Avatar, Button, Layout, MAIN_URL } from '@tsumind/ui';
 import { isRole, ROLE_LABEL } from '@tsumind/types';
 
 import Seo from '../../frontend-main/components/Seo';
@@ -11,6 +11,7 @@ import { post } from '../lib/accountApi';
 import {
   SETTINGS_ITEMS,
   securityNeedsAttention,
+  settingsHref,
   settingsPath,
   type SettingsKey,
 } from '../lib/settingsNav';
@@ -90,7 +91,7 @@ export default function SettingsLayout({ active, title, description, children }:
                 return (
                   <li key={it.key}>
                     <a
-                      href={settingsPath(it.key)}
+                      href={settingsHref(it, MAIN_URL)}
                       aria-current={current ? 'page' : undefined}
                       className={`flex min-h-10 items-center justify-between gap-2 rounded-md px-3 text-sm transition-colors ${
                         current

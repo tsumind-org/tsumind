@@ -25,9 +25,7 @@ type Redirect = { source: string; destination: string; permanent: boolean };
 
 test('không trang đăng nhập/tài khoản nào còn trong bundle công khai; mỗi trang có 308 sang cổng', async () => {
   const pages: string[] = config.ID_PAGES;
-  expect(pages).toEqual(
-    expect.arrayContaining(['/login', '/signup', '/settings/security', '/settings/profile'])
-  );
+  expect(pages).toEqual(expect.arrayContaining(['/login', '/signup', '/settings/security']));
   const redirects = (await config.redirects()) as Redirect[];
   for (const p of pages) {
     expect(existsSync(join(__dirname, '../pages', `${p}.tsx`))).toBe(false);

@@ -330,7 +330,7 @@ async function freshSessionState(
 async function upsertOAuthUser(
   provider: string,
   providerAccountId: string,
-  data: { email: string | null; name: string | null; emailVerified: boolean },
+  data: { email: string | null; name: string | null; emailVerified: boolean; handle?: string },
   fwd: Record<string, string>
 ): Promise<{
   id: string;
@@ -355,6 +355,7 @@ async function upsertOAuthUser(
         email: data.email,
         name: data.name,
         emailVerified: data.emailVerified,
+        handle: data.handle ?? '',
       }),
     });
     if (!res.ok) return null;
@@ -499,6 +500,13 @@ type SignInParams = Parameters<NonNullable<NonNullable<NextAuthOptions['callback
  * vết đăng nhập của người này mang IP của người kia. Một lỗi như thế gần như
  * không tái hiện được khi đi tìm.
  */
+// Tên đăng nhập GitHub do chính GitHub trả qua OAuth (không tự khai); nhà cung cấp khác => ''.
+function oauthHandle(provider: string, profile: unknown): string {
+  if (provider !== 'github') return '';
+  const login = (profile as { login?: unknown } | null | undefined)?.login;
+  return typeof login === 'string' && /^[A-Za-z0-9-]{1,39}$/.test(login) ? login : '';
+}
+
 async function oauthSignIn(
   { user, account, profile }: SignInParams,
   fwd: Record<string, string>,
@@ -520,7 +528,8 @@ async function oauthSignIn(
       link.token,
       account.provider,
       account.providerAccountId,
-      link.stepUp
+      link.stepUp,
+      oauthHandle(account.provider, profile)
     );
     return code === 'ok'
       ? `/settings/security?linked=${account.provider}#lien-ket`
@@ -536,7 +545,12 @@ async function oauthSignIn(
     const linked = await upsertOAuthUser(
       account.provider,
       account.providerAccountId,
-      { email, name: user.name ?? null, emailVerified },
+      {
+        email,
+        name: user.name ?? null,
+        emailVerified,
+        handle: oauthHandle(account.provider, profile),
+      },
       fwd
     );
     // Từ chối sạch: đẩy về /login với mã lỗi đã có thông điệp tiếng Việt.
@@ -561,7 +575,8 @@ async function linkOAuthAccount(
   token: JWT,
   provider: string,
   providerAccountId: string,
-  stepUp = ''
+  stepUp = '',
+  handle = ''
 ): Promise<string> {
   try {
     const res = await fetch(`${IDENTITY}/api/identity/oauth/link`, {
@@ -571,7 +586,12 @@ async function linkOAuthAccount(
         ...internalHeaders('POST', `${IDENTITY}/api/identity/oauth/link`),
         ...(await identityHeaders(token)),
       },
-      body: JSON.stringify({ provider, providerAccountId, ...(stepUp ? { stepUp } : {}) }),
+      body: JSON.stringify({
+        provider,
+        providerAccountId,
+        ...(handle ? { handle } : {}),
+        ...(stepUp ? { stepUp } : {}),
+      }),
     });
     if (res.ok) return 'ok';
     const body = (await res.json().catch(() => ({}))) as { error?: unknown; code?: unknown };

@@ -16,10 +16,22 @@ export type SettingsKey =
   | 'activity'
   | 'connected';
 
-export type SettingsItem = { key: SettingsKey; label: string; hint: string; soon?: boolean };
+/// `home: 'main'` = trang nằm ở tsumind.com (ADR-0008 repo), không phải cổng `id.`.
+export type SettingsItem = {
+  key: SettingsKey;
+  label: string;
+  hint: string;
+  soon?: boolean;
+  home?: 'main';
+};
 
 export const SETTINGS_ITEMS: readonly SettingsItem[] = [
-  { key: 'profile', label: 'Hồ sơ', hint: 'Tên hiển thị và giới thiệu công khai' },
+  {
+    key: 'profile',
+    label: 'Hồ sơ',
+    hint: 'Tên hiển thị và giới thiệu công khai',
+    home: 'main',
+  },
   { key: 'account', label: 'Tài khoản', hint: 'Email, xác minh, tên đăng nhập, vai trò' },
   { key: 'security', label: 'Bảo mật', hint: 'Mật khẩu, passkey, xác thực hai bước' },
   { key: 'sessions', label: 'Phiên & thiết bị', hint: 'Đăng xuất khỏi mọi thiết bị khác' },
@@ -30,6 +42,10 @@ export const SETTINGS_ITEMS: readonly SettingsItem[] = [
 ];
 
 export const settingsPath = (key: SettingsKey) => `/settings/${key}`;
+
+/// Liên kết của một mục: tương đối trong cổng, hoặc tuyệt đối về tsumind.com cho mục `home: 'main'`.
+export const settingsHref = (it: SettingsItem, mainUrl: string) =>
+  it.home === 'main' ? `${mainUrl}${settingsPath(it.key)}` : settingsPath(it.key);
 
 /** Dấu "!" ở Bảo mật khi tài khoản chưa có lớp bảo vệ thứ hai nào - không TOTP, không passkey (TDD 10.1). */
 export const securityNeedsAttention = (p: Posture | null) => !!p && !p.totp && p.passkeys === 0;
