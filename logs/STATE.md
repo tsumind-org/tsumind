@@ -16,11 +16,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase UX3-ic XONG trên nhánh `feat/ux3-ic-icon-menu-di-dong`
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase UX3-ic XONG (#620 gộp `b3345e3b`, deploy `deploy-2026.12.13.3`)
 >
 > `EcoMark.tsx` dùng chung PC + di động; hàng di động 44px, logo thật cùng origin, glyph ở `id.`; axe 0; ảnh trước-sau ở
-> `docs/thiet-ke/anh/ux3-ic-menu-*`. Việc kế: gộp PR (làn A, chỉ giao diện) → deploy frontend → đo menu di động production.
-> XD-0056 (tsuscan cần mục bản kê) phiên tsuscan nhắc lại 13/12 - cần phiên điều phối (Environment `versions`), không làm ở đây.
+> `docs/thiet-ke/anh/ux3-ic-menu-*`. Đo production 360px: 19/19 hàng 44px, 26 logo, 0 ảnh hỏng, 0 cuộn ngang; providers chỉ
+> github+google; `prod:dem-noi-dung` ĐẠT (lượt đầu ngay sau deploy `sitemap.xml` "fetch failed" tạm thời, 3 lượt sau ĐẠT 14 URL).
+> Việc kế: chọn Phase kế trong `docs/PLAN.md` (mục còn `[ ]`); XK1 chỉ còn chờ app ghim khoá mới (HD-0197).
+> XD-0055/XD-0056 (Environment `versions` cho tsuguard/tsuscan) cần phiên điều phối - tsuscan nhắc lại 13/12, đã trả lời.
 
 > (cũ) 13/12/2026 tối - ✅ Phase TEAM XONG, việc kế: Phase UX3-ic
 >
