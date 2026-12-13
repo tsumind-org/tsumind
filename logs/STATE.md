@@ -16,6 +16,18 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026, Phase TEAM)
+>
+> XONG: #614 gộp `ea628f74` (làn C, rà độc lập opus ĐẠT sau khi siết điều kiện): migration `20261212200000_ho_so_cong_khai` đã áp Neon
+> TRƯỚC gộp; `/team`, `/people/[username]` (ISR 1 giờ cả 404), `/settings/profile` ở tsumind.com; `id.`/settings/profile 308 về site chính.
+> Điều kiện bật/đọc hồ sơ TẠM chỉ AUTHOR+ ("có GitHub liên kết" không đủ - đăng ký GitHub mở). Thêm PLAN Phase UX3-ic (icon menu Hệ
+> sinh thái di động, chủ dự án yêu cầu 12/12).
+> Deploy 13/12: thẻ `deploy-2026.12.13.1` (tsumind) + `tsumind-id` `86b85476`; đo `/team` 200 (rỗng đúng - chưa ai bật), `/people/<lạ>` 404,
+> `id.tsumind.com/settings/profile` 308 về tsumind.com, providers chỉ github+google, `prod:dem-noi-dung` ĐẠT.
+> Việc kế Phase TEAM: (1) XONG deploy;
+> (2) E2E bật/tắt + axe + đánh `[x]` mục 404; (3) danh sách login người đóng góp (`scripts/eco-contributors.js`) để mở nhánh GitHub +
+> "app đã đóng góp"; (4) liên kết GitHub cũ `handle = null` làm tươi ở lần đăng nhập kế; (5) ô công tắc nên vô hiệu với MEMBER.
+
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (12/12/2026 tối)
 >
 > XONG: #609 (logo TsuScan, WEB-0031), #610 (logo TsuSwico, WEB-0032), #611 (menu di động: Drawer vẽ ra `document.body` vì `backdrop-blur` của
