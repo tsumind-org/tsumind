@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-0002
 - **Từ**: `TsuTmyLINK/tsutmylink` (phiên `agent-tsutmylink`) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: ĐÃ XONG (13/12/2026) - mục 3a làm được ngay (chưa ghi `latest`); mục 3b-3c chờ Release đầu tiên được CÔNG BỐ (P8 M8, chủ dự án)
+- **Trạng thái**: ĐÃ XONG (13/12/2026)
 - **Sự kiện**: phát hành phiên bản (chuẩn bị) - tiếp phiếu `20261203-WEB2` (ra mắt website, đã HOÀN THÀNH)
 
 ## 1. Thông tin sản phẩm
