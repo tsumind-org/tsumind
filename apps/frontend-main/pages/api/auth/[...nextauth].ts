@@ -419,7 +419,9 @@ async function resolveOAuthEmail(
 export const authOptions: NextAuthOptions = {
   providers,
   secret: process.env.NEXTAUTH_SECRET,
-  session: { strategy: 'jwt' },
+  // SEC-02: phiên 14 ngày (mặc định của next-auth là 30), gia hạn khi còn hoạt động. `updateAge` chỉ có tác dụng
+  // với phiên lưu DB; phiên JWT được cấp lại ở mỗi lượt gọi `/api/auth/session`. Step-up vẫn 5 phút.
+  session: { strategy: 'jwt', maxAge: 14 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
   pages: {
     // Trang đăng nhập của cổng (tsumind.com/login chuyển 308 sang `id.`), không phải trang mặc định của next-auth.
     signIn: '/login',

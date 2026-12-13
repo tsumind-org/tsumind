@@ -8,6 +8,7 @@ import {
   linkIntentCookie,
   stepUpShapeOk,
 } from '../../../frontend-main/lib/linkIntent';
+import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../../frontend-main/lib/sameOrigin';
 import { readSessionToken } from '../../../frontend-main/lib/sessionCookie';
 
 /**
@@ -20,13 +21,14 @@ const COOKIE_DOMAIN = process.env.NEXTAUTH_COOKIE_DOMAIN || process.env.COOKIE_D
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const secure = (process.env.NEXTAUTH_URL || '').startsWith('https://');
   // DELETE: trang Bảo mật dọn cookie ý định khi quay về từ nhà cung cấp (dùng một lần).
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
+    res.setHeader('Allow', 'POST, DELETE');
+    return res.status(405).json({ error: 'Chỉ hỗ trợ POST' });
+  }
+  if (!isSameOrigin(req.headers)) return res.status(403).json({ error: CROSS_ORIGIN_ERROR });
   if (req.method === 'DELETE') {
     res.setHeader('Set-Cookie', linkIntentCookie('', secure, 0, COOKIE_DOMAIN));
     return res.status(204).end();
-  }
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST, DELETE');
-    return res.status(405).json({ error: 'Chỉ hỗ trợ POST' });
   }
   // JSON bắt buộc: form HTML từ trang lạ không gửi được application/json mà không preflight.
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) {

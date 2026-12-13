@@ -13,6 +13,7 @@ import { clientIp } from '../../../../frontend-main/lib/clientIp';
 
 import { IDENTITY, internalHeaders } from '../../../../frontend-main/lib/services';
 import { catchAllSegments } from '../../../../frontend-main/lib/identity';
+import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../../../frontend-main/lib/sameOrigin';
 
 /**
  * Danh sách trắng, không phải danh sách đen. Thêm endpoint mới phải khai ở đây;
@@ -62,6 +63,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Chỉ hỗ trợ POST' });
   }
+
+  if (!isSameOrigin(req.headers)) return res.status(403).json({ error: CROSS_ORIGIN_ERROR });
 
   const parts = catchAllSegments(req.query.path);
   // So khớp TOÀN BỘ đường dẫn, không chỉ đoạn đầu: cho phép 'passkey' rồi ghép

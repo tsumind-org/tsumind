@@ -10,12 +10,12 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 - [x] Nhóm A (XK-0001 mục 3): `EDGE_SIGNING_KEY*`, `INTERNAL_*`, `NEXTAUTH_SECRET`, token cron qua `_PREV` bằng API tầng 1 (PR #498,
       `scripts/xoay-bi-mat.sh`); đo đầu-cuối + log Render sạch; `NEWSROOM_TICK_TOKEN` gỡ; tệp cũ đã huỷ (05/12)
 - [x] Khoá bản kê (11/12/2026: máy chủ đã ký bằng `tsu-versions-2026b`, JWKS chỉ còn khoá mới, deploy Render `dep-dce12qafngtc73bb3lp0`; khoá cũ KHÔNG vào RETIRED; chờ bốn repo gỡ khoá cũ ở bản kế): [x] sinh `tsu-versions-2026b` [x] JWKS công bố cả hai (`VERSIONS_SIGNING_KEYS_NEXT`) [x] phiếu HD-0029 (tsucwico,
-      tsutmylink, tsuguard, tsudisk) - [ ] (11/12: HOÃN theo HD-0197 - tsutmylink/tsudisk đã phát hành ghim cả hai, tsucwico/tsuguard chưa có bản công khai, bản cũ còn người dùng) khi app đã phát hành bản ghim mới: ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED)
+      tsutmylink, tsuguard, tsudisk) - [x] ký bằng khoá mới, GỠ khoá cũ (nghi lộ, không vào RETIRED) - làm 11/12 theo XD-0053 (chưa sản phẩm nào có người dùng thật nên hết lý do hoãn của HD-0197)
 - [x] Khoá bản phát hành: [x] chủ dự án chạy `scripts/xoay-khoa-phat-hanh.sh` (05/12) ⇒ ký bằng `tsu-2026-12-97f5c9`, JWKS có cả kid cũ
       `tsu-2026-08-efdb94` (RETIRED); [x] đo Neon 05/12: `ProjectRelease` 0 dòng ⇒ không bản nào cần ký lại; [x] script thêm
       `--go-kid <kid>` (từ chối kid đang ký / còn bản ký bằng kid) [x] chủ dự án chạy `--go-kid tsu-2026-08-efdb94` 05/12
       (RETIRED xoá, deploy `dep-dc9qbq0u01pc73b0vjjg` live); [x] JWKS phát hành trên tsumind.com + tsudev.com chỉ còn `tsu-2026-12-97f5c9`
-- [ ] Ký `docs/key-continuity/tsumind.json` theo khuôn `v: 2` (XD-0007 ĐÓNG, bộ quy ước `13.42.0` phương án A):
+- [x] Ký `docs/key-continuity/tsumind.json` theo khuôn `v: 2` (XD-0007 ĐÓNG, bộ quy ước `13.42.0` phương án A):
       [x] sync `13.42.0` [x] `tsumind.json` v2 (2 khoá cũ `compromised_suspected`: bản kê `retiring` tới 31/12, phát hành `retired`
       05/12; khoá mới `replaces`; `trust_anchors` https + sigstore; `--nhap` đạt khuôn + vân tay) [x] workflow `ky-tuyen-bo.yml`
       (Ed25519 khoá mới + Sigstore keyless, CHỈ khoá mới) - [x] 👤 Environment `production` (chỉ `main`; duyệt: chủ dự án + `tsumind-tsudev` theo ADR-0022, 05/12) +
@@ -315,7 +315,10 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
           ⇒ `ConfirmDialog`; test quét nguồn `apps/console/test/noBrowserDialog.test.ts` cấm `confirm/prompt/alert`. E2E
           `e2e/tests/totp-setup.spec.js` (project `app`, `alice`, 390 px × Sáng/Tối): axe 0 critical/serious trong hộp, không cuộn
           ngang, bật rồi tắt lại qua giao diện
-- [ ] UX3-b = P5 PR 5.4-5.6: phiên 14 ngày + BFF kiểm `Origin`; axe + cuộn ngang trong `smoke.spec.js`; ⛔ chân trang lưới icon app (cổng bản quyền)
+- [ ] UX3-b = P5 PR 5.4-5.6:
+  - [x] 5.4 (14/12): phiên 14 ngày (SEC-02) + BFF từ chối lượt ghi khác nguồn gốc (SEC-04, `lib/sameOrigin.ts`)
+  - [x] 5.5 (14/12): `smoke.spec.js` quét axe + cuộn ngang mọi route công khai, 390/1280 px, Sáng/Tối (PF-04, PF-05)
+  - [ ] 5.6: chân trang lưới icon app (UI-07, `SiteFooter.tsx`) - PR riêng, chạm cổng bản quyền (làn C)
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)
