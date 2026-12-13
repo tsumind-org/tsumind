@@ -152,4 +152,6 @@ export type PublicProfile = {
   website: string | null;
   /// Tên đăng nhập GitHub do OAuth xác minh (không tự khai); null nếu chưa liên kết.
   github: string | null;
+  /// Repo hệ sinh thái `<owner>/<tên>` mà liên kết GitHub đã xác minh (theo ID số) đã đóng góp - máy chủ suy ra.
+  repos: string[];
 };

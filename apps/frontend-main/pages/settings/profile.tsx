@@ -16,6 +16,8 @@ type Profile = {
   bio: string | null;
   profilePublic: boolean;
   profileWebsite: string | null;
+  /// Máy chủ tự quyết (ADR-0008 mục 4): AUTHOR+ hoặc người đóng góp GitHub đã xác minh. Đường ghi vẫn kiểm lại.
+  profileEligible?: boolean;
   role?: string;
 };
 type Form = { displayName: string; bio: string; website: string; isPublic: boolean };
@@ -33,7 +35,8 @@ export default function ProfileSettings() {
     isPublic: false,
   });
   const [username, setUsername] = useState('');
-  // Cùng điều kiện với auth-service (ADR-0008 mục 4): chỉ AUTHOR+ BẬT được. Hồ sơ đang bật thì vẫn cho TẮT (mọi vai trò).
+  // Cờ `profileEligible` của auth-service (ADR-0008 mục 4): AUTHOR+ hoặc người đóng góp GitHub đã xác minh mới BẬT
+  // được. Hồ sơ đang bật thì vẫn cho TẮT (mọi vai trò).
   const [eligible, setEligible] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -48,7 +51,7 @@ export default function ProfileSettings() {
       isPublic: !!p.profilePublic,
     };
     setUsername(p.username);
-    setEligible(hasAtLeastRole(p.role, 'AUTHOR'));
+    setEligible(p.profileEligible ?? hasAtLeastRole(p.role, 'AUTHOR'));
     setSaved(next);
     setForm(next);
   }, []);
@@ -177,7 +180,8 @@ export default function ProfileSettings() {
                 </span>
                 {saved && !eligible && (
                   <span id="ho-so-dieu-kien" className="mt-1 block text-fg-secondary">
-                    Hiện chỉ tài khoản tác giả mới bật được hồ sơ công khai.
+                    Chỉ tài khoản tác giả, hoặc người đã đóng góp mã vào repo công khai của hệ sinh
+                    thái (liên kết GitHub ở trang Bảo mật), mới bật được hồ sơ công khai.
                   </span>
                 )}
               </label>

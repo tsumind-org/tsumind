@@ -11,6 +11,15 @@ const { prisma } = require('@tsumind/db')
 const { app } = require('../src/index')
 
 const P = 'test-people-'
+// Người đóng góp THẬT từ bản chụp (đổi hằng tuần ⇒ chọn động, không ghi cứng ID).
+const ECO: {
+  contributors: Record<string, { login: string; repos: string[] }>
+} = require('../../../packages/auth/src/eco-contributors.json')
+const ECO_ENTRIES = Object.entries(ECO.contributors)
+const [ECO_ID, ECO_ENTRY] = (ECO_ENTRIES[0] ?? ['0', { login: '', repos: [] }]) as [
+  string,
+  { login: string; repos: string[] },
+]
 const mk = (name: string, data: Record<string, unknown>) =>
   prisma.user.create({
     data: { username: `${P}${name}`, email: `${P}${name}@tsumind.local`, ...data },
@@ -38,6 +47,28 @@ beforeEach(async () => {
       create: { provider: 'github', providerAccountId: `${P}gh2`, handle: 'ai-do' },
     },
   })
+  // Người đóng góp: MEMBER, liên kết GitHub có ID SỐ trong danh sách ⇒ đủ điều kiện.
+  await mk('dong-gop', {
+    role: 'MEMBER',
+    profilePublic: true,
+    oauthAccounts: {
+      create: { provider: 'github', providerAccountId: ECO_ID, handle: ECO_ENTRY.login },
+    },
+  })
+  // Mạo danh: chiếm LOGIN của người đóng góp (đổi tên GitHub) nhưng ID khác ⇒ KHÔNG đủ điều kiện.
+  await mk('chiem-login', {
+    role: 'MEMBER',
+    profilePublic: true,
+    oauthAccounts: {
+      create: { provider: 'github', providerAccountId: `${P}gh3`, handle: ECO_ENTRY.login },
+    },
+  })
+  // ID đúng nhưng ở nhà cung cấp khác (google) ⇒ không tính.
+  await mk('google-trung-id', {
+    role: 'MEMBER',
+    profilePublic: true,
+    oauthAccounts: { create: { provider: 'google', providerAccountId: ECO_ID } },
+  })
   await mk('github', {
     role: 'AUTHOR',
     profilePublic: true,
@@ -49,16 +80,20 @@ afterAll(async () => {
   await clean()
 })
 
+test('bản chụp người đóng góp không rỗng (rỗng ⇒ các test dưới không còn ý nghĩa)', () => {
+  expect(ECO_ENTRIES.length).toBeGreaterThan(0)
+})
+
 test('danh sách chỉ có hồ sơ bật + đủ điều kiện, không lộ trường riêng', async () => {
   const res = await request(app).get('/api/people?limit=100')
   expect(res.status).toBe(200)
   const names = res.body
     .map((p: { username: string }) => p.username)
     .filter((u: string) => u.startsWith(P))
-  expect(names.sort()).toEqual([`${P}bat-author`, `${P}github`])
+  expect(names.sort()).toEqual([`${P}bat-author`, `${P}dong-gop`, `${P}github`])
   for (const p of res.body) {
     expect(Object.keys(p).sort()).toEqual(
-      ['avatarUrl', 'bio', 'displayName', 'github', 'username', 'website'].sort()
+      ['avatarUrl', 'bio', 'displayName', 'github', 'repos', 'username', 'website'].sort()
     )
   }
 })
@@ -67,6 +102,8 @@ test.each([
   'tat',
   'member-khong-gh',
   'member-co-gh',
+  'chiem-login',
+  'google-trung-id',
   'ngung',
   'tam-khoa',
   'cho-xoa',
@@ -80,4 +117,23 @@ test('hồ sơ GitHub hiện handle đã xác minh + website', async () => {
   const res = await request(app).get(`/api/people/${P}github`)
   expect(res.status).toBe(200)
   expect(res.body).toMatchObject({ github: 'octo', website: 'https://x.vn' })
+})
+
+test('người đóng góp GitHub (theo ID) hiện hồ sơ + repo đã đóng góp', async () => {
+  const res = await request(app).get(`/api/people/${P}dong-gop`)
+  expect(res.status).toBe(200)
+  expect(res.body.github).toBe(ECO_ENTRY.login)
+  expect(res.body.repos).toEqual([...ECO_ENTRY.repos].sort())
+  expect(JSON.stringify(res.body)).not.toContain(ECO_ID)
+})
+
+test('tác giả không phải người đóng góp ⇒ repos rỗng', async () => {
+  const res = await request(app).get(`/api/people/${P}bat-author`)
+  expect(res.body.repos).toEqual([])
+})
+
+test('người đóng góp TẮT hồ sơ ⇒ 404', async () => {
+  await prisma.user.update({ where: { username: `${P}dong-gop` }, data: { profilePublic: false } })
+  const res = await request(app).get(`/api/people/${P}dong-gop`)
+  expect(res.status).toBe(404)
 })

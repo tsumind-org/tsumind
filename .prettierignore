@@ -56,3 +56,7 @@ docs/key-continuity/
 # Cổng bản quyền chép NGUYÊN VĂN từ .standards/templates/ban-quyen/ (check-standards.sh 5d so từng byte) - không định dạng lại.
 scripts/bao-ve-ban-quyen.mjs
 scripts/bao-ve-ban-quyen.test.mjs
+
+# Bản chụp do `scripts/eco-contributors.js` SINH (JSON.stringify), `--check` so từng byte - prettier gộp mảng ngắn
+# thành một dòng thì cổng đó lệch vĩnh viễn.
+packages/auth/src/eco-contributors.json

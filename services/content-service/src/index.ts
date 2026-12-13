@@ -25,6 +25,8 @@ import {
   requireSecondFactor,
   requireStepUp,
   tokenMatchesAny,
+  contributedRepos,
+  ECO_CONTRIBUTOR_GITHUB_IDS,
 } from '@tsumind/auth'
 import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsumind/ratelimit'
 import type { Doc, Post, Prisma, Project, ProjectRelease, User } from '@prisma/client'
@@ -937,9 +939,18 @@ const publicProfileWhere: Prisma.UserWhereInput = {
   deactivatedAt: null,
   deletionScheduledAt: null,
   suspendedAt: null,
-  // ADR-0008 mục 4: chỉ AUTHOR+ (cùng điều kiện với đường ghi ở auth-service). Nhánh người đóng góp GitHub chờ
-  // danh sách login đã xác minh - "có GitHub liên kết" không đủ vì đăng ký bằng GitHub đang mở.
-  role: { in: ['AUTHOR', 'MODERATOR', 'ADMIN', 'OWNER'] },
+  // ADR-0008 mục 4 (cùng điều kiện `profileEligible` của @tsumind/auth mà đường ghi ở auth-service dùng): AUTHOR+
+  // HOẶC liên kết GitHub đã xác minh qua OAuth có ID SỐ trong danh sách người đóng góp repo PUBLIC của hệ.
+  // "Có GitHub liên kết" thôi KHÔNG đủ (đăng ký bằng GitHub đang mở); đối chiếu ID, không đối chiếu login.
+  // Hồ sơ đã bật mà người đó rời danh sách (vd. repo chuyển private) ⇒ tự 404 ở đây, không cần dọn dữ liệu.
+  OR: [
+    { role: { in: ['AUTHOR', 'MODERATOR', 'ADMIN', 'OWNER'] } },
+    {
+      oauthAccounts: {
+        some: { provider: 'github', providerAccountId: { in: [...ECO_CONTRIBUTOR_GITHUB_IDS] } },
+      },
+    },
+  ],
 }
 const publicProfileSelect = {
   username: true,
@@ -948,7 +959,11 @@ const publicProfileSelect = {
   avatarUrl: true,
   profileWebsite: true,
   createdAt: true,
-  oauthAccounts: { where: { provider: 'github' }, select: { handle: true }, take: 1 },
+  oauthAccounts: {
+    where: { provider: 'github' },
+    select: { handle: true, providerAccountId: true },
+    orderBy: { createdAt: 'asc' },
+  },
 } satisfies Prisma.UserSelect
 const toPublicProfile = (u: {
   username: string
@@ -956,15 +971,26 @@ const toPublicProfile = (u: {
   bio: string | null
   avatarUrl: string | null
   profileWebsite: string | null
-  oauthAccounts: { handle: string | null }[]
+  oauthAccounts: { handle: string | null; providerAccountId: string }[]
 }) => ({
   username: u.username,
   displayName: u.displayName || u.username,
   bio: u.bio,
   avatarUrl: u.avatarUrl,
   website: u.profileWebsite,
-  github: u.oauthAccounts[0]?.handle ?? null,
+  ...githubOf(u.oauthAccounts),
 })
+
+/**
+ * handle GitHub hiển thị + repo đã đóng góp lấy từ CÙNG MỘT liên kết (rà độc lập Phase TEAM 13/12: tài khoản có thể có hai liên
+ * kết GitHub - handle của liên kết này đi kèm repo của liên kết kia là nói sai). Ưu tiên liên kết là người đóng góp,
+ * không có thì liên kết cũ nhất. KHÔNG trả providerAccountId ra ngoài.
+ */
+function githubOf(accounts: { handle: string | null; providerAccountId: string }[]) {
+  const withRepos = accounts.map((a) => ({ a, repos: contributedRepos(a.providerAccountId) }))
+  const pick = withRepos.find((x) => x.repos.length > 0) ?? withRepos[0]
+  return { github: pick?.a.handle ?? null, repos: [...(pick?.repos ?? [])].sort() }
+}
 
 app.get(
   '/api/people',

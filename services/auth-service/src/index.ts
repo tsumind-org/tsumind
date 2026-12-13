@@ -24,6 +24,7 @@ import {
   internalTokenMatches,
   issueStepUp,
   lookupUser,
+  profileEligible,
   requireSecondFactor,
   requireConsole,
   requireStepUp,
@@ -1819,6 +1820,15 @@ const optional = (v: unknown, max: number): string | null => {
   return t.length ? t : null
 }
 
+/** ID GitHub (providerAccountId) đã xác minh qua OAuth của tài khoản - đối chiếu danh sách người đóng góp. */
+const githubIdsOf = async (userId: string): Promise<string[]> =>
+  (
+    await prisma.oAuthAccount.findMany({
+      where: { userId, provider: 'github' },
+      select: { providerAccountId: true },
+    })
+  ).map((a) => a.providerAccountId)
+
 /** Hồ sơ hiện tại. POST (không phải GET) để đi chung một khuôn với proxy. */
 app.post(
   '/api/identity/profile/get',
@@ -1833,6 +1843,9 @@ app.post(
       avatarUrl: user.avatarUrl,
       profilePublic: user.profilePublic,
       profileWebsite: user.profileWebsite,
+      // ADR-0008 mục 4: máy chủ tự quyết điều kiện (AUTHOR+ hoặc người đóng góp GitHub đã xác minh) - giao diện
+      // chỉ hiển thị theo cờ này, đường ghi vẫn kiểm lại.
+      profileEligible: profileEligible(user.role, await githubIdsOf(user.id)),
       role: user.role,
       hasPassword: Boolean(user.passwordHash),
       emailVerified: Boolean(user.emailVerifiedAt),
@@ -1873,9 +1886,10 @@ app.post(
       if (typeof req.body.profilePublic !== 'boolean') {
         return res.status(400).json({ error: 'invalid_request' })
       }
-      if (req.body.profilePublic && !hasAtLeastRole(user.role, 'AUTHOR')) {
+      if (req.body.profilePublic && !profileEligible(user.role, await githubIdsOf(user.id))) {
         // ADR-0008 mục 4: KHÔNG mở cho mọi tài khoản. "Có GitHub liên kết" KHÔNG đủ - đăng ký bằng GitHub đang mở,
-        // nên ai cũng có. Nhánh "người đóng góp repo hệ sinh thái" chờ danh sách login đã xác minh (PLAN TEAM).
+        // nên ai cũng có. Chỉ AUTHOR+ hoặc liên kết GitHub có ID SỐ nằm trong danh sách người đóng góp repo PUBLIC
+        // của hệ (`@tsumind/auth` ecoContributors - đối chiếu ID, không đối chiếu login).
         return res.status(403).json({ error: 'profile_not_eligible' })
       }
       data.profilePublic = req.body.profilePublic

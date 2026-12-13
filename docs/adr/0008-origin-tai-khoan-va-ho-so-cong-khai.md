@@ -41,6 +41,13 @@ gì cùng host.
    hồ sơ tắt/không đủ điều kiện ⇒ 404 (không lộ sự tồn tại tài khoản); `noindex` khi chưa có nội dung; liên kết GitHub chỉ
    tính khi xác minh qua OAuth (không tự khai). Sửa LG-02 và mục "Không làm" của TDD v2 (bỏ loại trừ trang hồ sơ công khai;
    đường là `/people/<tên>`, không phải `/authors/<tên>`).
+   **Bổ sung 13/12/2026 (nhánh người đóng góp GitHub)**: "người có đóng góp GitHub" = liên kết GitHub đã xác minh qua OAuth
+   có **ID số** (`OAuthAccount.providerAccountId`) nằm trong bản chụp `packages/auth/src/eco-contributors.json` do
+   `scripts/eco-contributors.js` sinh (chỉ repo PUBLIC, đã lọc bot/chủ dự án/tài khoản tự động; workflow hằng tuần mở PR
+   để người duyệt đối chiếu). KHÔNG BAO GIỜ đối chiếu theo login: GitHub cho đổi tên và tên cũ ai cũng chiếm lại được.
+   Một hàm `profileEligible` (`@tsumind/auth`) cho cả đường ghi (auth-service) và đường đọc (content-service, cùng điều
+   kiện trong truy vấn); rời danh sách ⇒ hồ sơ tự 404. App fork: người đóng góp repo gốc được tính (cùng quy tắc đếm BQ1)
+   nhưng trang hồ sơ ghi rõ "qua dự án gốc <owner/tên>" để không nói quá. ID GitHub không trả ra ngoài API.
 
 ## Hệ quả
 
