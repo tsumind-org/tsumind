@@ -978,10 +978,19 @@ const toPublicProfile = (u: {
   bio: u.bio,
   avatarUrl: u.avatarUrl,
   website: u.profileWebsite,
-  github: u.oauthAccounts[0]?.handle ?? null,
-  // Repo hệ sinh thái đã đóng góp (theo ID GitHub đã xác minh). KHÔNG trả providerAccountId ra ngoài.
-  repos: [...new Set(u.oauthAccounts.flatMap((a) => contributedRepos(a.providerAccountId)))].sort(),
+  ...githubOf(u.oauthAccounts),
 })
+
+/**
+ * handle GitHub hiển thị + repo đã đóng góp lấy từ CÙNG MỘT liên kết (rà độc lập Phase TEAM 13/12: tài khoản có thể có hai liên
+ * kết GitHub - handle của liên kết này đi kèm repo của liên kết kia là nói sai). Ưu tiên liên kết là người đóng góp,
+ * không có thì liên kết cũ nhất. KHÔNG trả providerAccountId ra ngoài.
+ */
+function githubOf(accounts: { handle: string | null; providerAccountId: string }[]) {
+  const withRepos = accounts.map((a) => ({ a, repos: contributedRepos(a.providerAccountId) }))
+  const pick = withRepos.find((x) => x.repos.length > 0) ?? withRepos[0]
+  return { github: pick?.a.handle ?? null, repos: [...(pick?.repos ?? [])].sort() }
+}
 
 app.get(
   '/api/people',

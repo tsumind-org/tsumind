@@ -218,7 +218,9 @@ describe('đổi mật khẩu', () => {
 
   test('người đóng góp GitHub (theo ID SỐ đã xác minh) bật được; chiếm LOGIN thì không', async () => {
     const eco = require('../../../packages/auth/src/eco-contributors.json')
-    const [ecoId, entry] = Object.entries(eco.contributors)[0] as [string, { login: string }]
+    const entries = Object.entries(eco.contributors)
+    expect(entries.length).toBeGreaterThan(0)
+    const [ecoId, entry] = entries[0] as [string, { login: string }]
     const u = await read(USER)
     // Mạo danh: login trùng người đóng góp (GitHub cho đổi tên, tên cũ ai cũng chiếm được) nhưng ID khác.
     const fake = await prisma.oAuthAccount.create({

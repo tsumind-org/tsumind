@@ -14,15 +14,15 @@ export default function Team({ people, failed }: TeamProps) {
   return (
     <Layout active="/team" bare>
       <Seo
-        title="Đội ngũ"
+        title="Người đóng góp"
         path="/team"
-        description="Những người đóng góp cho hệ sinh thái TsuMIND, tự bật hồ sơ công khai."
+        description="Tác giả và người đóng góp mã cho các ứng dụng TsuMIND (kể cả qua dự án gốc của ứng dụng fork), tự bật hồ sơ công khai."
         noindex={people.length === 0}
       />
       <PageHeader
         eyebrow="Đội ngũ"
         title="Người đóng góp"
-        description="Chỉ hiện những người tự bật hồ sơ công khai. Hồ sơ nào tắt thì không xuất hiện ở bất cứ đâu."
+        description="Tác giả và người đóng góp mã, kể cả người đóng góp dự án gốc của ứng dụng fork (ghi rõ ở từng hồ sơ). Chỉ hiện những người tự bật hồ sơ công khai."
       />
       <div className="max-w-6xl mx-auto px-4 py-10">
         {failed ? (

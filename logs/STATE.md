@@ -16,7 +16,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 chiều, Phase TEAM còn 1 mục)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 tối, Phase TEAM - mục cuối đã làm, chờ PR)
+>
+> XONG trên nhánh `feat/team-nguoi-dong-gop-github`: nhánh người đóng góp GitHub - `scripts/eco-contributors.js` ghi
+> `packages/auth/src/eco-contributors.json` (khoá ID SỐ GitHub, không login; nằm trong `.prettierignore` vì `--check` so từng byte);
+> `profileEligible`/`ECO_CONTRIBUTOR_GITHUB_IDS` (`@tsumind/auth`) dùng cho auth-service `profile/update`+`profile/get` (cờ
+> `profileEligible`) và content-service `/api/people` (thêm `repos`, handle + repos cùng MỘT liên kết); `/people` hiện "Ứng dụng đã
+> đóng góp" (app fork ghi "qua dự án gốc"); ADR-0008 mục 4 bổ sung. Đo: 389 người, TẤT CẢ từ repo gốc của fork (LocalSend, Filee,
+> TrafficMonitor). Rà độc lập opus: ĐẠT, 5 phát hiện Thấp đã sửa cùng PR. Không migration. Việc kế: gộp PR (làn C) → deploy backend
+> (Render tự dựng) + frontend → đo `/team`, `/people/<lạ>` 404 → đóng Phase TEAM, sang UX3-ic.
+
+> (cũ) 13/12/2026 chiều, Phase TEAM còn 1 mục
 >
 > XONG: #616 gộp - E2E `e2e/tests/team-profile.spec.js` (project `app`; MEMBER công tắc vô hiệu + `/people/alice` 404 giống đường
 > không tồn tại; AUTHOR bật ⇒ 200 + có ở `/team`, axe 0 critical/serious 3 trang × 2 chế độ; tắt ⇒ 404), công tắc `/settings/profile`

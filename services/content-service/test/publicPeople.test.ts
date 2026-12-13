@@ -15,7 +15,8 @@ const P = 'test-people-'
 const ECO: {
   contributors: Record<string, { login: string; repos: string[] }>
 } = require('../../../packages/auth/src/eco-contributors.json')
-const [ECO_ID, ECO_ENTRY] = Object.entries(ECO.contributors)[0] as [
+const ECO_ENTRIES = Object.entries(ECO.contributors)
+const [ECO_ID, ECO_ENTRY] = (ECO_ENTRIES[0] ?? ['0', { login: '', repos: [] }]) as [
   string,
   { login: string; repos: string[] },
 ]
@@ -77,6 +78,10 @@ beforeEach(async () => {
 })
 afterAll(async () => {
   await clean()
+})
+
+test('bản chụp người đóng góp không rỗng (rỗng ⇒ các test dưới không còn ý nghĩa)', () => {
+  expect(ECO_ENTRIES.length).toBeGreaterThan(0)
 })
 
 test('danh sách chỉ có hồ sơ bật + đủ điều kiện, không lộ trường riêng', async () => {

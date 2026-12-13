@@ -16,11 +16,6 @@ const CONTRIBUTORS: Readonly<Record<string, Contributor>> = (
   data as { contributors: Record<string, Contributor> }
 ).contributors;
 
-/** ID GitHub (chuỗi số) của mọi người đóng góp - dùng cho truy vấn `providerAccountId: { in: ... }`. */
-export const ECO_CONTRIBUTOR_GITHUB_IDS: readonly string[] = Object.freeze(
-  Object.keys(CONTRIBUTORS)
-);
-
 const isGithubId = (v: unknown): v is string => typeof v === 'string' && /^[1-9]\d{0,19}$/.test(v);
 
 /** Repo hệ sinh thái mà ID GitHub này đã đóng góp (rỗng nếu không phải người đóng góp). */
@@ -29,6 +24,14 @@ export function contributedRepos(githubId: string | null | undefined): string[] 
     return [];
   return [...(CONTRIBUTORS[githubId]?.repos ?? [])];
 }
+
+/**
+ * ID GitHub (chuỗi số) của mọi người đóng góp - dùng cho truy vấn `providerAccountId: { in: ... }`. Lọc bằng CÙNG vị
+ * từ `contributedRepos` với `profileEligible` để đường đọc và đường ghi không lệch nhau.
+ */
+export const ECO_CONTRIBUTOR_GITHUB_IDS: readonly string[] = Object.freeze(
+  Object.keys(CONTRIBUTORS).filter((id) => contributedRepos(id).length > 0)
+);
 
 /**
  * Được BẬT/HIỆN hồ sơ công khai không: AUTHOR+ hoặc liên kết GitHub đã xác minh là người đóng góp.

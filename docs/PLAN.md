@@ -459,7 +459,7 @@ AUTHOR+ hoặc người có đóng góp GitHub vào repo hệ sinh thái - khôn
 - [x] (13/12) `/settings/profile`: công tắc vô hiệu + lời giải thích với tài khoản dưới AUTHOR (hồ sơ đang bật vẫn TẮT được)
 - [x] (13/12) Nhánh người đóng góp GitHub: `scripts/eco-contributors.js` ghi `packages/auth/src/eco-contributors.json` (khoá ID SỐ
       GitHub, không login) ⇒ `profileEligible` (`@tsumind/auth`) mở điều kiện bật/đọc hồ sơ + "Ứng dụng đã đóng góp" ở `/people`
-      (app fork ghi "qua dự án gốc"); đo 13/12: 391 người, TẤT CẢ từ repo gốc của app fork
+      (app fork ghi "qua dự án gốc"); đo 13/12: 389 người khác nhau, TẤT CẢ từ repo gốc của app fork
 - [x] Liên kết GitHub cũ `handle = null`: làm tươi ở lần đăng nhập GitHub kế (đã có ở `oauth/upsert` từ #614; 13/12 thêm test `oauthLink.test.ts`)
 
 Nghiệm thu: E2E bật/tắt hồ sơ, test 404 cho hồ sơ tắt, axe 0 critical/serious, ISR giữ cache khi backend lỗi.
