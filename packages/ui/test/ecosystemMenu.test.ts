@@ -137,3 +137,42 @@ describe('useDisclosure: bấm-để-mở, đóng bằng Esc/bấm ngoài/focus 
     for (const c of comps) expect(c).not.toMatch(/onMouse(Enter|Over)/);
   });
 });
+
+describe('icon dùng chung PC + di động (Phase UX3-ic)', () => {
+  const read = (f: string) => readFileSync(join(__dirname, '..', 'src', 'components', f), 'utf8');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { EcoMark } = require('../src/components/EcoMark');
+  const items = ECOSYSTEM_APPS.concat(ECO_GAMES);
+
+  test('EcosystemMenu và MobileEcosystem cùng dùng EcoMark, không tự vẽ <img> riêng', () => {
+    const menu = read('EcosystemMenu.tsx');
+    const header = read('SiteHeader.tsx');
+    expect(menu).toContain("import { EcoMark } from './EcoMark'");
+    expect(header).toContain("import { EcoMark } from './EcoMark'");
+    const mobile = header.slice(header.indexOf('const MobileEcosystem'));
+    expect(mobile).toMatch(/<EcoMark item=\{a\}/);
+    expect(mobile).toMatch(/<EcoMark item=\{g\}/);
+    for (const src of [menu, header]) expect(src).not.toContain('<img');
+  });
+
+  test('hàng di động cao >= 44px (min-h-11)', () => {
+    expect(read('SiteHeader.tsx')).toMatch(/MOBILE_ECO_ROW =\s*'flex min-h-11 /);
+  });
+
+  test.each([
+    ['cùng origin', ''],
+    ['origin khác', MAIN],
+  ])('%s: MỌI app/trò chơi có icon (logo hoặc ô glyph)', (_n, base) => {
+    for (const item of items) {
+      const html = render(React.createElement(EcoMark, { item, base, size: 24 }));
+      const glyph = /<svg[^>]*><path d="[^"]+"/.test(html);
+      const img = html.includes('<img');
+      expect(glyph || img).toBe(true);
+      if (base) expect(img).toBe(false);
+      if (img) {
+        for (const a of ['alt=""', 'loading="lazy"', 'decoding="async"', 'width="24"'])
+          expect(html).toContain(a);
+      }
+    }
+  });
+});

@@ -8,6 +8,7 @@ import { CONSOLE_URL, ID_URL } from '../lib/siteUrls';
 import { useNavBase, withBase } from '../lib/navBase';
 import { useDisclosure } from '../lib/useDisclosure';
 import { EcosystemMenu } from './EcosystemMenu';
+import { EcoMark } from './EcoMark';
 import { Drawer } from './Drawer';
 import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL, ECO_GAMES } from '../lib/ecosystem';
 import type { EcoCategory } from '../lib/ecosystem';
@@ -219,7 +220,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
       {/* Menu di động: Drawer trái có bẫy focus (TDD v2 mục 6.6, UI-06, MD-05). Nhãn nav khác nav chính. */}
       <Drawer open={open} onClose={closeMenu} id="tsu-mobile-nav" title="Menu">
         <nav aria-label="Chính - di động">
-          <MobileEcosystem to={to} />
+          <MobileEcosystem to={to} base={base} />
           {NAV.map((n) => (
             <a
               key={n.key}
@@ -451,7 +452,11 @@ const ECO_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
  * Hệ sinh thái trong menu di động: accordion `<details>` (TDD v2 mục 6.6) - mở/đóng bằng phần tử gốc của trình duyệt,
  * chạy cả khi JavaScript chưa tải, không thêm state. Liên kết về website riêng của app (cùng dữ liệu `EcosystemMenu`).
  */
-const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
+// Hàng cao >= 44px (vùng chạm) + icon 24px dùng chung với menu PC (`EcoMark`, Phase UX3-ic).
+const MOBILE_ECO_ROW =
+  'flex min-h-11 items-center gap-3 px-2 py-2 rounded-md text-sm text-fg-secondary hover:bg-subtle';
+
+const MobileEcosystem = ({ to, base }: { to: (path: string) => string; base: string }) => (
   <details className="group">
     <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle">
       Hệ sinh thái
@@ -480,12 +485,9 @@ const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
           <div key={c} className="mt-2">
             <p className="px-2 pb-1 text-xs font-medium text-fg-muted">{ECO_CATEGORY_LABEL[c]}</p>
             {apps.map((a) => (
-              <a
-                key={a.id}
-                href={a.website || to('/apps')}
-                className="block px-2 py-2 rounded-md text-sm text-fg-secondary hover:bg-subtle"
-              >
-                {a.name}
+              <a key={a.id} href={a.website || to('/apps')} className={MOBILE_ECO_ROW}>
+                <EcoMark item={a} base={base} size={24} />
+                <span className="min-w-0 truncate">{a.name}</span>
               </a>
             ))}
           </div>
@@ -495,19 +497,16 @@ const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
         <div className="mt-2">
           <p className="px-2 pb-1 text-xs font-medium text-fg-muted">Trò chơi</p>
           {ECO_GAMES.map((g) => (
-            <a
-              key={g.id}
-              href={g.website}
-              className="block px-2 py-2 rounded-md text-sm text-fg-secondary hover:bg-subtle"
-            >
-              {g.name}
+            <a key={g.id} href={g.website} className={MOBILE_ECO_ROW}>
+              <EcoMark item={g} base={base} size={24} />
+              <span className="min-w-0 truncate">{g.name}</span>
             </a>
           ))}
         </div>
       )}
       <a
         href={to('/apps')}
-        className="mt-2 block px-2 py-2 rounded-md text-sm font-medium text-fg hover:bg-subtle"
+        className="mt-2 flex min-h-11 items-center px-2 py-2 rounded-md text-sm font-medium text-fg hover:bg-subtle"
       >
         Xem mọi ứng dụng →
       </a>
