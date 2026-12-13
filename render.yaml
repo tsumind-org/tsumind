@@ -115,6 +115,11 @@ services:
         sync: false
       - key: VERSIONS_RAISE_TOKEN
         sync: false
+      # VR1 (HD-0065): bí mật nâng bản kê RIÊNG từng sản phẩm - `<sp>:<sha256 hex>[:<kênh>,...]`, cách nhau `;`.
+      # Máy chủ chỉ giữ BĂM. Sản phẩm có mục riêng thì VERSIONS_RAISE_TOKEN (chung) không nâng được nó nữa;
+      # bí mật chung chỉ nhận tới 15/01/2027 (hằng trong versionsRaiseAuth.ts). Sinh/đặt: scripts/bi-mat-nang-ban-ke.sh.
+      - key: VERSIONS_RAISE_TOKENS
+        sync: false
       # INT1-b: `1` = thiếu header X-Tsu-App ở /ent/* và /oidc/me ⇒ 400. CHỈ bật ở INT1-f, khi
       # SecurityAuditLog không còn dòng `app_header_missing` (bản app đã cài chưa gửi header).
       - key: X_TSU_APP_REQUIRED

@@ -200,7 +200,22 @@ proxy `apps/frontend-main/pages/api/versions/[...path].ts`, bảng `AppVersionCh
    được "trang còn sống" - pipeline của kênh đó PHẢI tự xác nhận bản đã qua duyệt (API cửa hàng) trước khi gọi.
 3. Mỗi lượt nâng ghi `TrustAuditLog` (`versions.raise`, từ đâu lên đâu, url, IP) - bất biến.
 
-Ví dụ bước cuối của workflow phát hành (secret `TSU_VERSIONS_TOKEN` = `VERSIONS_RAISE_TOKEN`):
+**Bí mật của pipeline - RIÊNG từng sản phẩm** (VR1, phiếu HD-0065, 13/12/2026): `VERSIONS_RAISE_TOKENS` ở Render giữ
+`<ma-san-pham>:<sha256 hex của bí mật>[:<kênh>,<kênh>...]`, các mục cách nhau `;` - máy chủ CHỈ giữ băm. Mã:
+`services/content-service/src/versionsRaiseAuth.ts`, test `versionsRaiseAuth.test.ts` + `versionsManifest.test.ts`.
+
+- Bí mật của sản phẩm A không nâng được sản phẩm B (tra theo `<sp>` của URL); có danh sách kênh ⇒ kênh khác 403
+  `channel_not_allowed`; bí mật trình lên < 32 hoặc > 512 ký tự ⇒ 401. Mục sai định dạng / khai trùng ⇒ bị bỏ + log lỗi
+  (fail closed cho sản phẩm đó), backend vẫn chạy.
+- Giai đoạn chuyển: bí mật chung `VERSIONS_RAISE_TOKEN` chỉ còn nâng được sản phẩm CHƯA có mục riêng, chỉ trước
+  **15/01/2027** (hằng `LEGACY_UNTIL` trong mã - lùi hạn phải qua PR); mỗi lượt dùng ghi `TrustAuditLog` actor
+  `pipeline-chung` + ghi chú "CẢNH BÁO: bí mật chung" ⇒ biết repo nào chưa chuyển. Hết hạn: gỡ biến + nhánh mã đó.
+- Sinh + phân phối: `scripts/bi-mat-nang-ban-ke.sh` (bản gốc `~/.config/tsumind/versions-raise-<sp>.env` quyền 600; đặt
+  băm lên Render, bí mật vào secret `TSU_VERSIONS_TOKEN` của Environment `versions` ở repo sản phẩm - không in giá trị).
+  Xoay một sản phẩm = chạy lại cho riêng sản phẩm đó; các sản phẩm khác không bị chạm.
+- Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn.
+
+Ví dụ bước cuối của workflow phát hành (secret `TSU_VERSIONS_TOKEN` = bí mật riêng của sản phẩm):
 
 ```bash
 curl -fsS -X POST "https://tsudev.com/api/versions/raise/<ma-san-pham>/github" \

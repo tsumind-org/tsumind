@@ -33,6 +33,7 @@ import type { Doc, Post, Prisma, Project, ProjectRelease, User } from '@prisma/c
 import { hasAtLeastRole, emailUsable, pageMeta, parsePaging, MAX_PAGE_SIZE } from '@tsumind/types'
 import * as releaseSigning from './releaseSigning'
 import * as versions from './versionsManifest'
+import * as raiseAuth from './versionsRaiseAuth'
 import * as anNinh from './releaseSecurity'
 import { createSlugIndex, type SlugKind } from './slugIndex'
 import {
@@ -42,7 +43,7 @@ import {
   loaiTepPhatHanh,
   tenTepTrongKho,
 } from './objectStore'
-import { createHash, randomBytes, timingSafeEqual } from 'crypto'
+import { randomBytes } from 'crypto'
 import { buildDocSearch, buildPostSearch, buildSnippet, viNormalizeText } from '@tsumind/search'
 import {
   editedStatus,
@@ -3609,19 +3610,18 @@ app.post(
 //
 // HAI route, mỗi route MỘT cổng (khuôn của /api/internal/releases/integrity - không rẽ nhánh
 // xác thực theo header): pipeline phát hành các repo gọi `/api/pipeline/versions/...` với
-// `x-versions-token` = `VERSIONS_RAISE_TOKEN` (token RIÊNG: lộ nó chỉ nâng được phiên bản mà
-// vẫn phải qua chốt chặn đo URL; thiếu cấu hình ⇒ 503); ADMIN gọi `/api/admin/versions/...`
+// `x-versions-token` = bí mật RIÊNG của đúng sản phẩm (`VERSIONS_RAISE_TOKENS`, VR1 - xem
+// `versionsRaiseAuth.ts`; bí mật chung `VERSIONS_RAISE_TOKEN` chỉ còn nhận tới hạn, mỗi lượt ghi
+// cảnh báo kiểm toán; vẫn phải qua chốt chặn đo URL; thiếu cấu hình ⇒ 503); ADMIN gọi `/api/admin/versions/...`
 // qua BFF (requireAdmin: vai trò từ DB + 2FA). Chốt chặn theo kênh
 // (MUST): máy chủ tự GET `url` - 404/không thấy phiên bản ⇒ 409, KHÔNG nâng. Không hạ
 // phiên bản (409 `version_not_newer`): hạ là mở khoá lại bản cũ đã bị chặn vì lý do nào đó.
 // Mỗi lần nâng ghi TrustAuditLog (ai, từ đâu lên đâu, url, IP) - bất biến.
-const VERSIONS_RAISE_TOKEN = process.env.VERSIONS_RAISE_TOKEN || ''
-const khopTokenPhienBan = (got: unknown): boolean => {
-  if (VERSIONS_RAISE_TOKEN.length < 32 || typeof got !== 'string' || !got) return false
-  const a = createHash('sha256').update(got).digest()
-  const b = createHash('sha256').update(VERSIONS_RAISE_TOKEN).digest()
-  return timingSafeEqual(a, b)
-}
+const raiseCfg = raiseAuth.parseRaiseConfig(
+  process.env.VERSIONS_RAISE_TOKENS || '',
+  process.env.VERSIONS_RAISE_TOKEN || ''
+)
+for (const e of raiseCfg.errors) console.error(`[versions] VERSIONS_RAISE_TOKENS bỏ một mục: ${e}`)
 
 // Giới hạn RIÊNG cho hai route này (ngoài directLimit/accountLimit chung của /api): mỗi lượt
 // nâng làm máy chủ gọi ra ngoài tới 12 request đo URL.
@@ -3648,7 +3648,8 @@ app.get(
 async function nangPhienBan(
   req: FlatParamsRequest,
   res: Response,
-  actor: { id: string; name: string }
+  actor: { id: string; name: string },
+  ghiChu = ''
 ) {
   const { product, channel } = req.params
   const latest = typeof req.body?.latest === 'string' ? req.body.latest.trim() : ''
@@ -3698,7 +3699,7 @@ async function nangPhienBan(
       targetType: 'AppVersionChannel',
       targetId: `${product}/${channel}`,
       targetLabel: `${product}/${channel}`,
-      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url || '-'} | ip: ${peerIp(req)}`,
+      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url || '-'} | ip: ${peerIp(req)}${ghiChu}`,
     },
   })
   versions.invalidate()
@@ -3721,13 +3722,18 @@ app.post(
   '/api/pipeline/versions/:product/:channel',
   versionsLimit,
   asyncHandler(async (req, res) => {
-    if (!VERSIONS_RAISE_TOKEN) {
-      return res.status(503).json({ error: 'VERSIONS_RAISE_TOKEN chưa cấu hình' })
+    const { product = '', channel = '' } = req.params
+    const kq = raiseAuth.checkRaiseToken(raiseCfg, product, channel, req.get('x-versions-token'))
+    if (!kq.ok) return res.status(kq.status).json({ error: kq.error })
+    let ghiChu = ''
+    if (kq.legacy) {
+      // Biết repo nào chưa chuyển sang bí mật riêng (HD-0065 giai đoạn chuyển).
+      ghiChu = ` | CẢNH BÁO: bí mật chung VERSIONS_RAISE_TOKEN (nhận tới ${raiseAuth.LEGACY_UNTIL_LABEL})`
+      console.warn(
+        `[versions] ${product}/${channel} nâng bằng bí mật chung - chuyển sang bí mật riêng (HD-0065)`
+      )
     }
-    if (!khopTokenPhienBan(req.get('x-versions-token'))) {
-      return res.status(401).json({ error: 'invalid_versions_token' })
-    }
-    return nangPhienBan(req, res, { id: 'pipeline', name: 'pipeline' })
+    return nangPhienBan(req, res, { id: kq.actor, name: kq.actor }, ghiChu)
   })
 )
 

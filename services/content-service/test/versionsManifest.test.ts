@@ -10,7 +10,12 @@
 export {}
 process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
-process.env.VERSIONS_RAISE_TOKEN = 'token-nang-phien-ban-du-dai-cho-test-0123'
+// VR1: bí mật RIÊNG từng sản phẩm (máy chủ giữ băm) + bí mật chung còn trong giai đoạn chuyển.
+const SECRET_APP = 'bi-mat-rieng-test-vm-app-du-dai-0123456789'
+const SECRET_KHAC = 'bi-mat-rieng-test-vm-khac-du-dai-012345678'
+const sha = (x: string) => require('crypto').createHash('sha256').update(x).digest('hex')
+process.env.VERSIONS_RAISE_TOKENS = `test-vm-app:${sha(SECRET_APP)}; test-vm-khac:${sha(SECRET_KHAC)}:scoop`
+process.env.VERSIONS_RAISE_TOKEN = 'token-nang-phien-ban-chung-du-dai-cho-test-0123'
 delete process.env.INTERNAL_API_TOKEN
 delete process.env.VERSIONS_SIGNING_KEY
 
@@ -22,7 +27,8 @@ const v = require('../src/versionsManifest')
 
 const P = 'test-vm-app'
 const MEMBER = 'test-vm-member'
-const TOKEN = { 'x-versions-token': process.env.VERSIONS_RAISE_TOKEN as string }
+const TOKEN = { 'x-versions-token': SECRET_APP }
+const LEGACY = { 'x-versions-token': process.env.VERSIONS_RAISE_TOKEN as string }
 const TAG = 'https://github.com/tsumind-org/test-vm-app/releases/tag/v26.11.2601'
 const LATEST = 'https://github.com/tsumind-org/test-vm-app/releases/latest'
 
@@ -215,7 +221,7 @@ describe('POST /api/admin/versions/:product/:channel + GET bản kê', () => {
     global.fetch = fakeFetch({ [LATEST]: res(302, TAG), [TAG]: res(200) }) as never
     const r = await raise({ latest: '26.11.2601', url: LATEST })
     expect(r.status).toBe(200)
-    expect(r.body.data).toMatchObject({ latest: '26.11.2601', raisedBy: 'pipeline' })
+    expect(r.body.data).toMatchObject({ latest: '26.11.2601', raisedBy: 'pipeline:test-vm-app' })
 
     const body = await request(app).get('/.well-known/tsudev/versions.json')
     const sig = await request(app).get('/.well-known/tsudev/versions.json.sig')
@@ -268,6 +274,37 @@ describe('POST /api/admin/versions/:product/:channel + GET bản kê', () => {
     const r = await raise({ latest: '26.11.2501', url: TAG })
     expect(r.status).toBe(409)
     expect(r.body.error).toBe('version_not_newer')
+  })
+
+  test('VR1: bí mật sản phẩm khác 401; bí mật chung không còn nâng được sản phẩm đã có bí mật riêng', async () => {
+    global.fetch = fakeFetch({ [TAG]: res(200) }) as never
+    const body = { latest: '26.11.2601', url: TAG }
+    expect((await raise(body, { 'x-versions-token': SECRET_KHAC })).status).toBe(401)
+    expect((await raise(body, LEGACY)).status).toBe(401)
+    expect(await prisma.appVersionChannel.count({ where: { product: P } })).toBe(0)
+  })
+
+  test('VR1: bí mật giới hạn kênh ⇒ kênh ngoài danh sách 403 channel_not_allowed', async () => {
+    global.fetch = fakeFetch({ [TAG]: res(200) }) as never
+    const r = await request(app)
+      .post('/api/pipeline/versions/test-vm-khac/github')
+      .set({ 'x-versions-token': SECRET_KHAC })
+      .send({ latest: '26.11.2601', url: TAG })
+    expect(r.status).toBe(403)
+    expect(r.body.error).toBe('channel_not_allowed')
+  })
+
+  test('VR1: sản phẩm chưa có bí mật riêng còn dùng bí mật chung ⇒ nâng được + cảnh báo kiểm toán', async () => {
+    global.fetch = fakeFetch({ [TAG]: res(200) }) as never
+    const r = await request(app)
+      .post('/api/pipeline/versions/test-vm-cu/github')
+      .set(LEGACY)
+      .send({ latest: '26.11.2601', url: TAG })
+    expect(r.status).toBe(200)
+    expect(r.body.data).toMatchObject({ raisedBy: 'pipeline-chung' })
+    const log = await prisma.trustAuditLog.findFirst({ where: { targetId: 'test-vm-cu/github' } })
+    expect(log?.actorName).toBe('pipeline-chung')
+    expect(log?.note).toMatch(/CẢNH BÁO: bí mật chung VERSIONS_RAISE_TOKEN/)
   })
 
   test('token sai 401; không danh tính 401; MEMBER 403; latest bản thử 400', async () => {
