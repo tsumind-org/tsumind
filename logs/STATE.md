@@ -16,7 +16,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ UX3-a XONG (#625 gộp `482d4fd9`, làn C, rà độc lập opus ĐẠT)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase VR1 XONG (#627 gộp `90630fa9`, làn C, rà độc lập opus ĐẠT 2 lượt)
+>
+> Bí mật nâng bản kê riêng từng sản phẩm; Render live; đã cấp tsudisk, tsufiles, tsuscan, tsucwico (đo production: đúng sp đạt,
+> sp khác 401, kênh ngoài 403). Script `scripts/bi-mat-nang-ban-ke.sh`. Chưa đo lượt workflow thật ở repo sản phẩm.
+> ⏰ 15/01/2027 gỡ bí mật chung. HD-0065 HOÀN THÀNH; đã gửi HD-0210 cho bộ quy ước.
+> Việc kế: chọn Phase trong `docs/PLAN.md` (UX3 còn mục agent làm được; NEON-ORG/TM11/TK2b chờ 👤).
+
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ UX3-a XONG (#625 gộp `482d4fd9`, làn C, rà độc lập opus ĐẠT)
 >
 > Hộp ba bước bật TOTP ở `id.` (MD-09) + AD-04: `useradmin/role` bắt buộc lý do (đổi xác thực/quyền ⇒ làn C, rà opus), console đổi
 > vai trò qua `ConfirmDialog`, hết `window.confirm`. Test: auth-service 370, id 31, console 230, E2E `totp-setup` 2/2. Không migration.
