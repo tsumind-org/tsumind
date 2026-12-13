@@ -249,7 +249,7 @@ Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy 
 
 Nghiệm thu: không tệp vận hành nào trỏ `~/.config/tsudev/{render,neon}.env`; key Neon có hạn + trong sổ hạn; backend và máy agent khác role.
 
-## Phase NN1b - Khoảng trống ngôn ngữ mạnh 5.2 (từ NN1, 03/12/2026)
+## Phase NN1b - Khoảng trống ngôn ngữ mạnh 5.2 (từ NN1, 03/12/2026) - XONG 13/12/2026 (#623; CI `main` `1c9524d7` job WASM xanh)
 
 - [x] (13/12: lõi `src/crypto.rs` forbid, `src/ffi.rs` SAFETY từng khối, `.wasm` dựng lại - môi trường tái lập đúng byte artifact cũ từ nguồn cũ) `packages/trust-crypto`: tách ba hàm FFI `unsafe extern "C"` ra mô-đun riêng, `// SAFETY:` từng khối, lõi `#![deny(unsafe_code)]` (crate có FFI nên `forbid` chỉ đặt ở mô-đun lõi); dựng lại + commit `.wasm` (job WASM so khớp)
 - [x] Job WASM thêm `cargo clippy -- -D warnings` (máy chủ + wasm) + `cargo audit --deny warnings` (cargo-audit 0.23.0 `--locked`); workflow ⇒ làn C ADR-0024 (rà độc lập opus)

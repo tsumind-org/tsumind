@@ -16,7 +16,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 đêm) - đóng phiếu WEB tồn
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase NN1b XONG (#623 gộp `1c9524d7`, làn C, rà độc lập opus ĐẠT)
+>
+> `trust-crypto`: lõi `src/crypto.rs` `forbid(unsafe_code)`, `unsafe` chỉ ở `src/ffi.rs` (`// SAFETY:` từng khối); job WASM thêm
+> `clippy -D warnings` + `cargo audit --deny warnings` - CI `main` xanh; `docs/THREAT_MODEL.md` STRIDE 8 ranh giới + R1-R8; bảng 5.2 ở
+> `docs/ARCHITECTURE.md` hết "Khoảng trống". Không deploy (backend dùng `.wasm` mới ở lần Render dựng kế, hành vi giữ nguyên).
+> Bẫy (AKB LES-20261213-2151-f7da): sửa CHỈ chú thích `.rs` cũng đổi byte `.wasm` - luôn `build:wasm` + commit.
+> Việc kế: chọn Phase trong `docs/PLAN.md` (UX3 còn mục agent làm được; NEON-ORG/TM11/TK2b chờ 👤); XK1 chờ HD-0197.
+
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 đêm) - đóng phiếu WEB tồn
 >
 > Đối chiếu production `/apps` + bản kê: WEB-0015/0026/0027/0029/0033 ĐÃ XONG, không cần đổi mã (TsuFiles chỉ Windows, bản kê 26.12.1201;
 > Sound Db `sound.tsumind.com` chỉ Android + Windows; TsuSwico không còn "Pro"). WEB-0030 (Tsu Guard) GIỮ MỞ: `guard.tsumind.com` chưa
