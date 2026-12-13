@@ -126,3 +126,28 @@ test('gọi lại cùng (provider, id) ⇒ đúng một user (idempotent)', asyn
   })
   expect(count).toBe(1)
 })
+
+// Phase TEAM: liên kết GitHub có từ trước khi có cột `handle` (handle = null) được làm tươi ở lần đăng nhập GitHub kế,
+// từ chính lần OAuth đó (nguồn đã xác minh); handle sai định dạng KHÔNG ghi đè giá trị đang có.
+test('đã liên kết, handle NULL ⇒ làm tươi từ lần OAuth; handle sai định dạng giữ nguyên', async () => {
+  const LEGACY = `oauth-legacy-${stamp}`
+  createdUsernames.push(LEGACY)
+  const u = await prisma.user.create({
+    data: { username: LEGACY, email: `${LEGACY}@example.com`, role: 'MEMBER' },
+  })
+  const pid = `gh-legacy-${stamp}`
+  await prisma.oAuthAccount.create({
+    data: { provider: 'github', providerAccountId: pid, userId: u.id },
+  })
+  const read = async () =>
+    (await prisma.oAuthAccount.findUnique({
+      where: { provider_providerAccountId: { provider: 'github', providerAccountId: pid } },
+    }))!.handle
+
+  const ok = await upsert({ provider: 'github', providerAccountId: pid, handle: 'octo-cat' })
+  expect(ok.status).toBe(200)
+  expect(await read()).toBe('octo-cat')
+
+  await upsert({ provider: 'github', providerAccountId: pid, handle: 'khong hop le!' })
+  expect(await read()).toBe('octo-cat')
+})
