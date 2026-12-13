@@ -71,7 +71,7 @@ export default function ProfileSettings() {
         kind: 'error',
         text:
           code === 'profile_not_eligible'
-            ? 'Chỉ tác giả hoặc tài khoản đã liên kết GitHub mới bật được hồ sơ công khai. Liên kết GitHub ở Cài đặt > Bảo mật.'
+            ? 'Hiện chỉ tài khoản tác giả mới bật được hồ sơ công khai.'
             : code === 'invalid_website'
               ? 'Liên kết phải bắt đầu bằng https://'
               : saveError(httpStatus),
@@ -166,7 +166,8 @@ export default function ProfileSettings() {
                 <span className="font-semibold">Hiện hồ sơ công khai</span>
                 <span className="block text-fg-muted">
                   Mặc định tắt. Khi bật, tên hiển thị, giới thiệu, liên kết và GitHub đã xác minh
-                  hiện ở /people/{username || '…'} và trang Đội ngũ. Tắt là ẩn ngay (404).
+                  hiện ở /people/{username || '…'} và trang Đội ngũ. Tắt thì hồ sơ trả 404 sau tối
+                  đa khoảng 1 giờ (bản lưu đệm của trang).
                 </span>
               </label>
             </div>

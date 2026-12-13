@@ -29,8 +29,17 @@ beforeEach(async () => {
   await mk('tat', { role: 'AUTHOR', profilePublic: false })
   await mk('member-khong-gh', { role: 'MEMBER', profilePublic: true })
   await mk('ngung', { role: 'AUTHOR', profilePublic: true, deactivatedAt: new Date() })
-  await mk('github', {
+  await mk('tam-khoa', { role: 'AUTHOR', profilePublic: true, suspendedAt: new Date() })
+  await mk('cho-xoa', { role: 'AUTHOR', profilePublic: true, deletionScheduledAt: new Date() })
+  await mk('member-co-gh', {
     role: 'MEMBER',
+    profilePublic: true,
+    oauthAccounts: {
+      create: { provider: 'github', providerAccountId: `${P}gh2`, handle: 'ai-do' },
+    },
+  })
+  await mk('github', {
+    role: 'AUTHOR',
     profilePublic: true,
     profileWebsite: 'https://x.vn',
     oauthAccounts: { create: { provider: 'github', providerAccountId: `${P}gh`, handle: 'octo' } },
@@ -54,7 +63,15 @@ test('danh sách chỉ có hồ sơ bật + đủ điều kiện, không lộ tr
   }
 })
 
-test.each(['tat', 'member-khong-gh', 'ngung', 'khong-ton-tai'])('hồ sơ %s ⇒ 404', async (n) => {
+test.each([
+  'tat',
+  'member-khong-gh',
+  'member-co-gh',
+  'ngung',
+  'tam-khoa',
+  'cho-xoa',
+  'khong-ton-tai',
+])('hồ sơ %s ⇒ 404', async (n) => {
   const res = await request(app).get(`/api/people/${P}${n}`)
   expect(res.status).toBe(404)
 })

@@ -937,10 +937,9 @@ const publicProfileWhere: Prisma.UserWhereInput = {
   deactivatedAt: null,
   deletionScheduledAt: null,
   suspendedAt: null,
-  OR: [
-    { role: { in: ['AUTHOR', 'MODERATOR', 'ADMIN', 'OWNER'] } },
-    { oauthAccounts: { some: { provider: 'github', handle: { not: null } } } },
-  ],
+  // ADR-0008 mục 4: chỉ AUTHOR+ (cùng điều kiện với đường ghi ở auth-service). Nhánh người đóng góp GitHub chờ
+  // danh sách login đã xác minh - "có GitHub liên kết" không đủ vì đăng ký bằng GitHub đang mở.
+  role: { in: ['AUTHOR', 'MODERATOR', 'ADMIN', 'OWNER'] },
 }
 const publicProfileSelect = {
   username: true,

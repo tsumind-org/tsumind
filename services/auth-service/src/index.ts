@@ -1873,14 +1873,10 @@ app.post(
       if (typeof req.body.profilePublic !== 'boolean') {
         return res.status(400).json({ error: 'invalid_request' })
       }
-      if (req.body.profilePublic) {
-        // Đủ điều kiện: AUTHOR+ hoặc có GitHub đã liên kết qua OAuth (chống mở cho mọi tài khoản).
-        const gh = await prisma.oAuthAccount.count({
-          where: { userId: user.id, provider: 'github' },
-        })
-        if (!hasAtLeastRole(user.role, 'AUTHOR') && gh === 0) {
-          return res.status(403).json({ error: 'profile_not_eligible' })
-        }
+      if (req.body.profilePublic && !hasAtLeastRole(user.role, 'AUTHOR')) {
+        // ADR-0008 mục 4: KHÔNG mở cho mọi tài khoản. "Có GitHub liên kết" KHÔNG đủ - đăng ký bằng GitHub đang mở,
+        // nên ai cũng có. Nhánh "người đóng góp repo hệ sinh thái" chờ danh sách login đã xác minh (PLAN TEAM).
+        return res.status(403).json({ error: 'profile_not_eligible' })
       }
       data.profilePublic = req.body.profilePublic
     }

@@ -197,7 +197,7 @@ describe('đổi mật khẩu', () => {
     expect((await read(USER)).profilePublic).toBe(false)
   })
 
-  test('bật hồ sơ công khai: có GitHub đã liên kết thì được; tắt lại được', async () => {
+  test('bật hồ sơ công khai: MEMBER có GitHub vẫn 403; AUTHOR bật/tắt được', async () => {
     const u = await read(USER)
     await prisma.oAuthAccount.create({
       data: {
@@ -207,6 +207,8 @@ describe('đổi mật khẩu', () => {
         userId: u.id,
       },
     })
+    expect((await post('profile/update', USER, { profilePublic: true })).status).toBe(403)
+    await prisma.user.update({ where: { id: u.id }, data: { role: 'AUTHOR' } })
     const on = await post('profile/update', USER, { profilePublic: true })
     expect(on.status).toBe(200)
     expect(on.body.profilePublic).toBe(true)
