@@ -18,7 +18,8 @@ use std::alloc::{alloc as sys_alloc, dealloc as sys_dealloc, Layout};
 ///
 /// # Safety
 /// Khi `len != 0`: `ptr` khác null, trỏ tới `len` byte khởi tạo, đọc được và
-/// không bị ghi trong suốt thời gian dùng lát cắt.
+/// không bị ghi trong suốt thời gian dùng lát cắt. Lifetime `'a` do người gọi chọn: lát cắt
+/// CHỈ được dùng trong lời gọi `extern` hiện tại - không lưu, không trả ra ngoài (lõi chỉ trả mảng sở hữu).
 unsafe fn input<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
     if len == 0 {
         return &[];

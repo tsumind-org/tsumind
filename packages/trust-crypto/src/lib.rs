@@ -18,7 +18,8 @@
 //! 3. **Dùng lại được ở edge.** Cùng một artifact chạy trên Node lẫn Cloudflare
 //!    Workers, nơi `node:crypto` không có.
 //!
-//! Chuỗi PEM vẫn nằm trong `process.env.TRUST_SIGNING_KEY` ở cả hai thiết kế -
+//! Chuỗi PEM vẫn nằm trong `process.env.RELEASE_SIGNING_KEY` (tên cũ
+//! `TRUST_SIGNING_*` không còn được đọc) ở cả hai thiết kế -
 //! điều đó module này không sửa được, và đừng ai tưởng là nó sửa được.
 //!
 //! # Giao diện

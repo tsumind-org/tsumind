@@ -126,6 +126,13 @@ Ba lỗi CI hay gặp và nguyên nhân thật:
 - **`format:check` đỏ mà máy mình sạch** → file nằm trong `.prettierignore` ở
   máy nhưng CI vẫn kiểm phần khác, hoặc quên chạy `npm run format`.
 
+- **Job WASM đỏ ở bước `cargo audit` mà không ai đụng Rust** → RustSec vừa thêm cảnh báo (lỗ hổng, crate
+  hết bảo trì hay bị rút) cho một phụ thuộc của `packages/trust-crypto`; `--deny warnings` làm đỏ cả
+  cảnh báo không phải lỗ hổng - cố ý, vì đây là thành phần ký bản phát hành. Xử lý theo thứ tự: nâng/thay
+  crate (`cargo update -p <crate>`, rồi `build:wasm` + commit `.wasm`); không nâng được thì thêm ngoại lệ vào
+  `packages/trust-crypto/audit.toml` (`[advisories] ignore = ["RUSTSEC-..."]`) KÈM mục RC mới trong
+  `docs/THREAT_MODEL.md` mục 5 (lý do + điều kiện mở lại). Không gỡ `--deny warnings` để cho xanh.
+
 E2E chia làm hai project, và chỉ MỘT trong hai chạy trong CI:
 
 | Project      | Tệp              | Cần gì               | Trong CI           |
