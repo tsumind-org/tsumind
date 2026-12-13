@@ -781,7 +781,11 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
         open={pending !== null}
         title={confirmText.title}
         confirmLabel={confirmText.button}
-        danger={pending?.kind === 'delete' || suspending}
+        danger={
+          pending?.kind === 'delete' ||
+          suspending ||
+          (pending?.kind === 'role' && (pending.role === 'ADMIN' || pending.role === 'MODERATOR'))
+        }
         busy={needsReason && !reason.trim()}
         requireText={pending?.kind === 'delete' ? pending.user.username : undefined}
         onConfirm={confirmPending}
@@ -802,7 +806,10 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
               @{target?.username}: {ROLE_LABEL[pending.user.role]} → {ROLE_LABEL[pending.role]}. Cần
               mã TOTP ở bước sau.
             </span>
-            <span className={labelCls}>Lý do đổi vai trò (bắt buộc, ghi nhật ký kiểm toán)</span>
+            <span className={labelCls}>
+              Lý do đổi vai trò (bắt buộc, ghi nhật ký kiểm toán; chủ tài khoản thấy lý do này trong
+              nhật ký bảo mật của họ - đừng ghi thông tin nội bộ)
+            </span>
             <textarea
               className={inputCls}
               rows={3}

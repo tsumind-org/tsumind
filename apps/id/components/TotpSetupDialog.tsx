@@ -77,8 +77,15 @@ export function TotpSetupDialog({
     }
     setBusy(true);
     setError('');
-    const err = await onVerify(c);
-    setBusy(false);
+    let err: string | null;
+    try {
+      err = await onVerify(c);
+    } catch {
+      // Lỗi mạng: KHÔNG để `busy` kẹt ở true - khi đó Huỷ/Quay lại/Xác nhận đều tắt và hộp không thoát được.
+      err = 'Không kết nối được máy chủ. Hãy thử lại.';
+    } finally {
+      setBusy(false);
+    }
     if (err) {
       setError(err);
       return;
@@ -104,7 +111,8 @@ export function TotpSetupDialog({
     a.href = url;
     a.download = 'tsumind-ma-du-phong.txt';
     a.click();
-    URL.revokeObjectURL(url);
+    // Thu hồi ở lượt sau: thu hồi ngay sau `click()` có trình duyệt huỷ luôn lượt tải.
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   // Bước cuối: chưa tích "đã lưu" thì Escape/bấm nền không đóng - mã chỉ hiện một lần.
