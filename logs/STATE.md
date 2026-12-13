@@ -16,7 +16,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (13/12/2026 khuya) - ✅ Phase VR1 XONG (#627 gộp `90630fa9`, làn C, rà độc lập opus ĐẠT 2 lượt)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026) - ✅ UX3-b 5.4-5.5 XONG (#629 gộp `8bb011c3`, làn C, rà độc lập opus ĐẠT)
+>
+> Phiên 14 ngày; BFF từ chối lượt ghi bằng cookie khác nguồn gốc (`lib/sameOrigin.ts`); `smoke.spec.js` quét axe + cuộn ngang
+> mọi route công khai (bắt và sửa lỗi thật ở `/security`, `/ung-ho`). XK1 đóng sổ (HD-0197, XD-0053 HOÀN THÀNH).
+> Deploy: main + `id.` + console, thẻ `deploy-2026.12.14.1`; đo production POST khác nguồn gốc 403, `prod:dem-noi-dung` ĐẠT.
+> Còn từ bản rà (Thấp): `oidc-consent.ts` + `oidc-consent-legacy.ts` vẫn nhận POST thiếu `Origin` (có từ trước).
+> Máy dev: `auth-service` mồ côi (từ 22:15 13/12) giữ cổng 4004 ⇒ E2E ở máy không dựng được; dev-proxy ở cổng 8090.
+> Việc kế: UX3-b 5.6 (chân trang lưới icon app, UI-07, PR riêng) rồi UX3-c. Từ 15/12 nhắc ⏰ KUH.
+
+> (cũ) 13/12/2026 khuya - ✅ Phase VR1 XONG (#627 gộp `90630fa9`, làn C, rà độc lập opus ĐẠT 2 lượt)
 >
 > Bí mật nâng bản kê riêng từng sản phẩm; Render live; đã cấp tsudisk, tsufiles, tsuscan, tsucwico (đo production: đúng sp đạt,
 > sp khác 401, kênh ngoài 403). Script `scripts/bi-mat-nang-ban-ke.sh`. Chưa đo lượt workflow thật ở repo sản phẩm.
