@@ -67,6 +67,7 @@ describe('xác nhận + gác phiên', () => {
     const files = [
       ...pages.map((f) => `pages/settings/${f}`),
       'components/SettingsLayout.tsx',
+      'components/TotpSetupDialog.tsx',
       '../console/components/EmailAliases.tsx',
     ];
     for (const f of files) {
@@ -76,6 +77,18 @@ describe('xác nhận + gác phiên', () => {
         confirm: false,
       });
     }
+  });
+
+  // MD-09: bật TOTP là hộp ba bước; bước mã dự phòng khoá "Xong" và chặn Escape/bấm nền tới khi tích "đã lưu".
+  test('bật TOTP qua hộp nhiều bước, mã dự phòng bắt tích "đã lưu" (MD-09)', () => {
+    const dlg = read('components/TotpSetupDialog.tsx');
+    expect(dlg).toContain('<QrSvg');
+    expect(dlg).toMatch(/disabled=\{!saved\}/);
+    expect(dlg).toMatch(/if \(step === 2 && !saved\) return;/);
+    const page = read('pages/settings/security.tsx');
+    expect(page).toContain('<TotpSetupDialog');
+    // Mã dự phòng không còn vẽ trơn trong trang (hiện xong là xong, không gì bắt dừng lại lưu).
+    expect(page).not.toMatch(/backupCodes\.map/);
   });
 
   test('xoá tài khoản bắt gõ lại tên đăng nhập (MD-10)', () => {

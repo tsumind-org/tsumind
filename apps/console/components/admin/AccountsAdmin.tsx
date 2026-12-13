@@ -235,6 +235,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   /** Thao tác đang chờ xác nhận (thay `confirm()`/`prompt()` của trình duyệt, ST-07). */
   const [pending, setPending] = useState<
     | { kind: 'revoke' | 'delete' | 'suspend'; user: AccountRow }
+    | { kind: 'role'; user: AccountRow; role: string }
     | { kind: 'bulk'; users: AccountRow[] }
     | null
   >(null);
@@ -372,11 +373,12 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
     setStepUpBusy(false);
   }
 
-  async function changeRole(u: AccountRow, role: string) {
+  // AD-04: đổi vai trò bắt buộc lý do (máy chủ cũng từ chối khi thiếu - `reason_required`).
+  async function changeRole(u: AccountRow, role: string, why: string) {
     if (role === u.role) return;
     await guarded(
       'useradmin/role',
-      { id: u.id, role },
+      { id: u.id, role, reason: why },
       `Đổi vai trò của "${u.username}" → ${ROLE_LABEL[role]}`,
       () => {
         flash('success', `Vai trò của "${u.username}" → ${ROLE_LABEL[role]}.`);
@@ -454,6 +456,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
     if (p.kind === 'bulk') return bulkRevoke(p.users);
     if (p.kind === 'revoke') return revoke(p.user);
     if (p.kind === 'delete') return remove(p.user);
+    if (p.kind === 'role') return changeRole(p.user, p.role, why);
     return toggleSuspend(p.user, why);
   }
 
@@ -555,7 +558,10 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
             className={inputCls + ' w-auto min-w-[8.5rem] py-1.5'}
             aria-label={`Vai trò của ${u.username}`}
             value={u.role}
-            onChange={(e) => changeRole(u, e.target.value)}
+            // Chọn chưa đổi gì: `value` vẫn là vai trò hiện tại tới khi máy chủ xác nhận và bảng nạp lại.
+            onChange={(e) => {
+              if (e.target.value !== u.role) ask({ kind: 'role', user: u, role: e.target.value });
+            }}
           >
             {ASSIGNABLE.map((r) => (
               <option key={r.value} value={r.value}>
@@ -653,14 +659,17 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   const clearFilters = () => applyFilter({ ...EMPTY_FILTER });
   const target = pending && pending.kind !== 'bulk' ? pending.user : null;
   const suspending = pending?.kind === 'suspend' && !pending.user.suspendedAt;
+  const needsReason = pending?.kind === 'suspend' || pending?.kind === 'role';
   const confirmText =
-    pending?.kind === 'delete'
-      ? { title: 'Xoá vĩnh viễn tài khoản?', button: 'Xoá tài khoản' }
-      : pending?.kind === 'suspend'
-        ? suspending
-          ? { title: 'Tạm khoá tài khoản?', button: 'Tạm khoá' }
-          : { title: 'Gỡ tạm khoá tài khoản?', button: 'Gỡ tạm khoá' }
-        : { title: 'Thu hồi mọi phiên?', button: 'Thu hồi phiên' };
+    pending?.kind === 'role'
+      ? { title: 'Đổi vai trò?', button: 'Đổi vai trò' }
+      : pending?.kind === 'delete'
+        ? { title: 'Xoá vĩnh viễn tài khoản?', button: 'Xoá tài khoản' }
+        : pending?.kind === 'suspend'
+          ? suspending
+            ? { title: 'Tạm khoá tài khoản?', button: 'Tạm khoá' }
+            : { title: 'Gỡ tạm khoá tài khoản?', button: 'Gỡ tạm khoá' }
+          : { title: 'Thu hồi mọi phiên?', button: 'Thu hồi phiên' };
 
   return (
     <Frame>
@@ -772,8 +781,12 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
         open={pending !== null}
         title={confirmText.title}
         confirmLabel={confirmText.button}
-        danger={pending?.kind === 'delete' || suspending}
-        busy={pending?.kind === 'suspend' && !reason.trim()}
+        danger={
+          pending?.kind === 'delete' ||
+          suspending ||
+          (pending?.kind === 'role' && (pending.role === 'ADMIN' || pending.role === 'MODERATOR'))
+        }
+        busy={needsReason && !reason.trim()}
         requireText={pending?.kind === 'delete' ? pending.user.username : undefined}
         onConfirm={confirmPending}
         onCancel={() => setPending(null)}
@@ -786,6 +799,25 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
         )}
         {pending?.kind === 'delete' && (
           <p>Xoá @{target?.username} là thao tác không hoàn tác được.</p>
+        )}
+        {pending?.kind === 'role' && (
+          <label className="block">
+            <span className="mb-3 block">
+              @{target?.username}: {ROLE_LABEL[pending.user.role]} → {ROLE_LABEL[pending.role]}. Cần
+              mã TOTP ở bước sau.
+            </span>
+            <span className={labelCls}>
+              Lý do đổi vai trò (bắt buộc, ghi nhật ký kiểm toán; chủ tài khoản thấy lý do này trong
+              nhật ký bảo mật của họ - đừng ghi thông tin nội bộ)
+            </span>
+            <textarea
+              className={inputCls}
+              rows={3}
+              maxLength={500}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
         )}
         {pending?.kind === 'suspend' && (
           <label className="block">

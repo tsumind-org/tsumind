@@ -267,7 +267,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 
 - [x] **Quyết định bản sắc** - ADR-0007 (03/12/2026, chủ dự án ủy quyền agent chọn): giữ hệ token hiện tại (đen `#0A0A0A` + xanh
       lơ logo, Be Vietnam Pro, Chivo Mono, "TsuMIND"); lấy từ sổ tay phần logo/OG/favicon/giọng văn; lệch sổ tay ⇒ phiếu `XD` bộ quy ước
-- [ ] UX3-a = UX1-e/P5 PR 5.1-5.3: `RoleGate` + `AdminLayout` (rà lại ở `apps/console`), header mới (mega-menu Hệ sinh thái bấm-để-mở,
+- [x] UX3-a = UX1-e/P5 PR 5.1-5.3 (XONG 13/12/2026): `RoleGate` + `AdminLayout` (rà lại ở `apps/console`), header mới (mega-menu Hệ sinh thái bấm-để-mở,
       `CommandPalette` Ctrl+K dùng `/api/search`, menu tài khoản), `SettingsLayout` 8 mục + `StickyBar` ở `apps/id`
   - [x] 5.1 (#516): `RoleGate` ở `_app.tsx` của `apps/console` theo bảng khu `lib/areas.ts` (`areaFor`/`gateFor`), SSR 401/403, đường
         dẫn vụn trong `Layout`, một `h1`/trang; `test/roleGate.test.ts`. `AdminLayout` riêng KHÔNG cần: console đã tách app. Rà opus: 403 ở
@@ -289,7 +289,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         động có accordion Hệ sinh thái, nút Menu `aria-expanded`/`aria-controls`, vùng chạm 44 px. Tràn ngang `/` khổ 1024 (F-P1-03):
         `overflow-x-clip` ở `HomeShowcase`. `e2e/tests/layout-390.spec.js` 8/8 (đăng ký vào project `app`; kiểm chứng ngược: bỏ bản sửa
         ⇒ đỏ 17 px - khung PHẢI thấp 480 px, khung 900 xanh cả khi lỗi còn). `budget:js` nặng nhất 162,5/170 (+~2 KB: Drawer + accordion)
-  - [ ] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07) - tách hai PR:
+  - [x] 5.3: `SettingsLayout` 8 mục + `StickyBar` + `ConfirmDialog` thay `confirm()` ở `apps/id` (ST-01..07) - tách hai PR:
     - [x] 5.3a (09/12/2026): `SettingsLayout` (`apps/id/components/`, thanh bên `nav aria-label="Cài đặt"` + `aria-current`, dấu "!" ở Bảo mật
           khi không TOTP và không passkey, gác phiên + `noindex` ở MỘT chỗ, liên kết `<a>` thường để `beforeunload` phủ được); bảng mục
           `lib/settingsNav.ts` là nguồn cho thanh bên, `/settings`, `GATE_PATHS` và `ID_PAGES` của site chính (test `settingsNav.test.ts`).
@@ -307,8 +307,14 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
           `/settings/sessions` có "Đăng nhập gần đây"; `/settings/connected` hết "Sắp có" (danh sách + `ConfirmDialog` thu hồi). Không
           migration. Test: `connectedApps.test.ts` 11 + `loginLabels.test.ts` 3. Đo dev (`bob`, 390 px, hai chế độ): axe 0
           critical/serious, không cuộn ngang, một `h1`; thu hồi thật ⇒ tải lại trang app đã mất
-    - [ ] 5.3b-2: hộp thoại nhiều bước bật TOTP (MD-09); AD-04 (`confirm()` ở console `accounts`/`projects`/`ReleaseManager` ⇒
-          `ConfirmDialog`, đổi vai trò bắt buộc lý do)
+    - [x] 5.3b-2 (13/12/2026): hộp thoại ba bước bật TOTP (MD-09, `apps/id/components/TotpSetupDialog.tsx`): QR vẽ SVG tại chỗ
+          (`QrSvg`, không dịch vụ ngoài) + khoá nhập tay → mã 6 chữ số (sai ở lại bước 2) → mười mã dự phòng (Chép / Tải `.txt`),
+          "Xong" khoá + Escape/bấm nền không đóng tới khi tích "đã lưu"; "Tạo lại mã dự phòng" dùng lại bước cuối; mã không còn vẽ trơn
+          trong trang. AD-04: auth-service `useradmin/role` BẮT BUỘC `reason` (<= 500, kiểm trước step-up, ghi `TrustAuditLog` +
+          sự kiện bảo mật); console đổi vai trò qua `ConfirmDialog` có ô lý do; `window.confirm` cuối cùng ở Studio (lịch sử bài)
+          ⇒ `ConfirmDialog`; test quét nguồn `apps/console/test/noBrowserDialog.test.ts` cấm `confirm/prompt/alert`. E2E
+          `e2e/tests/totp-setup.spec.js` (project `app`, `alice`, 390 px × Sáng/Tối): axe 0 critical/serious trong hộp, không cuộn
+          ngang, bật rồi tắt lại qua giao diện
 - [ ] UX3-b = P5 PR 5.4-5.6: phiên 14 ngày + BFF kiểm `Origin`; axe + cuộn ngang trong `smoke.spec.js`; ⛔ chân trang lưới icon app (cổng bản quyền)
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1

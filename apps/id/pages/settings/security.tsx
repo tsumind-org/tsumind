@@ -11,6 +11,7 @@ import { SecurityPosture, type Posture } from '../../../frontend-main/components
 import { LinkedAccounts } from '../../../frontend-main/components/LinkedAccounts';
 import { QrPush } from '../../../frontend-main/components/QrPush';
 import SettingsLayout, { Section } from '../../components/SettingsLayout';
+import { TotpSetupDialog } from '../../components/TotpSetupDialog';
 import { passwordError, post, type Msg } from '../../lib/accountApi';
 import { useConfirm } from '../../lib/useConfirm';
 
@@ -49,8 +50,9 @@ export default function SecurityPage() {
   // --- 2FA ---
   const [setupUri, setSetupUri] = useState('');
   const [setupSecret, setSetupSecret] = useState('');
-  const [code, setCode] = useState('');
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  // Hộp bật TOTP / hiện mã dự phòng (MD-09); `null` = đóng.
+  const [totpDialog, setTotpDialog] = useState<'setup' | 'codes' | null>(null);
   const [disablePw, setDisablePw] = useState('');
 
   // --- Passkey ---
@@ -112,21 +114,32 @@ export default function SecurityPage() {
     }
     setSetupUri(String(data.uri || ''));
     setSetupSecret(String(data.secret || ''));
+    setBackupCodes([]);
     setMsg(null);
+    setTotpDialog('setup');
   };
 
-  const confirmTotp = async () => {
+  const confirmTotp = async (code: string): Promise<string | null> => {
     const { ok, data } = await post('totp/confirm', { code });
-    if (!ok) {
-      setMsg({ kind: 'error', text: 'Mã không đúng. Hãy thử mã mới nhất trên ứng dụng.' });
-      return;
-    }
+    if (!ok) return 'Mã không đúng. Hãy thử mã mới nhất trên ứng dụng.';
     setBackupCodes((data.backupCodes as string[]) || []);
+    refreshPosture();
+    return null;
+  };
+
+  // Đóng hộp: bỏ khoá và mã dự phòng khỏi bộ nhớ trang - chúng không được hiện lại.
+  const closeTotpDialog = () => {
+    const done = backupCodes.length > 0;
+    const mode = totpDialog;
+    setTotpDialog(null);
     setSetupUri('');
     setSetupSecret('');
-    setCode('');
-    setMsg({ kind: 'ok', text: 'Đã bật xác thực hai bước.' });
-    refreshPosture();
+    setBackupCodes([]);
+    if (done)
+      setMsg({
+        kind: 'ok',
+        text: mode === 'codes' ? 'Đã tạo bộ mã dự phòng mới.' : 'Đã bật xác thực hai bước.',
+      });
   };
 
   const disableTotp = () =>
@@ -208,7 +221,7 @@ export default function SecurityPage() {
           return;
         }
         setBackupCodes((r.data.backupCodes as string[]) || []);
-        setMsg({ kind: 'ok', text: 'Đã tạo bộ mã dự phòng mới.' });
+        setTotpDialog('codes');
         refreshPosture();
       },
     });
@@ -332,44 +345,7 @@ export default function SecurityPage() {
         </Section>
 
         <Section title="Xác thực hai bước (TOTP)">
-          {backupCodes.length > 0 ? (
-            <>
-              <Notice kind="ok">
-                Lưu mười mã dự phòng này ở nơi an toàn. Chúng chỉ hiện MỘT LẦN, và chúng là thứ duy
-                nhất cứu được tài khoản nếu bạn mất điện thoại.
-              </Notice>
-              <ul className="mt-3 grid grid-cols-2 gap-1.5 font-mono text-sm text-fg">
-                {backupCodes.map((c) => (
-                  <li key={c} className="rounded-md bg-subtle px-2.5 py-1.5">
-                    {c}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : setupUri ? (
-            <>
-              <p className="text-sm text-fg-secondary">
-                Quét mã trong ứng dụng xác thực, hoặc nhập tay khoá bên dưới, rồi nhập mã 6 chữ số
-                để xác nhận.
-              </p>
-              <p className="mt-2 break-all rounded-md bg-subtle px-3 py-2 font-mono text-xs text-fg-secondary">
-                {setupSecret}
-              </p>
-              <p className="mt-2 break-all text-xs text-fg-muted">{setupUri}</p>
-              <div className="mt-4 flex items-end gap-2">
-                <Input
-                  id="totp-code"
-                  label="Mã 6 chữ số"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  className="flex-1"
-                />
-                <Button onClick={confirmTotp}>Xác nhận</Button>
-              </div>
-            </>
-          ) : !posture ? (
+          {!posture ? (
             // Chưa biết trạng thái: không vẽ nút Bật lẫn form Tắt (trước đây vẽ CẢ HAI cùng lúc, đọc như mâu thuẫn
             // với dòng "Đạt" ở Mức an toàn).
             <p className="text-sm text-fg-muted">Đang tải trạng thái…</p>
@@ -427,6 +403,15 @@ export default function SecurityPage() {
       </div>
       {dialog}
       {stepUp.dialog}
+      <TotpSetupDialog
+        open={totpDialog !== null}
+        mode={totpDialog ?? 'setup'}
+        uri={setupUri}
+        secret={setupSecret}
+        codes={backupCodes}
+        onVerify={confirmTotp}
+        onClose={closeTotpDialog}
+      />
     </SettingsLayout>
   );
 }
