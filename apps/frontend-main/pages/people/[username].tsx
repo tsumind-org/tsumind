@@ -1,7 +1,7 @@
 import React from 'react';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
 import Seo from '../../components/Seo';
-import { Layout, Card, Avatar, EmptyState } from '@tsumind/ui';
+import { Layout, Card, Avatar, EmptyState, ECOSYSTEM_APPS } from '@tsumind/ui';
 import { api } from '../../lib/api';
 import { routeParam } from '../../lib/identity';
 import { keepStaleOnFailure } from '../../lib/isr';
@@ -12,6 +12,21 @@ type PersonProps = { person: PublicProfile | null; failed: boolean; username: st
 
 // Hồ sơ bật/tắt bất cứ lúc nào: giữ nhịp dựng lại NGẮN cả khi 404 (khác bài viết 7 ngày), để hồ sơ vừa bật hiện sớm.
 const REVALIDATE_PERSON_SECONDS = 60 * 60;
+
+/**
+ * Repo đã đóng góp (máy chủ trả, theo ID GitHub đã xác minh) → app trong danh bạ `ecosystem.ts`. App fork ghi rõ "qua
+ * dự án gốc": người đóng góp repo gốc (vd. LocalSend) không viết mã cho TsuMIND - không nói quá. Repo không còn trong
+ * danh bạ thì bỏ qua (không hiện tên repo trần).
+ */
+function contributedApps(repos: readonly string[]) {
+  const set = new Set(repos);
+  return ECOSYSTEM_APPS.filter((a) => a.repo && set.has(a.repo)).map((a) => ({
+    id: a.id,
+    name: a.name,
+    website: a.website,
+    upstream: a.upstream,
+  }));
+}
 
 export default function Person({ person, failed, username }: PersonProps) {
   const retrying = useRecoverBuildPlaceholder(failed);
@@ -41,6 +56,7 @@ export default function Person({ person, failed, username }: PersonProps) {
         />
       </Layout>
     );
+  const apps = contributedApps(person.repos ?? []);
   return (
     <Layout active="/team">
       <Seo
@@ -88,6 +104,34 @@ export default function Person({ person, failed, username }: PersonProps) {
                 </li>
               )}
             </ul>
+          )}
+          {apps.length > 0 && (
+            <section aria-labelledby="ung-dung-dong-gop" className="mt-6">
+              <h2 id="ung-dung-dong-gop" className="text-sm font-semibold text-fg">
+                Ứng dụng đã đóng góp
+              </h2>
+              <ul className="mt-2 space-y-1 text-sm text-fg-secondary">
+                {apps.map((a) => (
+                  <li key={a.id}>
+                    {a.website ? (
+                      <a
+                        className="text-link underline"
+                        href={a.website}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {a.name}
+                      </a>
+                    ) : (
+                      a.name
+                    )}
+                    {a.upstream && (
+                      <span className="text-fg-muted"> - qua dự án gốc {a.upstream}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </Card>
         <p className="mt-6 text-sm">

@@ -7,6 +7,6 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "src/eco-contributors.json"],
   "references": [{ "path": "../types" }, { "path": "../identity-token" }]
 }

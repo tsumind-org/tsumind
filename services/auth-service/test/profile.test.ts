@@ -216,6 +216,35 @@ describe('đổi mật khẩu', () => {
     expect(off.body.profilePublic).toBe(false)
   })
 
+  test('người đóng góp GitHub (theo ID SỐ đã xác minh) bật được; chiếm LOGIN thì không', async () => {
+    const eco = require('../../../packages/auth/src/eco-contributors.json')
+    const [ecoId, entry] = Object.entries(eco.contributors)[0] as [string, { login: string }]
+    const u = await read(USER)
+    // Mạo danh: login trùng người đóng góp (GitHub cho đổi tên, tên cũ ai cũng chiếm được) nhưng ID khác.
+    const fake = await prisma.oAuthAccount.create({
+      data: {
+        provider: 'github',
+        providerAccountId: 'test-gh-chiem-login',
+        handle: entry.login,
+        userId: u.id,
+      },
+    })
+    expect((await post('profile/get', USER, {})).body.profileEligible).toBe(false)
+    expect((await post('profile/update', USER, { profilePublic: true })).status).toBe(403)
+    await prisma.oAuthAccount.delete({ where: { id: fake.id } })
+    await prisma.oAuthAccount.deleteMany({
+      where: { provider: 'github', providerAccountId: ecoId },
+    })
+    await prisma.oAuthAccount.create({
+      data: { provider: 'github', providerAccountId: ecoId, handle: entry.login, userId: u.id },
+    })
+    expect((await read(USER)).role).toBe('MEMBER')
+    expect((await post('profile/get', USER, {})).body.profileEligible).toBe(true)
+    const on = await post('profile/update', USER, { profilePublic: true })
+    expect(on.status).toBe(200)
+    expect(on.body.profilePublic).toBe(true)
+  })
+
   test('profileWebsite chỉ nhận https; profilePublic phải là boolean', async () => {
     expect(
       (await post('profile/update', USER, { profileWebsite: 'javascript:alert(1)' })).status

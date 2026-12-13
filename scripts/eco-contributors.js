@@ -26,6 +26,11 @@
  *   - tài khoản của chủ dự án (TsuMIND): OWNER_LOGINS;
  *   - tài khoản tự động/AI không phải người: AUTOMATION_LOGINS.
  * Có `GITHUB_TOKEN` thì dùng (CI); không có vẫn chạy (60 lượt/giờ là đủ cho ~10 repo).
+ *
+ * Phase TEAM (ADR-0008 mục 4): ghi thêm `packages/auth/src/eco-contributors.json` - người đóng góp đã lọc của repo
+ * PUBLIC, khoá theo ID SỐ GitHub (không theo login: login đổi được và người khác chiếm lại được tên cũ). auth-service
+ * và content-service đối chiếu ID này với liên kết GitHub đã xác minh qua OAuth (`OAuthAccount.providerAccountId`)
+ * để mở hồ sơ công khai cho người đóng góp + hiện "Ứng dụng đã đóng góp". Tệp này KHÔNG vào bundle trình duyệt.
  */
 
 const fs = require('fs');
@@ -34,6 +39,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const ECOSYSTEM = path.join(ROOT, 'packages', 'ui', 'src', 'lib', 'ecosystem.ts');
 const OUT = path.join(ROOT, 'packages', 'ui', 'src', 'lib', 'contributors.json');
+const OUT_PEOPLE = path.join(ROOT, 'packages', 'auth', 'src', 'eco-contributors.json');
 
 /** Tài khoản GitHub của chủ dự án - hiện chung một chữ "TsuMIND", không tính là contributor. */
 // `tsumind-tsudev`: tài khoản làm việc sau D-19 (phiếu BQ1C).
@@ -155,8 +161,13 @@ async function fetchContributors(repo) {
   }
   return all
     .filter(counts)
-    .map((c) => c.login)
-    .sort((a, b) => a.localeCompare(b));
+    .map((c) => {
+      // ID số là khoá đối chiếu với OAuth - thiếu/sai kiểu thì dừng, không đoán.
+      if (!Number.isSafeInteger(c.id) || c.id <= 0)
+        fail(`${repo}: contributor ${c.login} thiếu id số`);
+      return { id: String(c.id), login: String(c.login) };
+    })
+    .sort((a, b) => a.login.localeCompare(b.login));
 }
 
 async function main() {
@@ -165,6 +176,8 @@ async function main() {
   const upstreams = readUpstreams();
   const result = {};
   const visibility = {};
+  // id GitHub → { login, repos } (chỉ repo PUBLIC của hệ; người của repo gốc tính vào app fork).
+  const people = {};
   for (const repo of repos) {
     visibility[repo] = await fetchVisibility(repo);
     // Repo không public: không đếm, không in login (không lộ gì từ repo private).
@@ -172,19 +185,29 @@ async function main() {
     const up = upstreams[repo];
     if (up && visibility[repo] === 'public') {
       if ((await fetchVisibility(up)) !== 'public') fail(`${repo}: repo gốc ${up} không public`);
-      const seen = new Set(logins.map((l) => l.toLowerCase()));
-      const extra = (await fetchContributors(up)).filter((l) => !seen.has(l.toLowerCase()));
+      const seen = new Set(logins.map((c) => c.id));
+      const extra = (await fetchContributors(up)).filter((c) => !seen.has(c.id));
       console.log(`  + repo gốc ${up}: ${extra.length} người khác`);
-      logins = [...logins, ...extra].sort((a, b) => a.localeCompare(b));
+      logins = [...logins, ...extra].sort((a, b) => a.login.localeCompare(b.login));
     }
     result[repo] = logins.length;
+    for (const c of logins) {
+      const p = (people[c.id] ||= { login: c.login, repos: [] });
+      if (!p.repos.includes(repo)) p.repos.push(repo);
+    }
+    const names = logins.map((c) => c.login);
     console.log(
-      `${repo} [${visibility[repo]}]: ${logins.length}${logins.length ? ` - ${logins.join(', ')}` : ''}`
+      `${repo} [${visibility[repo]}]: ${names.length}${names.length ? ` - ${names.join(', ')}` : ''}`
     );
   }
   // Chỉ số đếm vào JSON (tệp này vào bundle trình duyệt của / và /apps - giữ nhỏ); danh sách login
   // in ra stdout để workflow đưa vào thân PR cho người duyệt đối chiếu.
   const next = JSON.stringify({ repos: result, visibility }, null, 2) + '\n';
+  const sortedPeople = {};
+  for (const id of Object.keys(people).sort((a, b) => Number(a) - Number(b))) {
+    sortedPeople[id] = { login: people[id].login, repos: [...people[id].repos].sort() };
+  }
+  const nextPeople = JSON.stringify({ contributors: sortedPeople }, null, 2) + '\n';
   if (check) {
     // Chỉ ĐỌC ở chế độ kiểm; chế độ ghi thì ghi thẳng (git diff cho biết có đổi không) - không
     // "kiểm rồi ghi" trên cùng tệp (CodeQL js/file-system-race).
@@ -195,11 +218,22 @@ async function main() {
       /* chưa có bản chụp ⇒ coi như lệch */
     }
     if (prev !== next) fail('contributors.json lệch GitHub - chạy `npm run eco:contributors`');
+    let prevPeople = '';
+    try {
+      prevPeople = fs.readFileSync(OUT_PEOPLE, 'utf8');
+    } catch {
+      /* chưa có ⇒ lệch */
+    }
+    if (prevPeople !== nextPeople)
+      fail('eco-contributors.json lệch GitHub - chạy `npm run eco:contributors`');
     console.log('eco-contributors: khớp');
     return;
   }
   fs.writeFileSync(OUT, next);
-  console.log(`eco-contributors: đã ghi ${path.relative(ROOT, OUT)}`);
+  fs.writeFileSync(OUT_PEOPLE, nextPeople);
+  console.log(
+    `eco-contributors: đã ghi ${path.relative(ROOT, OUT)}, ${path.relative(ROOT, OUT_PEOPLE)}`
+  );
 }
 
 main().catch((e) => fail(e && e.stack ? e.stack : String(e)));
