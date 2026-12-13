@@ -27,6 +27,9 @@ email, đổi email, thu hồi phiên, `/settings/security`, `/settings/profile`
 - **Đồng ý OIDC**: cổng đọc tóm tắt THEO UID (`GET /api/identity/oidc-summary/:uid`); Cho phép/Từ chối là FORM POST về
   `tsudev.com/oidc/interaction/<uid>/confirm` để cookie `_interaction` (host tsudev.com) đi kèm - biết uid thôi không
   hoàn tất được luồng của trình duyệt khác. `pages/api/oidc-consent.ts` kiểm Origin (main/id), trả 303.
+- Phiên next-auth (JWT) sống 14 ngày, cấp lại khi còn hoạt động (SEC-02); step-up vẫn 5 phút.
+- Mọi route BFF ghi bằng cookie phiên gọi `isSameOrigin` (`apps/frontend-main/lib/sameOrigin.ts`, SEC-04): khác nguồn gốc
+  hoặc thiếu cả `Sec-Fetch-Site` lẫn `Origin` ⇒ 403. Đường miễn kèm lý do nằm ở `test/sameOrigin.test.ts`.
 - Đích quay về sau đăng nhập: chỉ đường tương đối hoặc ba origin của hệ (`safeReturn`, callback `redirect` của NextAuth).
 - Link trong thư tài khoản trỏ cổng (`services/auth-service/src/siteUrls.ts` `idUrl()`, suy `id.<host main>` nếu không
   đặt `ID_URL` - production không cần biến Render mới).

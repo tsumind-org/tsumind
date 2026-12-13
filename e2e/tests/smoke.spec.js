@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 const { signIn: signInAs, submitPassword, TOTP_INPUT } = require('./helpers/login');
+const { axeSerious } = require('./helpers/axe');
 
 // LƯỚI AN TOÀN cho việc chuyển thành website dự án cá nhân.
 //
@@ -14,6 +15,7 @@ const { signIn: signInAs, submitPassword, TOTP_INPUT } = require('./helpers/logi
 
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
 const CONSOLE = process.env.E2E_CONSOLE_URL || publicUrl(loadTopology(), 'console');
+const ID = (process.env.E2E_ID_URL || publicUrl(loadTopology(), 'id')).replace(/\/+$/, '');
 
 // Đăng nhập bằng ĐÚNG luồng của người dùng thật - mật khẩu Argon2id trong DB,
 // kiểm bởi auth-service, rồi mã TOTP cho tài khoản đã bật 2FA. Helper dùng
@@ -177,4 +179,83 @@ test('quản trị dự án mở được và thấy danh sách', async ({ page 
   await page.goto(`${CONSOLE}/projects`, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: 'Dự án & bản quyền' })).toBeVisible();
   await expect(page.getByText('tsudev-platform')).toBeVisible({ timeout: 10000 });
+});
+
+// PF-04 + PF-05: mọi route công khai, hai khổ, cả Sáng và Tối - axe 0 critical/serious, không cuộn ngang ở 390 px.
+const PUBLIC_ROUTES = [
+  '/',
+  '/apps',
+  '/projects',
+  '/projects/tsudev-trust-crypto',
+  '/blog',
+  '/blog/welcome-to-tsudev',
+  '/docs',
+  '/docs/getting-started',
+  '/search',
+  '/team',
+  '/ung-ho',
+  '/security',
+];
+
+for (const theme of ['dark', 'light']) {
+  for (const width of [390, 1280]) {
+    test(`route công khai ${width}px (${theme}): axe sạch, không cuộn ngang`, async ({
+      browser,
+    }) => {
+      test.setTimeout(240 * 1000);
+      const ctx = await browser.newContext({
+        ignoreHTTPSErrors: true,
+        viewport: { width, height: 844 },
+        // Khối hiện dần đang mờ dở làm axe đo sai tương phản.
+        reducedMotion: 'reduce',
+      });
+      await ctx.addInitScript((t) => {
+        try {
+          localStorage.setItem('tsudev-theme', t);
+        } catch {
+          /* chế độ cấm lưu trữ */
+        }
+      }, theme);
+      const page = await ctx.newPage();
+      const loi = [];
+      for (const path of PUBLIC_ROUTES) {
+        const res = await page.goto(`${MAIN}${path}`, { waitUntil: 'networkidle' });
+        expect(res.status(), path).toBe(200);
+        for (const v of await axeSerious(page)) loi.push({ path, ...v });
+        const tran = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        );
+        if (width === 390 && tran > 0) loi.push({ path, id: 'cuon-ngang', px: tran });
+      }
+      expect(loi).toEqual([]);
+      await ctx.close();
+    });
+  }
+}
+
+// SEC-04: trang ở nguồn gốc khác (kể cả tên miền con cùng site) không ghi được bằng cookie phiên của người dùng.
+test('BFF từ chối lượt ghi khác nguồn gốc; SEC-02: cookie phiên hết hạn sau 14 ngày', async ({
+  page,
+}) => {
+  await signInAs(page, MAIN, 'alice');
+  const url = `${ID}/api/account/profile/get`;
+  for (const origin of [MAIN, 'https://ke-gian.example']) {
+    const res = await page.request.post(url, {
+      headers: { origin },
+      data: {},
+      failOnStatusCode: false,
+    });
+    expect(res.status(), origin).toBe(403);
+  }
+  const dung = await page.request.post(url, {
+    headers: { origin: ID },
+    data: {},
+    failOnStatusCode: false,
+  });
+  expect(dung.status()).toBe(200);
+
+  const cookie = (await page.context().cookies()).find((c) => c.name.endsWith('session-token'));
+  const conLaiNgay = (cookie.expires - Date.now() / 1000) / 86400;
+  expect(conLaiNgay).toBeGreaterThan(13);
+  expect(conLaiNgay).toBeLessThanOrEqual(14.01);
 });

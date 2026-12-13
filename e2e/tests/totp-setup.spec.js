@@ -1,6 +1,6 @@
-const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
+const { axeSerious } = require('./helpers/axe');
 const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 const { signIn } = require('./helpers/login');
 
@@ -15,23 +15,9 @@ const MAIN = (process.env.E2E_MAIN_URL || publicUrl(topo, 'main')).replace(/\/+$
 const ID = (process.env.E2E_ID_URL || publicUrl(topo, 'id')).replace(/\/+$/, '');
 const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsudev-dev-2026!';
 
-const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-
 // Mã tính bằng CHÍNH hàm của auth-service (như helpers/login.js), không cài lại thuật toán ở đây.
 const totpCode = (secret) =>
   require(path.resolve(__dirname, '../../services/auth-service/dist/totp')).totpCode(secret);
-
-const axeSerious = async (page) => {
-  await page.addScriptTag({ content: AXE_SOURCE });
-  return page.evaluate(async () => {
-    const r = await window.axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-    });
-    return r.violations
-      .filter((v) => v.impact === 'critical' || v.impact === 'serious')
-      .map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
-  });
-};
 
 const noHorizontalScroll = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);

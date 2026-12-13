@@ -10,6 +10,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 
 import { IDENTITY, internalHeaders } from '../../../lib/services';
 import { catchAllSegments, identityHeaders } from '../../../lib/identity';
+import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../../lib/sameOrigin';
 import { readSessionToken } from '../../../lib/sessionCookie';
 
 const ALLOWED = new Set([
@@ -69,6 +70,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Chỉ hỗ trợ POST' });
   }
+
+  if (!isSameOrigin(req.headers)) return res.status(403).json({ error: CROSS_ORIGIN_ERROR });
 
   const parts = catchAllSegments(req.query.path);
   const action = parts.join('/');

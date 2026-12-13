@@ -1,5 +1,5 @@
-const fs = require('fs');
 const { test, expect } = require('@playwright/test');
+const { axeSerious } = require('./helpers/axe');
 const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 
 // UX3-a 5.2b (TDD v2 UI-03, UI-04, UI-06, UI-09, PF-05): không trang công khai nào cuộn ngang ở 390 px (và 1024 px -
@@ -7,7 +7,6 @@ const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 // `/search` dùng combobox chung (option không chứa liên kết lồng, listbox có tên). axe 0 critical/serious ở CẢ HAI chế độ
 // trên trạng thái MỞ của bảng lệnh và Drawer - lớp phủ chỉ tồn tại khi mở nên quét trang tĩnh không bao giờ thấy nó.
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
-const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const PUBLIC_ROUTES = ['/', '/apps', '/blog', '/docs', '/search', '/blog/welcome-to-tsudev'];
 
@@ -19,18 +18,6 @@ const useTheme = (ctx, theme) =>
       /* chế độ cấm lưu trữ */
     }
   }, theme);
-
-const axeSerious = async (page) => {
-  await page.addScriptTag({ content: AXE_SOURCE });
-  return page.evaluate(async () => {
-    const r = await window.axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-    });
-    return r.violations
-      .filter((v) => v.impact === 'critical' || v.impact === 'serious')
-      .map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
-  });
-};
 
 // Kết quả tìm kiếm CỐ ĐỊNH theo đúng hợp đồng `GET /api/search` (content-service `/api/posts/search`): test kiểm giao
 // diện combobox, không phụ thuộc bài seed nào đang công bố + đã có cột chuẩn hoá (DB dev bị test khác đổi trạng thái).

@@ -9,6 +9,7 @@ import { clientIp } from '../../../lib/clientIp';
 import { XD_POLL_COOKIE, XD_TICKET_COOKIE, readCookie, xdCookie } from '../../../lib/crossDevice';
 import { catchAllSegments, identityHeaders } from '../../../lib/identity';
 import { IDENTITY, internalHeaders } from '../../../lib/services';
+import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../../lib/sameOrigin';
 import { readSessionToken } from '../../../lib/sessionCookie';
 
 const REQUESTER = ['create-pull', 'claim', 'status', 'verify'] as const;
@@ -51,6 +52,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!appAction) return res.status(404).json({ error: 'Không tìm thấy' });
     return proxyApp(req, res, `/ent/xd/${appAction}`, 'POST');
   }
+  // Sau nhánh Bearer: app cài trên máy không gửi `Origin`, và cũng không mang cookie phiên.
+  if (!isSameOrigin(req.headers)) return res.status(403).json({ error: CROSS_ORIGIN_ERROR });
 
   const input = (req.body || {}) as Record<string, unknown>;
   const body: Record<string, unknown> = {
