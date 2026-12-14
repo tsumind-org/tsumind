@@ -315,10 +315,13 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
           ⇒ `ConfirmDialog`; test quét nguồn `apps/console/test/noBrowserDialog.test.ts` cấm `confirm/prompt/alert`. E2E
           `e2e/tests/totp-setup.spec.js` (project `app`, `alice`, 390 px × Sáng/Tối): axe 0 critical/serious trong hộp, không cuộn
           ngang, bật rồi tắt lại qua giao diện
-- [ ] UX3-b = P5 PR 5.4-5.6:
+- [x] UX3-b = P5 PR 5.4-5.6 (XONG 14/12/2026):
   - [x] 5.4 (14/12): phiên 14 ngày (SEC-02) + BFF từ chối lượt ghi khác nguồn gốc (SEC-04, `lib/sameOrigin.ts`)
   - [x] 5.5 (14/12): `smoke.spec.js` quét axe + cuộn ngang mọi route công khai, 390/1280 px, Sáng/Tối (PF-04, PF-05)
-  - [ ] 5.6: chân trang lưới icon app (UI-07, `SiteFooter.tsx`) - PR riêng, chạm cổng bản quyền (làn C)
+  - [x] 5.6 (14/12): chân trang (UI-07, F-P1-06, F-14): `h2.sr-only` "Liên kết chân trang" + cột `h3` (hết `heading-order`); cột Hệ sinh
+        thái 11 dòng ⇒ HÀNG biểu tượng `EcoMark` 44 px (tên sản phẩm ở `sr-only` + `title`, tab mới) + "Trò chơi" + "Xem tất cả →"; lưới cột
+        4 thay 5. `link-in-text-block` không còn đối tượng (đoạn mô tả không có liên kết). Test `packages/ui/test/siteFooter.test.ts`.
+        Đo dev `/privacy` 1280 Tối + 390 Sáng: axe chân trang 0 vi phạm, không cuộn ngang, 12 biểu tượng, 0 ảnh hỏng. CI-05 (workflow) để P9
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)

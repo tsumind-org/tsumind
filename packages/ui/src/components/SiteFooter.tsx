@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSession } from 'next-auth/react';
 import { Logo } from './Logo';
+import { EcoMark } from './EcoMark';
 import { ECOSYSTEM_APPS } from '../lib/ecosystem';
 import { ThemeToggle } from './ThemeToggle';
 import { ID_URL } from '../lib/siteUrls';
@@ -33,22 +34,6 @@ const COLS: Col[] = [
       eco('Hướng dẫn cài đặt', '/docs'),
       // Trang Ủng hộ TRUNG TÂM của hệ sinh thái (phiếu 20261112-01).
       eco('Ủng hộ', '/ung-ho'),
-    ],
-  },
-  {
-    // Website RIÊNG của từng sản phẩm - mở tab mới (ECOSYSTEM_IDENTITY: mọi trang
-    // trong hệ sinh thái liên kết qua lại với nhau). App chưa có website thì không
-    // hiện ở cột này; nó vẫn có trong /apps với nút tải từ GitHub.
-    title: 'Hệ sinh thái',
-    // Sáu game *.tsudev.com gom thành MỘT liên kết về mục Trò chơi của /apps -
-    // liệt kê từng game thì cột này quá dài (phiếu 20261112-02).
-    links: [
-      ...ECOSYSTEM_APPS.filter((a) => a.website).map((a): FooterLink => [
-        a.name,
-        a.website as string,
-        true,
-      ]),
-      eco('Trò chơi', '/apps#tro-choi'),
     ],
   },
   {
@@ -95,7 +80,7 @@ const FooterLinks = ({ links, className = '' }: { links: FooterLink[]; className
 
 const FooterCol = ({ col }: { col: Col }) => (
   <div>
-    <h4 className="text-sm font-medium text-fg">{col.title}</h4>
+    <h3 className="text-sm font-medium text-fg">{col.title}</h3>
     <FooterLinks links={col.links} />
   </div>
 );
@@ -123,13 +108,53 @@ const AccountCol = () => {
   const pending = status === 'loading';
   return (
     <div>
-      <h4 className="text-sm font-medium text-fg">Tài khoản</h4>
+      <h3 className="text-sm font-medium text-fg">Tài khoản</h3>
       {(status === 'authenticated' || pending) && (
         <FooterLinks links={MEMBER_LINKS} className={pending ? 'tsu-auth-in' : ''} />
       )}
       {(status === 'unauthenticated' || pending) && (
         <FooterLinks links={GUEST_LINKS} className={pending ? 'tsu-auth-out' : ''} />
       )}
+    </div>
+  );
+};
+
+// Hàng biểu tượng hệ sinh thái (UI-07, thay cột 11 dòng - F-14). Website RIÊNG của từng sản phẩm mở tab mới
+// (ECOSYSTEM_IDENTITY: mọi trang trong hệ liên kết qua lại); app chưa có website và trò chơi nằm ở /apps.
+// Biểu tượng không có chữ kèm ⇒ tên sản phẩm là tên truy cập của liên kết (`sr-only`) và `title`.
+// `EcoMark` tự lo logo thật/ô glyph theo origin (CSP `img-src 'self'` ở cổng `id.`).
+const EcoRow = () => {
+  const base = useNavBase();
+  const more = 'inline-flex min-h-11 items-center text-sm text-fg-muted hover:text-fg';
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-4">
+      <h3 id="tsu-footer-eco" className="text-sm font-medium text-fg">
+        Hệ sinh thái
+      </h3>
+      <ul className="flex flex-wrap" aria-labelledby="tsu-footer-eco">
+        {ECOSYSTEM_APPS.filter((a) => a.website).map((a) => (
+          <li key={a.id}>
+            <a
+              href={a.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={a.name}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-hovered"
+            >
+              <EcoMark item={a} base={base} />
+              <span className="sr-only">{a.name} (mở tab mới)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-x-4">
+        <a href={withBase(base, '/apps#tro-choi')} className={more}>
+          Trò chơi
+        </a>
+        <a href={withBase(base, '/apps')} className={more}>
+          Xem tất cả →
+        </a>
+      </div>
     </div>
   );
 };
@@ -144,10 +169,11 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
   return (
     <NavBaseProvider base={base}>
       <footer className="mt-24 border-t border-line">
-        <div className="max-w-6xl mx-auto px-4 pt-12 pb-10 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 lg:grid-cols-[1.6fr_repeat(5,1fr)]">
+        <h2 className="sr-only">Liên kết chân trang</h2>
+        <div className="max-w-6xl mx-auto px-4 pt-12 pb-10 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
           {/* Di động: lưới 2 cột cho các cột liên kết (trước 13/11/2026 là MỘT cột, chân
             trang dài hơn cả nội dung trang đăng nhập); khối giới thiệu chiếm trọn hàng. */}
-          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+          <div className="col-span-2 sm:col-span-4 lg:col-span-1">
             <Logo size={56} />
             {/*
             Câu mô tả hệ sinh thái do chủ dự án chốt 25/11/2026 - nay là BẢN MÔ TẢ CHUẨN, chép
@@ -159,15 +185,16 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
               ứng dụng, tiện ích và công cụ số đa nền tảng.
             </p>
           </div>
-          {COLS.slice(0, 3).map((c) => (
+          {COLS.slice(0, 2).map((c) => (
             <FooterCol key={c.title} col={c} />
           ))}
           <AccountCol />
-          {COLS.slice(3).map((c) => (
+          {COLS.slice(2).map((c) => (
             <FooterCol key={c.title} col={c} />
           ))}
         </div>
         <div className="max-w-6xl mx-auto px-4 pb-10">
+          <EcoRow />
           {/* MỘT hàng ở mọi khổ màn hình: "© TsuMIND" trái, bộ chọn giao diện phải - như
             trafficmonitor.tsudev.com. Trước 13/11/2026 khổ di động xếp cột ngược nên bộ chọn
             nằm TRÊN dòng bản quyền và giãn hết bề ngang. */}
