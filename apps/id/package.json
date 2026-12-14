@@ -24,7 +24,7 @@
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "wrangler": "^4.172.1"
   },
