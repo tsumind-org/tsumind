@@ -347,7 +347,12 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
           (`@prisma/client did not initialize` dù đã `db:generate`)
           ⇒ 14/12 tối: dựng được khi chạy content-service + next + dev-proxy NGOÀI sandbox (LES-20261203-2011); 1280 Tối +
           390 Sáng: axe 0 serious/critical, 0 cuộn ngang (bắt + sửa: `aside` thiếu `min-w-0` cuộn 506 px; `opacity-80` thiếu tương phản)
-  - [ ] c4: PG-10 `DocsLayout` 3 cột + mục lục
+  - [x] c4 (14/12): PG-10 `components/DocsLayout.tsx` - cây chuyên mục (mọi chuyên mục, `lib/docTree.ts` dựng ở server) · thân bài
+        `--measure` · mục lục dính >= 1280 px; 1024-1279 mục lục lên đầu thân bài; < 1024 cây gập vào `Drawer` (nút "Tất cả tài
+        liệu"). Trước/sau trong cùng chuyên mục (`docNeighbours`). `/docs` (F-16): lưới chuyên mục 2 cột + "Cập nhật gần đây",
+        nút tìm `/search?type=doc`, neo `#cm-general` cho tài liệu không chuyên mục (bản cũ gom "Khác" ⇒ breadcrumb trỏ hụt).
+        content-service `/api/docs` trả thêm `updatedAt` (trước đó `/docs` không bao giờ hiện ngày). Test `docsLayout.test.ts`,
+        `publicRead.test.ts`. Đo dev 1280 Tối · 1100 Sáng · 390 Sáng: axe 0 serious/critical, 0 cuộn ngang, Drawer mở/Esc đóng
   - [ ] c5: PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài (tiến độ đọc, cập nhật lần cuối, trước/sau)
   - [ ] c6: PG-11 `/changelog` + RSS bản phát hành
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1

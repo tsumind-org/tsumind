@@ -6,13 +6,19 @@ import PageHeader from '../../components/PageHeader';
 import { docCategory } from '../../lib/docCategories';
 import { formatDateVN } from '../../lib/format';
 import { api } from '../../lib/api';
-import type { Doc } from '../../lib/types';
 import { keepStaleOnFailure } from '../../lib/isr';
+import { buildDocTree, recentDocs } from '../../lib/docTree';
+import type { DocBranch } from '../../lib/docTree';
 
-type DocGroup = { category: string; items: Doc[] };
-type DocsIndexProps = { groups: DocGroup[]; failed: boolean };
+type RecentDoc = { slug: string; title: string; category: string | null; updatedAt: string };
+type DocsIndexProps = {
+  groups: DocBranch[];
+  updated: Record<string, string>;
+  recent: RecentDoc[];
+  failed: boolean;
+};
 
-export default function DocsIndex({ groups, failed }: DocsIndexProps) {
+export default function DocsIndex({ groups, updated, recent, failed }: DocsIndexProps) {
   const retrying = useRecoverBuildPlaceholder(failed);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
@@ -34,7 +40,7 @@ export default function DocsIndex({ groups, failed }: DocsIndexProps) {
           ) : undefined
         }
         actions={
-          <Button as="a" href="/search" variant="secondary">
+          <Button as="a" href="/search?type=doc" variant="secondary">
             <Icon name="search" size={16} />
             Tìm trong tài liệu
           </Button>
@@ -60,72 +66,88 @@ export default function DocsIndex({ groups, failed }: DocsIndexProps) {
           )
         )}
 
-        {groups.length > 1 && (
-          <nav aria-label="Chuyên mục" className="mb-10 flex flex-wrap gap-2">
-            {groups.map((g) => {
-              const c = docCategory(g.category);
-              return (
-                <a
-                  key={g.category}
-                  href={`#cm-${c.key}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-fg-secondary hover:border-line-strong hover:text-fg transition-colors"
-                >
-                  <Icon name={c.icon} size={15} />
-                  {c.label}
-                  <span className="text-xs text-fg-muted">{g.items.length}</span>
-                </a>
-              );
-            })}
-          </nav>
-        )}
-
-        <div className="space-y-12">
-          {groups.map((g: DocGroup) => {
-            const c = docCategory(g.category);
-            return (
-              <section key={g.category} id={`cm-${c.key}`} className="scroll-mt-24">
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-glow">
-                    <Icon name={c.icon} size={20} />
-                  </span>
-                  <h2 className="text-xl font-bold text-fg">{c.label}</h2>
-                  <span className="text-sm text-fg-muted">{g.items.length}</span>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {g.items.map((d: Doc) => (
-                    <Card
-                      as="a"
-                      hover
-                      key={d.slug}
-                      href={`/docs/${d.slug}`}
-                      className="group flex items-start gap-3 p-4"
-                    >
-                      <span className="mt-0.5 text-fg-muted">
-                        <Icon name="doc" size={18} />
+        {groups.length > 0 && (
+          // F-16: bản trước là một cột thẻ chừa trống nửa phải màn hình rộng. Nay: lưới chuyên mục 2 cột +
+          // cột "Cập nhật gần đây" ở >= 1024 px; dưới đó xếp chồng, "Cập nhật gần đây" xuống cuối.
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+            <div className="grid gap-6 md:grid-cols-2">
+              {groups.map((g) => {
+                const c = docCategory(g.key);
+                return (
+                  <section
+                    key={g.key}
+                    id={`cm-${g.key}`}
+                    aria-labelledby={`cm-${g.key}-h`}
+                    className="scroll-mt-24 min-w-0 rounded-lg border border-line bg-surface p-5"
+                  >
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-glow">
+                        <Icon name={c.icon} size={18} />
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-fg group-hover:text-link transition-colors text-balance">
+                      <h2 id={`cm-${g.key}-h`} className="text-lg font-bold text-fg">
+                        {g.label}
+                      </h2>
+                      <span className="text-sm text-fg-muted">{g.items.length}</span>
+                    </div>
+                    <ul className="-mx-2 space-y-0.5">
+                      {g.items.map((d) => (
+                        <li key={d.slug}>
+                          <a
+                            href={`/docs/${d.slug}`}
+                            className="group flex items-start gap-2.5 rounded-md px-2 py-2 hover:bg-subtle transition-colors"
+                          >
+                            <span className="mt-0.5 text-fg-muted" aria-hidden="true">
+                              <Icon name="doc" size={16} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-medium text-fg group-hover:text-link transition-colors text-balance">
+                                {d.title}
+                              </span>
+                              {updated[d.slug] && (
+                                <span className="mt-0.5 block text-xs text-fg-muted">
+                                  Cập nhật {formatDateVN(updated[d.slug])}
+                                </span>
+                              )}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+            {recent.length > 0 && (
+              <Card
+                as="section"
+                aria-labelledby="docs-recent-h"
+                className="min-w-0 p-5 lg:sticky lg:top-20"
+              >
+                <h2
+                  id="docs-recent-h"
+                  className="mb-3 flex items-center gap-2 text-base font-bold text-fg"
+                >
+                  <Icon name="clock" size={16} />
+                  Cập nhật gần đây
+                </h2>
+                <ol className="space-y-3">
+                  {recent.map((d) => (
+                    <li key={d.slug}>
+                      <a href={`/docs/${d.slug}`} className="group block">
+                        <span className="block text-sm font-medium text-fg group-hover:text-link transition-colors">
                           {d.title}
                         </span>
-                        {d.updatedAt && (
-                          <span className="mt-1 block text-xs text-fg-muted">
-                            Cập nhật {formatDateVN(d.updatedAt)}
-                          </span>
-                        )}
-                      </span>
-                      <span
-                        className="text-fg-muted group-hover:text-link transition-colors"
-                        aria-hidden="true"
-                      >
-                        →
-                      </span>
-                    </Card>
+                        <span className="mt-0.5 block text-xs text-fg-muted">
+                          {docCategory(d.category).label} · {formatDateVN(d.updatedAt)}
+                        </span>
+                      </a>
+                    </li>
                   ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                </ol>
+              </Card>
+            )}
+          </div>
+        )}
       </div>
     </Layout>
   );
@@ -135,17 +157,16 @@ export async function getStaticProps() {
   const r = await api.docs();
   const docs = r.data;
   const revalidate = keepStaleOnFailure(r.failed, '/docs');
-  // `d.category` có thể null. Bản cũ dùng nó làm khoá object, nên nhóm không
-  // phân loại hiện ra với tiêu đề "null" trên trang thật.
-  const byCat: Record<string, Doc[]> = {};
-  for (const d of docs) {
-    const cat = d.category || 'Khác';
-    (byCat[cat] = byCat[cat] || []).push(d);
-  }
-  const groups: DocGroup[] = Object.keys(byCat)
-    .map((category) => ({ category, items: byCat[category] ?? [] }))
-    // Chuyên mục theo thứ tự có nghĩa (Hướng dẫn → Cài đặt → ... → Chung), không
-    // theo thứ tự tài liệu đầu tiên của mỗi nhóm tình cờ được tạo.
-    .sort((a, b) => docCategory(a.category).order - docCategory(b.category).order);
-  return { revalidate, props: { groups, failed: r.failed } };
+  // `d.category` null ⇒ chuyên mục "Chung" (`docCategory`), khoá neo `#cm-general` - cùng khoá mà breadcrumb
+  // của `/docs/[slug]` trỏ tới. Bản cũ gom vào nhóm "Khác" nên neo từ trang tài liệu không khớp mục nào.
+  const groups = buildDocTree(docs);
+  const updated: Record<string, string> = {};
+  for (const d of docs) if (d.updatedAt) updated[d.slug] = d.updatedAt;
+  const recent: RecentDoc[] = recentDocs(docs).map((d) => ({
+    slug: d.slug,
+    title: d.title,
+    category: d.category ?? null,
+    updatedAt: d.updatedAt as string,
+  }));
+  return { revalidate, props: { groups, updated, recent, failed: r.failed } };
 }
