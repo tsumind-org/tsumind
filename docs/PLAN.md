@@ -323,6 +323,14 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         4 thay 5. `link-in-text-block` không còn đối tượng (đoạn mô tả không có liên kết). Test `packages/ui/test/siteFooter.test.ts`.
         Đo dev `/privacy` 1280 Tối + 390 Sáng: axe chân trang 0 vi phạm, không cuộn ngang, 12 biểu tượng, 0 ảnh hỏng. CI-05 (workflow) để P9
 - [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
+  - [x] c1 (14/12): PG-13 trang lỗi (`404`, `_error`) có ô tìm GET `/search?q=` + liên kết về (`components/ErrorHelp.tsx`), giữ 503;
+        PG-14 bỏ `aria-label` trên `div` của Turnstile (`/ung-ho` `dl` đã hợp lệ - `div` bọc `dt`/`dd` đúng HTML); PG-12 `/security` +
+        `security.txt` ĐÃ CÓ từ SEC2-e (Expires 24/11/2027 ⇒ nhắc gia hạn trong STATE). Test `test/errorPages.test.ts`; axe 404 0 nghiêm trọng
+  - [ ] c2: PG-06 `/install` + DS-05 `CommandStrip` dùng chung
+  - [ ] c3: PG-07 `/apps/[slug]` (ISR, JSON-LD, `isrPages.test.ts`, sitemap) + PG-05 bộ lọc `/apps` vào URL
+  - [ ] c4: PG-10 `DocsLayout` 3 cột + mục lục
+  - [ ] c5: PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài (tiến độ đọc, cập nhật lần cuối, trước/sau)
+  - [ ] c6: PG-11 `/changelog` + RSS bản phát hành
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)
 - [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
