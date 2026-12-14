@@ -1,4 +1,4 @@
-import { MAIN_URL } from '@tsumind/ui';
+import { MAIN_URL, ECOSYSTEM_APPS } from '@tsumind/ui';
 import { api, orThrow } from '../lib/api';
 import type { GetServerSidePropsContext } from 'next';
 
@@ -82,6 +82,10 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
 
   const entries = [
     ...STATIC_ROUTES.map((r) => urlTag(r)),
+    // Trang chi tiết mọi app trong danh mục (PG-07) - phần tĩnh luôn có, không phụ thuộc backend.
+    ...ECOSYSTEM_APPS.map((a) =>
+      urlTag({ path: `/apps/${a.id}`, priority: '0.8', changefreq: 'weekly' })
+    ),
     // /projects chỉ là trang thật khi có dự án; trống thì nó chuyển về /apps.
     ...(projects.length
       ? [urlTag({ path: '/projects', priority: '0.9', changefreq: 'weekly' })]

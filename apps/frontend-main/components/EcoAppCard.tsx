@@ -144,7 +144,12 @@ export default function EcoAppCard({
           eager={eager}
         />
         <div className="min-w-0 flex-1">
-          <h3 className="font-medium text-fg text-base leading-snug">{app.name}</h3>
+          <h3 className="font-medium text-fg text-base leading-snug">
+            {/* Trang chi tiết (PG-07). Thẻ là vùng bấm để CHỌN - liên kết nằm ở tên, không bọc cả thẻ. */}
+            <a href={`/apps/${app.id}`} className="hover:text-primary hover:underline">
+              {app.name}
+            </a>
+          </h3>
           <AuthorLine />
           <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
         </div>

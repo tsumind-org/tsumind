@@ -185,6 +185,8 @@ test('quản trị dự án mở được và thấy danh sách', async ({ page 
 const PUBLIC_ROUTES = [
   '/',
   '/apps',
+  '/apps/disk',
+  '/install',
   '/projects',
   '/projects/tsudev-trust-crypto',
   '/blog',
@@ -258,4 +260,18 @@ test('BFF từ chối lượt ghi khác nguồn gốc; SEC-02: cookie phiên h�
   const conLaiNgay = (cookie.expires - Date.now() / 1000) / 86400;
   expect(conLaiNgay).toBeGreaterThan(13);
   expect(conLaiNgay).toBeLessThanOrEqual(14.01);
+});
+
+// UX3-c3 (PG-07): trang chi tiết app có đủ bốn mục neo + JSON-LD SoftwareApplication; slug lạ 404.
+test('/apps/[slug]: mục neo, JSON-LD, slug lạ 404', async ({ page }) => {
+  await page.goto('/apps/disk');
+  await expect(page.getByRole('heading', { level: 1, name: 'TsuDisk' })).toBeVisible();
+  for (const id of ['tong-quan', 'cai-dat', 'phat-hanh', 'tai-lieu']) {
+    await expect(page.locator(`section#${id}`)).toHaveCount(1);
+  }
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(ld['@type']).toBe('SoftwareApplication');
+  expect(ld.url).toMatch(/\/apps\/disk$/);
+  const r = await page.goto('/apps/khong-ton-tai');
+  expect(r.status()).toBe(404);
 });

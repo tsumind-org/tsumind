@@ -50,17 +50,52 @@ const chip = (on: boolean) =>
 export default function AppsPage() {
   const router = useRouter();
   const urlQ = typeof router.query.q === 'string' ? router.query.q : '';
-  const [typed, setTyped] = useState<string | null>(null);
+  const [typed, setTypedRaw] = useState<string | null>(null);
   const q = typed ?? urlQ;
-  const [platform, setPlatform] = useState<EcoPlatform | null>(null);
+  // PG-05: bộ lọc nằm trong URL (`?q=`, `?nhom=`, `?nen-tang=`) - chép/chia sẻ/quay lại giữ đúng lựa chọn.
+  const urlPlatform =
+    typeof router.query['nen-tang'] === 'string' &&
+    (PLATFORMS as string[]).includes(router.query['nen-tang'])
+      ? (router.query['nen-tang'] as EcoPlatform)
+      : null;
+  const [pickedPlatform, setPickedPlatform] = useState<EcoPlatform | null | undefined>(undefined);
+  const platform = pickedPlatform === undefined ? urlPlatform : pickedPlatform;
   // `?nhom=<nhóm>` (liên kết cũ từ trang chủ / bên ngoài) chọn sẵn thẻ nhóm. Như `q`: giá trị
   // URL chỉ là MẶC ĐỊNH, bấm chip thì lựa chọn của người dùng thắng (undefined = chưa bấm).
   const urlCat =
     typeof router.query.nhom === 'string' && (CATEGORIES as string[]).includes(router.query.nhom)
       ? (router.query.nhom as EcoCategory)
       : null;
-  const [pickedCat, setCategory] = useState<EcoCategory | null | undefined>(undefined);
+  const [pickedCat, setPickedCat] = useState<EcoCategory | null | undefined>(undefined);
   const category = pickedCat === undefined ? urlCat : pickedCat;
+
+  // Ghi bộ lọc vào URL bằng `replace` nông (không thêm mục lịch sử mỗi phím gõ, không chạy lại dữ liệu -
+  // trang tĩnh). Ghép từ giá trị HIỆN TẠI + phần đổi, bỏ tham số rỗng.
+  const writeUrl = (patch: {
+    q?: string;
+    nhom?: EcoCategory | null;
+    'nen-tang'?: EcoPlatform | null;
+  }) => {
+    const next: Record<string, string> = {};
+    const merged = { q, nhom: category, 'nen-tang': platform, ...patch };
+    for (const [k, v] of Object.entries(merged)) if (v) next[k] = v;
+    void router.replace({ pathname: '/apps', query: next }, undefined, {
+      shallow: true,
+      scroll: false,
+    });
+  };
+  const setPlatform = (p: EcoPlatform | null) => {
+    setPickedPlatform(p);
+    writeUrl({ 'nen-tang': p });
+  };
+  const setCategory = (c: EcoCategory | null) => {
+    setPickedCat(c);
+    writeUrl({ nhom: c });
+  };
+  const setTyped = (v: string) => {
+    setTypedRaw(v);
+    writeUrl({ q: v });
+  };
   const [picked, setPicked] = useState<string[]>([]);
 
   const list = useMemo(() => {
