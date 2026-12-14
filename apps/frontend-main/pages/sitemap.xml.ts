@@ -13,6 +13,7 @@ const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/apps', priority: '0.9', changefreq: 'weekly' },
   { path: '/install', priority: '0.6', changefreq: 'monthly' },
+  { path: '/changelog', priority: '0.6', changefreq: 'weekly' },
   { path: '/blog', priority: '0.8', changefreq: 'daily' },
   { path: '/docs', priority: '0.7', changefreq: 'weekly' },
   { path: '/ung-ho', priority: '0.5', changefreq: 'monthly' },

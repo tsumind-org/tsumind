@@ -32,6 +32,7 @@ const COLS: Col[] = [
     links: [
       eco('Danh sách ứng dụng', '/apps'),
       eco('Hướng dẫn cài đặt', '/docs'),
+      eco('Nhật ký phát hành', '/changelog'),
       // Trang Ủng hộ TRUNG TÂM của hệ sinh thái (phiếu 20261112-01).
       eco('Ủng hộ', '/ung-ho'),
     ],
