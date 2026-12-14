@@ -17,21 +17,31 @@ describe('revalidateProfile', () => {
 
   test('dựng lại /people/<username> và /team', async () => {
     const { res, calls } = mkRes();
-    await revalidateProfile(res, { username: 'tsudev' });
+    await revalidateProfile(res, { username: 'tsudev', affectsPublicProfile: true });
     expect(calls.sort()).toEqual(['/people/tsudev', '/team']);
   });
 
   test('username lạ/thiếu ⇒ không gọi gì (không dựng đường do người gửi tự đặt)', async () => {
     for (const username of [undefined, '', '../admin', 'a/b', 'x?y=1', 42]) {
       const { res, calls } = mkRes();
-      await revalidateProfile(res, { username });
+      await revalidateProfile(res, { username, affectsPublicProfile: true });
+      expect(calls).toEqual([]);
+    }
+  });
+
+  test('hồ sơ không công khai trước lẫn sau ⇒ không dựng lại (tiết kiệm Neon)', async () => {
+    for (const affectsPublicProfile of [false, undefined, 'true']) {
+      const { res, calls } = mkRes();
+      await revalidateProfile(res, { username: 'tsudev', affectsPublicProfile });
       expect(calls).toEqual([]);
     }
   });
 
   test('dựng lại lỗi KHÔNG làm hỏng lượt lưu', async () => {
     const { res } = mkRes(true);
-    await expect(revalidateProfile(res, { username: 'tsudev' })).resolves.toBeUndefined();
+    await expect(
+      revalidateProfile(res, { username: 'tsudev', affectsPublicProfile: true })
+    ).resolves.toBeUndefined();
   });
 
   test('handler chỉ dựng lại sau profile/update THÀNH CÔNG, username lấy từ phản hồi upstream', () => {

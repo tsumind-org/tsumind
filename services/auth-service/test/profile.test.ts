@@ -212,8 +212,16 @@ describe('đổi mật khẩu', () => {
     const on = await post('profile/update', USER, { profilePublic: true })
     expect(on.status).toBe(200)
     expect(on.body.profilePublic).toBe(true)
+    // BFF dựng lại /people/<username> + /team theo hai trường này (username đọc từ DB).
+    expect(on.body.username).toBe(USER)
+    expect(on.body.affectsPublicProfile).toBe(true)
     const off = await post('profile/update', USER, { profilePublic: false })
     expect(off.body.profilePublic).toBe(false)
+    // Vừa TẮT ⇒ vẫn phải dựng lại (để trang thành 404 ngay).
+    expect(off.body.affectsPublicProfile).toBe(true)
+    // Tắt trước lẫn sau ⇒ không dựng lại.
+    const idle = await post('profile/update', USER, { displayName: 'Y' })
+    expect(idle.body.affectsPublicProfile).toBe(false)
   })
 
   test('người đóng góp GitHub (theo ID SỐ đã xác minh) bật được; chiếm LOGIN thì không', async () => {

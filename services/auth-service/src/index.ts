@@ -1895,6 +1895,12 @@ app.post(
       data.profilePublic = req.body.profilePublic
     }
 
+    // Trạng thái TRƯỚC khi ghi: BFF chỉ dựng lại trang công khai khi hồ sơ đang/vừa công khai (rà độc lập #642:
+    // tài khoản không đủ điều kiện, hồ sơ tắt, bấm Lưu liên tục thì không được kéo theo lượt dựng lại /team ⇒ Neon).
+    const before = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { profilePublic: true },
+    })
     const updated = await prisma.user.update({
       where: { id: user.id },
       data,
@@ -1907,7 +1913,11 @@ app.post(
         profileWebsite: true,
       },
     })
-    return res.json({ ok: true, ...updated })
+    return res.json({
+      ok: true,
+      ...updated,
+      affectsPublicProfile: Boolean(before?.profilePublic || updated.profilePublic),
+    })
   })
 )
 

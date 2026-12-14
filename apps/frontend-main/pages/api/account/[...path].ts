@@ -72,8 +72,10 @@ const ALLOWED = new Set([
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,64}$/;
 export async function revalidateProfile(
   res: Pick<NextApiResponse, 'revalidate'>,
-  data: { username?: unknown }
+  data: { username?: unknown; affectsPublicProfile?: unknown }
 ): Promise<void> {
+  // Hồ sơ không công khai trước lẫn sau lượt lưu ⇒ trang công khai không đổi, không dựng lại (tiết kiệm Neon).
+  if (data.affectsPublicProfile !== true) return;
   const username = typeof data.username === 'string' ? data.username : '';
   if (!USERNAME_RE.test(username)) return;
   await Promise.allSettled([res.revalidate(`/people/${username}`), res.revalidate('/team')]);
