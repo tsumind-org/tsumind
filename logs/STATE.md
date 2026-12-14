@@ -17,7 +17,19 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - WEB-0036 + WEB-0038 XONG (#649) - kế tiếp c5
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - UX3-c5 XONG (#651) - kế tiếp c6 hoặc ECO-b
+>
+> #651 `47dacf69` (làn A): PG-08 chip chuyên mục `/blog` (`components/BlogList.tsx` dùng chung, chỉ chuyên mục có bài),
+> `/blog/chuyen-muc/[slug]` ISR, `feed.xml?category=` (lạ ⇒ 404), sitemap; PG-09 `/blog/[slug]` tiến độ đọc CSS
+> (`animation-timeline`), "Cập nhật lần cuối" > 24 h, trước/sau cùng chuyên mục, "Báo cáo nội dung" → `/rules#bao-cao`.
+> Deploy main `deploy-2026.12.14.8`: `/blog` 200, chuyên mục lạ/sai dạng 404, feed chuyên mục lạ 404, bài có thanh tiến độ +
+> nút báo cáo, providers github+google, `prod:dem-noi-dung` ĐẠT (sitemap 29 URL; production CHƯA có chuyên mục nào có bài ⇒
+> chưa hiện chip - đúng thiết kế). Bẫy dev: DB chặn xoá cứng `Post` (dọn dữ liệu mẫu bằng xoá mềm `deletedAt`).
+> Rà kế hoạch màu/nền (chủ dự án hỏi 14/12): màu nền gốc + bảng màu CHỐT ở ADR-0007, không có task đổi; task nền còn mở:
+> ECO-b (hoạ tiết nền toàn site + hiện dần khi cuộn), ECO-a, ECO-h, HD-0139 (`--button-gradient`), TM7b `data-product` (👤).
+> Việc kế: c6 PG-11 `/changelog` + RSS bản phát hành, HOẶC ECO-b nếu chủ dự án chọn làm trước. Vẫn CHƯA ĐO nhánh `res.revalidate` hồ sơ.
+
+> (cũ) 🔔 14/12/2026 khuya - WEB-0036 + WEB-0038 XONG (#649) - kế tiếp c5
 >
 > #649 `6a65d7ed` (làn C, rà opus ĐẠT CÓ GHI CHÚ): sync bộ quy ước v13.79.0 → v13.92.0, `products:gen` (scan `#0166D0`/`#67A8FF`;
 > swico đổi theo bộ quy ước - thẻ có logo riêng nên `tint` không đổi), thẻ TsuScan chỉ còn Android beta. Deploy main
