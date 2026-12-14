@@ -17,7 +17,20 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 chiều) - UX3-c đang làm: c1 + c2 XONG, kế tiếp c3
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 tối) - UX3-c: c1 + c2 + c3 XONG, kế tiếp c4
+>
+> Chủ dự án báo "không thấy Profile": (1) `/team` không có lối vào nào ⇒ #640 thêm "Người đóng góp" ở chân trang + sitemap
+> `/team`, `/people/*` khi có hồ sơ công khai (làn C, rà opus ĐẠT); (2) bật hồ sơ xong vẫn 404 tới 1 giờ (bản ISR cũ) ⇒ #642:
+> `profile/update` trả `username` + `affectsPublicProfile`, BFF `res.revalidate` `/people/<u>` + `/team` (làn C, rà opus ĐẠT CÓ
+> GHI CHÚ, ghi chú khuếch đại đã sửa). Tài khoản `b4djl1h` (MEMBER) không bật được hồ sơ là ĐÚNG thiết kế (ADR-0008 mục 4).
+> c3 (#641): `/apps/[slug]` + bộ lọc `/apps` vào URL. Deploy: Render live `d3048b4a`; main `deploy-2026.12.14.4` (Worker
+> `ac26b97a`) + `id.` (Worker `f0656003`). Đo: `/people/tsudev` 200, `/team` liệt kê tsudev, `/apps/disk` 200 có JSON-LD,
+> providers github+google, `prod:dem-noi-dung` ĐẠT (sitemap 29 URL).
+> CHƯA ĐO: nhánh `res.revalidate` trên production (cần phiên chủ dự án: tắt hồ sơ ⇒ `/people/tsudev` 404 ngay; bật lại ⇒ 200).
+> Bẫy: `ownerMfaGate.test.ts` (auth-service) chập chờn theo cửa sổ TOTP - chạy lại riêng xanh. Phiếu MỞ mới từ phiên tsuguard:
+> WEB-0030 (thẻ Tsu Guard) + XD-0055 (Environment `versions` cho tsuguard). Việc kế: c4 PG-10 `DocsLayout` 3 cột.
+
+> (cũ) 🔔 14/12/2026 chiều - UX3-c đang làm: c1 + c2 XONG, kế tiếp c3
 >
 > c1 (#637): trang lỗi có ô tìm + liên kết về, bỏ `aria-label` sai ở Turnstile, lịch gia hạn security.txt (⏰ SECTXT).
 > c2 (#638): trang `/install` (bộ dựng lệnh `installPlan`, lệnh một dòng, kênh, tự kiểm) + `CommandStrip` dùng chung; `/apps#cai-bang-lenh`
