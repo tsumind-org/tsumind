@@ -19,7 +19,12 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya muộn) - UX3-c6 XONG (PG-11 `/changelog`) - UX3-c ĐỦ c1-c6
 >
-> Nhánh `feat/ux3-c6-changelog`: `/changelog` ISR (1 giờ) từ `/api/releases` có sẵn (KHÔNG đổi backend), `lib/changelog.ts` gộp
+> #653 gộp `385334df` (làn C - chân trang là tệp bảo vệ; rà opus ĐẠT CÓ GHI CHÚ, 2 ghi chú đã sửa trước gộp). Deploy main
+> `deploy-2026.12.14.9` (Worker `12654159`, thẻ đẩy bằng `SKIP_TEST_CHAM=1` - ISS-20261204): `/changelog` 200, `feed.xml?type=release`
+> 200 rss, `?type=khac` 404, providers github+google, `prod:dem-noi-dung` ĐẠT. Production CHƯA có bản phát hành nào (0 dự án) ⇒
+> trang hiện "Chưa có bản phát hành nào" + noindex - đúng dữ liệu. PR kế (`fix/sitemap-changelog-noindex`): sitemap chỉ khai
+> `/changelog` khi có bản phát hành (khai URL noindex ⇒ Search Console báo lỗi).
+> Nội dung: `/changelog` ISR (1 giờ) từ `/api/releases` có sẵn (KHÔNG đổi backend), `lib/changelog.ts` gộp
 > theo phiên bản, bỏ nền tảng đã dừng ADR-0009; lọc `?app=` trong URL; `feed.xml?type=release` (type lạ 404, lỗi NÉM); sitemap +
 > chân trang "Nhật ký phát hành". Đo dev 1280 Tối + 390 Sáng: axe 0 serious/critical, 0 cuộn ngang. Bẫy dev: proxy chạy cổng
 > 8090 (không phải 8080); khoá chế độ màu ở localStorage là `tsudev-theme`; còn tiến trình auth-service mồ côi (pid 285028, giữ
