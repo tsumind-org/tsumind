@@ -1,0 +1,321 @@
+import React, { useState } from 'react';
+import {
+  Layout,
+  Card,
+  Badge,
+  Button,
+  Icon,
+  ECOSYSTEM_APPS,
+  ECO_CATEGORY_LABEL,
+  MAIN_URL,
+} from '@tsumind/ui';
+import type { EcoApp } from '@tsumind/ui';
+import type { GetStaticPropsContext } from 'next';
+import Seo from '../../components/Seo';
+import PageHeader from '../../components/PageHeader';
+import EcoIcon from '../../components/EcoIcon';
+import InstallCommands from '../../components/InstallCommands';
+import PlatformRow from '../../components/PlatformRow';
+import ExternalArrow from '../../components/ExternalArrow';
+import DownloadModal from '../../components/DownloadModal';
+import { AuthorBadges, installNote } from '../../components/EcoAppCard';
+import { ribbonSrLabel } from '../../components/EcoRibbon';
+import { api } from '../../lib/api';
+import { renderMarkdown } from '../../lib/md';
+import { routeParam } from '../../lib/identity';
+import { formatDateVN } from '../../lib/format';
+import { isStoppedRelease } from '../../lib/releasePlatform';
+import { keepStaleOnFailure, notFoundResult } from '../../lib/isr';
+import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
+import type { Project, ProjectRelease } from '../../lib/types';
+import { appJsonLd } from '../../lib/appJsonLd';
+
+/**
+ * Chi tiết một ứng dụng (TDD v2 mục 7.4, PG-07). `slug` = `EcoApp.id`.
+ *
+ * Phần TĨNH (tên, mô tả, nền tảng, kênh cài, website, GitHub) từ `ECOSYSTEM_APPS` - luôn có, kể cả khi backend
+ * chết. Phần ĐỘNG: nếu có `Project` cùng slug thì lấy mô tả Markdown + bản phát hành đã niêm phong qua đúng
+ * đường của `/projects/[slug]`. App không có `Project` vẫn có trang đầy đủ; mục Phát hành chỉ dẫn GitHub Releases.
+ *
+ * ISR (AR-04): slug lạ ⇒ 404 cache 7 ngày; lỗi backend lúc chạy ⇒ `keepStaleOnFailure` NÉM để giữ bản tốt.
+ */
+
+const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+const TABS = [
+  { id: 'tong-quan', label: 'Tổng quan' },
+  { id: 'cai-dat', label: 'Cài đặt' },
+  { id: 'phat-hanh', label: 'Phát hành' },
+  { id: 'tai-lieu', label: 'Tài liệu' },
+] as const;
+
+type Props = {
+  id: string;
+  project: Project | null;
+  releases: ProjectRelease[];
+  failed: boolean;
+  html: string;
+};
+
+export default function AppDetail({ id, project, releases: tatCa, failed, html }: Props) {
+  const retrying = useRecoverBuildPlaceholder(failed);
+  const [moTai, setMoTai] = useState(false);
+  // `id` luôn có trong danh mục: slug lạ đã 404 ở getStaticProps.
+  const app = ECOSYSTEM_APPS.find((a) => a.id === id) as EcoApp;
+  const releases = project ? tatCa.filter((r) => !isStoppedRelease(r.platform, project.slug)) : [];
+  const githubReleases = app.releases && /^https:\/\/github\.com\//.test(app.releases);
+  const repoUrl = app.repo && app.openSource ? `https://github.com/${app.repo}` : null;
+
+  return (
+    <Layout active="/apps" bare>
+      <Seo
+        title={app.name}
+        path={`/apps/${app.id}`}
+        description={app.tagline}
+        jsonLd={appJsonLd(app, MAIN_URL, project?.version)}
+      />
+      <PageHeader
+        crumbs={[
+          { label: 'Ứng dụng', href: '/apps' },
+          { label: ECO_CATEGORY_LABEL[app.category], href: `/apps?nhom=${app.category}` },
+          { label: app.name },
+        ]}
+        eyebrow={
+          <EcoIcon
+            name={app.name}
+            logo={app.logo}
+            logoLight={app.logoLight}
+            tint={app.tint}
+            icon={app.icon}
+            size={56}
+            eager
+          />
+        }
+        title={app.name}
+        description={app.tagline}
+        meta={
+          <AuthorBadges app={app}>
+            <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
+            <Badge tone={app.openSource ? 'success' : 'outline'}>
+              {app.openSource ? 'OPEN' : 'PRIVATE'}
+            </Badge>
+            <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
+          </AuthorBadges>
+        }
+        actions={
+          <>
+            {releases.length > 0 && (
+              <Button onClick={() => setMoTai(true)}>
+                <Icon name="download" size={16} />
+                Tải về · {releases.length} bản
+              </Button>
+            )}
+            {app.website && (
+              <Button as="a" href={app.website} variant="ghost" {...NEW_TAB}>
+                Website
+                <ExternalArrow />
+                <span className="sr-only"> (mở tab mới)</span>
+              </Button>
+            )}
+            {app.releases && (
+              <Button as="a" href={app.releases} variant="ghost" {...NEW_TAB}>
+                <Icon name={githubReleases ? 'github' : 'download'} size={16} />
+                {githubReleases ? 'GitHub Releases' : 'Tải bản mới nhất'}
+                <span className="sr-only"> (mở tab mới)</span>
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {project && releases.length > 0 && (
+        <DownloadModal
+          open={moTai}
+          onClose={() => setMoTai(false)}
+          project={project}
+          releases={releases}
+        />
+      )}
+
+      {/* Tab là liên kết neo trong MỘT trang (TDD 7.4) - không tải lại, không trạng thái ẩn. */}
+      <nav
+        aria-label={`Các mục của ${app.name}`}
+        className="sticky top-16 z-10 border-b border-line bg-base"
+      >
+        <ul className="max-w-6xl mx-auto flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+          {TABS.map((t) => (
+            <li key={t.id}>
+              <a
+                href={`#${t.id}`}
+                className="inline-flex h-11 items-center px-3 text-sm font-medium text-fg-secondary hover:text-fg"
+              >
+                {t.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="max-w-6xl mx-auto px-4 py-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_20rem] items-start">
+        <div className="space-y-12 min-w-0">
+          <section id="tong-quan" aria-labelledby="h-tong-quan" className="scroll-mt-32">
+            <h2 id="h-tong-quan" className="text-xl font-semibold text-fg mb-3">
+              Tổng quan
+            </h2>
+            {html ? (
+              <div className="prose-tsu" dangerouslySetInnerHTML={{ __html: html }} />
+            ) : (
+              <p className="text-fg-secondary">{app.tagline}</p>
+            )}
+            <PlatformRow platforms={app.platforms} other={app.otherPlatforms} />
+          </section>
+
+          <section id="cai-dat" aria-labelledby="h-cai-dat" className="scroll-mt-32">
+            <h2 id="h-cai-dat" className="text-xl font-semibold text-fg mb-3">
+              Cài đặt
+            </h2>
+            <InstallCommands name={app.name} item={app} note={installNote(app)} />
+            <p className="mt-4 text-sm text-fg-secondary">
+              Cài nhiều ứng dụng một lượt hoặc tự kiểm tệp tải về:{' '}
+              <a className="text-link underline" href="/install">
+                Hướng dẫn cài bằng lệnh
+              </a>
+              .
+            </p>
+          </section>
+
+          <section id="phat-hanh" aria-labelledby="h-phat-hanh" className="scroll-mt-32">
+            <h2 id="h-phat-hanh" className="text-xl font-semibold text-fg mb-3">
+              Phát hành
+            </h2>
+            {failed ? (
+              <p className="text-sm text-fg-muted" role="status">
+                {retrying
+                  ? 'Đang cập nhật danh sách bản phát hành…'
+                  : 'Chưa tải được danh sách bản phát hành - thử lại sau ít phút.'}
+              </p>
+            ) : releases.length > 0 ? (
+              <ul className="divide-y divide-line rounded-lg border border-line">
+                {releases.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 p-3">
+                    <span className="font-mono text-sm text-fg">v{r.version}</span>
+                    <span className="text-sm text-fg-secondary">
+                      {r.platform}
+                      {r.arch ? ` · ${r.arch}` : ''}
+                    </span>
+                    {r.publishedAt && (
+                      <span className="text-xs text-fg-muted">{formatDateVN(r.publishedAt)}</span>
+                    )}
+                    {r.signature && (
+                      <Badge tone="success" icon={<Icon name="check" size={12} />}>
+                        Đã ký
+                      </Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-fg-secondary">
+                {app.releases ? (
+                  <>
+                    Bản mới nhất và ghi chú phát hành nằm ở{' '}
+                    <a className="text-link underline" href={app.releases} {...NEW_TAB}>
+                      {githubReleases ? 'GitHub Releases' : 'trang tải của sản phẩm'}
+                      <span className="sr-only"> (mở tab mới)</span>
+                    </a>
+                    .
+                  </>
+                ) : (
+                  'Chưa có bản phát hành công khai.'
+                )}
+              </p>
+            )}
+          </section>
+
+          <section id="tai-lieu" aria-labelledby="h-tai-lieu" className="scroll-mt-32">
+            <h2 id="h-tai-lieu" className="text-xl font-semibold text-fg mb-3">
+              Tài liệu và bài viết
+            </h2>
+            <p className="text-sm text-fg-secondary">
+              <a className="text-link underline" href={`/search?q=${encodeURIComponent(app.name)}`}>
+                Tìm tài liệu và bài viết về {app.name}
+              </a>
+              {app.website && (
+                <>
+                  {' '}
+                  hoặc đọc hướng dẫn trên{' '}
+                  <a className="text-link underline" href={app.website} {...NEW_TAB}>
+                    website sản phẩm
+                    <span className="sr-only"> (mở tab mới)</span>
+                  </a>
+                </>
+              )}
+              .
+            </p>
+          </section>
+        </div>
+
+        <aside className="space-y-4">
+          <Card className="p-5">
+            <h2 className="text-sm font-semibold text-fg mb-2">Thông tin</h2>
+            <dl className="text-sm">
+              <div className="flex justify-between gap-4 py-2 border-b border-line">
+                <dt className="text-fg-muted">Phiên bản</dt>
+                <dd className="font-mono text-fg-secondary">
+                  {project?.version ? `v${project.version}` : 'Xem trang phát hành'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2 border-b border-line">
+                <dt className="text-fg-muted">Nhóm</dt>
+                <dd className="text-fg-secondary">{ECO_CATEGORY_LABEL[app.category]}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2">
+                <dt className="text-fg-muted">Mã nguồn</dt>
+                <dd className="text-fg-secondary">
+                  {repoUrl ? (
+                    <a className="text-link underline" href={repoUrl} {...NEW_TAB}>
+                      GitHub
+                      <span className="sr-only"> (mở tab mới)</span>
+                    </a>
+                  ) : (
+                    'Riêng tư'
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </Card>
+          <Card className="p-5">
+            <h2 className="text-sm font-semibold text-fg mb-2">Tự kiểm tệp tải về</h2>
+            <p className="text-sm text-fg-secondary">
+              Bản phát hành trên tsumind.com mang SHA-256 do máy chủ tính và chữ ký Ed25519.{' '}
+              <a className="text-link underline" href="/install#tu-kiem">
+                Cách tự kiểm tra
+              </a>
+            </p>
+          </Card>
+        </aside>
+      </div>
+    </Layout>
+  );
+}
+
+// Dựng trước mọi app trong danh mục lúc build; slug lạ dựng theo yêu cầu rồi 404 (cache 7 ngày).
+export async function getStaticPaths() {
+  return { paths: ECOSYSTEM_APPS.map((a) => ({ params: { slug: a.id } })), fallback: 'blocking' };
+}
+
+export async function getStaticProps({ params }: GetStaticPropsContext) {
+  const slug = routeParam(params, 'slug');
+  const app = ECOSYSTEM_APPS.find((a) => a.id === slug);
+  if (!app) return notFoundResult(undefined, '/apps/[slug]');
+  const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
+  // Không có Project cùng slug là BÌNH THƯỜNG (app chỉ phát hành trên GitHub) - không 404.
+  const failed = r.failed || (Boolean(r.data) && rRel.failed);
+  const revalidate = keepStaleOnFailure(failed, '/apps/[slug]');
+  const project = r.data ?? null;
+  const html = project?.descriptionMd ? renderMarkdown(project.descriptionMd) : '';
+  return {
+    revalidate,
+    props: { id: app.id, project, releases: project ? rRel.data : [], failed, html },
+  };
+}

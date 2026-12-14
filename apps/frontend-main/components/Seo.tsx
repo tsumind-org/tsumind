@@ -2,6 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 import { MAIN_URL } from '@tsumind/ui';
 import { SITE_NAME, tieuDeDayDu } from '../lib/seoTitle';
+import { jsonLdText } from '../lib/appJsonLd';
 
 // Thẻ meta dùng chung cho mọi trang công khai. Gom về một chỗ vì ba lý do:
 //
@@ -27,6 +28,8 @@ type SeoProps = {
   /** Chỉ trang bài viết mới có. TUỲ CHỌN - mọi trang tĩnh đều gọi Seo mà không truyền. */
   publishedAt?: string | null;
   noindex?: boolean;
+  /** Dữ liệu có cấu trúc schema.org (vd. `SoftwareApplication` ở `/apps/[slug]`). */
+  jsonLd?: Record<string, unknown>;
 };
 
 export default function Seo({
@@ -37,6 +40,7 @@ export default function Seo({
   type = 'website',
   publishedAt,
   noindex = false,
+  jsonLd,
 }: SeoProps) {
   const fullTitle = tieuDeDayDu(title);
   const canonical = `${MAIN_URL}${path === '/' ? '' : path}`;
@@ -76,6 +80,13 @@ export default function Seo({
         title="Blog TsuMIND"
         href={`${MAIN_URL}/feed.xml`}
       />
+      {jsonLd && (
+        // Khối dữ liệu (không thực thi) - CSP `script-src` không áp lên `application/ld+json`.
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
+        />
+      )}
     </Head>
   );
 }
