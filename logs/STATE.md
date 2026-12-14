@@ -17,7 +17,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - UX3-c5 XONG (#651) - kế tiếp c6 hoặc ECO-b
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya muộn) - UX3-c6 XONG (PG-11 `/changelog`) - UX3-c ĐỦ c1-c6
+>
+> Nhánh `feat/ux3-c6-changelog`: `/changelog` ISR (1 giờ) từ `/api/releases` có sẵn (KHÔNG đổi backend), `lib/changelog.ts` gộp
+> theo phiên bản, bỏ nền tảng đã dừng ADR-0009; lọc `?app=` trong URL; `feed.xml?type=release` (type lạ 404, lỗi NÉM); sitemap +
+> chân trang "Nhật ký phát hành". Đo dev 1280 Tối + 390 Sáng: axe 0 serious/critical, 0 cuộn ngang. Bẫy dev: proxy chạy cổng
+> 8090 (không phải 8080); khoá chế độ màu ở localStorage là `tsudev-theme`; còn tiến trình auth-service mồ côi (pid 285028, giữ
+> cổng 4004 từ phiên trước - không phải của phiên này, chưa dừng).
+> Việc kế: ECO-b (hoạ tiết nền + hiện dần khi cuộn) hoặc UX3-d Lighthouse CI; khối "Mới phát hành" trang chủ (TDD 7.2) dùng chung
+> `lib/changelog.ts`. Vẫn CHƯA ĐO nhánh `res.revalidate` hồ sơ.
+
+> (cũ) 🔔 14/12/2026 khuya - UX3-c5 XONG (#651) - kế tiếp c6 hoặc ECO-b
 >
 > #651 `47dacf69` (làn A): PG-08 chip chuyên mục `/blog` (`components/BlogList.tsx` dùng chung, chỉ chuyên mục có bài),
 > `/blog/chuyen-muc/[slug]` ISR, `feed.xml?category=` (lạ ⇒ 404), sitemap; PG-09 `/blog/[slug]` tiến độ đọc CSS

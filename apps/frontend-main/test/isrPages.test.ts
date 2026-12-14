@@ -29,6 +29,7 @@ const ISR_PAGES = [
   'pages/projects/index.tsx',
   'pages/projects/[slug].tsx',
   'pages/apps/[slug].tsx',
+  'pages/changelog.tsx',
   'pages/team.tsx',
   'pages/people/[username].tsx',
 ];

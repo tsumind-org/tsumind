@@ -360,7 +360,11 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         mục theo ngày (không theo thứ tự ghim), "Báo cáo nội dung" → `/rules#bao-cao` (vỏ tới P8). `lib/blogCategories.ts` + test
         `blogCategories.test.ts`. ISR `/blog/[slug]` nay 3 lượt gọi backend/lần dựng (24 h). Đo dev 1280 Tối + 390 Sáng: axe 0
         serious/critical, 0 cuộn ngang
-  - [ ] c6: PG-11 `/changelog` + RSS bản phát hành
+  - [x] c6 (14/12): PG-11 `/changelog` ISR (nguồn `/api/releases` có sẵn - không đổi backend; `lib/changelog.ts` gộp các bản cùng
+        phiên bản thành MỘT mục, bỏ nền tảng đã dừng ADR-0009, ngày = bản ra mắt đầu, "Đã ký Ed25519" khi mọi tệp có chữ ký; lọc
+        `?app=` sống trong URL, chip chỉ app có mục), `feed.xml?type=release` (guid `release:<slug>@<bản>`, `type` lạ ⇒ 404, lỗi ⇒
+        NÉM), sitemap, chân trang "Nhật ký phát hành". Test `changelog.test.ts`, `isrPages.test.ts`. Đo dev 1280 Tối + 390 Sáng:
+        axe 0 serious/critical, 0 cuộn ngang, một h1
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)
 - [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
