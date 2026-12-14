@@ -21,9 +21,11 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 >
 > WEB-0030 + XD-0055 vẫn CHỜ: `guard.tsumind.com` chưa phân giải DNS, tsuguard chưa có Release, chưa có biến repo (đo 14/12).
 > c4: `/docs/[slug]` 3 cột (cây mọi chuyên mục · thân bài `--measure` · mục lục), < 1024 px cây vào `Drawer`; `/docs` lưới 2 cột +
-> "Cập nhật gần đây". `/api/docs` (content-service) trả thêm `updatedAt` ⇒ cần Render deploy TRƯỚC khi thấy ngày trên `/docs`
-> (thiếu trường thì trang vẫn chạy, chỉ không hiện ngày). Bẫy dev: nodemon content-service văng khi prettier ghi `src/` và để lại
+> "Cập nhật gần đây". `/api/docs` (content-service) trả thêm `updatedAt` (thiếu trường thì trang vẫn chạy, chỉ không hiện ngày). Bẫy dev: nodemon content-service văng khi prettier ghi `src/` và để lại
 > con `node dist/index.js` mồ côi giữ cổng 4001 với mã cũ ⇒ kiểm `ss -ltnp` + chạy thẳng `node dist/index.js`.
+> Gộp #647 `7da4b57e` (làn A); Render live `7da4b57e`; main `deploy-2026.12.14.6` (thẻ đẩy bằng `SKIP_TEST_CHAM=1` - ISS-20261204).
+> Đo production: `/docs` 200 có "Cập nhật gần đây" + ngày 17/11/2026, `/docs/gioi-thieu-he-sinh-thai-tsudev` 200 có cây + nút
+> Drawer, providers github+google, `prod:dem-noi-dung` ĐẠT. AKB: LES-20261214-1700-f215.
 > Việc kế: c5 PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài. Vẫn CHƯA ĐO nhánh `res.revalidate` hồ sơ (cần chủ dự án).
 
 > (cũ) 🔔 14/12/2026 khuya - UX3-c: c1, c2, c3, c3b XONG (#645 gộp `3eb0c1cd`) - kế tiếp c4
