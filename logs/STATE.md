@@ -19,6 +19,10 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026) - ✅ ECO-h XONG + DEPLOY - kế tiếp ECO-b, rồi phiếu WEB-0039
 >
+> 15/12/2026 tối: chủ dự án đổi nhãn ⇒ "Cộng đồng: N người đóng góp" (#662, làn A) + deploy `deploy-2026.12.15.2` (Worker
+> `95123a8f`): `/` và `/apps` có "Cộng đồng: 254/85/52 người đóng góp", providers github+google. ECO-b chờ 👤 chọn kiểu hoạ tiết
+> nền (lưới chấm / lưới kẻ / mạch); mặc định đề xuất: lưới chấm mảnh xanh logo mờ dần.
+>
 > Gộp #659 + #658 (dữ liệu, làn A - tách đôi vì API diff GitHub từ chối PR > 300 tệp) rồi #657 (mã, làn C, rà độc lập opus lần 2
 > ĐẠT; ghi chú không chặn: `sharp` giải mã ảnh trong job có quyền ghi, theo dõi cache npm). Deploy `deploy-2026.12.15.1` (Worker
 > `48102333`, `SKIP_TEST_CHAM=1` - ISS-20261204): `/apps` có "Cộng đồng · 254/85/52" + 9 "Độc lập", JSON + avatar WebP 200,
