@@ -122,7 +122,7 @@ export default function EcoAppCard({
   const accent = accentStyle(app.id);
   const releasesOnGithub = Boolean(app.releases && /^https:\/\/github\.com\//.test(app.releases));
   return (
-    // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng ô chọn tròn (jsx-a11y).
+    // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài" (jsx-a11y).
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <article
       onClick={selectable ? (e) => toggleOnCardClick(e, () => onToggle?.(app.id)) : undefined}
@@ -153,13 +153,6 @@ export default function EcoAppCard({
           <AuthorLine />
           <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
         </div>
-        {selectable && (
-          <SelectCircle
-            checked={Boolean(selected)}
-            onChange={() => onToggle?.(app.id)}
-            label={`Chọn ${app.name} để cài cùng lúc`}
-          />
-        )}
       </div>
       <AuthorBadges app={app}>
         <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
@@ -214,6 +207,15 @@ export default function EcoAppCard({
               <span className="sr-only"> (mở tab mới)</span>
             </a>
           ))}
+        {selectable && (
+          <span className="ml-auto">
+            <SelectCircle
+              checked={Boolean(selected)}
+              onChange={() => onToggle?.(app.id)}
+              name={app.name}
+            />
+          </span>
+        )}
       </div>
 
       <PlatformRow platforms={app.platforms} other={app.otherPlatforms} />

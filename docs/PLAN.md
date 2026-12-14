@@ -339,12 +339,14 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         `/apps/<id>`, tên app trên `EcoAppCard` dẫn tới trang) + PG-05 `/apps` ghi `?q=`/`?nhom=`/`?nen-tang=` bằng `router.replace`
         nông. Test `appDetail.test.ts`, `isrPages.test.ts`; E2E smoke thêm `/apps/disk` + `/install`. Đo production: `/apps/disk` 200
         có JSON-LD, slug lạ 404
-    - [ ] c3b: nút "Tải về" theo nền tảng đoán từ UA (`guessInstallTarget`, không Client Hints) ở đầu `/apps/[slug]`
-    - [ ] c3b: tách mục "Bài viết" (lọc `/api/search?q=<tên app>`) khỏi "Tài liệu" như khung TDD 7.4
-    - [ ] c3b: cột bên "Cài nhanh" (CommandStrip) + "SHA-256 [Chép] · Chữ ký ✓" khi có bản phát hành niêm phong
-    - [ ] c3b: PG-05 `SelectCircle` có nhãn HIỆN + `aria-pressed` (`components/SelectCircle.tsx`, `EcoAppCard.tsx`)
-    - [ ] c3b: xem `/apps/[slug]` bằng mắt ở dev (1280 Tối + 390 Sáng, axe) - phiên 14/12 không dựng được content-service ở máy
+    - [x] c3b: nút "Tải về" theo nền tảng đoán từ UA (`guessInstallTarget`, không Client Hints) ở đầu `/apps/[slug]`
+    - [x] c3b: tách mục "Bài viết" (lọc `/api/search?q=<tên app>`) khỏi "Tài liệu" như khung TDD 7.4
+    - [x] c3b: cột bên "Cài nhanh" (CommandStrip) + "SHA-256 [Chép] · Chữ ký ✓" khi có bản phát hành niêm phong
+    - [x] c3b: PG-05 `SelectCircle` có nhãn HIỆN + `aria-pressed` (`components/SelectCircle.tsx`, `EcoAppCard.tsx`)
+    - [x] c3b: xem `/apps/[slug]` bằng mắt ở dev (1280 Tối + 390 Sáng, axe) - phiên 14/12 không dựng được content-service ở máy
           (`@prisma/client did not initialize` dù đã `db:generate`)
+          ⇒ 14/12 tối: dựng được khi chạy content-service + next + dev-proxy NGOÀI sandbox (LES-20261203-2011); 1280 Tối +
+          390 Sáng: axe 0 serious/critical, 0 cuộn ngang (bắt + sửa: `aside` thiếu `min-w-0` cuộn 506 px; `opacity-80` thiếu tương phản)
   - [ ] c4: PG-10 `DocsLayout` 3 cột + mục lục
   - [ ] c5: PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài (tiến độ đọc, cập nhật lần cuối, trước/sau)
   - [ ] c6: PG-11 `/changelog` + RSS bản phát hành
