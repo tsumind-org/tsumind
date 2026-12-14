@@ -17,7 +17,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 đêm) - UX3-c4 XONG (PG-10 `DocsLayout`) - kế tiếp c5
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - WEB-0036 + WEB-0038 XONG (#649) - kế tiếp c5
+>
+> #649 `6a65d7ed` (làn C, rà opus ĐẠT CÓ GHI CHÚ): sync bộ quy ước v13.79.0 → v13.92.0, `products:gen` (scan `#0166D0`/`#67A8FF`;
+> swico đổi theo bộ quy ước - thẻ có logo riêng nên `tint` không đổi), thẻ TsuScan chỉ còn Android beta. Deploy main
+> `deploy-2026.12.14.7` (Worker `e10061f7`): `/apps/scan` 200 không còn Windows, providers github+google, `prod:dem-noi-dung` ĐẠT.
+> Rà quét sâu định kỳ 14/12 khuya: 0 vi phạm RQ1 (41 phiếu MỞ > 7 ngày, 25 nhánh đã gộp chưa xoá - chỉ báo).
+> Việc kế: c5 PG-08 (chip chuyên mục `/blog`, `/blog/chuyen-muc/[slug]` ISR + sitemap + `isrPages.test.ts`, `feed.xml?category=`;
+> backend đã có `?category=` và `/api/posts/categories`), PG-09 (tiến độ đọc CSS, "Cập nhật lần cuối" > 24 h, trước/sau cùng
+> chuyên mục, "Báo cáo nội dung" trỏ `/rules#bao-cao` tới P8). Vẫn CHƯA ĐO nhánh `res.revalidate` hồ sơ (cần chủ dự án).
+
+> (cũ) 🔔 14/12/2026 đêm - UX3-c4 XONG (PG-10 `DocsLayout`) - kế tiếp c5
 >
 > WEB-0030 + XD-0055 vẫn CHỜ: `guard.tsumind.com` chưa phân giải DNS, tsuguard chưa có Release, chưa có biến repo (đo 14/12).
 > c4: `/docs/[slug]` 3 cột (cây mọi chuyên mục · thân bài `--measure` · mục lục), < 1024 px cây vào `Drawer`; `/docs` lưới 2 cột +
