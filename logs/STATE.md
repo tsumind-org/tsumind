@@ -17,7 +17,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 đêm) - ECO-g XONG - kế tiếp ECO-h (rồi ECO-b)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - ECO-h XONG (nhánh `feat/eco-h-nhan-tac-gia`) - kế tiếp ECO-b
+>
+> ECO-h: nhãn "Độc lập" / "Cộng đồng · N" (không icon, `.tsu-author-chip` chuyển sắc token đục, AA canh ở
+> `categoryPattern.test.ts`); bấm "Cộng đồng · N" ⇒ `ContributorsModal` (portal + chặn nổi bọt để không chọn thẻ, nạp lười
+> `/nguoi-dong-gop/<owner>--<tên>.json`, 24 người/trang, avatar WebP 48 px tự host `/nguoi-dong-gop/a/<id>.webp` - trình duyệt
+> không gọi GitHub). `eco:contributors` sinh thêm danh sách + 389 avatar (~300 KB; hai lần chụp cùng hash), `--check` kiểm đủ/thừa;
+> workflow hằng tuần thêm `npm ci --ignore-scripts` để có `sharp` (làn C). E2E `eco-cards.spec.js` 6/6 ở dev (cổng 8090).
+> Rà quét định kỳ 14/12 21:45: 0 vi phạm. Sau gộp: deploy + đo `/apps` modal ở production. Việc kế: ECO-b (hoạ tiết nền + hiện dần khi cuộn).
+
+> (cũ) 🔔 14/12/2026 đêm - ECO-g XONG - kế tiếp ECO-h (rồi ECO-b)
 >
 > ECO-g: phần lớn đã xong từ HD-0193 (11/12). Đo production 14/12: không còn "tạm dừng"/macOS; "Linux" còn lại là ngoại lệ Lotus
 > (chip lọc + lệnh cài). Chỗ sót: thẻ TsuDisk ghi "Android, iOS: không áp dụng" ⇒ nhánh `fix/eco-g-bo-ios-nhan` đổi thành "Android" +
