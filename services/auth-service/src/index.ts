@@ -1898,7 +1898,14 @@ app.post(
     const updated = await prisma.user.update({
       where: { id: user.id },
       data,
-      select: { displayName: true, bio: true, profilePublic: true, profileWebsite: true },
+      // `username` để BFF dựng lại ngay `/people/<username>` + `/team` (lấy từ DB, không từ dữ liệu người gửi).
+      select: {
+        username: true,
+        displayName: true,
+        bio: true,
+        profilePublic: true,
+        profileWebsite: true,
+      },
     })
     return res.json({ ok: true, ...updated })
   })
