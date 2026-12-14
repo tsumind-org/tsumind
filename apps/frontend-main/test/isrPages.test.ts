@@ -23,6 +23,7 @@ const ISR_PAGES = [
   'pages/index.tsx',
   'pages/blog/index.tsx',
   'pages/blog/[slug].tsx',
+  'pages/blog/chuyen-muc/[slug].tsx',
   'pages/docs/index.tsx',
   'pages/docs/[slug].tsx',
   'pages/projects/index.tsx',

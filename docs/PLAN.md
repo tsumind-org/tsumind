@@ -353,7 +353,13 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         nút tìm `/search?type=doc`, neo `#cm-general` cho tài liệu không chuyên mục (bản cũ gom "Khác" ⇒ breadcrumb trỏ hụt).
         content-service `/api/docs` trả thêm `updatedAt` (trước đó `/docs` không bao giờ hiện ngày). Test `docsLayout.test.ts`,
         `publicRead.test.ts`. Đo dev 1280 Tối · 1100 Sáng · 390 Sáng: axe 0 serious/critical, 0 cuộn ngang, Drawer mở/Esc đóng
-  - [ ] c5: PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài (tiến độ đọc, cập nhật lần cuối, trước/sau)
+  - [x] c5 (14/12): PG-08 chip chuyên mục (`components/BlogList.tsx` dùng chung, chỉ chuyên mục CÓ bài), `/blog/chuyen-muc/[slug]`
+        ISR (slug sai dạng 404 trước khi gọi backend; danh sách chuyên mục lỗi ⇒ giữ bản cũ, không 404), `feed.xml?category=` (slug
+        lạ ⇒ 404, không feed rỗng), sitemap; PG-09 `/blog/[slug]`: thanh tiến độ đọc CHỈ CSS (`animation-timeline: scroll()`, ẩn khi
+        không hỗ trợ/`prefers-reduced-motion`), breadcrumb có chuyên mục, "Cập nhật lần cuối" khi sửa > 24 h, trước/sau cùng chuyên
+        mục theo ngày (không theo thứ tự ghim), "Báo cáo nội dung" → `/rules#bao-cao` (vỏ tới P8). `lib/blogCategories.ts` + test
+        `blogCategories.test.ts`. ISR `/blog/[slug]` nay 3 lượt gọi backend/lần dựng (24 h). Đo dev 1280 Tối + 390 Sáng: axe 0
+        serious/critical, 0 cuộn ngang
   - [ ] c6: PG-11 `/changelog` + RSS bản phát hành
 - [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)

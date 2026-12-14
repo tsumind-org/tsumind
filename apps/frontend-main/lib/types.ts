@@ -36,7 +36,12 @@ export type Post = {
   references?: PostRef[];
   coverImageUrl?: string | null;
   metaDescription?: string | null;
+  /** Chuyên mục (`Category.id`); null = không chuyên mục. */
+  categoryId?: string | null;
 };
+
+/** Chuyên mục blog công khai (`/api/posts/categories`). */
+export type BlogCategory = { id: string; slug: string; name: string };
 
 /** Một mục facet: giá trị lọc kèm số kết quả dự kiến (SEARCH_AND_FILTER §6.3). */
 export type Facet = { slug: string; count: number };
