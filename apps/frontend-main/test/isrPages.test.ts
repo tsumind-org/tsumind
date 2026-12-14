@@ -27,6 +27,7 @@ const ISR_PAGES = [
   'pages/docs/[slug].tsx',
   'pages/projects/index.tsx',
   'pages/projects/[slug].tsx',
+  'pages/apps/[slug].tsx',
   'pages/team.tsx',
   'pages/people/[username].tsx',
 ];
@@ -120,7 +121,8 @@ describe('slug không tồn tại giữ 404 lâu (hạn mức Neon, 07/12/2026)'
     '%s: nhánh notFound đi qua notFoundResult',
     (p) => {
       const src = read(p);
-      expect(src).toMatch(/return notFoundResult\(r\.absent, '/);
+      // `/apps/[slug]`: slug lạ là app KHÔNG có trong danh mục tĩnh - không có lượt gọi backend nào để lấy `absent`.
+      expect(src).toMatch(/return notFoundResult\((r\.absent|undefined), '/);
       expect(src).not.toMatch(/notFound: true, revalidate }/);
     }
   );
