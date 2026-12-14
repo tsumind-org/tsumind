@@ -687,13 +687,12 @@
   );
   border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent);
-  transition: background-color 150ms ease;
 }
 button.tsu-author-chip:hover {
   --chip-a-from: var(--chip-a-hover);
 }
 button.tsu-author-chip:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -36,7 +36,7 @@
  * `apps/frontend-main/public/nguoi-dong-gop/<owner>--<tên>.json` (login, ID số, số đóng góp; trang nạp LƯỜI khi bấm
  * nhãn, không vào bundle) + avatar tải về lúc chụp, thu về WebP 48 px tự host ở `public/nguoi-dong-gop/a/<id>.webp`:
  * trình duyệt KHÔNG gọi GitHub (riêng tư người xem + CSP `img-src`). Avatar không còn ai dùng thì xoá. Cần `sharp`
- * (devDependency gốc - workflow chạy `npm ci` trước).
+ * (devDependency gốc, ghim chính xác 0.35.5: đổi bản libvips là mã hoá lại cả trăm WebP - workflow chạy `npm ci` trước).
  */
 
 const fs = require('fs');
@@ -241,13 +241,26 @@ async function fetchAvatar(sharp, url) {
   if (!url.startsWith(AVATAR_HOST)) fail(`avatar ngoài ${AVATAR_HOST}: ${url}`);
   const u = new URL(url);
   u.searchParams.set('s', String(AVATAR_PX * 2));
-  const res = await fetch(u, { signal: AbortSignal.timeout(20000) });
-  if (!res.ok) fail(`avatar ${url}: HTTP ${res.status}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  return sharp(buf)
-    .resize(AVATAR_PX, AVATAR_PX, { fit: 'cover' })
-    .webp({ quality: 80, effort: 6 })
-    .toBuffer();
+  // `redirect: 'error'`: không đi theo chuyển hướng sang host khác. Thử 3 lần cho lỗi mạng/5xx thoáng qua.
+  let last = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+      if (res.ok) {
+        const buf = Buffer.from(await res.arrayBuffer());
+        return sharp(buf)
+          .resize(AVATAR_PX, AVATAR_PX, { fit: 'cover' })
+          .webp({ quality: 80, effort: 6 })
+          .toBuffer();
+      }
+      last = `HTTP ${res.status}`;
+      if (res.status < 500 && res.status !== 429) break;
+    } catch (e) {
+      last = String(e && e.message ? e.message : e);
+    }
+    await new Promise((r) => setTimeout(r, 1000 * attempt));
+  }
+  return { error: `avatar ${url}: ${last}` };
 }
 
 /** Ghi danh sách + avatar; xoá danh sách/avatar không còn dùng. */
@@ -271,7 +284,12 @@ async function writeLists(files, lists) {
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const [id, url] = job;
-      fs.writeFileSync(path.join(OUT_AVATAR_DIR, `${id}.webp`), await fetchAvatar(sharp, url));
+      const out = path.join(OUT_AVATAR_DIR, `${id}.webp`);
+      const got = await fetchAvatar(sharp, url);
+      if (Buffer.isBuffer(got)) fs.writeFileSync(out, got);
+      // Tải lỗi mà đã có bản cũ ⇒ giữ bản cũ (không làm cả job tuần dừng); chưa có bản nào ⇒ dừng.
+      else if (fs.existsSync(out)) console.warn(`eco-contributors: giữ avatar cũ - ${got.error}`);
+      else fail(got.error);
     }
   };
   await Promise.all(Array.from({ length: 8 }, worker));

@@ -150,6 +150,8 @@ describe.each(MODES)('chữ trên nền hoạ tiết - chế độ %s', (_label,
   test('nhãn tác giả (Độc lập / Cộng đồng · N)', () => {
     const b = block('.tsu-author-chip');
     expect(b).toMatch(/color:\s*var\(--text-primary\)/);
+    // Rê chuột thật sự lên mức đã đo (`--chip-a-hover`), không phải một số khác chưa qua cổng AA.
+    expect(block('button.tsu-author-chip:hover')).toMatch(/--chip-a-from:\s*var\(--chip-a-hover\)/);
     expect(b).toMatch(/var\(--primary\) calc\(var\(--chip-a-from\) \* 100%\), var\(--bg-surface\)/);
     for (const a of [num(b, '--chip-a-from'), num(b, '--chip-a-to'), num(b, '--chip-a-hover')]) {
       const bg = mix(v('--primary'), v('--bg-surface'), a);

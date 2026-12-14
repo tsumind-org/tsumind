@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Icon,
   Badge,
@@ -83,6 +83,8 @@ export function AuthorBadges({
 }) {
   const who = ecoAuthorship(app);
   const [open, setOpen] = useState(false);
+  // Ổn định qua các lần vẽ lại: Modal chạy lại effect focus khi `onClose` đổi.
+  const close = useCallback(() => setOpen(false), []);
   // Nhãn tác giả (ECO-h): KHÔNG icon, nền chuyển sắc từ token `.tsu-author-chip` (categoryPattern.test.ts canh AA).
   // Có người đóng góp + có repo ⇒ nhãn là NÚT mở modal danh sách; còn lại là chữ tĩnh.
   const chip = 'tsu-author-chip inline-flex h-6 items-center rounded-md px-2 text-xs font-medium';
@@ -116,7 +118,7 @@ export function AuthorBadges({
           appName={app.name}
           repo={app.repo}
           total={who.contributors}
-          onClose={() => setOpen(false)}
+          onClose={close}
         />
       )}
     </div>

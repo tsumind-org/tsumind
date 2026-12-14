@@ -36,8 +36,9 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-      # `sharp` (devDependency gốc) thu avatar người đóng góp về WebP 48 px tự host (ECO-h). `--ignore-scripts`:
-      # sharp 0.35 dùng binary dựng sẵn qua optionalDependencies, không cần script cài đặt của gói nào.
+      # `sharp` (devDependency gốc, ghim 0.35.5) thu avatar người đóng góp về WebP 48 px tự host (ECO-h).
+      # `--ignore-scripts` - ĐỪNG gỡ: sharp 0.35 dùng binary dựng sẵn qua optionalDependencies nên không cần script
+      # cài đặt nào, và cờ này còn chặn `prepare` của husky cài hook ⇒ `git commit` bên dưới không chạy hook nào.
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Đếm contributors (GitHub REST)
         env:

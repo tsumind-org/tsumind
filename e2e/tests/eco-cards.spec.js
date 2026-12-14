@@ -90,7 +90,8 @@ for (const theme of ['dark', 'light']) {
     const page = await ctx.newPage();
     const external = [];
     page.on('request', (r) => {
-      if (/github(usercontent)?\.com/.test(new URL(r.url()).hostname)) external.push(r.url());
+      if (/(^|\.)github(usercontent)?\.com$/.test(new URL(r.url()).hostname))
+        external.push(r.url());
     });
     await page.goto(`${MAIN}/apps`, { waitUntil: 'networkidle' });
     // Lotus Share: repo lớn nhất (~250 người) - đi qua cả phân trang.

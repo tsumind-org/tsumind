@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal } from '@tsumind/ui';
 
@@ -28,6 +28,16 @@ export default function ContributorsModal({ appName, repo, total, onClose }: Pro
   const [people, setPeople] = useState<EcoContributor[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(0);
+  const prevRef = useRef<HTMLButtonElement | null>(null);
+  const nextRef = useRef<HTMLButtonElement | null>(null);
+  // Nút vừa bấm bị `disabled` ở trang đầu/cuối thì focus rơi về <body> - chuyển sang nút còn lại SAU khi vẽ lại
+  // (lúc bấm, nút kia có thể vẫn đang disabled nên không nhận focus được).
+  const moveFocus = useRef<'prev' | 'next' | null>(null);
+  useEffect(() => {
+    if (moveFocus.current === 'prev') prevRef.current?.focus();
+    if (moveFocus.current === 'next') nextRef.current?.focus();
+    moveFocus.current = null;
+  }, [page]);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -106,9 +116,13 @@ export default function ContributorsModal({ appName, repo, total, onClose }: Pro
                 aria-label="Phân trang người đóng góp"
               >
                 <button
+                  ref={prevRef}
                   type="button"
                   className="rounded-md border border-line px-3 py-1.5 text-fg transition-colors hover:bg-hovered disabled:opacity-50"
-                  onClick={() => setPage((n) => Math.max(0, n - 1))}
+                  onClick={() => {
+                    if (page - 1 <= 0) moveFocus.current = 'next';
+                    setPage((n) => Math.max(0, n - 1));
+                  }}
                   disabled={page === 0}
                 >
                   Trang trước
@@ -117,9 +131,13 @@ export default function ContributorsModal({ appName, repo, total, onClose }: Pro
                   Trang {page + 1}/{pages}
                 </span>
                 <button
+                  ref={nextRef}
                   type="button"
                   className="rounded-md border border-line px-3 py-1.5 text-fg transition-colors hover:bg-hovered disabled:opacity-50"
-                  onClick={() => setPage((n) => Math.min(pages - 1, n + 1))}
+                  onClick={() => {
+                    if (page + 1 >= pages - 1) moveFocus.current = 'prev';
+                    setPage((n) => Math.min(pages - 1, n + 1));
+                  }}
                   disabled={page >= pages - 1}
                 >
                   Trang sau
