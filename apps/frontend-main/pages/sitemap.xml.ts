@@ -13,7 +13,6 @@ const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/apps', priority: '0.9', changefreq: 'weekly' },
   { path: '/install', priority: '0.6', changefreq: 'monthly' },
-  { path: '/changelog', priority: '0.6', changefreq: 'weekly' },
   { path: '/blog', priority: '0.8', changefreq: 'daily' },
   { path: '/docs', priority: '0.7', changefreq: 'weekly' },
   { path: '/ung-ho', priority: '0.5', changefreq: 'monthly' },
@@ -71,17 +70,20 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
   // Crawler hiểu 5xx là "thử lại sau" và KHÔNG gỡ gì. Nó không có cách nào hiểu
   // một file 7 URL như vậy. Nên ở đây thà ném.
   //
-  const [rPosts, rDocs, rProjects, rPeople, rCats] = await Promise.all([
+  const [rPosts, rDocs, rProjects, rPeople, rCats, rReleases] = await Promise.all([
     api.posts(50),
     api.docs(),
     api.projects(100),
     api.people(),
     api.categories(),
+    // Trần 1: chỉ cần biết CÓ bản phát hành nào không (xem /changelog bên dưới).
+    api.releases(1),
   ]);
   const posts = orThrow(rPosts, 'danh sách bài viết');
   const docs = orThrow(rDocs, 'mục lục tài liệu');
   const projects = orThrow(rProjects, 'danh sách dự án');
   const people = orThrow(rPeople, 'danh sách hồ sơ công khai');
+  const hasReleases = orThrow(rReleases, 'danh sách bản phát hành').length > 0;
   // Chỉ chuyên mục CÓ bài (PG-08) - trang chuyên mục rỗng không đáng xin lập chỉ mục.
   const categories = usedCategories(slimCategories(orThrow(rCats, 'danh sách chuyên mục')), posts);
 
@@ -109,6 +111,9 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
           ),
         ]
       : []),
+    // /changelog mang `noindex` khi chưa có bản phát hành nào (PG-11) ⇒ chỉ khai khi có - khai
+    // một URL noindex là Search Console báo "URL đã gửi bị đánh dấu noindex" (đo production 14/12/2026).
+    ...(hasReleases ? [urlTag({ path: '/changelog', priority: '0.6', changefreq: 'weekly' })] : []),
     ...posts.map((p) =>
       urlTag({
         path: `/blog/${p.slug}`,

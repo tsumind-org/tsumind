@@ -138,7 +138,11 @@ describe('trang + feed (quét nguồn)', () => {
   });
 
   test('/changelog có trong sitemap và chân trang', () => {
-    expect(src('pages/sitemap.xml.ts')).toMatch(/path: '\/changelog'/);
+    // Chỉ khai khi CÓ bản phát hành: trang rỗng mang noindex.
+    expect(src('pages/sitemap.xml.ts')).toMatch(
+      /hasReleases\s*\?\s*\[urlTag\(\{ path: '\/changelog'/
+    );
+    expect(src('pages/changelog.tsx')).toMatch(/noindex=\{entries\.length === 0\}/);
     expect(
       readFileSync(join(__dirname, '../../../packages/ui/src/components/SiteFooter.tsx'), 'utf8')
     ).toMatch(/'\/changelog'/);
