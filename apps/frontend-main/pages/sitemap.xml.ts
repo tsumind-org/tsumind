@@ -1,5 +1,6 @@
 import { MAIN_URL, ECOSYSTEM_APPS } from '@tsumind/ui';
 import { api, orThrow } from '../lib/api';
+import { categoryPath, slimCategories, usedCategories } from '../lib/blogCategories';
 import type { GetServerSidePropsContext } from 'next';
 
 // Sinh động chứ không phải file tĩnh trong public/: bài viết, tài liệu và dự án
@@ -69,16 +70,19 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
   // Crawler hiểu 5xx là "thử lại sau" và KHÔNG gỡ gì. Nó không có cách nào hiểu
   // một file 7 URL như vậy. Nên ở đây thà ném.
   //
-  const [rPosts, rDocs, rProjects, rPeople] = await Promise.all([
+  const [rPosts, rDocs, rProjects, rPeople, rCats] = await Promise.all([
     api.posts(50),
     api.docs(),
     api.projects(100),
     api.people(),
+    api.categories(),
   ]);
   const posts = orThrow(rPosts, 'danh sách bài viết');
   const docs = orThrow(rDocs, 'mục lục tài liệu');
   const projects = orThrow(rProjects, 'danh sách dự án');
   const people = orThrow(rPeople, 'danh sách hồ sơ công khai');
+  // Chỉ chuyên mục CÓ bài (PG-08) - trang chuyên mục rỗng không đáng xin lập chỉ mục.
+  const categories = usedCategories(slimCategories(orThrow(rCats, 'danh sách chuyên mục')), posts);
 
   const entries = [
     ...STATIC_ROUTES.map((r) => urlTag(r)),
@@ -111,6 +115,9 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
         priority: '0.7',
         changefreq: 'monthly',
       })
+    ),
+    ...categories.map((c) =>
+      urlTag({ path: categoryPath(c.slug), priority: '0.6', changefreq: 'weekly' })
     ),
     ...docs.map((d) => urlTag({ path: `/docs/${d.slug}`, priority: '0.6', changefreq: 'monthly' })),
     ...projects.map((p) =>

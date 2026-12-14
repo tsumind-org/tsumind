@@ -138,11 +138,15 @@ export function orThrow<T>(r: Fetched<T>, what: string): T {
 }
 
 export const api = {
-  posts: (limit = 6, tag?: string) =>
+  posts: (limit = 6, filter: { tag?: string; category?: string } = {}) =>
     getJSON<Post[]>(
-      `${CONTENT}/api/posts?limit=${limit}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}`,
+      `${CONTENT}/api/posts?limit=${limit}` +
+        (filter.tag ? `&tag=${encodeURIComponent(filter.tag)}` : '') +
+        (filter.category ? `&category=${encodeURIComponent(filter.category)}` : ''),
       []
     ),
+  /// Chuyên mục blog (PG-08). Gỡ về hình dạng gọn bằng `slimCategories` (lib/blogCategories.ts).
+  categories: () => getJSON<unknown>(`${CONTENT}/api/posts/categories`, []),
   post: (slug: string) => getJSON<Post | null>(`${CONTENT}/api/posts/${seg(slug)}`, null),
   // Tìm/lọc theo SEARCH_AND_FILTER §7. `query` là chuỗi truy vấn đã ghép sẵn
   // (q, tag, sort, page, page_size). Dùng cho SSR trang /search và proxy client.

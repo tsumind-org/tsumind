@@ -7,11 +7,19 @@ import type { TocItem } from '@tsumind/ui';
 import { api } from '../../lib/api';
 import { extractHeadings, renderMarkdown } from '../../lib/md';
 import type { GetStaticPropsContext } from 'next';
-import type { Post } from '../../lib/types';
+import type { BlogCategory, Post } from '../../lib/types';
 import { routeParam } from '../../lib/identity';
 import { formatDateVN } from '../../lib/format';
 import { keepStaleOnFailure, notFoundResult } from '../../lib/isr';
 import { useGhiLuotXem } from '../../lib/luotXem';
+import {
+  categoryOf,
+  categoryPath,
+  meaningfulUpdate,
+  postNeighbours,
+  slimCategories,
+  type PostLink,
+} from '../../lib/blogCategories';
 
 /** Thời gian đọc ước lượng: ~220 từ/phút, tối thiểu 1 phút; bỏ khối code. */
 function readingMinutes(md: string): number {
@@ -30,9 +38,25 @@ type BlogPostProps = {
   slug: string;
   toc: TocItem[];
   html: string;
+  category: BlogCategory | null;
+  prev: PostLink | null;
+  next: PostLink | null;
+  // ISO khi bài được sửa sau ngày đăng > 24 giờ, không thì null (`meaningfulUpdate`).
+  updated: string | null;
 };
 
-export default function BlogPost({ post, related, failed, slug, toc, html }: BlogPostProps) {
+export default function BlogPost({
+  post,
+  related,
+  failed,
+  slug,
+  toc,
+  html,
+  category,
+  prev,
+  next,
+  updated,
+}: BlogPostProps) {
   const retrying = useRecoverBuildPlaceholder(failed);
   useGhiLuotXem(post && !failed ? slug : null);
   // Hai nhánh, không một nhánh. Mã trạng thái tương ứng đã được đặt ở
@@ -79,8 +103,14 @@ export default function BlogPost({ post, related, failed, slug, toc, html }: Blo
         type="article"
         publishedAt={post.publishedAt || post.createdAt}
       />
+      {/* Tiến độ đọc: chỉ CSS (`animation-timeline`), ẩn ở trình duyệt chưa hỗ trợ - PG-09. */}
+      <div className="tsu-read-progress" aria-hidden="true" />
       <PageHeader
-        crumbs={[{ label: 'Blog', href: '/blog' }, { label: post.title }]}
+        crumbs={[
+          { label: 'Blog', href: '/blog' },
+          ...(category ? [{ label: category.name, href: categoryPath(category.slug) }] : []),
+          { label: post.title },
+        ]}
         title={post.title}
         description={post.excerpt || undefined}
         meta={
@@ -94,6 +124,11 @@ export default function BlogPost({ post, related, failed, slug, toc, html }: Blo
             <span className="text-sm text-fg-muted">
               {formatDateVN(post.publishedAt || post.createdAt)}
             </span>
+            {updated && (
+              <span className="text-sm text-fg-muted">
+                Cập nhật lần cuối {formatDateVN(updated)}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 text-sm text-fg-muted">
               <Icon name="clock" size={15} />
               {readingMinutes(post.contentMd || '')} phút đọc
@@ -156,6 +191,58 @@ export default function BlogPost({ post, related, failed, slug, toc, html }: Blo
             </ol>
           </section>
         )}
+        {(prev || next) && (
+          <nav
+            aria-label={
+              category ? `Bài trước, bài sau trong ${category.name}` : 'Bài trước, bài sau'
+            }
+            className="mt-12 pt-6 border-t border-line grid gap-4 sm:grid-cols-2"
+          >
+            {prev ? (
+              <a
+                href={`/blog/${prev.slug}`}
+                rel="prev"
+                className="group rounded-lg border border-line p-4 hover:border-line-strong"
+              >
+                <span className="flex items-center gap-1 text-xs text-fg-muted">
+                  <Icon name="arrow-left" size={14} />
+                  Bài trước
+                </span>
+                <span className="mt-1 block font-semibold text-fg group-hover:text-link text-balance">
+                  {prev.title}
+                </span>
+              </a>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            {next && (
+              <a
+                href={`/blog/${next.slug}`}
+                rel="next"
+                className="group rounded-lg border border-line p-4 text-right hover:border-line-strong"
+              >
+                <span className="flex items-center justify-end gap-1 text-xs text-fg-muted">
+                  Bài sau
+                  <Icon name="arrow-right" size={14} />
+                </span>
+                <span className="mt-1 block font-semibold text-fg group-hover:text-link text-balance">
+                  {next.title}
+                </span>
+              </a>
+            )}
+          </nav>
+        )}
+        {/* Báo cáo nội dung: vỏ trỏ tới quy trình ở /rules cho tới khi P8 có hộp thoại MD-08. */}
+        <p className="mt-8 text-sm text-fg-muted">
+          Thấy nội dung sai hoặc vi phạm?{' '}
+          <a
+            href="/rules#bao-cao"
+            className="inline-flex items-center gap-1 text-link hover:underline"
+          >
+            <Icon name="flag" size={14} />
+            Báo cáo nội dung
+          </a>
+        </p>
         {related.length > 0 && (
           <section aria-labelledby="bai-khac" className="mt-14 pt-8 border-t border-line">
             <h2 id="bai-khac" className="text-xl font-bold text-fg mb-4">
@@ -205,7 +292,13 @@ export async function getStaticPaths() {
 export async function getStaticProps({ params }: GetStaticPropsContext) {
   // Bài liên quan là phần phụ: lượt gọi đó lỗi thì trang vẫn dựng, chỉ thiếu mục
   // "Bài viết khác". Chỉ lượt gọi BÀI quyết định giữ-bản-cũ.
-  const [r, rRecent] = await Promise.all([api.post(routeParam(params, 'slug')), api.posts(4)]);
+  // Danh sách 50 bài + chuyên mục cũng là phần phụ: phục vụ bài trước/sau cùng chuyên mục
+  // (PG-09) và "Bài viết khác".
+  const [r, rRecent, rCats] = await Promise.all([
+    api.post(routeParam(params, 'slug')),
+    api.posts(50),
+    api.categories(),
+  ]);
   const post = r.data;
   const revalidate = keepStaleOnFailure(r.failed, '/blog/[slug]');
   // 404 cache 7 ngày (lib/isr.ts): crawler gọi lại hàng trăm slug đã gỡ, nhịp ngắn = đánh thức Neon.
@@ -216,12 +309,26 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   // HTML vẽ ở SERVER (ADR-0003, PR 4.2): `marked` chỉ chạy trong getStaticProps nên
   // Next bỏ nó khỏi gói JS trình duyệt - trang đọc công khai không nặng thêm.
   const html = renderMarkdown(post?.contentMd || '');
-  const related: RelatedPost[] = (rRecent.data || [])
-    .filter((p) => p.slug !== post?.slug)
+  const recent = rRecent.failed ? [] : rRecent.data || [];
+  const { prev, next } = post ? postNeighbours(post, recent) : { prev: null, next: null };
+  const category = post ? categoryOf(slimCategories(rCats.data), post.categoryId) : null;
+  const related: RelatedPost[] = recent
+    .filter((p) => p.slug !== post?.slug && p.slug !== prev?.slug && p.slug !== next?.slug)
     .slice(0, 3)
     .map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt ?? null }));
   return {
     revalidate,
-    props: { failed: r.failed, post, related, slug: routeParam(params, 'slug'), toc, html },
+    props: {
+      failed: r.failed,
+      post,
+      related,
+      slug: routeParam(params, 'slug'),
+      toc,
+      html,
+      category,
+      prev,
+      next,
+      updated: post ? meaningfulUpdate(post) : null,
+    },
   };
 }

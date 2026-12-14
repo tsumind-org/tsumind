@@ -73,7 +73,10 @@ describe('/blog nhường việc lọc theo thẻ cho /search', () => {
   });
 
   test('vẫn hiện thẻ của từng bài để nhận diện chủ đề', () => {
-    expect(blog).toMatch(/p\.tags \|\| \[\]/);
+    // Thân danh sách dời sang components/BlogList.tsx (dùng chung với trang chuyên mục, PG-08).
+    expect(blog).toMatch(/<BlogList/);
+    const list = readFileSync(join(ROOT, 'apps/frontend-main/components/BlogList.tsx'), 'utf8');
+    expect(list).toMatch(/p\.tags \|\| \[\]/);
   });
 
   // Liên kết cũ còn nằm trong bookmark và trong lịch sử trình duyệt. Bỏ nhánh

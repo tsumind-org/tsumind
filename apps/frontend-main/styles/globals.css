@@ -1482,3 +1482,36 @@ html:not([data-auth-author]) .tsu-auth-author {
 .tsu-drawer-right {
   animation: tsu-drawer-in-right var(--motion-slow) var(--motion-easing-enter);
 }
+
+/* Thanh tiến độ đọc ở `/blog/[slug]` (PG-09, TDD v2 mục 7.5): CHỈ CSS, gắn vào thanh cuộn
+   của trang bằng `animation-timeline: scroll()`. Trình duyệt chưa hỗ trợ thì ẩn hẳn - không
+   có JS lắng nghe cuộn. Dưới `prefers-reduced-motion` cũng ẩn: luật chung ở trên ép
+   `animation-duration` về 0,001 ms, với dòng thời gian cuộn thì thanh sẽ đứng đầy ngay. */
+.tsu-read-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .tsu-read-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 3px;
+    background: var(--primary);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+    animation: tsu-read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes tsu-read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsu-read-progress {
+    display: none;
+  }
+}
