@@ -17,7 +17,18 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - ECO-h XONG (nhánh `feat/eco-h-nhan-tac-gia`) - kế tiếp ECO-b
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026) - ✅ ECO-h XONG + DEPLOY - kế tiếp ECO-b, rồi phiếu WEB-0039
+>
+> Gộp #659 + #658 (dữ liệu, làn A - tách đôi vì API diff GitHub từ chối PR > 300 tệp) rồi #657 (mã, làn C, rà độc lập opus lần 2
+> ĐẠT; ghi chú không chặn: `sharp` giải mã ảnh trong job có quyền ghi, theo dõi cache npm). Deploy `deploy-2026.12.15.1` (Worker
+> `48102333`, `SKIP_TEST_CHAM=1` - ISS-20261204): `/apps` có "Cộng đồng · 254/85/52" + 9 "Độc lập", JSON + avatar WebP 200,
+> providers github+google, `prod:dem-noi-dung` ĐẠT, E2E `eco-cards.spec.js` 6/6 nhắm production (config tạm `bypassCSP` vì CSP
+> production chặn axe chèn script - giới hạn công cụ đo, không phải lỗi). Bẫy: `ci:cho` ngay sau push có thể đọc head CŨ - chờ lại.
+> Job `dependency-review` từng kẹt `in_progress` dù run xong ⇒ `gh run rerun <run> --job <job>`.
+> Hàng đợi: ECO-b (hoạ tiết nền + hiện dần khi cuộn); phiếu MỞ `logs/handover/20261215_WEB-0039_tsuscan-ban-chinh-thuc-26-12-1402.md`
+> (TsuScan bản chính thức Android 26.12.1402 - đối chiếu scan.tsumind.com rồi cập nhật thẻ /apps).
+>
+> (cũ) 14/12/2026 khuya - ECO-h xong mã (nhánh `feat/eco-h-nhan-tac-gia`) - kế tiếp ECO-b
 >
 > ECO-h: nhãn "Độc lập" / "Cộng đồng · N" (không icon, `.tsu-author-chip` chuyển sắc token đục, AA canh ở
 > `categoryPattern.test.ts`); bấm "Cộng đồng · N" ⇒ `ContributorsModal` (portal + chặn nổi bọt để không chọn thẻ, nạp lười

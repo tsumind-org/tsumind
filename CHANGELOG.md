@@ -15,6 +15,7 @@ phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyê
 <https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.15.1 - 15/12/2026 - Thẻ ứng dụng: nhãn tác giả "Độc lập" hoặc "Cộng đồng · N" (bỏ icon, nền chuyển sắc); bấm "Cộng đồng · N" mở danh sách người đóng góp có phân trang, ảnh đại diện lưu ngay trên tsumind.com nên trình duyệt không gọi GitHub (#657, #658, #659).
 - (chờ deploy) - 11/12/2026 - Gỡ hẳn TsuMIND Pro (ADR-0030): bỏ trang `/pro`, chính sách thanh toán, huy hiệu, chủ đề màu Pro, đối soát thanh toán ở console và máy chủ quyền lợi (`/ent/me`, `/api/rp/entitlements/*`); `/pro` và `/chinh-sach-thanh-toan` chuyển 308 về `/ung-ho`; trang Ủng hộ chỉ còn QR tĩnh.
 - deploy-2026.12.03.3 - 03/12/2026 - Thẻ ứng dụng: "Tác giả" kèm chữ TSUMIND của logo (đổi bản theo chế độ Sáng/Tối), nhãn "Tự phát triển" hoặc "N người đóng góp"; hộp thoại tải ghi rõ macOS/Linux tạm dừng phát triển và chuyển tab bằng phím mũi tên (#477). Thêm Tsu Tmy LINK (`tmylink.tsumind.com`) với trạng thái nền tảng "Sắp có" (#479).
 - deploy-2026.12.03.2 - 03/12/2026 - Trang Ứng dụng: TsuDisk chuyển sang website `disk.tsumind.com`, hiện trạng thái nền tảng chưa phát hành (Linux, macOS tạm dừng; Android, iOS không áp dụng); lệnh cài Scoop dùng tên kho `tsumind`, `install.ps1` dùng tiếp kho đã thêm dưới tên cũ (#469). Sửa bộ lọc ký tự điều khiển trong log máy chủ (#468).
