@@ -20,7 +20,8 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 >
 > Chân trang: `h2.sr-only` + cột `h3`; cột Hệ sinh thái ⇒ hàng biểu tượng `EcoMark`. axe chân trang 0 vi phạm hai chế độ (dev).
 > Rà quét định kỳ 10:39: tsuguard 1 phát hiện lịch sử = dương tính giả (fixture `SECRET_KHAC` trong `versionsManifest.test.ts`, VR1)
-> ⇒ thêm vân tay vào `.tsuguard.toml`, rà lại 0. `cs=5` (trước 4) chỉ báo - xem ở phiên kế.
+> ⇒ thêm vân tay vào `.tsuguard.toml`, rà lại 0. `cs=5`: mới #188 `js/missing-rate-limiting` ở `/api/pipeline/versions` (VR1) là
+> báo nhầm - route đã có `versionsLimit` (CodeQL không nhận bộ giới hạn tự viết, cùng kiểu #185); chưa đóng, chờ quyết cách xử lý chung.
 > Việc kế: UX3-c. Từ 15/12 nhắc ⏰ KUH. Máy dev: `auth-service` mồ côi vẫn giữ cổng 4004.
 
 > (cũ) 🔔 14/12/2026 - ✅ UX3-b 5.4-5.5 XONG (#629 gộp `8bb011c3`, làn C, rà độc lập opus ĐẠT)
