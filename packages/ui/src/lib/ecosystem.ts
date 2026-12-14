@@ -322,10 +322,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         'Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi phân vùng Recovery chắn đường.',
       category: 'system',
       platforms: ['windows'],
-      // Điện thoại không áp dụng (phiếu 20261203-WEB2, đo disk.tsumind.com 03/12/2026).
+      // Điện thoại không áp dụng (phiếu 20261203-WEB2, đo disk.tsumind.com 03/12/2026). Chỉ ghi Android: iOS thuộc nhóm
+      // đã dừng (ADR-0009) nên giao diện không nhắc tới, kể cả ở dòng "không áp dụng" (ECO-g, HD-0193).
       otherPlatforms: [
         {
-          label: 'Android, iOS',
+          label: 'Android',
           icons: ['android'],
           status: 'na',
           reason: 'Điện thoại không cho ứng dụng quản lý phân vùng ổ đĩa',

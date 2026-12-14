@@ -394,7 +394,9 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       token). Hiệu ứng: mờ (opacity thấp) + bóng + kính mờ/gradient token, chữ luôn đạt AA (👤 nhắc lại 10/12)
 - [ ] ECO-b: nền toàn site hoạ tiết sắc nét màu công nghệ thay phần loang gradient còn lại, hiện dần khi cuộn; mở rộng `useScrollReveal`
       (xuất hiện từ dưới lên, vừa phải) cho thẻ/nội dung trang chủ + `/apps`
-- [ ] ECO-g (👤 10/12): thẻ/modal app ở `tsumind.com` + `/apps` CHỈ hiện nền tảng đang phát triển (Windows, Android); bỏ dòng "macOS / iOS /
+- [x] ECO-g (👤 10/12; XONG 14/12/2026: phần lớn đã làm ở HD-0193 11/12 - thẻ, modal, lệnh cài, PlatformRow không nhắc nền tảng đã dừng;
+      14/12 sửa chỗ sót "Android, iOS: không áp dụng" của TsuDisk ⇒ "Android" + test canh NHÃN `otherPlatforms` (bản trước chỉ canh
+      `icons`). XD-0046 đã đạt: ADR-0009 mục 2a thay câu cũ ở bộ quy ước v13.79.0, HD-0151): thẻ/modal app ở `tsumind.com` + `/apps` CHỈ hiện nền tảng đang phát triển (Windows, Android); bỏ dòng "macOS / iOS /
       Linux: tạm dừng phát triển". Trạng thái tạm dừng vẫn ghi ở website RIÊNG của sản phẩm (người dùng cũ tra ở đó) - lệch ADR-0009 dòng 90
       ("Website ghi Tạm dừng phát triển") ⇒ phiếu XD-0046 sửa câu đó; `ADR0009_PAUSED` vẫn suy ra, chỉ đổi cách hiển thị
 - [ ] ECO-h (👤 10/12): nhãn tác giả trên thẻ - bỏ icon trong nhãn, nền kính mờ/gradient token (đạt AA); chữ 👤 CHỐT 10/12 (theo
