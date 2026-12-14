@@ -108,7 +108,7 @@ export default function Home({
             <Button as="a" href="/apps" size="lg">
               Duyệt ứng dụng
             </Button>
-            <Button as="a" href="/apps#cai-bang-lenh" variant="secondary" size="lg">
+            <Button as="a" href="/install" variant="secondary" size="lg">
               <Icon name="code" size={16} />
               Cài bằng một lệnh
             </Button>
@@ -292,7 +292,7 @@ export default function Home({
                 APT/DNF thì trình quản lý gói tự kiểm SHA-256 và chữ ký cho bạn.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <Button as="a" href="/apps#cai-bang-lenh">
+                <Button as="a" href="/install">
                   Cài bằng lệnh
                 </Button>
                 <Button as="a" href="/docs" variant="secondary">

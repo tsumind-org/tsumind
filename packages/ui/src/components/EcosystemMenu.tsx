@@ -119,7 +119,7 @@ export const EcosystemMenu = ({ base }: Props) => {
               </div>
               <div className="border-t border-line pt-4 space-y-1">
                 <a
-                  href={to('/apps#cai-bang-lenh')}
+                  href={to('/install')}
                   onClick={close}
                   className="block px-2 py-1.5 rounded-md text-sm font-medium text-fg hover:bg-hovered"
                 >
