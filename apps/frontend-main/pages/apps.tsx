@@ -9,15 +9,16 @@ import {
   ECO_GAMES,
   ECO_PLATFORM_LABEL,
   ECO_CATEGORY_LABEL,
-  PKG_REPO,
+  CommandStrip,
 } from '@tsumind/ui';
-import type { EcoPlatform, EcoCategory, IconName } from '@tsumind/ui';
+import type { EcoPlatform, EcoCategory } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
 import EcoAppCard from '../components/EcoAppCard';
 import CategoryTiles from '../components/CategoryTiles';
 import EcoGameCard from '../components/EcoGameCard';
 import InstallTray from '../components/InstallTray';
+import { ONE_LINERS } from '../lib/installChannels';
 
 /**
  * Danh sách ứng dụng của hệ sinh thái TsuMIND - học theo winstall.app:
@@ -28,42 +29,12 @@ import InstallTray from '../components/InstallTray';
  *
  * Trang TĨNH (không getStaticProps/ISR): dữ liệu là danh mục `ECOSYSTEM_APPS`
  * trong @tsumind/ui, không gọi backend, nên không có nhánh "máy chủ chết".
- * Mục "Cài bằng lệnh" (#cai-bang-lenh) gom cách thêm nguồn của mọi kênh gói.
+ * Mục "Cài bằng lệnh" (#cai-bang-lenh) là bản rút gọn; bản đầy đủ ở `/install`.
  *
  * Tham số `?q=` (ô tìm ở trang chủ gửi tới) được đọc từ router SAU hydrat; ô
  * nhập giữ giá trị riêng một khi người dùng gõ - không đồng bộ ngược bằng effect
  * (react-hooks 7 cấm set-state-in-effect).
  */
-
-/** Ba kênh gói của hệ sinh thái - lệnh THÊM NGUỒN (một lần cho mỗi máy). */
-const CHANNELS: { name: string; os: string; icon: IconName; setup: string; note: string }[] = [
-  {
-    name: 'winget',
-    os: 'Windows 10/11',
-    icon: 'windows',
-    setup: 'winget install --id <mã gói> -e',
-    note: 'Có sẵn trong Windows, không cần thêm nguồn. Mã gói ghi trên thẻ từng app.',
-  },
-  {
-    name: 'Scoop',
-    os: 'Windows',
-    icon: 'windows',
-    setup: 'scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket',
-    note: 'Cài không cần quyền quản trị; cập nhật: scoop update *.',
-  },
-  {
-    name: 'APT / DNF',
-    os: 'Ubuntu, Debian, Fedora',
-    icon: 'linux',
-    setup: `curl -fsSL ${PKG_REPO.keyring} | sudo tee /usr/share/keyrings/tsudev.gpg >/dev/null`,
-    note: 'Kho pkg.tsumind.com ký GPG; apt/dnf tự kiểm chữ ký. Hiện dành cho Lotus Share.',
-  },
-];
-
-const SOURCES: [string, string][] = [
-  ['tsumind-org/scoop-bucket', 'https://github.com/tsumind-org/scoop-bucket'],
-  ['tsumind-org/linux-packages', PKG_REPO.source],
-];
 
 // Chỉ nền tảng đang làm (HD-0193). Thêm phần tử khi nền tảng mới bắt đầu được làm.
 const PLATFORMS: EcoPlatform[] = ['windows', 'android', 'linux'];
@@ -259,9 +230,8 @@ export default function AppsPage() {
           )}
         </section>
 
-        {/* Cài bằng lệnh - trang đích của nút "Cài bằng một lệnh" ở trang chủ. Mỗi kênh
-            chỉ cần THÊM NGUỒN MỘT LẦN; lệnh cài từng app nằm trên thẻ của app đó (chỉ
-            kênh đã có gói thật - PACKAGING.md mục 8). */}
+        {/* Bản RÚT GỌN của "Cài bằng lệnh" (bản đầy đủ + bộ dựng lệnh ở `/install`, PG-06). Giữ id `cai-bang-lenh`:
+            liên kết cũ (trang chủ, mega-menu bản đã cache, chỗ ngoài site) vẫn tới đúng chỗ. */}
         <section
           id="cai-bang-lenh"
           className="mt-14 scroll-mt-24 rounded-lg border border-line bg-surface p-6 md:p-8"
@@ -271,85 +241,27 @@ export default function AppsPage() {
             Cài bằng lệnh
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-fg-secondary">
-            Mọi gói dựng từ đúng tệp đã phát hành trên GitHub, kèm SHA-256; trình quản lý gói tự
-            kiểm trước khi cài. Thêm nguồn TsuMIND một lần, sau đó cài và cập nhật như mọi phần mềm
-            khác.
+            Gói kiểm SHA-256 và chữ ký, cài và cập nhật qua winget, Scoop, APT hoặc DNF.
           </p>
-          {/* Lệnh cài một dòng (PACKAGING.md mục 6): script chỉ chuyển sang trình quản lý gói,
-              khoá ký ghim SHA-256, có tệp .sha256 công bố để tự kiểm trước khi chạy. */}
-          <div className="mt-5 rounded-md border border-primary/40 bg-subtle p-4">
-            <div className="text-sm font-medium text-fg">Một lệnh cho mọi máy</div>
-            <dl className="mt-2 grid gap-2 text-xs md:grid-cols-[max-content_1fr] md:gap-x-4">
-              <dt className="text-fg-secondary">Linux</dt>
-              <dd className="min-w-0 break-all font-mono text-fg">
-                curl -fsSL https://tsudev.com/install.sh | sh -s -- &lt;tên-gói&gt; [tên-gói …]
-              </dd>
-              <dt className="text-fg-secondary">Windows</dt>
-              <dd className="min-w-0 break-all font-mono text-fg">
-                &amp; ([scriptblock]::Create((irm https://tsudev.com/install.ps1))) &lt;tên-gói&gt;
-                [tên-gói …]
-              </dd>
-            </dl>
-            <p className="mt-2 text-xs text-fg-muted">
-              Thay <code>&lt;tên-gói&gt;</code> bằng <code>--list</code> (Windows:{' '}
-              <code>-List</code>) để xem gói có thể cài. Script chỉ gọi winget, Scoop, apt hoặc dnf
-              - đọc trước khi chạy:{' '}
-              <a href="/install.sh" className="text-link underline">
-                install.sh
-              </a>{' '}
-              (
-              <a href="/install.sh.sha256" className="text-link underline">
-                SHA-256
-              </a>
-              ),{' '}
-              <a href="/install.ps1" className="text-link underline">
-                install.ps1
-              </a>{' '}
-              (
-              <a href="/install.ps1.sha256" className="text-link underline">
-                SHA-256
-              </a>
-              ).
-            </p>
-          </div>
-          <ul className="mt-5 grid gap-3 md:grid-cols-2">
-            {CHANNELS.map((c) => (
-              <li key={c.name} className="min-w-0 rounded-md border border-line bg-subtle p-4">
-                <div className="flex items-center gap-2 text-sm font-medium text-fg">
-                  <Icon name={c.icon} size={16} />
-                  {c.name}
-                  <span className="text-xs font-normal text-fg-muted">· {c.os}</span>
-                </div>
-                <code className="mt-2 block break-all font-mono text-xs text-fg-secondary">
-                  {c.setup}
-                </code>
-                <p className="mt-2 text-xs text-fg-muted">{c.note}</p>
+          <ul className="mt-4 space-y-3">
+            {ONE_LINERS.map((o) => (
+              <li key={o.os}>
+                <p className="mb-1 text-xs text-fg-muted">{o.os}</p>
+                <CommandStrip
+                  cmd={o.cmd}
+                  prompt={o.prompt}
+                  copyLabel={`Sao chép lệnh cài một dòng cho ${o.os}`}
+                  wrap
+                />
               </li>
             ))}
           </ul>
-          <dl className="mt-5 grid gap-2 text-sm md:grid-cols-[max-content_1fr] md:gap-x-4">
-            <dt className="text-fg-secondary">Vân tay khóa APT/DNF</dt>
-            <dd className="min-w-0 break-all font-mono text-fg">{PKG_REPO.fingerprint}</dd>
-            <dt className="text-fg-secondary">Tự kiểm</dt>
-            <dd className="min-w-0 break-all font-mono text-xs text-fg-secondary">
-              curl -fsSL {PKG_REPO.keyring} | gpg --show-keys
-            </dd>
-            <dt className="text-fg-secondary">Mã nguồn kho</dt>
-            <dd className="min-w-0 flex flex-wrap gap-x-4 gap-y-1">
-              {SOURCES.map(([label, href]) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="text-link underline"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {label}
-                  <span className="sr-only"> (mở tab mới)</span>
-                </a>
-              ))}
-            </dd>
-          </dl>
+          <a
+            href="/install"
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-link underline"
+          >
+            Dựng lệnh cho nhiều ứng dụng, thêm nguồn từng kênh, tự kiểm khoá →
+          </a>
         </section>
       </div>
 

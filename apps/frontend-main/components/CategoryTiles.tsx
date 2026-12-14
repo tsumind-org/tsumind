@@ -79,7 +79,7 @@ function tiles(): Tile[] {
   const installable = ECOSYSTEM_APPS.filter((a) => a.winget || a.scoop || a.pkg);
   out.push({
     key: 'install',
-    href: '#cai-bang-lenh',
+    href: '/install',
     motion: 'type',
     title: 'Cài bằng một lệnh',
     note: `${installable.length} app qua winget · Scoop · APT/DNF`,

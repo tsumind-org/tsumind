@@ -326,7 +326,14 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
   - [x] c1 (14/12): PG-13 trang lỗi (`404`, `_error`) có ô tìm GET `/search?q=` + liên kết về (`components/ErrorHelp.tsx`), giữ 503;
         PG-14 bỏ `aria-label` trên `div` của Turnstile (`/ung-ho` `dl` đã hợp lệ - `div` bọc `dt`/`dd` đúng HTML); PG-12 `/security` +
         `security.txt` ĐÃ CÓ từ SEC2-e (Expires 24/11/2027 ⇒ nhắc gia hạn trong STATE). Test `test/errorPages.test.ts`; axe 404 0 nghiêm trọng
-  - [ ] c2: PG-06 `/install` + DS-05 `CommandStrip` dùng chung
+  - [x] c2 (14/12): PG-06 `/install` + DS-05 `CommandStrip` dùng chung. Đo dev: `/install`, `/apps` 1280 Tối + 390 Sáng axe 0
+        nghiêm trọng, không cuộn ngang; bộ dựng lệnh ra đúng lệnh gộp Windows. Test `commandStrip.test.ts`, `installPage.test.ts`. Thiết kế: `packages/ui/src/components/CommandStrip.tsx` (một dòng
+        lệnh: nhãn tuỳ chọn, dấu nhắc `aria-hidden`, `<code>`, nút Chép + `aria-live`) ⇒ dùng ở `InstallCommands` + `/install`;
+        `pages/install.tsx` TĨNH: bộ dựng lệnh (đích `INSTALL_TARGETS` → chọn app → `installPlan`), "Một lệnh cho mọi máy"
+        (install.sh/ps1), ba kênh (`CHANNELS` chuyển sang `lib/installChannels.ts`), tự kiểm (vân tay GPG, SHA-256 Get-FileHash/sha256sum).
+        `/apps#cai-bang-lenh` giữ id + bản rút gọn + liên kết `/install`; `EcosystemMenu` "Cài bằng một lệnh" → `/install` (sửa test
+        `ecosystemMenu.test.ts`); thêm `/install` vào sitemap. Nơi đang trỏ `#cai-bang-lenh`: `index.tsx`, `CategoryTiles.tsx`,
+        `EcosystemMenu.tsx`, `e2e/tests/cms.spec.js`
   - [ ] c3: PG-07 `/apps/[slug]` (ISR, JSON-LD, `isrPages.test.ts`, sitemap) + PG-05 bộ lọc `/apps` vào URL
   - [ ] c4: PG-10 `DocsLayout` 3 cột + mục lục
   - [ ] c5: PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài (tiến độ đọc, cập nhật lần cuối, trước/sau)

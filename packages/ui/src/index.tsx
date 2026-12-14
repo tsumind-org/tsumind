@@ -132,6 +132,7 @@ export { Drawer } from './components/Drawer';
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps } from './components/ConfirmDialog';
 export { StickyBar } from './components/StickyBar';
+export { CommandStrip } from './components/CommandStrip';
 export type { StickyBarProps } from './components/StickyBar';
 export { useCombobox } from './lib/useCombobox';
 export { useFocusTrap } from './lib/useFocusTrap';

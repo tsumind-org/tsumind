@@ -66,7 +66,7 @@ describe('mega-menu khi mở (UI-02)', () => {
     expect(html).toContain('id="tsu-eco-menu"');
     for (const a of ECOSYSTEM_APPS) expect(html).toContain(a.name);
     for (const g of ECO_GAMES) expect(html).toContain(g.name);
-    expect(html).toContain('href="/apps#cai-bang-lenh"');
+    expect(html).toContain('href="/install"');
   });
 
   test('không có thẻ tiêu đề (header đứng trước h1 của trang - axe heading-order)', () => {
