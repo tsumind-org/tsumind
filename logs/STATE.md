@@ -16,7 +16,11 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 trưa) - ✅ UX3-b 5.6 XONG (chân trang UI-07, PR làn C - xem dòng PR trong git log)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 trưa) - ✅ UX3-b XONG (5.6: #635 gộp `88baa4df`, làn C, rà độc lập opus ĐẠT)
+>
+> Deploy main (thẻ `deploy-2026.12.14.2`) + `id.` (Worker `3e96e7d6`); console không dùng `SiteFooter` nên không deploy.
+> Đo production: `/privacy` và `id./login` có hàng biểu tượng, `id.` không tải ảnh khác origin; providers chỉ github+google;
+> `prod:dem-noi-dung` ĐẠT. Thẻ deploy lại vướng ISS-20261204 (pre-push test-cham) ⇒ đẩy thẻ bằng `SKIP_TEST_CHAM=1`.
 >
 > Chân trang: `h2.sr-only` + cột `h3`; cột Hệ sinh thái ⇒ hàng biểu tượng `EcoMark`. axe chân trang 0 vi phạm hai chế độ (dev).
 > Rà quét định kỳ 10:39: tsuguard 1 phát hiện lịch sử = dương tính giả (fixture `SECRET_KHAC` trong `versionsManifest.test.ts`, VR1)
