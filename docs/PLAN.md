@@ -334,7 +334,11 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         `/apps#cai-bang-lenh` giữ id + bản rút gọn + liên kết `/install`; `EcosystemMenu` "Cài bằng một lệnh" → `/install` (sửa test
         `ecosystemMenu.test.ts`); thêm `/install` vào sitemap. Nơi đang trỏ `#cai-bang-lenh`: `index.tsx`, `CategoryTiles.tsx`,
         `EcosystemMenu.tsx`, `e2e/tests/cms.spec.js`
-  - [ ] c3: PG-07 `/apps/[slug]` (ISR, JSON-LD, `isrPages.test.ts`, sitemap) + PG-05 bộ lọc `/apps` vào URL
+  - [x] c3 (14/12, #641): PG-07 `/apps/[slug]` (ISR dựng trước từ `ECOSYSTEM_APPS`, slug lạ `notFoundResult`, mục neo Tổng quan ·
+        Cài đặt · Phát hành · Tài liệu, JSON-LD `SoftwareApplication` qua prop `jsonLd` của `Seo` + `lib/appJsonLd.ts`, sitemap
+        `/apps/<id>`, tên app trên `EcoAppCard` dẫn tới trang) + PG-05 `/apps` ghi `?q=`/`?nhom=`/`?nen-tang=` bằng `router.replace`
+        nông. Test `appDetail.test.ts`, `isrPages.test.ts`; E2E smoke thêm `/apps/disk` + `/install`. Đo production: `/apps/disk` 200
+        có JSON-LD, slug lạ 404
   - [ ] c4: PG-10 `DocsLayout` 3 cột + mục lục
   - [ ] c5: PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài (tiến độ đọc, cập nhật lần cuối, trước/sau)
   - [ ] c6: PG-11 `/changelog` + RSS bản phát hành
