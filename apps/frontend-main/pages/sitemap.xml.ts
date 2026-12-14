@@ -69,20 +69,36 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
   // Crawler hiểu 5xx là "thử lại sau" và KHÔNG gỡ gì. Nó không có cách nào hiểu
   // một file 7 URL như vậy. Nên ở đây thà ném.
   //
-  const [rPosts, rDocs, rProjects] = await Promise.all([
+  const [rPosts, rDocs, rProjects, rPeople] = await Promise.all([
     api.posts(50),
     api.docs(),
     api.projects(100),
+    api.people(),
   ]);
   const posts = orThrow(rPosts, 'danh sách bài viết');
   const docs = orThrow(rDocs, 'mục lục tài liệu');
   const projects = orThrow(rProjects, 'danh sách dự án');
+  const people = orThrow(rPeople, 'danh sách hồ sơ công khai');
 
   const entries = [
     ...STATIC_ROUTES.map((r) => urlTag(r)),
     // /projects chỉ là trang thật khi có dự án; trống thì nó chuyển về /apps.
     ...(projects.length
       ? [urlTag({ path: '/projects', priority: '0.9', changefreq: 'weekly' })]
+      : []),
+    // /team mang `noindex` khi chưa ai bật hồ sơ công khai ⇒ chỉ khai khi có người, cùng
+    // các /people/<username> (hồ sơ tắt trả 404 nên không bao giờ nằm trong danh sách này).
+    ...(people.length
+      ? [
+          urlTag({ path: '/team', priority: '0.5', changefreq: 'weekly' }),
+          ...people.map((u) =>
+            urlTag({
+              path: `/people/${encodeURIComponent(u.username)}`,
+              priority: '0.4',
+              changefreq: 'monthly',
+            })
+          ),
+        ]
       : []),
     ...posts.map((p) =>
       urlTag({
