@@ -395,6 +395,23 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(files.pkg).toBeUndefined();
   });
 
+  // ECO-g (👤 10/12/2026): kể cả dòng "không áp dụng" cũng không được NHẮC TÊN nền tảng đã dừng. Bản trước chỉ canh `icons`,
+  // nên nhãn "Android, iOS" của TsuDisk lọt qua và production vẫn ghi "iOS: không áp dụng" (đo 14/12/2026).
+  it('otherPlatforms: nhãn không nhắc tên nền tảng đã dừng (trừ ngoại lệ mục 4)', () => {
+    const TEN: Record<string, RegExp> = { apple: /\b(iOS|macOS|iPadOS)\b/i, linux: /\bLinux\b/i };
+    for (const app of ECOSYSTEM_APPS) {
+      const keep = ADR0009_CONTINUING[app.id] ?? [];
+      for (const o of app.otherPlatforms ?? [])
+        for (const p of ADR0009_STOPPED)
+          if (!keep.includes(p) && TEN[p])
+            expect({ id: app.id, label: o.label, nhac: TEN[p].test(o.label) }).toEqual({
+              id: app.id,
+              label: o.label,
+              nhac: false,
+            });
+    }
+  });
+
   it('otherPlatforms: không trùng platforms, không còn trạng thái cho nền tảng đã dừng, "không áp dụng" có lý do', () => {
     for (const app of ECOSYSTEM_APPS) {
       const keep = ADR0009_CONTINUING[app.id] ?? [];
@@ -430,7 +447,7 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     const disk = ECOSYSTEM_APPS.find((a) => a.id === 'disk')!;
     expect(disk.website).toBe('https://disk.tsumind.com');
     expect(disk.platforms).toEqual(['windows']);
-    expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android, iOS', 'na']]);
+    expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'na']]);
   });
 
   it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, có bản tải (trang Release, Scoop từ catalog)', () => {
