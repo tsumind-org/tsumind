@@ -65,6 +65,22 @@ const ALLOWED = new Set([
   // `apps/console`; backend cũng từ chối khẳng định vùng công khai ở các route đó.
 ]);
 
+// Hồ sơ công khai vừa bật/tắt/sửa ⇒ dựng lại NGAY `/people/<username>` và `/team` (ISR 1 giờ). Trước 14/12/2026
+// chủ dự án bật hồ sơ xong vẫn thấy 404 + /team rỗng tới một giờ, vì bản 404 dựng trước đó nằm trong cache.
+// `username` lấy từ phản hồi auth-service (đọc DB), KHÔNG từ body người gửi. Lỗi dựng lại không làm hỏng lượt lưu:
+// trang vẫn tự dựng lại theo nhịp ISR.
+const USERNAME_RE = /^[A-Za-z0-9_.-]{1,64}$/;
+export async function revalidateProfile(
+  res: Pick<NextApiResponse, 'revalidate'>,
+  data: { username?: unknown; affectsPublicProfile?: unknown }
+): Promise<void> {
+  // Hồ sơ không công khai trước lẫn sau lượt lưu ⇒ trang công khai không đổi, không dựng lại (tiết kiệm Neon).
+  if (data.affectsPublicProfile !== true) return;
+  const username = typeof data.username === 'string' ? data.username : '';
+  if (!USERNAME_RE.test(username)) return;
+  await Promise.allSettled([res.revalidate(`/people/${username}`), res.revalidate('/team')]);
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -98,6 +114,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       body: JSON.stringify(req.body || {}),
     });
     const data = await upstream.json().catch(() => ({}));
+    if (action === 'profile/update' && upstream.ok) await revalidateProfile(res, data);
     return res.status(upstream.status).json(data);
   } catch (e) {
     return res.status(502).json({ error: 'Không kết nối được dịch vụ xác thực' });
