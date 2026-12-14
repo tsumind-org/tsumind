@@ -230,7 +230,7 @@ export type EcoAuthorship = {
   author: 'TsuMIND';
   /** Người đóng góp NGOÀI tác giả, từ bản chụp `contributors.json` (repo PRIVATE luôn 0). */
   contributors: number;
-  /** Không có người đóng góp ngoài ⇒ nhãn "Tự phát triển". */
+  /** Không có người đóng góp ngoài ⇒ nhãn "Độc lập" (chữ 👤 chốt 10/12/2026, ECO-h). */
   selfDeveloped: boolean;
 };
 
@@ -239,18 +239,20 @@ export function ecoAuthorship(app: Pick<EcoApp, 'contributors'>): EcoAuthorship 
   return { author: 'TsuMIND', contributors, selfDeveloped: contributors === 0 };
 }
 
-/** "N người đóng góp" - tiếng Việt không chia số nhiều (thay "N Contributors" của ECO1-a). */
-export const ecoContributorsLabel = (n: number): string => `${n} người đóng góp`;
+// Nhãn tác giả trên thẻ (ECO-h, chữ 👤 CHỐT 10/12/2026 theo ADR-0021 - chỉ tiếng Việt): "Độc lập" thay "Tự phát
+// triển", "Cộng đồng · N" thay "N người đóng góp". KHÔNG dùng "Self"/"Contributor".
+export const ECO_SELF_LABEL = 'Độc lập';
+export const ecoContributorsLabel = (n: number): string => `Cộng đồng · ${n}`;
+/** Bản cho trình đọc màn hình - dấu "·" đọc không rõ nghĩa. */
+export const ecoContributorsSrLabel = (n: number): string => `Cộng đồng: ${n} người đóng góp`;
 
 /**
- * Dòng tác giả dạng chữ trơn (đọc màn hình, mô tả, chỗ không vẽ được ảnh): "Tác giả: TsuMIND - Tự phát
- * triển" hoặc "Tác giả: TsuMIND + 3 người đóng góp". Thẻ app vẽ bằng ảnh chữ TSUMIND + nhãn, không dùng chuỗi này.
+ * Dòng tác giả dạng chữ trơn (đọc màn hình, mô tả, chỗ không vẽ được ảnh): "Tác giả: TsuMIND - Độc lập" hoặc
+ * "Tác giả: TsuMIND - Cộng đồng: 3 người đóng góp". Thẻ app vẽ bằng ảnh chữ TSUMIND + nhãn, không dùng chuỗi này.
  */
 export function ecoAuthorLine(app: Pick<EcoApp, 'contributors'>): string {
   const a = ecoAuthorship(app);
-  return a.selfDeveloped
-    ? `Tác giả: ${a.author} - Tự phát triển`
-    : `Tác giả: ${a.author} + ${ecoContributorsLabel(a.contributors)}`;
+  return `Tác giả: ${a.author} - ${a.selfDeveloped ? ECO_SELF_LABEL : ecoContributorsSrLabel(a.contributors)}`;
 }
 
 export const ECOSYSTEM_APPS: EcoApp[] = (

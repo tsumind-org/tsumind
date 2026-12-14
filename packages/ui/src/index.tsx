@@ -40,6 +40,8 @@ import {
   ecoAuthorLine,
   ecoAuthorship,
   ecoContributorsLabel,
+  ecoContributorsSrLabel,
+  ECO_SELF_LABEL,
 } from './lib/ecosystem';
 
 export {
@@ -67,6 +69,8 @@ export {
   ecoAuthorLine,
   ecoAuthorship,
   ecoContributorsLabel,
+  ecoContributorsSrLabel,
+  ECO_SELF_LABEL,
   SiteHeader,
   SiteFooter,
   Button,

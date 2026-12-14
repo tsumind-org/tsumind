@@ -9,6 +9,8 @@ import {
   ecoAuthorLine,
   ecoAuthorship,
   ecoContributorsLabel,
+  ecoContributorsSrLabel,
+  ECO_SELF_LABEL,
   ADR0009_STOPPED,
   ADR0009_CONTINUING,
 } from '../src/lib/ecosystem';
@@ -349,7 +351,7 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     }
   });
 
-  it('tác giả có cấu trúc (UX3-m): 0 người đóng góp ngoài ⇒ "Tự phát triển"', () => {
+  it('tác giả có cấu trúc (UX3-m): 0 người đóng góp ngoài ⇒ "Độc lập"', () => {
     expect(ecoAuthorship({ contributors: 0 })).toEqual({
       author: 'TsuMIND',
       contributors: 0,
@@ -363,14 +365,19 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     });
   });
 
-  it('nhãn tiếng Việt, không chia số nhiều kiểu tiếng Anh (phiếu LO1 mục 2C)', () => {
-    expect(ecoContributorsLabel(1)).toBe('1 người đóng góp');
-    expect(ecoContributorsLabel(3)).toBe('3 người đóng góp');
-    expect(ecoAuthorLine({ contributors: 0 })).toBe('Tác giả: TsuMIND - Tự phát triển');
-    expect(ecoAuthorLine({})).toBe('Tác giả: TsuMIND - Tự phát triển');
-    expect(ecoAuthorLine({ contributors: 1 })).toBe('Tác giả: TsuMIND + 1 người đóng góp');
-    expect(ecoAuthorLine({ contributors: 3 })).toBe('Tác giả: TsuMIND + 3 người đóng góp');
-    for (const app of ECOSYSTEM_APPS) expect(ecoAuthorLine(app)).not.toMatch(/Author|Contributor/);
+  it('nhãn tác giả ECO-h: chữ 👤 chốt 10/12 ("Độc lập", "Cộng đồng · N"), không "Self"/"Tự phát triển"', () => {
+    expect(ECO_SELF_LABEL).toBe('Độc lập');
+    expect(ecoContributorsLabel(1)).toBe('Cộng đồng · 1');
+    expect(ecoContributorsLabel(254)).toBe('Cộng đồng · 254');
+    expect(ecoContributorsSrLabel(3)).toBe('Cộng đồng: 3 người đóng góp');
+    expect(ecoAuthorLine({ contributors: 0 })).toBe('Tác giả: TsuMIND - Độc lập');
+    expect(ecoAuthorLine({})).toBe('Tác giả: TsuMIND - Độc lập');
+    expect(ecoAuthorLine({ contributors: 3 })).toBe(
+      'Tác giả: TsuMIND - Cộng đồng: 3 người đóng góp'
+    );
+    for (const app of ECOSYSTEM_APPS) {
+      expect(ecoAuthorLine(app)).not.toMatch(/Author|Contributor|Self|Tự phát triển/);
+    }
   });
 });
 

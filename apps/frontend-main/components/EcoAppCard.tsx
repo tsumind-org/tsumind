@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Icon,
   Badge,
   Logo,
   ECO_CATEGORY_LABEL,
+  ECO_SELF_LABEL,
   PRODUCT_PRIMARY,
   ecoAuthorship,
   ecoContributorsLabel,
+  ecoContributorsSrLabel,
 } from '@tsumind/ui';
 import type { EcoApp } from '@tsumind/ui';
 import EcoIcon from './EcoIcon';
@@ -15,6 +17,7 @@ import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
 import PlatformRow from './PlatformRow';
 import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
+import ContributorsModal from './ContributorsModal';
 
 /**
  * Thẻ một app của hệ sinh thái (danh sách /apps và khối trang chủ).
@@ -55,7 +58,7 @@ const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
 /**
  * Dòng tác giả (Phase UX3-m, phiếu 20261203-LO1 mục 2C): "Tác giả" + ẢNH chữ TSUMIND của logo (không
  * gạch chân, đổi bản theo chế độ qua `.tsu-logo-dark/-light`: Tối chữ sáng, Sáng màu gốc; `alt="TsuMIND"`).
- * Đi kèm `AuthorBadges`: "Tự phát triển" khi 0 người đóng góp ngoài, ngược lại "N người đóng góp" có icon nhóm người.
+ * Đi kèm `AuthorBadges`: nhãn "Độc lập" hoặc "Cộng đồng · N" (ECO-h).
  * Nhãn dùng cặp `-ink/-tint` của Badge (contrast.test.ts canh AA cả hai chế độ) - không cắm mã màu.
  */
 export function AuthorLine() {
@@ -75,22 +78,49 @@ export function AuthorBadges({
   app,
   children,
 }: {
-  app: Pick<EcoApp, 'contributors'>;
+  app: Pick<EcoApp, 'contributors' | 'repo' | 'name'>;
   children?: React.ReactNode;
 }) {
   const who = ecoAuthorship(app);
+  const [open, setOpen] = useState(false);
+  // Ổn định qua các lần vẽ lại: Modal chạy lại effect focus khi `onClose` đổi.
+  const close = useCallback(() => setOpen(false), []);
+  // Nhãn tác giả (ECO-h): KHÔNG icon, nền chuyển sắc từ token `.tsu-author-chip` (categoryPattern.test.ts canh AA).
+  // Có người đóng góp + có repo ⇒ nhãn là NÚT mở modal danh sách; còn lại là chữ tĩnh.
+  const chip = 'tsu-author-chip inline-flex h-6 items-center rounded-md px-2 text-xs font-medium';
   return (
     <div className="mt-3 flex flex-wrap items-center gap-1.5" data-author-badges="">
       {who.selfDeveloped ? (
-        <Badge tone="success" icon={<Icon name="check" size={12} />}>
-          Tự phát triển
-        </Badge>
+        <span className={chip} data-author-chip="">
+          {ECO_SELF_LABEL}
+        </span>
+      ) : app.repo ? (
+        <button
+          type="button"
+          className={`${chip} cursor-pointer`}
+          data-author-chip=""
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          <span aria-hidden="true">{ecoContributorsLabel(who.contributors)}</span>
+          <span className="sr-only">
+            {ecoContributorsSrLabel(who.contributors)} - xem danh sách
+          </span>
+        </button>
       ) : (
-        <Badge tone="info" icon={<Icon name="users" size={12} />}>
+        <span className={chip} data-author-chip="">
           {ecoContributorsLabel(who.contributors)}
-        </Badge>
+        </span>
       )}
       {children}
+      {open && app.repo && (
+        <ContributorsModal
+          appName={app.name}
+          repo={app.repo}
+          total={who.contributors}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }

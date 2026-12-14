@@ -399,7 +399,9 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       `icons`). XD-0046 đã đạt: ADR-0009 mục 2a thay câu cũ ở bộ quy ước v13.79.0, HD-0151): thẻ/modal app ở `tsumind.com` + `/apps` CHỈ hiện nền tảng đang phát triển (Windows, Android); bỏ dòng "macOS / iOS /
       Linux: tạm dừng phát triển". Trạng thái tạm dừng vẫn ghi ở website RIÊNG của sản phẩm (người dùng cũ tra ở đó) - lệch ADR-0009 dòng 90
       ("Website ghi Tạm dừng phát triển") ⇒ phiếu XD-0046 sửa câu đó; `ADR0009_PAUSED` vẫn suy ra, chỉ đổi cách hiển thị
-- [ ] ECO-h (👤 10/12): nhãn tác giả trên thẻ - bỏ icon trong nhãn, nền kính mờ/gradient token (đạt AA); chữ 👤 CHỐT 10/12 (theo
+- [x] ECO-h (👤 10/12; XONG 14/12/2026: nhãn `.tsu-author-chip` chuyển sắc token đục, không icon, AA canh ở `categoryPattern.test.ts`;
+      `eco:contributors` ghi thêm `public/nguoi-dong-gop/<owner>--<tên>.json` + 389 avatar WebP 48 px (~300 KB, ổn định giữa hai lần
+      chụp); `ContributorsModal` qua portal, nạp lười, 24 người/trang; workflow hằng tuần `npm ci` để có `sharp`): nhãn tác giả trên thẻ - bỏ icon trong nhãn, nền kính mờ/gradient token (đạt AA); chữ 👤 CHỐT 10/12 (theo
       ADR-0021): "Độc lập" thay "Tự phát triển", "Cộng đồng · N" thay "N người đóng góp" (N = số người đóng góp, KHÔNG dùng "Self"). Bấm nhãn đóng góp ⇒ modal danh sách người đóng góp (tên, avatar, số đóng góp, liên kết GitHub) từ
       `contributors.json` mở rộng; avatar TẢI LÚC DỰNG về WebP 48 px tự host (trình duyệt không gọi GitHub - riêng tư + CSP `img-src`),
       nạp lười theo app, phân trang cho repo lớn (lotus-share ~240)

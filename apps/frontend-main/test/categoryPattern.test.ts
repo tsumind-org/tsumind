@@ -145,6 +145,20 @@ describe.each(MODES)('chữ trên nền hoạ tiết - chế độ %s', (_label,
     }
   });
 
+  // Nhãn tác giả ECO-h (`.tsu-author-chip`): nền ĐỤC = --primary trộn vào --bg-surface; điểm đậm nhất là đầu chuyển
+  // sắc (`--chip-a-from`), khi rê chuột `--chip-a-hover`. Chữ --text-primary phải đạt AA ở cả hai.
+  test('nhãn tác giả (Độc lập / Cộng đồng · N)', () => {
+    const b = block('.tsu-author-chip');
+    expect(b).toMatch(/color:\s*var\(--text-primary\)/);
+    // Rê chuột thật sự lên mức đã đo (`--chip-a-hover`), không phải một số khác chưa qua cổng AA.
+    expect(block('button.tsu-author-chip:hover')).toMatch(/--chip-a-from:\s*var\(--chip-a-hover\)/);
+    expect(b).toMatch(/var\(--primary\) calc\(var\(--chip-a-from\) \* 100%\), var\(--bg-surface\)/);
+    for (const a of [num(b, '--chip-a-from'), num(b, '--chip-a-to'), num(b, '--chip-a-hover')]) {
+      const bg = mix(v('--primary'), v('--bg-surface'), a);
+      expect({ a, ratio: contrast(v('--text-primary'), bg) >= 4.5 }).toEqual({ a, ratio: true });
+    }
+  });
+
   // Thẻ /apps: nền --bg-surface, khi rê chuột 55% --bg-hover (.tsu-glow-card); hoạ tiết nhân `--pt-k` của `.tsu-glow-card.tsu-pt`.
   test.each(CATEGORIES)('thẻ /apps danh mục %s', (kind) => {
     const surface = v('--bg-surface');
