@@ -5,11 +5,15 @@ import {
   Badge,
   Button,
   Icon,
+  CommandStrip,
   ECOSYSTEM_APPS,
+  INSTALL_TARGETS,
+  installCommands,
+  installPlan,
   ECO_CATEGORY_LABEL,
   MAIN_URL,
 } from '@tsumind/ui';
-import type { EcoApp } from '@tsumind/ui';
+import type { EcoApp, InstallTarget } from '@tsumind/ui';
 import type { GetStaticPropsContext } from 'next';
 import Seo from '../../components/Seo';
 import PageHeader from '../../components/PageHeader';
@@ -27,8 +31,9 @@ import { formatDateVN } from '../../lib/format';
 import { isStoppedRelease } from '../../lib/releasePlatform';
 import { keepStaleOnFailure, notFoundResult } from '../../lib/isr';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
-import type { Project, ProjectRelease } from '../../lib/types';
+import type { Project, ProjectRelease, ReleasePlatform, SearchHit } from '../../lib/types';
 import { appJsonLd } from '../../lib/appJsonLd';
+import { useGuessedTarget } from '../../lib/useGuessedTarget';
 
 /**
  * Chi tiết một ứng dụng (TDD v2 mục 7.4, PG-07). `slug` = `EcoApp.id`.
@@ -47,7 +52,32 @@ const TABS = [
   { id: 'cai-dat', label: 'Cài đặt' },
   { id: 'phat-hanh', label: 'Phát hành' },
   { id: 'tai-lieu', label: 'Tài liệu' },
+  { id: 'bai-viet', label: 'Bài viết' },
 ] as const;
+
+// Liên kết bài ↔ app thật chưa có (P7) ⇒ "Tài liệu"/"Bài viết" lọc qua tìm kiếm theo tên app (TDD 7.4).
+const RELATED_LIMIT = 5;
+
+// Một kết quả liên quan, chỉ giữ trường trang cần (props ISR nằm trong R2 - giữ nhỏ).
+type Related = { slug: string; title: string; date: string | null };
+
+function toRelated(hits: SearchHit[], kind: SearchHit['kind']): Related[] {
+  return hits
+    .filter((h) => h.kind === kind)
+    .slice(0, RELATED_LIMIT)
+    .map((h) => ({
+      slug: h.slug,
+      title: h.title,
+      date: (h.kind === 'doc' ? h.updatedAt : (h.publishedAt ?? h.createdAt)) || null,
+    }));
+}
+
+// Đích cài đoán từ UA ⇒ nền tảng bản phát hành tương ứng (APT/DNF đều là bản Linux).
+const RELEASE_PLATFORM_OF: Record<InstallTarget, ReleasePlatform> = {
+  windows: 'WINDOWS',
+  debian: 'LINUX',
+  fedora: 'LINUX',
+};
 
 type Props = {
   id: string;
@@ -55,9 +85,19 @@ type Props = {
   releases: ProjectRelease[];
   failed: boolean;
   html: string;
+  docs: Related[];
+  posts: Related[];
 };
 
-export default function AppDetail({ id, project, releases: tatCa, failed, html }: Props) {
+export default function AppDetail({
+  id,
+  project,
+  releases: tatCa,
+  failed,
+  html,
+  docs,
+  posts,
+}: Props) {
   const retrying = useRecoverBuildPlaceholder(failed);
   const [moTai, setMoTai] = useState(false);
   // `id` luôn có trong danh mục: slug lạ đã 404 ở getStaticProps.
@@ -65,6 +105,24 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
   const releases = project ? tatCa.filter((r) => !isStoppedRelease(r.platform, project.slug)) : [];
   const githubReleases = app.releases && /^https:\/\/github\.com\//.test(app.releases);
   const repoUrl = app.repo && app.openSource ? `https://github.com/${app.repo}` : null;
+  // Nút "Tải về" chính theo nền tảng đoán từ UA (máy chủ vẽ Windows, trình duyệt đổi sau hydrat).
+  const target = useGuessedTarget();
+  const targetMeta = INSTALL_TARGETS.find((t) => t.id === target)!;
+  const suggested = releases.find(
+    (r) => r.platform === RELEASE_PLATFORM_OF[target] && Boolean(r.downloadPath)
+  );
+  // Cài nhanh: một dòng lệnh cho đúng đích; đích không có kênh ⇒ kênh ưu tiên nhất của app.
+  const plan = installPlan([app], target);
+  const firstChannel = installCommands(app)[0];
+  const quick = plan.cmd
+    ? { cmd: plan.cmd, label: targetMeta.label }
+    : firstChannel
+      ? { cmd: firstChannel.cmd, label: firstChannel.channel }
+      : null;
+  // Tổng kiểm của bản được gợi ý, không thì bản niêm phong mới nhất (danh sách đã xếp mới trước).
+  const sealed = suggested?.sha256 ? suggested : releases.find((r) => r.sha256);
+  const searchHref = (type: 'doc' | 'post') =>
+    `/search?q=${encodeURIComponent(app.name)}&type=${type}`;
 
   return (
     <Layout active="/apps" bare>
@@ -104,11 +162,26 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
         }
         actions={
           <>
-            {releases.length > 0 && (
-              <Button onClick={() => setMoTai(true)}>
-                <Icon name="download" size={16} />
-                Tải về · {releases.length} bản
-              </Button>
+            {suggested?.downloadPath ? (
+              <>
+                <Button as="a" href={suggested.downloadPath}>
+                  <Icon name="download" size={16} />
+                  Tải về cho {targetMeta.label}
+                  <span className="font-mono text-xs">v{suggested.version}</span>
+                </Button>
+                {releases.length > 1 && (
+                  <Button variant="ghost" onClick={() => setMoTai(true)}>
+                    Tất cả {releases.length} bản
+                  </Button>
+                )}
+              </>
+            ) : (
+              releases.length > 0 && (
+                <Button onClick={() => setMoTai(true)}>
+                  <Icon name="download" size={16} />
+                  Tải về · {releases.length} bản
+                </Button>
+              )
             )}
             {app.website && (
               <Button as="a" href={app.website} variant="ghost" {...NEW_TAB}>
@@ -147,7 +220,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
             <li key={t.id}>
               <a
                 href={`#${t.id}`}
-                className="inline-flex h-11 items-center px-3 text-sm font-medium text-fg-secondary hover:text-fg"
+                className="inline-flex h-11 items-center whitespace-nowrap px-3 text-sm font-medium text-fg-secondary hover:text-fg"
               >
                 {t.label}
               </a>
@@ -156,7 +229,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
         </ul>
       </nav>
 
-      <div className="max-w-6xl mx-auto px-4 py-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_20rem] items-start">
+      <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div className="space-y-12 min-w-0">
           <section id="tong-quan" aria-labelledby="h-tong-quan" className="scroll-mt-32">
             <h2 id="h-tong-quan" className="text-xl font-semibold text-fg mb-3">
@@ -232,30 +305,41 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
             )}
           </section>
 
-          <section id="tai-lieu" aria-labelledby="h-tai-lieu" className="scroll-mt-32">
-            <h2 id="h-tai-lieu" className="text-xl font-semibold text-fg mb-3">
-              Tài liệu và bài viết
-            </h2>
-            <p className="text-sm text-fg-secondary">
-              <a className="text-link underline" href={`/search?q=${encodeURIComponent(app.name)}`}>
-                Tìm tài liệu và bài viết về {app.name}
-              </a>
-              {app.website && (
+          <RelatedSection
+            id="tai-lieu"
+            title="Tài liệu"
+            items={docs}
+            hrefOf={(slug) => `/docs/${encodeURIComponent(slug)}`}
+            moreHref={searchHref('doc')}
+            moreLabel={`Tìm thêm tài liệu về ${app.name}`}
+            empty={
+              app.website ? (
                 <>
-                  {' '}
-                  hoặc đọc hướng dẫn trên{' '}
+                  Chưa có tài liệu về {app.name} trên tsumind.com - xem hướng dẫn trên{' '}
                   <a className="text-link underline" href={app.website} {...NEW_TAB}>
                     website sản phẩm
                     <span className="sr-only"> (mở tab mới)</span>
                   </a>
+                  .
                 </>
-              )}
-              .
-            </p>
-          </section>
+              ) : (
+                <>Chưa có tài liệu về {app.name}.</>
+              )
+            }
+          />
+
+          <RelatedSection
+            id="bai-viet"
+            title="Bài viết"
+            items={posts}
+            hrefOf={(slug) => `/blog/${encodeURIComponent(slug)}`}
+            moreHref={searchHref('post')}
+            moreLabel={`Tìm thêm bài viết về ${app.name}`}
+            empty={<>Chưa có bài viết nào nhắc tới {app.name}.</>}
+          />
         </div>
 
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <Card className="p-5">
             <h2 className="text-sm font-semibold text-fg mb-2">Thông tin</h2>
             <dl className="text-sm">
@@ -284,18 +368,93 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
               </div>
             </dl>
           </Card>
-          <Card className="p-5">
-            <h2 className="text-sm font-semibold text-fg mb-2">Tự kiểm tệp tải về</h2>
-            <p className="text-sm text-fg-secondary">
-              Bản phát hành trên tsumind.com mang SHA-256 do máy chủ tính và chữ ký Ed25519.{' '}
-              <a className="text-link underline" href="/install#tu-kiem">
-                Cách tự kiểm tra
-              </a>
-            </p>
-          </Card>
+          {(quick || sealed) && (
+            <Card className="p-5 space-y-3">
+              <h2 className="text-sm font-semibold text-fg">Cài nhanh</h2>
+              {quick && (
+                <CommandStrip
+                  cmd={quick.cmd}
+                  label={quick.label}
+                  copyLabel={`Sao chép lệnh cài ${app.name} (${quick.label})`}
+                />
+              )}
+              {sealed?.sha256 && (
+                <div className="space-y-2">
+                  <CommandStrip
+                    cmd={sealed.sha256}
+                    label="SHA-256"
+                    copyLabel={`Sao chép SHA-256 của ${app.name} v${sealed.version}`}
+                  />
+                  <p className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                    <span className="font-mono">
+                      v{sealed.version} · {sealed.fileName ?? sealed.platform}
+                    </span>
+                    {sealed.signature && (
+                      <Badge tone="success" icon={<Icon name="check" size={12} />}>
+                        Chữ ký Ed25519
+                      </Badge>
+                    )}
+                  </p>
+                </div>
+              )}
+              <p className="text-sm">
+                <a className="text-link underline" href="/install#tu-kiem">
+                  Cách tự kiểm tra →
+                </a>
+              </p>
+            </Card>
+          )}
         </aside>
       </div>
     </Layout>
+  );
+}
+
+function RelatedSection({
+  id,
+  title,
+  items,
+  hrefOf,
+  moreHref,
+  moreLabel,
+  empty,
+}: {
+  id: string;
+  title: string;
+  items: Related[];
+  hrefOf: (slug: string) => string;
+  moreHref: string;
+  moreLabel: string;
+  empty: React.ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`h-${id}`} className="scroll-mt-32">
+      <h2 id={`h-${id}`} className="text-xl font-semibold text-fg mb-3">
+        {title}
+      </h2>
+      {items.length > 0 ? (
+        <ul className="divide-y divide-line rounded-lg border border-line">
+          {items.map((it) => (
+            <li key={it.slug} className="flex flex-wrap items-baseline justify-between gap-x-4 p-3">
+              <a
+                className="text-sm text-fg hover:text-primary hover:underline"
+                href={hrefOf(it.slug)}
+              >
+                {it.title}
+              </a>
+              {it.date && <span className="text-xs text-fg-muted">{formatDateVN(it.date)}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-fg-secondary">{empty}</p>
+      )}
+      <p className="mt-3 text-sm">
+        <a className="text-link underline" href={moreHref}>
+          {moreLabel}
+        </a>
+      </p>
+    </section>
   );
 }
 
@@ -308,14 +467,30 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   const slug = routeParam(params, 'slug');
   const app = ECOSYSTEM_APPS.find((a) => a.id === slug);
   if (!app) return notFoundResult(undefined, '/apps/[slug]');
-  const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
+  const q = (type: 'doc' | 'post') =>
+    new URLSearchParams({ q: app.name, type, page_size: String(RELATED_LIMIT) }).toString();
+  const [r, rRel, rDocs, rPosts] = await Promise.all([
+    api.project(slug),
+    api.projectReleases(slug),
+    api.searchPosts(q('doc')),
+    api.searchPosts(q('post')),
+  ]);
   // Không có Project cùng slug là BÌNH THƯỜNG (app chỉ phát hành trên GitHub) - không 404.
-  const failed = r.failed || (Boolean(r.data) && rRel.failed);
+  // Tìm kiếm lỗi cũng tính là lỗi: NÉM để giữ bản tốt, đừng cache mục "chưa có" sai 24 giờ.
+  const failed = r.failed || (Boolean(r.data) && rRel.failed) || rDocs.failed || rPosts.failed;
   const revalidate = keepStaleOnFailure(failed, '/apps/[slug]');
   const project = r.data ?? null;
   const html = project?.descriptionMd ? renderMarkdown(project.descriptionMd) : '';
   return {
     revalidate,
-    props: { id: app.id, project, releases: project ? rRel.data : [], failed, html },
+    props: {
+      id: app.id,
+      project,
+      releases: project ? rRel.data : [],
+      failed,
+      html,
+      docs: toRelated(rDocs.data.data, 'doc'),
+      posts: toRelated(rPosts.data.data, 'post'),
+    },
   };
 }

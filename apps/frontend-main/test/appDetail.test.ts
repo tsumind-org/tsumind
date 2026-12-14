@@ -71,3 +71,42 @@ describe('PG-05: bộ lọc /apps vào URL', () => {
     );
   });
 });
+
+describe('UX3-c3b: /apps/[slug] đủ khung TDD 7.4', () => {
+  const page = src('pages/apps/[slug].tsx');
+
+  test('nút Tải về theo nền tảng đoán từ UA, không đọc Client Hints', () => {
+    expect(page).toContain('useGuessedTarget()');
+    expect(page).toContain('Tải về cho {targetMeta.label}');
+    expect(page).not.toMatch(/userAgentData|Sec-CH-UA/i);
+    expect(src('lib/useGuessedTarget.ts')).toContain('guessInstallTarget(navigator.userAgent)');
+  });
+
+  test('"Tài liệu" và "Bài viết" là hai mục riêng, lọc theo tìm kiếm tên app', () => {
+    expect(page).toContain("{ id: 'bai-viet', label: 'Bài viết' }");
+    expect(page).toContain('id="tai-lieu"');
+    expect(page).toContain('id="bai-viet"');
+    expect(page).toContain("api.searchPosts(q('doc'))");
+    expect(page).toContain("api.searchPosts(q('post'))");
+  });
+
+  test('tìm kiếm lỗi tính là lỗi ISR (giữ bản tốt, không cache mục rỗng)', () => {
+    expect(page).toMatch(/const failed =[\s\S]*?rDocs\.failed \|\| rPosts\.failed/);
+  });
+
+  test('cột bên Cài nhanh: CommandStrip + SHA-256 + chữ ký', () => {
+    expect(page).toContain('Cài nhanh');
+    expect(page).toContain('cmd={sealed.sha256}');
+    expect(page).toContain('Chữ ký Ed25519');
+    expect(page).toContain('/install#tu-kiem');
+  });
+});
+
+describe('PG-05: nút chọn trên thẻ có nhãn hiện + aria-pressed (F-12)', () => {
+  const sc = src('components/SelectCircle.tsx');
+  test('là nút aria-pressed có nhãn hiện, không còn checkbox chỉ có aria-label', () => {
+    expect(sc).toContain('aria-pressed={checked}');
+    expect(sc).toContain("'Thêm vào lệnh cài'");
+    expect(sc).not.toContain('type="checkbox"');
+  });
+});

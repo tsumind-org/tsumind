@@ -14,7 +14,10 @@ describe('/install', () => {
   test('bộ dựng lệnh dùng installPlan + INSTALL_TARGETS; đoán đích không đọc navigator lúc dựng ở máy chủ', () => {
     expect(page).toContain('installPlan(');
     expect(page).toContain('INSTALL_TARGETS.map');
-    expect(page).toMatch(/useSyncExternalStore<InstallTarget>\(\s*noop,[\s\S]*?\(\) => 'windows'/);
+    expect(page).toContain('useGuessedTarget()');
+    expect(src('lib/useGuessedTarget.ts')).toMatch(
+      /useSyncExternalStore<InstallTarget>\(\s*noop,[\s\S]*?\(\) => 'windows'/
+    );
   });
 
   test('có mục tự kiểm khoá + SHA-256 và đã vào sitemap', () => {

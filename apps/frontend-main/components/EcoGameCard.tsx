@@ -26,7 +26,7 @@ type Props = {
 export default function EcoGameCard({ game, selected, onToggle }: Props) {
   const selectable = Boolean(game.pkg && onToggle);
   return (
-    // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng ô chọn tròn.
+    // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài".
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <article
       onClick={selectable ? (e) => toggleOnCardClick(e, () => onToggle?.(game.id)) : undefined}
@@ -53,13 +53,6 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
             <Badge tone="neutral">{game.genre}</Badge>
           </div>
         </div>
-        {selectable && (
-          <SelectCircle
-            checked={Boolean(selected)}
-            onChange={() => onToggle?.(game.id)}
-            label={`Chọn ${game.name} để cài cùng lúc`}
-          />
-        )}
       </div>
 
       <p className="mt-3 flex-1 text-sm text-fg-secondary">{game.tagline}</p>
@@ -70,7 +63,7 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
         note={game.pkgArch && `Bản cài máy tính · ${game.pkgArch}`}
       />
 
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <a
           href={game.website}
           target="_blank"
@@ -82,6 +75,15 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
           <ExternalArrow />
           <span className="sr-only"> {game.name} (mở tab mới)</span>
         </a>
+        {selectable && (
+          <span className="ml-auto">
+            <SelectCircle
+              checked={Boolean(selected)}
+              onChange={() => onToggle?.(game.id)}
+              name={game.name}
+            />
+          </span>
+        )}
       </div>
 
       <PlatformRow platforms={game.pkg ? ['web', 'linux'] : ['web']} />

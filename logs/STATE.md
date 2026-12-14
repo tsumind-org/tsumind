@@ -17,7 +17,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 tối) - UX3-c: c1 + c2 XONG, c3 PHẦN LỚN XONG - kế tiếp c3b (PLAN) rồi c4
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - UX3-c: c1, c2, c3, c3b XONG (c3b ở nhánh `feat/ux3-c3b`) - kế tiếp c4
+>
+> Rà quét định kỳ 16:04: 0 vi phạm (`cs=5`, `prbot=4`). c3b: `/apps/[slug]` có nút "Tải về cho <nền tảng>" theo UA
+> (`lib/useGuessedTarget.ts`, dùng chung với `/install`), mục "Tài liệu" và "Bài viết" riêng (2 lượt `api.searchPosts` theo
+> tên app trong `getStaticProps`; tìm kiếm lỗi ⇒ NÉM giữ bản tốt), cột "Cài nhanh" (CommandStrip + SHA-256 + chữ ký);
+> `SelectCircle` thành `<button aria-pressed>` nhãn hiện "Thêm vào lệnh cài", dời xuống hàng nút cuối thẻ. Đã xem bằng mắt ở dev
+> (máy chủ NGOÀI sandbox, LES-20261203-2011): axe 0 serious/critical, 0 cuộn ngang ở 1280 Tối + 390 Sáng.
+> Sau gộp: deploy main rồi đo `/apps/disk` 200 có mục Bài viết; ISR `/apps/[slug]` nay gọi backend 4 lượt/lần dựng (24 giờ).
+> Việc kế: (1) WEB-0030 + XD-0055; (2) c4 PG-10 `DocsLayout` 3 cột. Vẫn CHƯA ĐO nhánh `res.revalidate` hồ sơ (cần chủ dự án).
+
+> (cũ) 🔔 14/12/2026 tối - UX3-c: c1 + c2 XONG, c3 PHẦN LỚN XONG - kế tiếp c3b (PLAN) rồi c4
 >
 > Chủ dự án báo "không thấy Profile": (1) `/team` không có lối vào nào ⇒ #640 thêm "Người đóng góp" ở chân trang + sitemap
 > `/team`, `/people/*` khi có hồ sơ công khai (làn C, rà opus ĐẠT); (2) bật hồ sơ xong vẫn 404 tới 1 giờ (bản ISR cũ) ⇒ #642:

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Layout,
   Icon,
@@ -7,7 +7,6 @@ import {
   ECO_GAMES,
   INSTALL_TARGETS,
   PKG_REPO,
-  guessInstallTarget,
   installCommands,
   installPlan,
 } from '@tsumind/ui';
@@ -15,24 +14,17 @@ import type { Installable, InstallTarget } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
 import { CHANNELS, ONE_LINERS, SOURCES } from '../lib/installChannels';
+import { useGuessedTarget } from '../lib/useGuessedTarget';
 
 // `/install` - cài bằng một lệnh (PG-06, UX3-c2, TDD v2 mục 7.3). Trang TĨNH: dữ liệu là danh mục trong `@tsumind/ui`,
 // không gọi backend. Bộ dựng lệnh: hệ điều hành → chọn app → `installPlan()` (cùng hàm với khay ở `/apps`).
-// Đích mặc định đoán theo User-Agent qua `useSyncExternalStore`: máy chủ luôn vẽ "windows", trình duyệt đổi sau hydrat
+// Đích mặc định đoán theo User-Agent (`lib/useGuessedTarget.ts`): máy chủ luôn vẽ "windows", trình duyệt đổi sau hydrat
 // mà không lệch hydrat và không cần setState trong effect.
 type Item = Installable & { id: string; name: string };
 
 const ITEMS: Item[] = [...ECOSYSTEM_APPS, ...ECO_GAMES]
   .map((a) => a as unknown as Item)
   .filter((a) => installCommands(a).length > 0);
-
-const noop = () => () => {};
-const useGuessedTarget = () =>
-  useSyncExternalStore<InstallTarget>(
-    noop,
-    () => guessInstallTarget(navigator.userAgent),
-    () => 'windows'
-  );
 
 const h2 = 'text-xl font-semibold text-fg';
 const card = 'rounded-lg border border-line bg-surface p-6 md:p-8';
