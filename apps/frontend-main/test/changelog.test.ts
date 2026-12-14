@@ -1,6 +1,13 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { appHref, buildChangelog, changelogApps, entryAnchor, notesPlain } from '../lib/changelog';
+import {
+  appHref,
+  buildChangelog,
+  changelogApps,
+  entryAnchor,
+  notesPlain,
+  rssDate,
+} from '../lib/changelog';
 import type { Project, ProjectRelease, ProjectWithReleases } from '../lib/types';
 
 // `@tsumind/ui` gốc kéo TSX; lib/changelog chỉ cần danh bạ + chính sách ADR-0009 (như releasePlatform.test).
@@ -73,11 +80,12 @@ describe('buildChangelog', () => {
     expect(out[1]!.publishedAt).toBe('2026-12-10T00:00:00Z');
   });
 
-  test('ghi chú lấy bản đầu có ghi chú; chữ ký: thiếu ở một tệp ⇒ chưa ký, WEB không tính', () => {
+  test('ghi chú lấy bản đầu có ghi chú; chữ ký: thiếu ở một tệp ⇒ chưa ký; chỉ WEB/SOURCE ⇒ không nhãn', () => {
     expect(out[1]!.notesMd).toBe('## Mới\n- Sửa lỗi');
     expect(out[1]!.signed).toBe(true);
     expect(out[2]!.signed).toBe(false);
-    expect(out[0]!.signed).toBe(true);
+    // Chỉ WEB/SOURCE (không tệp) ⇒ không có gì để ký ⇒ không hiện "Đã ký".
+    expect(out[0]!.signed).toBe(false);
   });
 
   test('href: app trong danh bạ ⇒ /apps/<id>, còn lại ⇒ /projects/<slug>', () => {
@@ -95,6 +103,12 @@ describe('buildChangelog', () => {
   test('dữ liệu rỗng ⇒ mảng rỗng', () => {
     expect(buildChangelog([])).toEqual([]);
   });
+});
+
+test('rssDate: ngày hỏng ⇒ null, không "Invalid Date"', () => {
+  expect(rssDate('khong-phai-ngay')).toBeNull();
+  expect(rssDate(null)).toBeNull();
+  expect(rssDate('2026-12-10T00:00:00Z')).toBe('Thu, 10 Dec 2026 00:00:00 GMT');
 });
 
 test('entryAnchor chỉ gồm [a-z0-9-]', () => {

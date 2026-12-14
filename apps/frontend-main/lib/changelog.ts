@@ -26,7 +26,7 @@ export type ChangelogEntry = {
   platforms: ReleasePlatform[];
   /** Ghi chú phát hành markdown (bản đầu tiên có ghi chú), chưa render. */
   notesMd: string;
-  /** Mọi bản của phiên bản đều có chữ ký Ed25519 do máy chủ tạo. */
+  /** Có ít nhất một tệp, và MỌI tệp của phiên bản đều có chữ ký Ed25519 do máy chủ tạo. */
   signed: boolean;
 };
 
@@ -46,10 +46,16 @@ export const entryAnchor = (slug: string, version: string): string =>
 
 const time = (iso: string | null): number => (iso ? Date.parse(iso) || 0 : 0);
 
+/** Ngày RFC 822 cho RSS; ngày không đọc được ⇒ null (bỏ thẻ, không in "Invalid Date"). */
+export const rssDate = (iso: string | null): string | null =>
+  iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso).toUTCString() : null;
+
 export function buildChangelog(groups: ProjectWithReleases[]): ChangelogEntry[] {
   const out: ChangelogEntry[] = [];
   for (const { project, releases } of groups) {
     const byVersion = new Map<string, ChangelogEntry>();
+    // Phiên bản có tệp tải về nào không: chỉ WEB/SOURCE (không tệp) thì không có gì để ký ⇒ không hiện "Đã ký".
+    const hasFile = new Set<string>();
     for (const r of releases) {
       if (isStoppedRelease(r.platform, project.slug)) continue;
       let e = byVersion.get(r.version);
@@ -73,9 +79,15 @@ export function buildChangelog(groups: ProjectWithReleases[]): ChangelogEntry[] 
       if (at && (!e.publishedAt || time(at) < time(e.publishedAt))) e.publishedAt = at;
       if (!e.notesMd && r.releaseNotesMd?.trim()) e.notesMd = r.releaseNotesMd.trim();
       // Bản WEB/SOURCE không có tệp nên không có chữ ký - không tính là "chưa ký".
-      if (r.downloadPath && !(r.sha256 && r.signature)) e.signed = false;
+      if (r.downloadPath) {
+        hasFile.add(r.version);
+        if (!(r.sha256 && r.signature)) e.signed = false;
+      }
     }
-    out.push(...byVersion.values());
+    for (const e of byVersion.values()) {
+      if (!hasFile.has(e.version)) e.signed = false;
+      out.push(e);
+    }
   }
   // Mới nhất trước; cùng ngày thì theo tên app rồi phiên bản để thứ tự ổn định giữa các lần dựng.
   out.sort(

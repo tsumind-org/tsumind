@@ -1,7 +1,7 @@
 import { MAIN_URL } from '@tsumind/ui';
 import { api, orThrow } from '../lib/api';
 import { categoryPath, isCategorySlug, slimCategories } from '../lib/blogCategories';
-import { appHref, buildChangelog, notesPlain } from '../lib/changelog';
+import { appHref, buildChangelog, notesPlain, rssDate } from '../lib/changelog';
 import type { GetServerSidePropsContext, GetServerSidePropsResult } from 'next';
 
 // RSS 2.0 cho blog. Đọc bằng trình đọc feed, và cũng là cách các trang tổng hợp
@@ -48,7 +48,7 @@ async function releaseFeed(res: Ctx['res']): Promise<Result> {
         `      <title>${esc(`${e.projectName} ${e.version}`)}</title>`,
         `      <link>${esc(link)}</link>`,
         `      <guid isPermaLink="false">${esc(`release:${e.projectSlug}@${e.version}`)}</guid>`,
-        e.publishedAt ? `      <pubDate>${new Date(e.publishedAt).toUTCString()}</pubDate>` : null,
+        rssDate(e.publishedAt) ? `      <pubDate>${rssDate(e.publishedAt)}</pubDate>` : null,
         `      <category>${esc(e.projectName)}</category>`,
         `      <description>${esc(
           notesPlain(e.notesMd) || `Tải về: ${MAIN_URL}${appHref(e.projectSlug)}`
