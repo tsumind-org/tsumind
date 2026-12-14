@@ -89,5 +89,7 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
   }, [siteKey]);
 
   if (!siteKey) return null;
-  return <div ref={box} className="min-h-[65px]" aria-label="Kiểm tra chống bot" />;
+  // KHÔNG `aria-label` ở đây (PG-14): ARIA 1.2 cấm đặt tên cho `div` không vai trò - trình đọc màn hình bỏ qua nó,
+  // axe báo `aria-prohibited-attr`. Khung Turnstile tự mang nhãn truy cập của nó.
+  return <div ref={box} className="min-h-[65px]" />;
 }

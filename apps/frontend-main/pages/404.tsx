@@ -1,6 +1,7 @@
 import React from 'react';
 import { Layout, EmptyState } from '@tsumind/ui';
 import Seo from '../components/Seo';
+import ErrorHelp from '../components/ErrorHelp';
 
 /**
  * 404 tĩnh. Phải có tệp này khi đã có `pages/_error.tsx` riêng: thiếu nó thì Next
@@ -17,12 +18,13 @@ export default function NotFoundPage() {
         title="Không tìm thấy trang"
         explain={
           <>
-            Đường dẫn này không tồn tại hoặc nội dung đã được gỡ. Thử tìm kiếm, hoặc về trang chủ.
+            Đường dẫn này không tồn tại hoặc nội dung đã được gỡ. Thử tìm bên dưới, hoặc đi tới một
+            mục quen thuộc.
           </>
         }
-        action={{ label: 'Về trang chủ', href: '/' }}
         className="my-10"
       />
+      <ErrorHelp />
     </Layout>
   );
 }

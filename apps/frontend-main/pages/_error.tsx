@@ -2,6 +2,7 @@ import React from 'react';
 import type { NextPageContext } from 'next';
 import { Layout, EmptyState } from '@tsumind/ui';
 import Seo from '../components/Seo';
+import ErrorHelp from '../components/ErrorHelp';
 import { resolveErrorStatus } from '../lib/isr';
 
 /**
@@ -45,6 +46,7 @@ export default function ErrorPage({ statusCode }: ErrorPageProps) {
         action={{ label: 'Về trang chủ', href: '/' }}
         className="my-10"
       />
+      <ErrorHelp />
     </Layout>
   );
 }
