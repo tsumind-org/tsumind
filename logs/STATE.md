@@ -17,7 +17,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 khuya) - UX3-c: c1, c2, c3, c3b XONG (#645 gộp `3eb0c1cd`) - kế tiếp c4
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 đêm) - UX3-c4 XONG (PG-10 `DocsLayout`) - kế tiếp c5
+>
+> WEB-0030 + XD-0055 vẫn CHỜ: `guard.tsumind.com` chưa phân giải DNS, tsuguard chưa có Release, chưa có biến repo (đo 14/12).
+> c4: `/docs/[slug]` 3 cột (cây mọi chuyên mục · thân bài `--measure` · mục lục), < 1024 px cây vào `Drawer`; `/docs` lưới 2 cột +
+> "Cập nhật gần đây". `/api/docs` (content-service) trả thêm `updatedAt` ⇒ cần Render deploy TRƯỚC khi thấy ngày trên `/docs`
+> (thiếu trường thì trang vẫn chạy, chỉ không hiện ngày). Bẫy dev: nodemon content-service văng khi prettier ghi `src/` và để lại
+> con `node dist/index.js` mồ côi giữ cổng 4001 với mã cũ ⇒ kiểm `ss -ltnp` + chạy thẳng `node dist/index.js`.
+> Việc kế: c5 PG-08 blog chuyên mục + `feed.xml?category=`, PG-09 trang bài. Vẫn CHƯA ĐO nhánh `res.revalidate` hồ sơ (cần chủ dự án).
+
+> (cũ) 🔔 14/12/2026 khuya - UX3-c: c1, c2, c3, c3b XONG (#645 gộp `3eb0c1cd`) - kế tiếp c4
 >
 > Rà quét định kỳ 16:04: 0 vi phạm (`cs=5`, `prbot=4`). c3b: `/apps/[slug]` có nút "Tải về cho <nền tảng>" theo UA
 > (`lib/useGuessedTarget.ts`, dùng chung với `/install`), mục "Tài liệu" và "Bài viết" riêng (2 lượt `api.searchPosts` theo

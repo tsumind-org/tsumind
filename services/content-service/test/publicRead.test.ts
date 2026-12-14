@@ -34,6 +34,9 @@ describe('content-service - đọc công khai không cần JWT', () => {
     expect(res.status).toBe(200)
     expect(Array.isArray(res.body.data)).toBe(true)
     expect(res.body.meta.total_pages).toBeGreaterThanOrEqual(1)
+    // Mục lục chỉ mang nhãn (PG-10) - không thân bài, không trường nội bộ.
+    for (const d of res.body.data)
+      expect(Object.keys(d).sort()).toEqual(['category', 'id', 'slug', 'title', 'updatedAt'])
   })
 
   test('vẫn phải qua cổng x-internal-token', async () => {

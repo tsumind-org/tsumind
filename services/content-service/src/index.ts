@@ -717,7 +717,15 @@ app.get(
       }),
     ])
     res.json({
-      data: docs.map((d) => ({ id: d.id, slug: d.slug, title: d.title, category: d.category })),
+      // `updatedAt` cho "Cập nhật DD/MM/YYYY" + "Cập nhật gần đây" của `/docs` (PG-10). KHÔNG trả thân bài:
+      // trang mục lục và cây `DocsLayout` chỉ cần nhãn, và props ISR nằm trọn trong HTML.
+      data: docs.map((d) => ({
+        id: d.id,
+        slug: d.slug,
+        title: d.title,
+        category: d.category,
+        updatedAt: d.updatedAt,
+      })),
       meta: pageMeta(total, paging),
     })
   })
