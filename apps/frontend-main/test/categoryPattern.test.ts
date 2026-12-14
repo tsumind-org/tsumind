@@ -147,7 +147,7 @@ describe.each(MODES)('chữ trên nền hoạ tiết - chế độ %s', (_label,
 
   // Nhãn tác giả ECO-h (`.tsu-author-chip`): nền ĐỤC = --primary trộn vào --bg-surface; điểm đậm nhất là đầu chuyển
   // sắc (`--chip-a-from`), khi rê chuột `--chip-a-hover`. Chữ --text-primary phải đạt AA ở cả hai.
-  test('nhãn tác giả (Độc lập / Cộng đồng · N)', () => {
+  test('nhãn tác giả (Độc lập / Cộng đồng: N người đóng góp)', () => {
     const b = block('.tsu-author-chip');
     expect(b).toMatch(/color:\s*var\(--text-primary\)/);
     // Rê chuột thật sự lên mức đã đo (`--chip-a-hover`), không phải một số khác chưa qua cổng AA.

@@ -240,11 +240,12 @@ export function ecoAuthorship(app: Pick<EcoApp, 'contributors'>): EcoAuthorship 
 }
 
 // Nhãn tác giả trên thẻ (ECO-h, chữ 👤 CHỐT 10/12/2026 theo ADR-0021 - chỉ tiếng Việt): "Độc lập" thay "Tự phát
-// triển", "Cộng đồng · N" thay "N người đóng góp". KHÔNG dùng "Self"/"Contributor".
+// triển", "Cộng đồng: N người đóng góp" (chủ dự án đổi 15/12/2026, thay "Cộng đồng · N"). KHÔNG dùng
+// "Self"/"Contributor".
 export const ECO_SELF_LABEL = 'Độc lập';
-export const ecoContributorsLabel = (n: number): string => `Cộng đồng · ${n}`;
-/** Bản cho trình đọc màn hình - dấu "·" đọc không rõ nghĩa. */
-export const ecoContributorsSrLabel = (n: number): string => `Cộng đồng: ${n} người đóng góp`;
+export const ecoContributorsLabel = (n: number): string => `Cộng đồng: ${n} người đóng góp`;
+/** Bản cho trình đọc màn hình - nay trùng nhãn hiển thị; giữ tên để không gãy chỗ nhập. */
+export const ecoContributorsSrLabel = ecoContributorsLabel;
 
 /**
  * Dòng tác giả dạng chữ trơn (đọc màn hình, mô tả, chỗ không vẽ được ảnh): "Tác giả: TsuMIND - Độc lập" hoặc
