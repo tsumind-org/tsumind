@@ -17,7 +17,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 trưa) - ✅ UX3-b XONG (5.6: #635 gộp `88baa4df`, làn C, rà độc lập opus ĐẠT)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (14/12/2026 chiều) - UX3-c đang làm: c1 + c2 XONG, kế tiếp c3
+>
+> c1 (#637): trang lỗi có ô tìm + liên kết về, bỏ `aria-label` sai ở Turnstile, lịch gia hạn security.txt (⏰ SECTXT).
+> c2 (#638): trang `/install` (bộ dựng lệnh `installPlan`, lệnh một dòng, kênh, tự kiểm) + `CommandStrip` dùng chung; `/apps#cai-bang-lenh`
+> rút gọn. Deploy main `deploy-2026.12.14.3` + `id.` (Worker `2bc0a584`): `/install` 200, 404 có ô tìm, sitemap có `/install`,
+> providers github+google, `prod:dem-noi-dung` ĐẠT.
+> Việc kế: UX3-c **c3** = PG-07 `/apps/[slug]` (ISR + JSON-LD + `isrPages.test.ts` + sitemap) + PG-05 bộ lọc `/apps` vào URL -
+> đọc TDD v2 mục 7.4 trước; rồi c4-c6 (PLAN). Bẫy phiên này: jest của `frontend-main` không dựng TSX/`@tsumind/ui` ⇒ test quét nguồn.
+
+> (cũ) 🔔 14/12/2026 trưa - ✅ UX3-b XONG (5.6: #635 gộp `88baa4df`, làn C, rà độc lập opus ĐẠT)
 >
 > Deploy main (thẻ `deploy-2026.12.14.2`) + `id.` (Worker `3e96e7d6`); console không dùng `SiteFooter` nên không deploy.
 > Đo production: `/privacy` và `id./login` có hàng biểu tượng, `id.` không tải ảnh khác origin; providers chỉ github+google;
