@@ -8,7 +8,6 @@ import {
   PRODUCT_PRIMARY,
   ecoAuthorship,
   ecoContributorsLabel,
-  ecoContributorsSrLabel,
 } from '@tsumind/ui';
 import type { EcoApp } from '@tsumind/ui';
 import EcoIcon from './EcoIcon';
@@ -58,7 +57,7 @@ const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
 /**
  * Dòng tác giả (Phase UX3-m, phiếu 20261203-LO1 mục 2C): "Tác giả" + ẢNH chữ TSUMIND của logo (không
  * gạch chân, đổi bản theo chế độ qua `.tsu-logo-dark/-light`: Tối chữ sáng, Sáng màu gốc; `alt="TsuMIND"`).
- * Đi kèm `AuthorBadges`: nhãn "Độc lập" hoặc "Cộng đồng · N" (ECO-h).
+ * Đi kèm `AuthorBadges`: nhãn "Độc lập" hoặc "Cộng đồng: N người đóng góp" (ECO-h).
  * Nhãn dùng cặp `-ink/-tint` của Badge (contrast.test.ts canh AA cả hai chế độ) - không cắm mã màu.
  */
 export function AuthorLine() {
@@ -102,10 +101,8 @@ export function AuthorBadges({
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          <span aria-hidden="true">{ecoContributorsLabel(who.contributors)}</span>
-          <span className="sr-only">
-            {ecoContributorsSrLabel(who.contributors)} - xem danh sách
-          </span>
+          {ecoContributorsLabel(who.contributors)}
+          <span className="sr-only"> - xem danh sách</span>
         </button>
       ) : (
         <span className={chip} data-author-chip="">

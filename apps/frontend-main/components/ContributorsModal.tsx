@@ -11,7 +11,7 @@ import {
 } from '../lib/contributors';
 
 /**
- * Modal "Người đóng góp" của một app (Phase ECO-h): mở khi bấm nhãn "Cộng đồng · N" trên thẻ.
+ * Modal "Người đóng góp" của một app (Phase ECO-h): mở khi bấm nhãn "Cộng đồng: N người đóng góp" trên thẻ.
  *
  * Dữ liệu là tệp tĩnh `/nguoi-dong-gop/<owner>--<tên>.json` do `scripts/eco-contributors.js` chụp hằng tuần, nạp LƯỜI
  * lúc mở (không vào bundle của `/` và `/apps`). Avatar là WebP 48 px TỰ HOST theo ID số GitHub: trình duyệt người xem

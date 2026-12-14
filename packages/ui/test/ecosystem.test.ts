@@ -365,10 +365,10 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     });
   });
 
-  it('nhãn tác giả ECO-h: chữ 👤 chốt 10/12 ("Độc lập", "Cộng đồng · N"), không "Self"/"Tự phát triển"', () => {
+  it('nhãn tác giả ECO-h: chữ 👤 chốt 10/12 ("Độc lập", "Cộng đồng: N người đóng góp" - đổi 15/12), không "Self"/"Tự phát triển"', () => {
     expect(ECO_SELF_LABEL).toBe('Độc lập');
-    expect(ecoContributorsLabel(1)).toBe('Cộng đồng · 1');
-    expect(ecoContributorsLabel(254)).toBe('Cộng đồng · 254');
+    expect(ecoContributorsLabel(1)).toBe('Cộng đồng: 1 người đóng góp');
+    expect(ecoContributorsLabel(254)).toBe('Cộng đồng: 254 người đóng góp');
     expect(ecoContributorsSrLabel(3)).toBe('Cộng đồng: 3 người đóng góp');
     expect(ecoAuthorLine({ contributors: 0 })).toBe('Tác giả: TsuMIND - Độc lập');
     expect(ecoAuthorLine({})).toBe('Tác giả: TsuMIND - Độc lập');

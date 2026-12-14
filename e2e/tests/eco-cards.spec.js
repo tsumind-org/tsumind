@@ -6,7 +6,7 @@ const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 // "Open"/"Private" và dòng tác giả dưới tên app; axe 0 critical/serious ở CẢ HAI chế độ; ở 390 px
 // trang không cuộn ngang (dải tuyệt đối ở góc không được đẩy bề rộng). Từ UX3-m (phiếu 20261203-LO1
 // mục 2C): "Tác giả" + ẢNH chữ TSUMIND (đúng một bản hiện theo chế độ, alt TsuMIND) + nhãn (ECO-h) "Độc
-// lập" hoặc "Cộng đồng · N" (bấm mở modal người đóng góp, avatar tự host); không còn chữ "Author"/"Contributor".
+// lập" hoặc "Cộng đồng: N người đóng góp" (bấm mở modal người đóng góp, avatar tự host); không còn chữ "Author"/"Contributor".
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
 
 // axe-core nạp từ node_modules (CSP chặn script ngoài) - cùng cách studio.spec.js.
@@ -58,7 +58,7 @@ for (const theme of ['dark', 'light']) {
         await expect(author.getByRole('img', { name: 'TsuMIND' })).toBeVisible();
         await expect(
           cards.first().locator('[data-author-badges]').locator('[data-author-chip]')
-        ).toHaveText(/^(Độc lập|Cộng đồng · \d+)/);
+        ).toHaveText(/^(Độc lập|Cộng đồng: \d+ người đóng góp)/);
         await expect(cards.getByText(/Author|Contributor/)).toHaveCount(0);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -75,7 +75,7 @@ for (const theme of ['dark', 'light']) {
   }
 }
 
-// ECO-h: bấm nhãn "Cộng đồng · N" mở modal danh sách người đóng góp - avatar tự host (không gọi GitHub),
+// ECO-h: bấm nhãn "Cộng đồng: N người đóng góp" mở modal danh sách người đóng góp - avatar tự host (không gọi GitHub),
 // phân trang, Escape đóng, và bấm trong modal KHÔNG đổi lựa chọn của thẻ phía sau (/apps chọn thẻ bằng cú bấm).
 for (const theme of ['dark', 'light']) {
   test(`modal người đóng góp ${theme}: avatar tự host, phân trang, axe sạch, không chọn thẻ`, async ({
