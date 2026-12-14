@@ -478,19 +478,18 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // WEB-0028 (11/12/2026): Android có bản thử nghiệm 26.12.1101-beta.1 (Pre-release) ⇒ `platforms` vẫn rỗng,
       // Android "Bản thử nghiệm", Windows "Sắp có". Nút tải trỏ khối Tải về của website, không trỏ thẳng APK.
       // Logo riêng từ phiếu WEB-0003 (cú + tia quét), `build-eco-icons.js`.
+      // WEB-0038 (14/12/2026, tsuscan ADR-0017): gỡ hẳn Windows - không "Sắp có", chỉ còn Android.
+      // WEB-0036 (14/12/2026): màu bản sắc `xanh-tuoi` (bộ quy ước >= v13.90.0) ⇒ `tint` theo #0166D0.
       name: 'TsuScan',
       tagline: 'Quét giấy tờ, nhận dạng chữ tiếng Việt ngay trên máy, dữ liệu được mã hóa.',
       category: 'files',
       platforms: [],
-      otherPlatforms: [
-        { label: 'Android', icons: ['android'], status: 'beta' },
-        { label: 'Windows', icons: ['windows'], status: 'soon' },
-      ],
+      otherPlatforms: [{ label: 'Android', icons: ['android'], status: 'beta' }],
       website: 'https://scan.tsumind.com',
       releases: 'https://scan.tsumind.com/#tai-ve',
       repo: 'tsumind-org/tsuscan',
       logo: '/eco/scan.webp',
-      tint: ['#1e4f8f', '#0b1f3d'],
+      tint: ['#0166d0', '#0b2a5c'],
       icon: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16',
     },
   ] as EcoAppInput[]
