@@ -22,10 +22,11 @@ export const OPERATOR = {
   // Ba địa chỉ này chỉ nhận được thư khi Cloudflare Email Routing của zone
   // tương ứng đã bật và có route chuyển tiếp. Công bố địa chỉ chưa định tuyến
   // còn tệ hơn để trống: người dùng gửi khiếu nại và thư dội ngược trong im lặng.
-  // 15/12/2026: chủ dự án xác nhận contact@tsumind.com nhận được thư. privacy@/abuse@ chưa xác nhận ở tsumind.com ⇒ giữ.
+  // 15/12/2026: contact@ (chủ dự án xác nhận nhận thư), abuse@, security@ có route Email Routing ở tsumind.com tới cùng hộp
+  // thư đã xác minh (đo bằng token chỉ đọc). privacy@tsumind.com CHƯA có route ⇒ giữ privacy@tsudev.com tới khi thêm.
   email: 'contact@tsumind.com',
   privacyEmail: 'privacy@tsudev.com',
-  abuseEmail: 'abuse@tsudev.com',
+  abuseEmail: 'abuse@tsumind.com',
   phone: '0329577500',
 };
 
