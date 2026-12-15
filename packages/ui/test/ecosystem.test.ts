@@ -467,11 +467,11 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(t.otherPlatforms).toBeUndefined();
   });
 
-  it('TsuScan (WEB-0013, WEB-0028, WEB-0038): chỉ Android bản thử nghiệm trỏ khối Tải về, gỡ hẳn Windows', () => {
+  it('TsuScan (WEB-0013, WEB-0038, WEB-0039): chỉ Android bản chính thức trỏ khối Tải về, gỡ hẳn Windows', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'scan')!;
     expect(t.website).toBe('https://scan.tsumind.com');
-    expect(t.platforms).toEqual([]);
-    expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'beta']]);
+    expect(t.platforms).toEqual(['android']);
+    expect(t.otherPlatforms).toBeUndefined();
     expect(t.releases).toBe('https://scan.tsumind.com/#tai-ve');
   });
 
