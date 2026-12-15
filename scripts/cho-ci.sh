@@ -62,9 +62,9 @@ if bad or inc:
 bat_dau=$SECONDS
 da_bao_su_co=0
 while :; do
-  # PR gộp/đóng hoặc có commit mới trong lúc chờ. Lỗi mạng ⇒ bỏ qua nhịp này, giữ SHA cũ.
-  if [[ -n "$pr" ]]; then
-    tt=$(gh api "repos/$REPO/pulls/$pr" --jq '.state + " " + .head.sha' 2>/dev/null || true)
+  # PR gộp/đóng hoặc có commit mới trong lúc chờ. `gh api` lỗi HTTP vẫn in thân JSON ra stdout ⇒ chỉ nhận khi lệnh
+  # thành công; lỗi thì bỏ qua nhịp này, giữ SHA cũ.
+  if [[ -n "$pr" ]] && tt=$(gh api "repos/$REPO/pulls/$pr" --jq '.state + " " + .head.sha' 2>/dev/null); then
     read -r tt_pr sha_moi <<<"$tt"
     if [[ "$tt_pr" == closed ]]; then
       echo "cho-ci: PR #$pr đã gộp hoặc đóng - ngừng chờ"
@@ -73,26 +73,30 @@ while :; do
     if [[ -n "$sha_moi" && "$sha_moi" != "$sha" ]]; then
       echo "cho-ci: PR #$pr có commit mới, chuyển sang ${sha_moi:0:12}"
       sha="$sha_moi"
+      bat_dau=$SECONDS
+      da_bao_su_co=0
     fi
   fi
   # Tổng hợp mọi check-run của commit: tổng / chưa xong / đỏ.
-  tom=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
+  if ! tom=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
     [.check_runs[] | select(.app.slug == "github-actions")] as $r
-    | "\($r | length) \([$r[] | select(.conclusion == null)] | length) \([$r[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")] | length)"' 2>/dev/null || echo "0 0 0")
+    | "\($r | length) \([$r[] | select(.conclusion == null)] | length) \([$r[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "startup_failure" or .conclusion == "action_required")] | length)"' 2>/dev/null); then
+    tom="0 0 0"
+  fi
   read -r tong chua do <<<"$tom"
   troi=$((SECONDS - bat_dau))
 
   if [[ "$tong" -gt 0 && "$chua" -eq 0 ]]; then
+    gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
+      .check_runs[] | select(.app.slug == "github-actions" and .conclusion != null and .status != "completed")
+      | "  ! \(.name) kẹt \(.status) dù đã \(.conclusion) (PR sẽ BLOCKED) - chạy: gh run rerun -R '"$REPO"' --job \(.id)"' || true
     if [[ "$do" -eq 0 ]]; then
       echo "cho-ci: XANH - $tong check, ${troi}s"
-      gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
-        .check_runs[] | select(.app.slug == "github-actions" and .conclusion != null and .status != "completed")
-        | "  ! \(.name) kẹt \(.status) dù đã \(.conclusion) (PR sẽ BLOCKED) - chạy: gh run rerun -R '"$REPO"' --job \(.id)"' || true
       exit 0
     fi
     echo "cho-ci: ĐỎ - $do/$tong check hỏng:"
     gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
-      .check_runs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")
+      .check_runs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "startup_failure" or .conclusion == "action_required")
       | "  - \(.name) [\(.conclusion)] \(.html_url)"'
     # Dòng test hỏng của từng run đỏ (Jest/Node test) - đủ để sửa mà không mở log dài.
     for run in $(gh api "repos/$REPO/actions/runs?head_sha=$sha&per_page=50" \
