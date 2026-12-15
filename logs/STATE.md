@@ -17,10 +17,11 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya muộn) - WEB-0039 xong mã (nhánh `feat/web-0039-tsuscan-chinh-thuc`) - kế tiếp ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya muộn) - ✅ WEB-0039 XONG + DEPLOY - kế tiếp ECO-c (chạy rà quét định kỳ trước)
 >
 > WEB-0039: TsuScan Android bản chính thức 26.12.1402 (đối chiếu website + Release không Pre-release) ⇒ `platforms: ['android']`, bỏ
-> "Bản thử nghiệm". Sau gộp: deploy + đo `/apps` thẻ TsuScan có chip Android, không còn "Bản thử nghiệm". Phiếu đã ĐÓNG.
+> "Bản thử nghiệm" (#666, làn A). Deploy `deploy-2026.12.15.4`: `/apps` thẻ TsuScan chip Android, không còn "Bản thử nghiệm"; `/`,
+> `/apps`, `/blog`, `/docs` 200; providers github+google. Phiếu đã ĐÓNG.
 >
 > (cũ) 15/12/2026 khuya - ✅ ECO-b XONG + DEPLOY - kế tiếp phiếu WEB-0039, rồi ECO-c
 >
