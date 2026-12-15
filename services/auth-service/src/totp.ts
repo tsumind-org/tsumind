@@ -106,7 +106,7 @@ function timingSafeStringEqual(a: string, b: string): boolean {
 }
 
 /** URI cho ứng dụng xác thực quét mã QR. */
-export function otpauthUri(secretB32: string, account: string, issuer = 'tsudev'): string {
+export function otpauthUri(secretB32: string, account: string, issuer = 'TsuMIND'): string {
   const label = encodeURIComponent(`${issuer}:${account}`)
   const params = new URLSearchParams({
     secret: secretB32,
