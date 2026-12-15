@@ -17,7 +17,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - ✅ XD-0067 ĐÓNG + HD-0212 lên production - kế tiếp ECO-c (chạy rà quét định kỳ trước)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 đêm) - ✅ giao diện trang chủ mới (#678) + LO-0042 (#679) lên production - kế tiếp ECO-c
+>
+> #678 (làn C, rà opus 2 lượt - lượt 1 bắt cú z-50 đè mega-menu, đã vá): trang chủ bỏ hero chữ, cú lớn + TSUMIND gạch chân bay về
+> logo header (`components/HomeIntro.tsx`, `--tsu-dock`); header logo emblem (master `packages/brand/source/tsumind-emblem.png` chủ dự án
+> giao); "Giới thiệu" thay "Ứng dụng"; Ctrl+K portal ra body (header `backdrop-filter` nhốt `fixed` - AKB LES-20261215-2258-4fb4);
+> Hệ sinh thái mở khi rê chuột; /apps gỡ đầu trang; /gioi-thieu theo bản chủ dự án gửi. `deploy-2026.12.15.10` (Worker `a6a09880`),
+> đo 200 + nội dung mới. Chờ 👤: dòng "HUTECH IT Open Day 2017" còn thiếu tên dự án + đơn vị (bản gửi để `<...>`) - đang chỉ đăng phần đã có.
+> #679 LO-0042: script Access đọc-sửa-ghi (chưa chạy `--ap-dung` thật - máy không có bó khoá Access trong `tsu-kv`). Bí danh thư console
+> `tsudev.com` ⇒ `tsumind.com` CHƯA đổi: mặc định ở auth-service `mailDomain()` + `CF_ZONE_ID` trên Render phải đổi cùng zone ⇒ việc riêng.
+> Nợ thấp: logo header trang chủ ẩn khi không có JS (`:has(.tsu-intro)`).
 >
 > Nhận (15/12 khuya, phiên điều phối): bộ quy ước v13.97.0 có `nang-ban-ke.py --pre`; tsuscan sẽ nhắn khi bản kê production có `latest_pre`
 > ⇒ lúc đó đóng HD-0212. Phiếu con `20261215_HD-0217.tsudev_chuan-hoa-ma-goi-tsumind.md` (MỞ, CAO, cổng `check-ma-goi.py` trượt từ
