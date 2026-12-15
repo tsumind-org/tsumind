@@ -61,7 +61,7 @@ const SOURCES = {
   // WEB-0032 (12/12/2026): TsuSwico đổi sang chú cú xanh nền trong suốt (raster, vector hoá làm mất chi tiết) - một bản cho cả Sáng/Tối.
   swico: { src: 'https://swico.tsumind.com/brand/logo-swico-512.png' },
   lotus: { src: 'https://lotus.tsudev.com/android-chrome-512x512.png' },
-  compass: { src: 'https://compass.tsudev.com/icon-512.png' },
+  compass: { src: 'https://compass.tsumind.com/icon-512.png' },
   cwico: { src: 'https://cwico.tsudev.com/brand/logo-cwico.png' },
   // Phiếu 20261120-LG1: Quly Thu Chi phục vụ logo trên ô nền TRẮNG đục (chỉ góc trong suốt) ⇒ 'no-white'.
   // TsuSwico, TsuDisk, Sound Db, TsuContact (logo trên ô nền tối) chuyển sang SVG xoá nền 24/11/2026:

@@ -19,7 +19,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Kiểm chứng được',
-    text: 'Bản phát hành đăng trên website có mã SHA-256 và chữ ký số để bạn tự đối chiếu trước khi cài.',
+    text: 'Tệp cài đặt phát hành trên website có mã SHA-256 và chữ ký số để bạn tự đối chiếu trước khi cài.',
   },
   {
     title: 'Ghi công rõ ràng',
@@ -131,17 +131,12 @@ export default function GioiThieuPage() {
           <p className="mt-3 text-fg-secondary">
             Hệ sinh thái hiện có {ECOSYSTEM_APPS.length} ứng dụng,{' '}
             {open === ECOSYSTEM_APPS.length ? 'tất cả' : `trong đó ${open} ứng dụng`} công khai mã
-            nguồn trên GitHub. Một số ứng dụng kế thừa từ dự án cộng đồng; những người đã góp sức
-            được ghi nhận ở{' '}
-            <a className={link} href="/team">
-              trang Người đóng góp
+            nguồn trên GitHub. Một số ứng dụng kế thừa từ dự án cộng đồng; số người đã góp sức được
+            ghi ngay trên thẻ của từng ứng dụng ở{' '}
+            <a className={link} href="/apps">
+              danh sách ứng dụng
             </a>
             .
-          </p>
-          <p className="mt-3">
-            <a className={link} href="/apps">
-              Xem các ứng dụng
-            </a>
           </p>
         </section>
 
