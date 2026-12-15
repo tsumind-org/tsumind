@@ -264,6 +264,10 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
     expect(await kiem(release(PRE, { published_at: null }))).toBe(false)
     expect(await kiem(release(PRE, { tag_name: 'v26.12.1301-beta.1' }))).toBe(false)
     expect(await kiem({ status: 403, json: async () => ({}) })).toBe(false) // hết lượt API
+    const loiMang = jest.fn(async () => {
+      throw new TypeError('redirect mode is set to error')
+    })
+    expect((await pre.verifyPreRelease(tag(PRE), PRE, loiMang)).ok).toBe(false)
     const f = gh({})
     for (const url of [
       tag('26.12.1301-beta.1'),
@@ -297,7 +301,26 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
     expect(m.products.a.channels.github).toEqual({ latest_pre: PRE, url_pre: tag(PRE) })
     expect(v.kiemBanKe(m)).toEqual([])
     // Không có bản thử nào ⇒ byte y như trước HD-0212.
-    expect(v.buildBody(rows, 1, [], [])).toBe(v.buildBody(rows, 1))
+    const cu = [
+      { product: 'b', channel: 'scoop', latest: '26.12.0101', url: 'https://x/s' },
+      { product: 'b', channel: 'github', latest: '26.12.1402', url: 'https://x/g' },
+      { product: 'a', channel: 'web', latest: '1.1.1', url: null },
+    ]
+    expect(
+      v.buildBody(cu, 1, [{ product: 'b', channel: 'github', version: '26.12.0101' }], [])
+    ).toBe(
+      '{"v":1,"issued_at":1,"expires_at":604801,"products":{' +
+        '"a":{"channels":{"web":{"latest":"1.1.1","recent":["1.1.1"]}}},' +
+        '"b":{"channels":{"github":{"latest":"26.12.1402","recent":["26.12.1402","26.12.0101"],"url":"https://x/g"},' +
+        '"scoop":{"latest":"26.12.0101","recent":["26.12.0101"],"url":"https://x/s"}}}}}'
+    )
+    // Mã trùng tên thuộc tính Object.prototype không được làm hỏng cả bản kê.
+    const la = { product: 'constructor', channel: 'constructor', latest: PRE, url: tag(PRE) }
+    expect(JSON.parse(v.buildBody([{ ...la, latest: '1.1.1' }], 1, [], [la])).products).toEqual(
+      JSON.parse(
+        `{"constructor":{"channels":{"constructor":{"latest":"1.1.1","recent":["1.1.1"],"url":"${tag(PRE)}","latest_pre":"${PRE}","url_pre":"${tag(PRE)}"}}}}`
+      )
+    )
     const ch = (c: Record<string, unknown>) => ({ products: { a: { channels: { github: c } } } })
     expect(v.kiemBanKe(ch({ latest_pre: '26.12.1301', url_pre: TAG }))).not.toEqual([])
     expect(v.kiemBanKe(ch({ latest_pre: PRE }))).not.toEqual([])
@@ -327,6 +350,44 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
     })
     expect(ha.status).toBe(409)
     expect(ha.body).toMatchObject({ error: 'version_not_newer', current: PRE })
+  })
+
+  test('API: hai lượt đua nhau - beta.1 ghi sau beta.2 ⇒ 409, không hạ', async () => {
+    const B1 = '26.12.1301-beta.1'
+    // Trong lúc máy chủ hỏi GitHub về beta.1 thì beta.2 đã được ghi.
+    global.fetch = jest.fn(async () => {
+      const row = { latest: PRE, url: tag(PRE), verifiedAt: new Date(), raisedBy: 'x' }
+      await prisma.appVersionPre.create({ data: { product: P, channel: 'github', ...row } })
+      return release(B1)
+    }) as never
+    const r = await raisePre({ latest_pre: B1, url: tag(B1) })
+    expect([r.status, r.body.error, r.body.current]).toEqual([409, 'version_not_newer', PRE])
+    expect(await prisma.appVersionPre.findFirst({ where: { product: P } })).toMatchObject({
+      latest: PRE,
+    })
+  })
+
+  test('API: nâng latest sau latest_pre ⇒ cả hai còn; đường ADMIN cũng qua cổng quyền', async () => {
+    global.fetch = jest.fn(async (u: string) => (u === TAG ? res(200) : release(PRE))) as never
+    expect((await raisePre({ latest_pre: PRE, url: tag(PRE) })).status).toBe(200)
+    expect((await raisePre({ latest: '26.11.2601', url: TAG })).status).toBe(200)
+    const body = await request(app).get('/.well-known/tsudev/versions.json')
+    expect(JSON.parse(body.text).products[P].channels.github).toMatchObject({
+      latest: '26.11.2601',
+      latest_pre: PRE,
+    })
+
+    const admin = (h: Record<string, string>) =>
+      request(app)
+        .post(`/api/admin/versions/${P}/github`)
+        .set(h)
+        .send({ latest_pre: '26.12.1301-beta.3', url: tag('26.12.1301-beta.3') })
+    expect((await admin({})).status).toBe(401)
+    await prisma.user.create({
+      data: { username: MEMBER, email: `${MEMBER}@tsumind.local`, role: 'MEMBER' },
+    })
+    const jwt = await signIdentity({ sub: MEMBER }, process.env.INTERNAL_IDENTITY_SECRET)
+    expect((await admin({ Authorization: `Bearer ${jwt}` })).status).toBe(403)
   })
 
   test('API: Release không phải pre-release ⇒ 409, không ghi; thân/kênh sai 400; quyền như latest', async () => {

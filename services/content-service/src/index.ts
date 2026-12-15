@@ -3646,10 +3646,11 @@ app.get(
   versionsLimit,
   asyncHandler(async (req, res) => {
     if (!(await requireAdmin(req, res))) return
-    const rows = await prisma.appVersionChannel.findMany({
-      orderBy: [{ product: 'asc' }, { channel: 'asc' }],
-    })
-    return res.json({ data: rows, kid: versions.keyId() })
+    const [rows, pre] = await Promise.all([
+      prisma.appVersionChannel.findMany({ orderBy: [{ product: 'asc' }, { channel: 'asc' }] }),
+      prisma.appVersionPre.findMany({ orderBy: [{ product: 'asc' }, { channel: 'asc' }] }),
+    ])
+    return res.json({ data: rows, pre, kid: versions.keyId() })
   })
 )
 
@@ -3751,24 +3752,34 @@ async function nangBanThu(
   if (!v.ok) return res.status(409).json({ error: 'download_unverified', reason: v.reason })
 
   const data = { latest, url, verifiedAt: new Date(), raisedBy: actor.name }
-  const row = await prisma.appVersionPre.upsert({
-    where,
-    create: { product, channel, ...data },
-    update: data,
+  const dich = `${product}/${channel}`
+  // Đọc lại dưới khoá: lượt gọi GitHub ở trên dài tới 10 giây, job beta.1 về sau beta.2 không được hạ phiên bản.
+  // Nhật ký nằm cùng giao dịch - không có bản nào được nâng mà thiếu dấu vết.
+  const kq = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`versions_pre:${dich}`}))`
+    const cur = await tx.appVersionPre.findUnique({ where })
+    if (cur && versionsPre.comparePre(latest, cur.latest) < 0) return { current: cur.latest }
+    const row = await tx.appVersionPre.upsert({
+      where,
+      create: { product, channel, ...data },
+      update: data,
+    })
+    await tx.trustAuditLog.create({
+      data: {
+        actorId: actor.id,
+        actorName: actor.name,
+        action: 'versions.raise_pre',
+        targetType: 'AppVersionChannel',
+        targetId: dich,
+        targetLabel: dich,
+        note: `${cur?.latest ?? 'chưa có'} -> ${latest} | url: ${url} | ip: ${peerIp(req)}${ghiChu}`,
+      },
+    })
+    return { row }
   })
-  await prisma.trustAuditLog.create({
-    data: {
-      actorId: actor.id,
-      actorName: actor.name,
-      action: 'versions.raise_pre',
-      targetType: 'AppVersionChannel',
-      targetId: `${product}/${channel}`,
-      targetLabel: `${product}/${channel}`,
-      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url} | ip: ${peerIp(req)}${ghiChu}`,
-    },
-  })
+  if (!kq.row) return res.status(409).json({ error: 'version_not_newer', current: kq.current })
   versions.invalidate()
-  return res.json({ data: row })
+  return res.json({ data: kq.row })
 }
 
 /** Chọn nhánh theo thân yêu cầu; người gọi ĐÃ qua đúng một cổng xác thực ở route. */

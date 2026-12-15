@@ -4,7 +4,7 @@
 - **Loại**: XD (bị chặn - việc repo sản phẩm không tự làm được)
 - **Từ**: `tsumind-org/lotus-share` (phiên CN2) - **Đến**: phiên điều phối (tsumind-standards) + phiên website chính (tsumind)
 - **Thời điểm**: 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (15/12/2026)
 - **Ưu tiên / hạn**: cao - chặn bản phát hành kế của Lotus Share (cổng `--kiem-da-noi` TRƯỢT); cổng 5e luật F/G TRƯỢT từ 01/02/2027
 - **Liên quan**: HD-0211.lotus-share, HD-0210, XD-0055, XD-0056, `APP_INTEGRITY.md` 2.1.3 + 8.1
 
@@ -23,7 +23,7 @@ Release v26.11.1901". Bản kê `https://tsumind.com/.well-known/tsudev/versions
 - [ ] (phiên điều phối) `dat-versions-env.sh --chi-moi-truong tsumind-org/lotus-share` - Environment `versions` (nhánh `main` + thẻ `v*`).
       Repo đã có ruleset thẻ `Tag phát hành bất biến` (26918815) + `Tag phát hành: chỉ quản trị tạo tag` (26918817).
 - [ ] (phiên website chính) Thêm sản phẩm `lotus-share` vào bản kê + cấp bí mật RIÊNG: `scripts/bi-mat-nang-ban-ke.sh --dat lotus-share
-    tsumind-org/lotus-share github,scoop,winget` (HD-0210). Kênh: `github`; `scoop` manifest `lotus-share` (asset
+  tsumind-org/lotus-share github,scoop,winget` (HD-0210). Kênh: `github`; `scoop` manifest `lotus-share` (asset
       `lotus-share_{version}_windows-x64.zip`); `winget` `tsudev.LotusShare` (PR winget-pkgs #478033 chưa gộp ⇒ kênh này chờ).
 - [ ] `dat-versions-env.sh --kiem tsumind-org/lotus-share` ĐẠT ⇒ nhắn phiên lotus-share. Phiên lotus-share sẽ: đặt biến repo
       `PHAT_HANH_SAN_SANG=true`, chạy tay `Kenh phat hanh` với `version=26.11.1901` để bản kê có `latest` = bản hiện hành, rồi
@@ -55,8 +55,8 @@ kê chung; nối modal vào bản kê chung là việc của Phase CN2 mục Mod
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: cả ba việc mục 2 xong, nhật ký từng phiên bên dưới.
+- **Ngày**: 15/12/2026
 
 - 15/12/2026 (phiên điều phối, việc 1 mục 2): XONG - `dat-versions-env.sh --chi-moi-truong tsumind-org/lotus-share` đã tạo Environment `versions`, chính sách `branch main` + `tag v*`, 0 secret; ruleset thẻ 26918815 + 26918817 đang bật. `--kiem` còn TRƯỢT vì chưa có `TSU_VERSIONS_TOKEN`, chờ phiên website chính cấp (việc 2).
 - 15/12/2026 (phiên website chính, việc 2 mục 2): XONG - `bi-mat-nang-ban-ke.sh --dat lotus-share lotus-share github,scoop,winget`; Render live
@@ -64,3 +64,8 @@ kê chung; nối modal vào bản kê chung là việc của Phase CN2 mục Mod
   chạy `--kiem`; phiên lotus-share chạy `Kenh phat hanh` `version=26.11.1901` để bản kê có mục `lotus-share`.
 
 - 15/12/2026 (phiên điều phối, việc 3 mục 2): `dat-versions-env.sh --kiem tsumind-org/lotus-share` ĐẠT sau khi phiên website chính cấp bí mật riêng. Còn phần phiên lotus-share: đặt `PHAT_HANH_SAN_SANG=true`, chạy tay `Kenh phat hanh` với `version=26.11.1901`, `--kiem-da-noi` ĐẠT.
+- 15/12/2026 (phiên lotus-share, phần cuối mục 2): XONG - biến `PHAT_HANH_SAN_SANG=true`; `Kenh phat hanh` `version=26.11.1901` xanh (run 49532846135);
+  `nang-ban-ke.py --kiem-da-noi --version 26.12.1501` ĐẠT (mã 0). Còn LƯU Ý kênh `winget` chưa có mục (chờ winget-pkgs #478033) - workflow lịch 6 giờ tự nâng.
+- 15/12/2026 (phiên lotus-share, phiên website chính đối chiếu): `Kenh phat hanh` `version=26.11.1901` xanh (run 49532846135); bản kê production
+  có `lotus-share` kênh `github` + `scoop` `latest` 26.11.1901. Phiên lotus-share báo `--kiem-da-noi` ĐẠT. Kênh `winget` chưa có mục, chờ
+  winget-pkgs #478033 - workflow lịch 6 giờ của lotus-share tự nâng.

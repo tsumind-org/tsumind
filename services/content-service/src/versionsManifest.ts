@@ -345,7 +345,10 @@ export function buildBody(
     latest_pre?: string
     url_pre?: string
   }
-  const products: Record<string, { channels: Record<string, Entry> }> = {}
+  // Không nguyên mẫu: mã `constructor` khớp PRODUCT_RE, trên `{}` nó trúng Object.prototype và làm hỏng CẢ bản kê.
+  type San = { channels: Record<string, Entry> }
+  const products: Record<string, San> = Object.create(null)
+  const sanMoi = (): San => ({ channels: Object.create(null) })
   const byChannel = new Map<string, string[]>()
   for (const h of history) {
     const k = `${h.product}\u0000${h.channel}`
@@ -357,7 +360,7 @@ export function buildBody(
     (a, b) => a.product.localeCompare(b.product) || a.channel.localeCompare(b.channel)
   )
   for (const r of sorted) {
-    const p = (products[r.product] ??= { channels: {} })
+    const p = (products[r.product] ??= sanMoi())
     const recent = recentOf(r.latest, byChannel.get(`${r.product}\u0000${r.channel}`) ?? [])
     p.channels[r.channel] = r.url
       ? { latest: r.latest, recent, url: r.url }
@@ -365,7 +368,7 @@ export function buildBody(
   }
   // `latest_pre` KHÔNG vào `recent` (recent chỉ đếm bản chính thức). Sắp lại khoá để vẫn tất định.
   for (const t of pres) {
-    const p = (products[t.product] ??= { channels: {} })
+    const p = (products[t.product] ??= sanMoi())
     p.channels[t.channel] = { ...p.channels[t.channel], latest_pre: t.latest, url_pre: t.url }
   }
   const sapKhoa = <T>(o: Record<string, T>): Record<string, T> =>

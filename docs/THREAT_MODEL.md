@@ -94,7 +94,7 @@ Cột "Tồn dư" chỉ ghi điều CÒN mở; `-` = không còn đường đã 
 | STRIDE | Mối đe doạ                            | Lớp chặn                                                                                                                      | Tồn dư                                         |
 | ------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | S      | Ai đó nâng `latest` tuỳ ý             | `x-versions-token` riêng (thiếu cấu hình ⇒ 503); chỉ nâng tới phiên bản đã đo tải được; lịch sử `AppVersionHistory`           | Token dùng chung giữa các repo app (R6)        |
-| T      | URL trỏ ra ngoài Release của repo     | Kênh `github`/`scoop` đòi URL Release có `v<V>` của đúng repo                                                                 | -                                              |
+| T      | URL trỏ ra ngoài Release của repo     | Chỉ host phát hành trong danh sách trắng, URL phải mang số bản; KHÔNG kiểm đúng repo của sản phẩm                             | Bí mật của sản phẩm A đặt được URL repo khác   |
 | S/D    | Nâng `latest_pre` khi chưa có bản thử | Cùng bí mật riêng; GitHub API xác nhận Release đúng thẻ, đã xuất bản, là pre-release; chỉ kênh `github`; API lỗi ⇒ không nâng | Không ràng `<chủ>/<repo>` của URL với sản phẩm |
 
 ### TB7 - Chuỗi cung ứng (GitHub, phụ thuộc, artifact)

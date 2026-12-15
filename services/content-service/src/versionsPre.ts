@@ -49,6 +49,9 @@ export async function verifyPreRelease(
       redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
+    if (res.status === 403 || res.status === 429) {
+      return { ok: false, reason: `GitHub API hết lượt gọi (${res.status}) - thử lại sau 1 giờ` }
+    }
     if (res.status !== 200) return { ok: false, reason: `GitHub API trả ${res.status}` }
     d = (await res.json()) as typeof d
   } catch (e) {
