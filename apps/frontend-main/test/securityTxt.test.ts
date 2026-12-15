@@ -17,3 +17,9 @@ test('Expires còn ít nhất 60 ngày và không quá 1 năm (khuyến nghị R
   expect(days).toBeGreaterThan(60);
   expect(days).toBeLessThanOrEqual(366);
 });
+
+// 15/12/2026: địa chỉ công khai chỉ trỏ hộp thư ĐÃ có route ở Cloudflare Email Routing (tsumind.com: contact, security, abuse).
+test('đầu mối thư bảo mật ở tên miền tsumind.com', () => {
+  expect(txt).toContain('Contact: mailto:security@tsumind.com');
+  expect(txt).not.toContain('security@tsudev.com');
+});
