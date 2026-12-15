@@ -33,8 +33,9 @@ type NavItem = {
 const NAV: NavItem[] = [
   // "Trang chủ" rời menu từ UX3-a 5.2a (F-08, TDD v2 mục 6.2): logo đã là lối về. "Hệ sinh thái" là mega-menu
   // (`EcosystemMenu`) đứng TRƯỚC các mục dưới đây, không phải một mục NAV.
-  // Danh bạ app của hệ sinh thái (website riêng, winget) - kiểu winstall.app.
-  { key: 'apps', path: '/apps', label: 'Ứng dụng' },
+  // "Giới thiệu" thay chỗ "Ứng dụng" (chủ dự án 15/12/2026): nút "Tải ứng dụng" bên phải đã trỏ /apps,
+  // mục menu trùng đích là thừa. Danh bạ app vẫn tới được qua nút đó, mega-menu và bảng lệnh.
+  { key: 'about', path: '/gioi-thieu', label: 'Giới thiệu' },
   // "Dự án" (/projects) gỡ khỏi menu 13/11/2026: danh sách đó trống trên production
   // và mọi app thật nằm ở /apps. /projects tự chuyển về /apps khi trống.
   { key: 'blog', path: '/blog', label: 'Blog' },
@@ -125,8 +126,10 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
       </a>
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
-          <a href={to('/')} className="shrink-0" aria-label="TsuMIND trang chủ">
-            <Logo />
+          {/* Emblem (cú + chữ TSUMIND ngang thân) từ 15/12/2026. `tsu-header-logo` là ĐÍCH của khối giới
+              thiệu trang chủ (`HomeIntro`): ở đó logo này ẩn tới khi cú lớn cuộn về đúng chỗ (globals.css). */}
+          <a href={to('/')} className="tsu-header-logo shrink-0" aria-label="TsuMIND trang chủ">
+            <Logo variant="emblem" size={52} />
           </a>
           <nav className="hidden md:flex items-center gap-1" role="navigation" aria-label="Chính">
             <EcosystemMenu base={base} />

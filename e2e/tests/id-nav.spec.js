@@ -26,11 +26,12 @@ const TARGETS = [
         await expect(page.locator('#tsu-eco-menu')).toBeVisible({ timeout: 1000 });
       }).toPass({ timeout: 15000 }),
   ],
+  // "Giới thiệu" thay chỗ "Ứng dụng" (15/12/2026) - /apps đã có nút "Tải ứng dụng".
   [
-    'Ứng dụng',
+    'Giới thiệu',
     (page) =>
-      page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Ứng dụng' }),
-    '/apps',
+      page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Giới thiệu' }),
+    '/gioi-thieu',
   ],
   [
     'Blog',

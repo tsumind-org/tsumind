@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ECOSYSTEM_APPS,
   ECO_GAMES,
@@ -15,12 +15,18 @@ import { EcoMark } from './EcoMark';
  * Mega-menu "Hệ sinh thái" của header (TDD v2 mục 6.2, UI-02, MD-02 - UX3-a 5.2a).
  *
  * - Dữ liệu TĨNH từ `ECOSYSTEM_APPS` + `ECO_GAMES` (không gọi API); nhãn là TÊN SẢN PHẨM (`name`), không tên repo.
- * - Disclosure bấm-để-mở (`useDisclosure`): Esc trả focus về nút, bấm ngoài/focus rời thì đóng.
+ * - Disclosure (`useDisclosure`): Esc trả focus về nút, bấm ngoài/focus rời thì đóng. Từ 15/12/2026 (chủ dự án) CHUỘT
+ *   đưa vào chữ "Hệ sinh thái" là mở, rời khỏi chữ VÀ bảng là đóng (trễ `HOVER_CLOSE_MS` để đi qua khe giữa nút và
+ *   bảng). Chỉ với `pointerType === 'mouse'`: cảm ứng/bút vẫn bấm-để-mở (hover giả trên cảm ứng mở rồi đóng ngay).
+ *   Bàn phím vẫn Enter/Space.
  * - Tên nhóm là `<p>` gắn `aria-labelledby` cho danh sách, KHÔNG `h2`: header đứng trước `h1` của trang, tiêu đề ở
  *   đây làm sai thứ tự tiêu đề (axe `heading-order`).
  * - Khối nội dung chỉ vẽ khi MỞ ⇒ logo không tải ở lần vẽ đầu (không cộng vào LCP/`budget:js` của trang).
  * - Biểu tượng: `EcoMark` (dùng chung với menu di động - logo thật ở mọi origin).
  */
+
+/** Trễ đóng khi chuột rời - đủ để kéo chuột từ chữ xuống bảng qua khe ~12px mà không chớp đóng. */
+const HOVER_CLOSE_MS = 160;
 
 const CATEGORY_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
 
@@ -33,6 +39,30 @@ export const EcosystemMenu = ({ base }: Props) => {
   const to = (path: string) => withBase(base, path);
   const { open, setOpen, toggle, box, btn, onBlur } = useDisclosure();
   const close = () => setOpen(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Đang mở VÌ chuột đang ở trên: bấm chữ lúc đó giữ mở (không đảo thành đóng ngay dưới tay người dùng).
+  const hovering = useRef(false);
+  const stopTimer = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => stopTimer, []);
+  const onPointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    stopTimer();
+    hovering.current = true;
+    setOpen(true);
+  };
+  const onPointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    hovering.current = false;
+    stopTimer();
+    timer.current = setTimeout(close, HOVER_CLOSE_MS);
+  };
+  const onClick = () => {
+    if (hovering.current && open) return;
+    toggle();
+  };
 
   const groups = CATEGORY_ORDER.map((c) => ({
     key: c,
@@ -41,13 +71,13 @@ export const EcosystemMenu = ({ base }: Props) => {
   })).filter((g) => g.apps.length > 0);
 
   return (
-    <div ref={box} onBlur={onBlur}>
+    <div ref={box} onBlur={onBlur} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <button
         ref={btn}
         type="button"
         aria-expanded={open}
         aria-controls="tsu-eco-menu"
-        onClick={toggle}
+        onClick={onClick}
         className={`inline-flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-fast ${
           open ? 'text-fg' : 'text-fg-secondary hover:text-fg'
         }`}

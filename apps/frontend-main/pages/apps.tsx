@@ -13,7 +13,6 @@ import {
 } from '@tsumind/ui';
 import type { EcoPlatform, EcoCategory } from '@tsumind/ui';
 import Seo from '../components/Seo';
-import PageHeader from '../components/PageHeader';
 import EcoAppCard from '../components/EcoAppCard';
 import CategoryTiles from '../components/CategoryTiles';
 import EcoGameCard from '../components/EcoGameCard';
@@ -134,17 +133,11 @@ export default function AppsPage() {
         path="/apps"
         description="Mọi ứng dụng và trò chơi của hệ sinh thái TsuMIND ở một chỗ: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều app một lượt bằng một lệnh cho Windows hay Linux."
       />
-      <PageHeader
-        title={
-          <>
-            Danh sách <span className="tsu-text-gradient">ứng dụng</span>
-          </>
-        }
-        description="Miễn phí, không quảng cáo; nhãn OPEN/PRIVATE cho biết repo mã nguồn trên GitHub công khai hay riêng tư. Tìm app bạn cần, mở website riêng của sản phẩm hoặc tải bản mới nhất. Chọn nhiều app để lấy một lệnh cài tất cả - riêng cho Windows hay Linux."
-        crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Ứng dụng' }]}
-      />
+      {/* Đầu trang (vụn bánh mì, tiêu đề lớn, đoạn mô tả) gỡ 15/12/2026 theo yêu cầu chủ dự án - trang mở thẳng vào
+          thẻ danh mục + ô lọc. Tiêu đề giữ cho trình đọc màn hình (mỗi trang một h1). */}
+      <h1 className="sr-only">Danh sách ứng dụng TsuMIND</h1>
 
-      <div className="max-w-6xl mx-auto px-4 py-10 pb-32">
+      <div className="max-w-6xl mx-auto px-4 pt-8 pb-32">
         {/* Sáu thẻ danh mục (dời từ trang chủ 25/11/2026). Bốn thẻ nhóm là bộ lọc nhóm DUY NHẤT -
             hàng chip nhóm trong thanh lọc đã gỡ vì trùng chức năng. */}
         <CategoryTiles active={category} onPick={setCategory} />
