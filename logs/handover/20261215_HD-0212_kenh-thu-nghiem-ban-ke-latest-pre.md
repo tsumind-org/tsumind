@@ -49,6 +49,12 @@ bản thử nghiệm mới (tsuscan đã phát hành `26.12.1101-beta.1`, `26.12
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm** (phiên website chính): mục 2 việc 1-3 XONG ở #676 (gộp `a9de80a5`). Bảng `AppVersionPre` (migration áp Neon TRƯỚC khi gộp, có
+  bản sao lưu mã hoá), cùng đường `POST /api/versions/raise/<sp>/<kênh>` + cùng bí mật riêng, body `{"latest_pre","url"}`; chỉ kênh `github`;
+  GitHub API xác nhận Release đúng thẻ, đã xuất bản, `prerelease=true`; không hạ (so gốc rồi `N`, đọc lại dưới khoá tư vấn); nhật ký
+  `versions.raise_pre` cùng giao dịch. Bản kê không có bản thử giữ nguyên từng byte. Bộ đọc tsudisk/tsufiles/tsuscan/tsutmylink/
+  `nang-ban-ke.py` đã rà: kênh chỉ có `latest_pre` (thiếu `latest`) bị bỏ qua, không khoá. Rà độc lập opus 2 lượt ĐẠT. Render live
+  `a9de80a5`, `tsumind.com` `deploy-2026.12.15.9`; đo: bản kê 200 đủ 5 sản phẩm, đường nâng không token 401.
+- **Ngày**: 15/12/2026
+- **Ghi chú cho phiên gửi**: đã nhắn bộ quy ước thêm `--pre` (việc 4). Tiêu chí mục 6 (tsuscan có `latest_pre` trên production) đạt sau lượt
+  `--pre` đầu tiên - phiếu giữ MỞ tới lúc đó. Hết lượt GitHub API ẩn danh (60/giờ/IP) ⇒ 409, lý do ghi "hết lượt gọi"; pipeline thử lại sau 1 giờ.
