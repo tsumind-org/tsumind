@@ -86,7 +86,9 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
       `TMNC-EXCEPTION` (hạn 31/01/2027), ảnh minh hoạ trang chủ lấy mã winget từ `ecosystem.ts`
 - [ ] HD-0217 còn: đổi `winget`/`pkg` trong `ecosystem.ts` + hằng `WINGET_*`/`APT_*` ở `scripts/noi-dung-he-sinh-thai.js` + `install.ps1`
       khi kênh `tsumind.*` có thật (phiếu `WEB` từng sản phẩm; hạn ngoại lệ 31/01/2027); bí danh thư console `tsudev.com` ⇒ `tsumind.com`
-      (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng); `scripts/he-sinh-thai/metadata.json`
+      (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng); `scripts/he-sinh-thai/metadata.json`;
+      `pkgCatalog.generated.ts` (tệp sinh, theo kho gói) + `.github/workflows/install-scripts.yml` (gọi thẳng `tsudev-luyen-go-phim`).
+      Cổng CHƯA canh hạn ngoại lệ (LO-0043 gửi bộ quy ước) ⇒ dòng ⏰ HD-0217 trong STATE
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); xác nhận `privacy@`, `abuse@`, `security@tsumind.com` nhận được thư
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.
