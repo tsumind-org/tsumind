@@ -1,15 +1,15 @@
 {
   "_ghi_chu": "Metadata GitHub của mọi repo công khai tsumind-org - NGUỒN DUY NHẤT. Sửa ở đây rồi `npm run he-sinh-thai:metadata -- --apply`; `--check` (mặc định) báo lệch. Mô tả: tiếng Anh trước (người đánh giá + tìm kiếm GitHub), tiếng Việt sau dấu ' · '. topics: chữ thường, nối bằng '-', tối đa 20. Script CHỈ THÊM topics, không xoá topic repo tự đặt.",
   "org": {
-    "name": "tsudev",
+    "name": "TsuMIND",
     "description": "Small, honest open-source tools for Windows, Linux, macOS and Android - Vietnamese-first, installable with one command.",
-    "blog": "https://tsudev.com"
+    "blog": "https://tsumind.com"
   },
   "discussions": ["lotus-share", "tsufiles"],
   "repos": {
-    "tsudev": {
-      "description": "tsudev.com - app directory, one-command installers (winget, Scoop, Homebrew, APT/DNF) and docs for the tsudev ecosystem · Trang chủ hệ sinh thái tsudev",
-      "homepage": "https://tsudev.com",
+    "tsumind": {
+      "description": "tsumind.com - app directory, one-command installers (winget, Scoop, Homebrew, APT/DNF) and docs for the TsuMIND ecosystem · Trang chủ hệ sinh thái TsuMIND",
+      "homepage": "https://tsumind.com",
       "topics": [
         "nextjs",
         "cloudflare-workers",
@@ -19,23 +19,48 @@
         "open-source-ecosystem"
       ]
     },
-    "lotus-share": {
-      "description": "Share files and messages between phones and computers on the same Wi-Fi - no Internet, end-to-end encrypted. Fork of LocalSend · Gửi tệp trong mạng LAN",
-      "homepage": "https://lotus.tsudev.com",
+    "tsuswico": {
+      "description": "Check Windows and Office licensing and collect hardware inventory with one .exe - data never leaves the machine · Kiểm tra bản quyền và cấu hình máy",
+      "homepage": "https://swico.tsumind.com",
       "topics": [
-        "file-sharing",
-        "localsend",
-        "lan",
-        "airdrop-alternative",
-        "flutter",
-        "cross-platform",
-        "end-to-end-encryption",
+        "windows",
+        "office",
+        "license-checker",
+        "hardware-inventory",
+        "dotnet",
+        "vietnamese"
+      ]
+    },
+    "tsucwico": {
+      "description": "Deep Windows cleanup: find and remove leftover software safely, with a restore point before every run · Dọn sâu và gỡ phần mềm thừa trên Windows",
+      "homepage": "https://cwico.tsumind.com",
+      "topics": ["windows", "uninstaller", "cleanup", "tauri", "rust", "vietnamese"]
+    },
+    "tsucontact": {
+      "description": "TsuContact - convert CSV contact lists to vCard (.vcf) for phones, fully offline · Chuyển danh bạ CSV sang vCard, chạy ngoại tuyến",
+      "homepage": "https://tsumind.com/apps",
+      "topics": ["vcard", "csv", "contacts", "converter", "pyside6", "vietnamese"]
+    },
+    "tsumind-standards": {
+      "description": "Shared engineering standards, design tokens and agent protocol for every TsuMIND repository · Bộ quy ước chung của hệ sinh thái",
+      "homepage": "https://tsumind.com",
+      "topics": ["engineering-standards", "design-tokens", "conventions", "ai-agents"]
+    },
+    "tsutramon": {
+      "description": "Network speed, CPU and RAM monitor on the Windows taskbar - Vietnamese, security-hardened edition of TrafficMonitor · Theo dõi mạng trên thanh tác vụ",
+      "homepage": "https://tramon.tsumind.com",
+      "topics": [
+        "windows",
+        "taskbar",
+        "network-monitor",
+        "system-monitor",
+        "trafficmonitor",
         "vietnamese"
       ]
     },
     "tsufiles": {
       "description": "Offline drag-and-drop file converter for 260+ formats - files never leave your computer. Fork of Filee (MIT) · Chuyển đổi tệp ngoại tuyến",
-      "homepage": "https://files.tsudev.com",
+      "homepage": "https://files.tsumind.com",
       "topics": [
         "file-converter",
         "offline",
@@ -47,48 +72,33 @@
         "vietnamese"
       ]
     },
-    "tsudev-trafficmonitor": {
-      "description": "Network speed, CPU and RAM monitor on the Windows taskbar - Vietnamese, security-hardened edition of TrafficMonitor · Theo dõi mạng trên thanh tác vụ",
-      "homepage": "https://trafficmonitor.tsudev.com",
+    "lotus-share": {
+      "description": "Share files and messages between phones and computers on the same Wi-Fi - no Internet, end-to-end encrypted. Fork of LocalSend · Gửi tệp trong mạng LAN",
+      "homepage": "https://lotus.tsumind.com",
       "topics": [
-        "windows",
-        "taskbar",
-        "network-monitor",
-        "system-monitor",
-        "trafficmonitor",
+        "file-sharing",
+        "localsend",
+        "lan",
+        "airdrop-alternative",
+        "flutter",
+        "cross-platform",
+        "end-to-end-encryption",
         "vietnamese"
       ]
     },
-    "tsucwico": {
-      "description": "Deep Windows cleanup: find and remove leftover software safely, with a restore point before every run · Dọn sâu và gỡ phần mềm thừa trên Windows",
-      "homepage": "https://cwico.tsudev.com",
-      "topics": ["windows", "uninstaller", "cleanup", "tauri", "rust", "vietnamese"]
+    "scoop-bucket": {
+      "description": "Official Scoop bucket for TsuMIND apps on Windows · Bucket Scoop chính thức của TsuMIND",
+      "homepage": "https://tsumind.com/apps#cai-bang-lenh",
+      "topics": ["scoop", "scoop-bucket", "windows", "package-manager"]
     },
-    "tsuswico": {
-      "description": "Check Windows and Office licensing and collect hardware inventory with one .exe - data never leaves the machine · Kiểm tra bản quyền và cấu hình máy",
-      "homepage": "https://swico.tsudev.com",
-      "topics": [
-        "windows",
-        "office",
-        "license-checker",
-        "hardware-inventory",
-        "dotnet",
-        "vietnamese"
-      ]
-    },
-    "tsucontact": {
-      "description": "Convert CSV contact lists to vCard (.vcf) for phones, with page-by-page preview · Chuyển danh bạ CSV sang vCard",
-      "homepage": "https://contact.tsudev.com",
-      "topics": ["vcard", "csv", "contacts", "converter", "pyside6", "vietnamese"]
-    },
-    "tsudev-standards": {
-      "description": "Shared engineering standards, design tokens and agent protocol for every tsudev repository · Bộ quy ước chung của hệ sinh thái",
-      "homepage": "https://tsudev.com",
-      "topics": ["engineering-standards", "design-tokens", "conventions", "ai-agents"]
+    "homebrew-tap": {
+      "description": "Official Homebrew tap for TsuMIND apps on macOS · Homebrew tap chính thức của TsuMIND",
+      "homepage": "https://tsumind.com/apps#cai-bang-lenh",
+      "topics": ["homebrew", "homebrew-tap", "macos", "package-manager"]
     },
     "linux-packages": {
-      "description": "Signed APT/RPM repository for tsudev apps at pkg.tsudev.com, built from GitHub Releases · Kho APT/RPM ký GPG",
-      "homepage": "https://pkg.tsudev.com",
+      "description": "Signed APT/RPM repository for TsuMIND apps, built from GitHub Releases · Kho APT/RPM ký GPG",
+      "homepage": "https://tsumind.com/apps#cai-bang-lenh",
       "topics": [
         "apt-repository",
         "rpm-repository",
@@ -99,20 +109,72 @@
         "cloudflare-r2"
       ]
     },
-    "scoop-bucket": {
-      "description": "Official Scoop bucket for tsudev apps on Windows · Bucket Scoop chính thức của tsudev",
-      "homepage": "https://tsudev.com/apps#cai-bang-lenh",
-      "topics": ["scoop", "scoop-bucket", "windows", "package-manager"]
-    },
-    "homebrew-tap": {
-      "description": "Official Homebrew tap for tsudev apps on macOS · Homebrew tap chính thức của tsudev",
-      "homepage": "https://tsudev.com/apps#cai-bang-lenh",
-      "topics": ["homebrew", "homebrew-tap", "macos", "package-manager"]
-    },
     ".github": {
       "description": "Organization profile and default community health files for tsumind-org · Hồ sơ tổ chức và tệp cộng đồng mặc định",
-      "homepage": "https://tsudev.com",
+      "homepage": "https://tsumind.com",
       "topics": ["community-health", "code-of-conduct", "organization-profile"]
+    },
+    "tsudisk": {
+      "description": "Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi Recovery chắn đường | tsumind.com",
+      "homepage": "https://disk.tsumind.com",
+      "topics": [
+        "disk-management",
+        "dotnet",
+        "partition",
+        "tsumind",
+        "vietnamese",
+        "windows",
+        "winre"
+      ]
+    },
+    "sound-db": {
+      "description": "Sound Db - máy đo âm thanh chính xác (dB, phổ FFT, octave, cao độ) cho Android, iOS, Windows, macOS, Linux và web. Một sản phẩm của TsuMIND.",
+      "homepage": "https://tsumind.com/apps",
+      "topics": [
+        "cloudflare-workers",
+        "decibel",
+        "flutter",
+        "rust",
+        "sound-meter",
+        "spectrum-analyzer",
+        "tsumind",
+        "webassembly"
+      ]
+    },
+    "qulythuchi": {
+      "description": "Quly Thu Chi - quản lý thu chi mã hóa đầu-cuối, đa nền tảng, đồng bộ tài khoản TsuMIND",
+      "homepage": "https://qulythuchi.tsumind.com/",
+      "topics": []
+    },
+    "tsuscan": {
+      "description": "TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ mã hóa đầu-cuối. Một sản phẩm của TsuMIND.",
+      "homepage": "https://tsumind.com/apps",
+      "topics": []
+    },
+    "tsumind-ui-flutter": {
+      "description": "Gói Flutter dùng chung của TsuMIND: huy hiệu Pro/Ủng hộ, ProNotice, kiểm JWS quyền lợi ES256, mã cài đặt (AGPL-3.0)",
+      "homepage": "",
+      "topics": []
+    },
+    "tsulink": {
+      "description": "TsuLink - đồng bộ trực tiếp giữa thiết bị qua mạng nội bộ (QR/so mã/Bluetooth), không internet, không đám mây | tsumind.com",
+      "homepage": "https://tsumind.com",
+      "topics": []
+    },
+    "tsufiles-assets": {
+      "description": "Tệp build ghim SHA-256 cho TsuFiles (phông Noto, Magick.Native macOS, rhwp Windows ARM64) - Release bất biến",
+      "homepage": "",
+      "topics": []
+    },
+    "tsuguard": {
+      "description": "Tsu Guard - chặn lộ bí mật trên máy dev (Rust, Tauri)",
+      "homepage": "",
+      "topics": []
+    },
+    "app-lich": {
+      "description": "Lịch Việt âm dương xem được khi không có mạng, dữ liệu chỉ ở thiết bị.",
+      "homepage": "https://lich.tsumind.com",
+      "topics": ["astro", "flutter", "lunar-calendar", "offline-first", "rust", "vietnam"]
     }
   }
 }

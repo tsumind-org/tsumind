@@ -10,13 +10,18 @@
 #   - Không thấy run nào sau NGUONG_SU_CO giây ⇒ tự tra githubstatus.com và in sự cố đang mở (Actions/Webhooks), để
 #     không ai mất công nghi workflow khi lỗi nằm ở GitHub.
 #
+# Hai ca từng làm script treo tới hết trần (15/12/2026, #678 chờ 85 phút):
+#   - GitHub kẹt check ở `status: in_progress` dù đã có `conclusion` ⇒ "xong" tính theo `conclusion`, không theo `status`.
+#     Ruleset vẫn đọc `status` nên PR còn BLOCKED: script in lệnh chạy lại đúng job.
+#   - Chờ theo số PR mà PR đã gộp/đóng hoặc có commit mới ⇒ SHA cũ không còn ý nghĩa: dừng (mã 4) hoặc chuyển sang SHA mới.
+#
 # Cách dùng:
 #   scripts/cho-ci.sh                 # commit HEAD của nhánh hiện tại
 #   scripts/cho-ci.sh <PR|SHA>        # số PR hoặc SHA
 #   HAN_CHO=7200 scripts/cho-ci.sh    # trần chờ (giây), mặc định 5400
 #
 # Mã thoát: 0 mọi check xanh · 1 có check đỏ (in tên job + dòng test hỏng) · 2 hết trần chờ · 3 không có run nào
-# và GitHub đang có sự cố (chạy lại sau khi githubstatus hết sự cố).
+# và GitHub đang có sự cố (chạy lại sau khi githubstatus hết sự cố) · 4 PR đã gộp/đóng trong lúc chờ.
 #
 # Token: lệnh ghi/đọc dùng tài khoản admin org theo ~/.claude/CLAUDE.md, KHÔNG in token.
 set -euo pipefail
@@ -25,11 +30,13 @@ REPO="${REPO:-tsumind-org/tsumind}"
 HAN_CHO="${HAN_CHO:-5400}"
 NHIP="${NHIP:-60}"
 NGUONG_SU_CO="${NGUONG_SU_CO:-600}"
-: "${GH_TOKEN:=$(gh auth token --user tsudev-tsudev 2>/dev/null || gh auth token)}"
+: "${GH_TOKEN:=$(gh auth token --user tsumind-tsudev 2>/dev/null || gh auth token)}"
 export GH_TOKEN
 
 dich="${1:-HEAD}"
+pr=""
 if [[ "$dich" =~ ^[0-9]+$ ]]; then
+  pr="$dich"
   sha=$(gh api "repos/$REPO/pulls/$dich" --jq .head.sha)
 elif [[ "$dich" == HEAD ]]; then
   sha=$(git rev-parse HEAD)
@@ -55,16 +62,32 @@ if bad or inc:
 bat_dau=$SECONDS
 da_bao_su_co=0
 while :; do
+  # PR gộp/đóng hoặc có commit mới trong lúc chờ. Lỗi mạng ⇒ bỏ qua nhịp này, giữ SHA cũ.
+  if [[ -n "$pr" ]]; then
+    tt=$(gh api "repos/$REPO/pulls/$pr" --jq '.state + " " + .head.sha' 2>/dev/null || true)
+    read -r tt_pr sha_moi <<<"$tt"
+    if [[ "$tt_pr" == closed ]]; then
+      echo "cho-ci: PR #$pr đã gộp hoặc đóng - ngừng chờ"
+      exit 4
+    fi
+    if [[ -n "$sha_moi" && "$sha_moi" != "$sha" ]]; then
+      echo "cho-ci: PR #$pr có commit mới, chuyển sang ${sha_moi:0:12}"
+      sha="$sha_moi"
+    fi
+  fi
   # Tổng hợp mọi check-run của commit: tổng / chưa xong / đỏ.
   tom=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
     [.check_runs[] | select(.app.slug == "github-actions")] as $r
-    | "\($r | length) \([$r[] | select(.status != "completed")] | length) \([$r[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")] | length)"' 2>/dev/null || echo "0 0 0")
+    | "\($r | length) \([$r[] | select(.conclusion == null)] | length) \([$r[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")] | length)"' 2>/dev/null || echo "0 0 0")
   read -r tong chua do <<<"$tom"
   troi=$((SECONDS - bat_dau))
 
   if [[ "$tong" -gt 0 && "$chua" -eq 0 ]]; then
     if [[ "$do" -eq 0 ]]; then
       echo "cho-ci: XANH - $tong check, ${troi}s"
+      gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '
+        .check_runs[] | select(.app.slug == "github-actions" and .conclusion != null and .status != "completed")
+        | "  ! \(.name) kẹt \(.status) dù đã \(.conclusion) (PR sẽ BLOCKED) - chạy: gh run rerun -R '"$REPO"' --job \(.id)"' || true
       exit 0
     fi
     echo "cho-ci: ĐỎ - $do/$tong check hỏng:"
