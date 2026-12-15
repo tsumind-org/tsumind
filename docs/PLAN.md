@@ -392,8 +392,15 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       nền đạt AA (thêm cặp vào `categoryPattern.test.ts`); thẻ nhóm "Hệ thống / Tệp & dữ liệu / Mạng & chia sẻ / Tiện ích / Trò chơi trên
       web / Cài bằng một lệnh" bỏ icon phía trên, thay hình chìm cùng kiểu - mỗi nhóm một biểu tượng riêng hợp nội dung (vẽ SVG bằng
       token). Hiệu ứng: mờ (opacity thấp) + bóng + kính mờ/gradient token, chữ luôn đạt AA (👤 nhắc lại 10/12)
-- [ ] ECO-b: nền toàn site hoạ tiết sắc nét màu công nghệ thay phần loang gradient còn lại, hiện dần khi cuộn; mở rộng `useScrollReveal`
+- [x] ECO-b: nền toàn site hoạ tiết sắc nét màu công nghệ thay phần loang gradient còn lại, hiện dần khi cuộn; mở rộng `useScrollReveal`
       (xuất hiện từ dưới lên, vừa phải) cho thẻ/nội dung trang chủ + `/apps`
+      XONG 15/12/2026 (chủ dự án uỷ quyền tự chọn): `.tsu-backdrop` = lưới chấm 1px/24px + lưới kẻ mảnh 96px màu `--primary` ≤ 16%, CỐ
+      ĐỊNH theo khung nhìn, mặt nạ nhạt dần xuống dưới; bỏ quầng loang ở header/footer; `.tsu-aurora` ⇒ `.tsu-cta-pattern` (lưới chấm).
+      Giữ `.tsu-quang-sang` (hoạ tiết chữ ký bộ quy ước). Đã bác: lưới kẻ dày (rối khi đọc), đường mạch SVG (nặng, lệch hai chế độ),
+      hoạ tiết chuyển động theo cuộn (GPU + reduced-motion). Thẻ trang chủ + `/apps` (app + trò chơi) hiện dần TỪNG thẻ qua
+      `RevealCell` (className HẰNG SỐ, bậc thang `:nth-child`) + MutationObserver trong hook cho thẻ sinh ra khi đổi bộ lọc. Bẫy đo được:
+      class bậc thang theo chỉ số ⇒ đổi bộ lọc ⇒ React ghi đè `class` ⇒ mất `is-in` ⇒ thẻ kẹt opacity 0. Cổng `test/sitePattern.test.ts`;
+      E2E `eco-cards.spec.js` 6/6 trên dev
 - [x] ECO-g (👤 10/12; XONG 14/12/2026: phần lớn đã làm ở HD-0193 11/12 - thẻ, modal, lệnh cài, PlatformRow không nhắc nền tảng đã dừng;
       14/12 sửa chỗ sót "Android, iOS: không áp dụng" của TsuDisk ⇒ "Android" + test canh NHÃN `otherPlatforms` (bản trước chỉ canh
       `icons`). XD-0046 đã đạt: ADR-0009 mục 2a thay câu cũ ở bộ quy ước v13.79.0, HD-0151): thẻ/modal app ở `tsumind.com` + `/apps` CHỈ hiện nền tảng đang phát triển (Windows, Android); bỏ dòng "macOS / iOS /

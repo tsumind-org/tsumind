@@ -6,6 +6,7 @@ import DownloadSection from '../components/DownloadSection';
 import EcoAppCard from '../components/EcoAppCard';
 import HomeShowcase from '../components/HomeShowcase';
 import { useScrollReveal } from '../lib/useScrollReveal';
+import RevealCell from '../components/RevealCell';
 import {
   Layout,
   Button,
@@ -122,8 +123,9 @@ export default function Home({
             nơi giới thiệu đầy đủ và tải bản cài đặt của từng app. */}
         {/* Lưới 6 thẻ danh mục đã dời sang /apps (chủ dự án 25/11/2026) - trang chủ gọn: hero
             rồi tới thẳng sản phẩm. */}
-        <section className="pt-4 pb-6 reveal" id="he-sinh-thai">
+        <section className="pt-4 pb-6" id="he-sinh-thai">
           <SectionHeading
+            className="reveal"
             title="Sản phẩm của TsuMIND"
             action={
               <Button as="a" href="/apps" variant="ghost" size="sm">
@@ -134,7 +136,9 @@ export default function Home({
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {/* 6 thẻ đầu nằm ở màn đầu ⇒ logo tải ngay, không lazy. */}
             {ECOSYSTEM_APPS.map((a, i) => (
-              <EcoAppCard key={a.id} app={a} hideInstall eager={i < 6} />
+              <RevealCell key={a.id}>
+                <EcoAppCard app={a} hideInstall eager={i < 6} />
+              </RevealCell>
             ))}
           </div>
         </section>
@@ -278,8 +282,8 @@ export default function Home({
             Thẻ phẳng cùng hệ với mọi thẻ khác (nền bề mặt + viền hairline), quầng
             xanh tĩnh phía trên - không aurora, không kính mờ. */}
         <section className="pt-16 pb-8">
-          <div className="relative overflow-hidden rounded-lg border border-line bg-surface">
-            <div className="tsu-aurora" aria-hidden="true" />
+          <div className="reveal relative overflow-hidden rounded-lg border border-line bg-surface">
+            <div className="tsu-cta-pattern" aria-hidden="true" />
             <div className="relative p-10 md:p-14 text-center">
               <span className="tsu-monogram inline-flex h-11 w-11 items-center justify-center rounded-lg mb-5">
                 <Icon name="shield" size={22} />
