@@ -1522,13 +1522,17 @@ html:not([data-auth-author]) .tsu-auth-author {
    mặc định 0 - đúng màn đầu ở đỉnh trang. Giảm chuyển động ⇒ không bay, logo header hiện bình thường. */
 .tsu-intro-piece {
   position: relative;
-  z-index: 50;
   transform-origin: 0 0;
   pointer-events: none;
   will-change: transform, opacity;
 }
 .tsu-intro-owl img {
   filter: drop-shadow(0 18px 40px color-mix(in srgb, var(--primary) 22%, transparent));
+}
+/* z-index 50 chỉ đặt LÚC BAY (HomeIntro `paint`) - đứng yên mà z-50 thì cú vẽ đè lên mega-menu "Hệ sinh thái" (menu
+   nằm trong ngữ cảnh xếp lớp z-40 của header). Menu mở thì luôn nhường. */
+:root:has(#tsu-eco-menu) .tsu-intro-piece {
+  z-index: auto !important;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:has(.tsu-intro) .tsu-header-logo {

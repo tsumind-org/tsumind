@@ -91,8 +91,11 @@ export default function HomeIntro() {
         if (p === 0) {
           el!.style.transform = '';
           el!.style.opacity = '';
+          el!.style.zIndex = '';
           return;
         }
+        // Chỉ nổi trên header (z-40) khi đang bay - xem globals.css `.tsu-intro-piece`.
+        el!.style.zIndex = '50';
         const scale = lerp(1, e.w / s.w, p);
         const tx = lerp(s.x, e.x, p) - s.x;
         // Vị trí tự nhiên trên khung nhìn là `s.y - y`; bù phần trôi để mảnh đứng ở vị trí nội suy.
@@ -126,6 +129,7 @@ export default function HomeIntro() {
       for (const el of pieces) {
         el!.style.transform = '';
         el!.style.opacity = '';
+        el!.style.zIndex = '';
       }
     };
   }, []);
