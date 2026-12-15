@@ -61,8 +61,8 @@ export default function SecurityPage() {
             </li>
             <li>
               Thư điện tử:{' '}
-              <a className={link} href="mailto:security@tsudev.com">
-                security@tsudev.com
+              <a className={link} href="mailto:security@tsumind.com">
+                security@tsumind.com
               </a>
             </li>
             <li>Phản hồi lần đầu trong 7 ngày. Vui lòng không công khai trước khi có bản vá.</li>
