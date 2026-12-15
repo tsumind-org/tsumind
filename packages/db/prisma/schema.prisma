@@ -931,6 +931,23 @@ model AppVersionHistory {
   @@id([product, channel, version])
 }
 
+/// HD-0212 (APP_INTEGRITY 2.1.4): bản THỬ NGHIỆM mới nhất của một kênh - nguồn của `latest_pre`/`url_pre` trong bản kê.
+/// Bảng riêng (không phải cột của AppVersionChannel) vì sản phẩm có thể có bản thử trước khi có bản chính thức.
+model AppVersionPre {
+  product    String
+  channel    String
+  /// `YY.M.DDNN-beta.N` (N 1-999).
+  latest     String
+  /// Trang Release `releases/tag/v<bản>` - máy chủ đã xác nhận Release đã xuất bản và đánh dấu pre-release.
+  url        String
+  verifiedAt DateTime
+  raisedBy   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@id([product, channel])
+}
+
 /// INT1-b (APP_INTEGRITY 4, PRODUCT_POLICY 7.7): nhật ký an ninh của lượt gọi API từ APP
 /// (`/ent/*`, OIDC userinfo) - `426`, header `X-Tsu-App` sai, chứng thực thất bại, `403`.
 /// KHÔNG gắn `User` (người gọi thường chưa xác thực) và KHÔNG chứa nội dung người dùng: IP
