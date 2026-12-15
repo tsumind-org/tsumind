@@ -19,6 +19,8 @@ type AuthShellProps = {
   footer?: React.ReactNode;
   /** Trang mang token trong URL (thư bảo mật) không được vào chỉ mục tìm kiếm. */
   noindex?: boolean;
+  /** Bước con (đồng ý Điều khoản, đang chuyển hướng, mã QR): MỘT thẻ giữa trang, bỏ cột thương hiệu. */
+  compact?: boolean;
 };
 
 // Cột thương hiệu nói đúng ba cơ chế bảo vệ tài khoản ĐANG chạy (docs/auth.md) -
@@ -30,12 +32,23 @@ const GUARANTEES: [IconName, string, string][] = [
   ['passkey', 'Passkey', 'Đăng nhập bằng vân tay hoặc khoá thiết bị, không cần mật khẩu.'],
 ];
 
-export const AuthShell = ({ title, description, children, footer, noindex }: AuthShellProps) => (
+export const AuthShell = ({
+  title,
+  description,
+  children,
+  footer,
+  noindex,
+  compact,
+}: AuthShellProps) => (
   <Layout active="/login" bare>
     <Seo title={title} description={description} noindex={noindex} />
     <div>
-      <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 md:py-16 lg:grid-cols-[1fr_26rem]">
-        <div className="hidden lg:block">
+      <div
+        className={`mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 md:py-16 ${
+          compact ? '' : 'lg:grid-cols-[1fr_26rem]'
+        }`}
+      >
+        <div className={compact ? 'hidden' : 'hidden lg:block'}>
           <Logo size={40} />
           <h2 className="mt-6 text-3xl font-semibold tracking-tight text-fg text-balance">
             Một tài khoản cho mọi ứng dụng TsuMIND
@@ -56,7 +69,9 @@ export const AuthShell = ({ title, description, children, footer, noindex }: Aut
         </div>
         <div className="mx-auto w-full max-w-104">
           <div className="rounded-lg border border-line bg-surface p-6 shadow-lg sm:p-8">
-            <h1 className="text-2xl font-bold text-fg">{title}</h1>
+            <h1 id="tsu-auth-title" className="text-2xl font-bold text-fg">
+              {title}
+            </h1>
             {description && <p className="mt-1.5 text-sm text-fg-muted">{description}</p>}
             <div className="mt-6">{children}</div>
           </div>

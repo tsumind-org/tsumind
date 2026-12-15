@@ -35,10 +35,13 @@ describe('SiteFooter', () => {
     expect(html).toContain('href="/apps"');
   });
 
-  test('origin khác (cổng id.): không tải ảnh của site chính, liên kết nội bộ tuyệt đối', () => {
+  // 15/12/2026: chủ dự án báo hàng Hệ sinh thái ở id. chỉ có ô màu chung chung. Ảnh tương đối `/eco/` là của CHÍNH cổng
+  // (copy-shared-assets.js chép sang), không phải ảnh site chính - CSP `img-src 'self'` cho phép.
+  test('origin khác (cổng id.): logo thật của từng sản phẩm qua đường tương đối, liên kết nội bộ tuyệt đối', () => {
     const html = render(MAIN);
     const row = html.slice(html.indexOf('tsu-footer-eco'));
-    expect(row).not.toContain('<img');
+    expect(row).toContain('<img src="/eco/');
+    expect(row).not.toMatch(/<img src="https?:/);
     expect(html).toContain(`href="${MAIN}/apps"`);
   });
 });

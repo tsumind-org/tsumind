@@ -39,9 +39,21 @@ describe('bảng đường của cổng', () => {
       '/api/oidc/auth',
       '/login/x',
       '/oidc/interaction/a/confirm',
+      '/eco/../x',
+      '/avatars/a/b/c.webp',
     ]) {
       expect({ p, gate: isGatePath(p) }).toEqual({ p, gate: false });
     }
+  });
+
+  test('logo hệ sinh thái + ảnh đại diện mặc định của chân trang phục vụ ngay tại cổng', () => {
+    for (const p of [
+      '/eco/swico.webp',
+      '/eco/disk-light.svg',
+      '/avatars/default-01.webp',
+      '/avatars/sm/default-01.webp',
+    ])
+      expect({ p, gate: isGatePath(p) }).toEqual({ p, gate: true });
   });
 });
 

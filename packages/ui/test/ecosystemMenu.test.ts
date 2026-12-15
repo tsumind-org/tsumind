@@ -78,9 +78,9 @@ describe('mega-menu khi mở (UI-02)', () => {
     for (const ul of lists) expect(ul).toContain('aria-labelledby=');
   });
 
-  test('cùng origin: vẽ logo thật; origin khác (id./console.): ô glyph, không ảnh (CSP img-src self)', () => {
-    expect(render(React.createElement(EcosystemMenu, { base: '' }))).toContain('<img');
-    expect(render(React.createElement(EcosystemMenu, { base: MAIN }))).not.toContain('<img');
+  test('mọi origin (kể cả id./console.) vẽ logo thật bằng đường tương đối /eco/ (CSP img-src self)', () => {
+    expect(render(React.createElement(EcosystemMenu, { base: '' }))).toContain('<img src="/eco/');
+    expect(render(React.createElement(EcosystemMenu, { base: MAIN }))).toContain('<img src="/eco/');
   });
 
   test('origin khác: mọi liên kết là URL tuyệt đối', () => {
@@ -159,16 +159,18 @@ describe('icon dùng chung PC + di động (Phase UX3-ic)', () => {
     expect(read('SiteHeader.tsx')).toMatch(/MOBILE_ECO_ROW =\s*'flex min-h-11 /);
   });
 
-  test.each([
-    ['cùng origin', ''],
-    ['origin khác', MAIN],
-  ])('%s: MỌI app/trò chơi có icon (logo hoặc ô glyph)', (_n, base) => {
+  // 15/12/2026: chân trang cổng `id.` vẽ ô glyph thay logo vì EcoMark xét origin - nay chỉ xét có logo hay không.
+  test('có logo ⇒ vẽ ĐÚNG logo (đường tương đối); ô glyph chỉ khi chưa có logo', () => {
     for (const item of items) {
-      const html = render(React.createElement(EcoMark, { item, base, size: 24 }));
+      const html = render(React.createElement(EcoMark, { item, size: 24 }));
       const glyph = /<svg[^>]*><path d="[^"]+"/.test(html);
       const img = html.includes('<img');
-      expect(glyph || img).toBe(true);
-      if (base) expect(img).toBe(false);
+      expect(img).toBe(Boolean(item.logo));
+      expect(glyph).toBe(!item.logo);
+      if (item.logo) {
+        expect(item.logo).toMatch(/^\/eco\//);
+        expect(html).toContain(`src="${item.logo}"`);
+      }
       if (img) {
         for (const a of ['alt=""', 'loading="lazy"', 'decoding="async"', 'width="24"'])
           expect(html).toContain(a);

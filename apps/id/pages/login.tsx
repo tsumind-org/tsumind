@@ -80,6 +80,63 @@ const ICONS: Record<string, React.ReactNode> = { github: GITHUB_ICON, google: GO
 /** rpID cũ (TM5b): passkey đăng ký trước khi đổi tên vẫn buộc vào tên này - lối phụ dưới nút passkey chính. */
 const LEGACY_RP_IDS = LEGACY_MAIN_URLS.map((u) => new URL(u).hostname);
 
+/** Lối vào người dùng vừa bấm - để bước đồng ý nói đúng tên và biểu tượng của nó. */
+type Method = { title: string; hint: string; icon: React.ReactNode };
+
+const labelFor = (p: OAuthProvider): Method => ({
+  title: `Tiếp tục với ${p.name}`,
+  hint: `Bạn sẽ được chuyển sang trang đăng nhập của ${p.name}, rồi quay lại TsuMIND.`,
+  icon: ICONS[p.id],
+});
+const PASSWORD: Method = {
+  title: 'Đăng nhập bằng mật khẩu',
+  hint: 'Thông tin bạn vừa nhập được giữ nguyên.',
+  icon: <Icon name="lock" size={20} />,
+};
+const PASSKEY: Method = {
+  title: 'Đăng nhập bằng khoá truy cập',
+  hint: 'Thiết bị sẽ hỏi vân tay, khuôn mặt hoặc mã khoá màn hình.',
+  icon: <Icon name="passkey" size={20} />,
+};
+const QR: Method = {
+  title: 'Đăng nhập bằng mã QR',
+  hint: 'Dùng thiết bị đã đăng nhập TsuMIND để quét mã.',
+  icon: <Icon name="shield" size={20} />,
+};
+
+/**
+ * Bước con THAY biểu mẫu đăng nhập (15/12/2026). Trước đó bảng đồng ý chèn thêm bên dưới biểu mẫu: người dùng bấm nút ở
+ * đầu thẻ mà nội dung mới hiện ở cuối thẻ, ngoài màn hình.
+ */
+type Step =
+  // `oauth`: bước mở từ `?idp=` - lệnh mở nhà cung cấp chỉ dựng lúc người dùng bấm Đồng ý (CodeQL
+  // js/user-controlled-bypass: giá trị trong URL không được trực tiếp dẫn tới lệnh đăng nhập).
+  | { kind: 'consent'; method: Method; run?: () => void; oauth?: OAuthProvider }
+  | { kind: 'redirect'; provider: OAuthProvider }
+  | { kind: 'qr' };
+
+const TermsLinks = () => (
+  <>
+    <a
+      className="text-link underline"
+      href={`${MAIN_URL}/terms`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Điều khoản dịch vụ
+    </a>{' '}
+    và{' '}
+    <a
+      className="text-link underline"
+      href={`${MAIN_URL}/privacy`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Chính sách quyền riêng tư
+    </a>
+  </>
+);
+
 export default function LoginPage({ oauth }: LoginProps) {
   const router = useRouter();
   const { status } = useSession();
@@ -95,12 +152,20 @@ export default function LoginPage({ oauth }: LoginProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const totpRef = useRef<HTMLInputElement>(null);
-  // AUTH_AND_ACCOUNT 13.4: ô đồng ý KHÔNG tích sẵn (Nghị định 13/2023); bấm lối vào khi chưa tích ⇒ bảng
-  // "Đồng ý và tiếp tục" chạy tiếp đúng lối vào đã bấm.
+  // AUTH_AND_ACCOUNT 13.4: ô đồng ý KHÔNG tích sẵn (Nghị định 13/2023); bấm lối vào khi chưa tích ⇒ bước
+  // "Đồng ý và tiếp tục" thay biểu mẫu, rồi chạy tiếp đúng lối vào đã bấm.
   const [agreed, setAgreed] = useState(false);
-  const [pending, setPending] = useState<null | (() => void)>(null);
-  const [showQr, setShowQr] = useState(false);
-  const guard = (run: () => void) => (agreed ? run() : setPending(() => run));
+  const [step, setStep] = useState<Step | null>(null);
+  // Passkey gắn tên miền cũ: chỉ mời thử SAU khi lượt passkey thường không thành.
+  const [offerOldPasskey, setOfferOldPasskey] = useState(false);
+  const guard = (method: Method, run: () => void) =>
+    agreed ? run() : setStep({ kind: 'consent', method, run });
+  // Bước đổi ⇒ đưa tiêu điểm vào nội dung mới để bàn phím và trình đọc màn hình không kẹt ở nút đã biến mất.
+  const stepRef = useRef<HTMLDivElement>(null);
+  const stepKind = step?.kind;
+  useEffect(() => {
+    if (stepKind) stepRef.current?.focus();
+  }, [stepKind]);
 
   // Chuyển tiêu điểm sang ô mã KHI VÀ CHỈ KHI bước hai vừa xuất hiện. Dùng
   // `autoFocus` sẽ giành tiêu điểm ở mọi lần vẽ lại - kể cả khi người dùng đang
@@ -129,13 +194,23 @@ export default function LoginPage({ oauth }: LoginProps) {
   // thẳng provider đó MỘT lần. Chỉ provider đã cấu hình thật; có lỗi trả về thì KHÔNG tự mở
   // lại (tránh vòng lặp) - người dùng thấy trang đăng nhập đầy đủ.
   const idp = typeof router.query.idp === 'string' ? router.query.idp : '';
-  const autoIdp = useRef(false);
+  // Ô đồng ý không bao giờ tích sẵn ⇒ `?idp=` cũng đi qua bước đồng ý như nút bấm (AUTH_AND_ACCOUNT 13.4); trước
+  // 15/12/2026 nó mở thẳng nhà cung cấp. Chỉnh state trong render (một lần), không trong effect.
+  const [idpDone, setIdpDone] = useState(false);
+  const idpProvider = oauth.find((p) => p.id === idp);
+  if (!idpDone && idpProvider && status === 'unauthenticated' && !queryError) {
+    setIdpDone(true);
+    setStep({ kind: 'consent', method: labelFor(idpProvider), oauth: idpProvider });
+  }
+
+  // Quay lại từ trang Google/GitHub (bfcache): đưa về biểu mẫu thay vì đứng im ở "Đang chuyển tới".
   useEffect(() => {
-    if (autoIdp.current || status !== 'unauthenticated' || queryError) return;
-    if (!oauth.some((p) => p.id === idp)) return;
-    autoIdp.current = true;
-    void startOAuth(idp, next);
-  }, [idp, next, oauth, queryError, status]);
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setStep((s) => (s?.kind === 'redirect' ? null : s));
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
   const shown =
     error || (queryError ? (ERROR_TEXT[queryError] ?? 'Đăng nhập không thành công.') : '');
 
@@ -187,6 +262,7 @@ export default function LoginPage({ oauth }: LoginProps) {
       // Người dùng bấm huỷ trên hộp thoại của hệ điều hành cũng rơi vào đây.
       // Đó KHÔNG phải lỗi, nên không hiện thông báo đỏ cho nó.
       const name = (err as { name?: string })?.name;
+      if (!rpHint) setOfferOldPasskey(LEGACY_RP_IDS.length > 0);
       if (name !== 'NotAllowedError' && name !== 'AbortError') {
         setError('Không dùng được passkey trên thiết bị này.');
       }
@@ -197,7 +273,7 @@ export default function LoginPage({ oauth }: LoginProps) {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    guard(() => void submitPassword());
+    guard(PASSWORD, () => void submitPassword());
   };
 
   const submitPassword = async () => {
@@ -236,8 +312,102 @@ export default function LoginPage({ oauth }: LoginProps) {
     go(next);
   };
 
+  const openOAuth = (p: OAuthProvider) => {
+    setError('');
+    setStep({ kind: 'redirect', provider: p });
+    Promise.resolve(startOAuth(p.id, next)).catch(() => {
+      setStep(null);
+      setError(`Không mở được trang đăng nhập của ${p.name}. Hãy thử lại.`);
+    });
+  };
+
+  const back = (label: string) => (
+    <Button variant="secondary" className="w-full" onClick={() => setStep(null)}>
+      {label}
+    </Button>
+  );
+
+  if (step?.kind === 'consent') {
+    const { method, run, oauth: provider } = step;
+    return (
+      <AuthShell key="consent" compact title={method.title} description={method.hint}>
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="tsu-auth-title"
+          className="outline-none"
+          data-step="consent"
+        >
+          <div className="flex items-start gap-3 rounded-lg border border-line bg-subtle p-4 text-sm text-fg-secondary">
+            <span className="mt-0.5 shrink-0 text-fg">{method.icon}</span>
+            <p>
+              TsuMIND chỉ dùng tài khoản của bạn để đăng nhập các sản phẩm của hệ sinh thái, không
+              bán dữ liệu, không quảng cáo.
+            </p>
+          </div>
+          <p className="mt-4 text-sm text-fg-muted">
+            Bấm “Đồng ý và tiếp tục” nghĩa là bạn đã đọc và chấp nhận <TermsLinks />.
+          </p>
+          <div className="mt-5 grid gap-2">
+            <Button
+              className="w-full"
+              onClick={() => {
+                setAgreed(true);
+                setStep(null);
+                if (provider) openOAuth(provider);
+                else run?.();
+              }}
+            >
+              Đồng ý và tiếp tục
+            </Button>
+            {back('Huỷ')}
+          </div>
+        </div>
+      </AuthShell>
+    );
+  }
+
+  if (step?.kind === 'redirect')
+    return (
+      <AuthShell key="redirect" compact title={`Đang chuyển tới ${step.provider.name}`}>
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="tsu-auth-title"
+          className="outline-none"
+          data-step="redirect"
+        >
+          <p role="status" className="flex items-center gap-3 text-sm text-fg-secondary">
+            <span className="shrink-0 text-fg">{ICONS[step.provider.id]}</span>
+            Hoàn tất đăng nhập ở trang của {step.provider.name}, bạn sẽ được đưa về TsuMIND.
+          </p>
+          <div className="mt-5">{back('Chọn cách khác')}</div>
+        </div>
+      </AuthShell>
+    );
+
+  if (step?.kind === 'qr')
+    return (
+      <AuthShell key="qr" compact title={QR.title} description={QR.hint}>
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="tsu-auth-title"
+          className="outline-none"
+          data-step="qr"
+        >
+          <QrLogin callbackUrl={next} />
+          <div className="mt-5">{back('Chọn cách khác')}</div>
+        </div>
+      </AuthShell>
+    );
+
   return (
     <AuthShell
+      key="form"
       title="Đăng nhập"
       description="Dùng tài khoản TsuMIND của bạn."
       footer={
@@ -259,7 +429,7 @@ export default function LoginPage({ oauth }: LoginProps) {
                 key={p.id}
                 variant="secondary"
                 className="w-full"
-                onClick={() => guard(() => void startOAuth(p.id, next))}
+                onClick={() => guard(labelFor(p), () => openOAuth(p))}
               >
                 {ICONS[p.id]}
                 Tiếp tục với {p.name}
@@ -331,59 +501,9 @@ export default function LoginPage({ oauth }: LoginProps) {
           onChange={(e) => setAgreed(e.target.checked)}
         />
         <span>
-          Tôi đã đọc và chấp nhận{' '}
-          <a
-            className="text-link underline"
-            href={`${MAIN_URL}/terms`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Điều khoản dịch vụ
-          </a>{' '}
-          và{' '}
-          <a
-            className="text-link underline"
-            href={`${MAIN_URL}/privacy`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Chính sách quyền riêng tư
-          </a>
-          .
+          Tôi đã đọc và chấp nhận <TermsLinks />.
         </span>
       </label>
-
-      {pending && (
-        <div
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="dong-y-tieu-de"
-          className="mt-4 rounded-lg border border-line bg-subtle p-4"
-        >
-          <p id="dong-y-tieu-de" className="text-sm font-medium text-fg">
-            Đồng ý Điều khoản để tiếp tục
-          </p>
-          <p className="mt-1 text-sm text-fg-muted">
-            TsuMIND chỉ dùng tài khoản của bạn để đăng nhập các sản phẩm của hệ sinh thái, không bán
-            dữ liệu, không quảng cáo.
-          </p>
-          <div className="mt-3 grid gap-2">
-            <Button variant="secondary" onClick={() => setPending(null)}>
-              Huỷ
-            </Button>
-            <Button
-              onClick={() => {
-                setAgreed(true);
-                const run = pending;
-                setPending(null);
-                run();
-              }}
-            >
-              Đồng ý và tiếp tục
-            </Button>
-          </div>
-        </div>
-      )}
 
       <div className="my-5 flex items-center gap-3 text-xs text-fg-muted">
         <span className="h-px flex-1 bg-line" />
@@ -395,7 +515,7 @@ export default function LoginPage({ oauth }: LoginProps) {
         <Button
           variant="secondary"
           className="w-full"
-          onClick={() => guard(() => void onPasskey())}
+          onClick={() => guard(PASSKEY, () => void onPasskey())}
           disabled={busy}
         >
           {/* Icon passkey nằm TRONG hệ thống (`@tsumind/ui`); logo GitHub/Google ở trên CỐ Ý inline vì là nhãn hiệu
@@ -403,27 +523,26 @@ export default function LoginPage({ oauth }: LoginProps) {
           <Icon name="passkey" size={16} />
           Tiếp tục với khoá truy cập (passkey)
         </Button>
-        {LEGACY_RP_IDS.map((rpId) => (
-          <Button
-            key={rpId}
-            variant="ghost"
-            size="sm"
-            className="w-full"
-            onClick={() => guard(() => void onPasskey(rpId))}
-            disabled={busy}
-          >
-            Passkey tạo trên {rpId}
-          </Button>
-        ))}
+        {offerOldPasskey &&
+          LEGACY_RP_IDS.map((rpId) => (
+            <Button
+              key={rpId}
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => guard(PASSKEY, () => void onPasskey(rpId))}
+              disabled={busy}
+            >
+              Thử khoá truy cập đã tạo trước đây
+            </Button>
+          ))}
         <Button
           variant="ghost"
           className="w-full"
-          aria-expanded={showQr}
-          onClick={() => (showQr ? setShowQr(false) : guard(() => setShowQr(true)))}
+          onClick={() => guard(QR, () => setStep({ kind: 'qr' }))}
         >
-          {showQr ? 'Ẩn mã QR' : 'Đăng nhập bằng mã QR'}
+          Đăng nhập bằng mã QR
         </Button>
-        {showQr && <QrLogin callbackUrl={next} />}
       </div>
     </AuthShell>
   );

@@ -625,7 +625,9 @@ export const ECO_GAMES: EcoGame[] = (
       genre: 'Trò chơi thế giới mở 3D',
       tagline:
         'Tham quan xã Núi Cấm trong thế giới 3D (three.js + Rapier), có studio World Editor riêng.',
-      website: 'https://nuicam3d.tsudev.com',
+      // Đo 15/12/2026: nuicam3d.tsudev.com 301 sang tên mới, tên mới 200.
+      website: 'https://nuicam3d.tsumind.com',
+      oldWebsites: ['https://nuicam3d.tsudev.com'],
       openSource: false,
       logo: '/eco/game-nuicam3d.webp',
       logoLight: '/eco/game-nuicam3d-light.webp',

@@ -64,7 +64,12 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
 - [x] Chủ dự án xác nhận avatar ở `id.tsumind.com/settings/security` đã hiện (15/12)
 - [x] Mã: chặn vĩnh viễn tên `tsudev` (`isRetiredUsername`: đăng ký, tạo tài khoản, phiên cũ), 308 `/people/tsudev`, seed/E2E dùng `tsumind`
 - [x] Email công khai `contact@tsumind.com` ở chân trang + trang pháp lý (chủ dự án xác nhận nhận được thư)
-- [ ] Đổi `User.username` `tsudev` ⇒ `tsumind` ở Neon SAU khi backend mới chạy, rồi deploy `tsumind.com` + `id.` + `console.`
+- [x] Đổi `User.username` `tsudev` ⇒ `tsumind` ở Neon (#670 gộp, Render live trước) + deploy `tsumind.com` `deploy-2026.12.15.6`
+- [x] `id.` đăng nhập: bước đồng ý Điều khoản / đang chuyển hướng / mã QR THAY biểu mẫu trong cùng thẻ (trước đó chèn dưới đáy thẻ);
+      bỏ nút "Passkey tạo trên tsudev.com" (chỉ mời thử khoá cũ sau khi passkey thường không thành)
+- [x] Chân trang + menu Hệ sinh thái ở `id.`/`console.`: logo thật của từng sản phẩm (trước vẽ ô glyph theo origin); cổng `id.` khai
+      `/eco/`, `/avatars/` trong bộ lọc đường dẫn; Núi Cấm 3D sang `nuicam3d.tsumind.com`
+- [ ] Deploy `tsumind.com` + `id.` + `console.` sau khi gộp
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); xác nhận `privacy@`, `abuse@`, `security@tsumind.com` nhận được thư
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.

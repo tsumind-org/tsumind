@@ -130,7 +130,7 @@ const AccountCol = () => {
 // Hàng biểu tượng hệ sinh thái (UI-07, thay cột 11 dòng - F-14). Website RIÊNG của từng sản phẩm mở tab mới
 // (ECOSYSTEM_IDENTITY: mọi trang trong hệ liên kết qua lại); app chưa có website và trò chơi nằm ở /apps.
 // Biểu tượng không có chữ kèm ⇒ tên sản phẩm là tên truy cập của liên kết (`sr-only`) và `title`.
-// `EcoMark` tự lo logo thật/ô glyph theo origin (CSP `img-src 'self'` ở cổng `id.`).
+// `EcoMark` vẽ logo thật của từng sản phẩm ở mọi origin (`id.`/`console.` có bản sao `eco/` riêng).
 const EcoRow = () => {
   const base = useNavBase();
   const more = 'inline-flex min-h-11 items-center text-sm text-fg-muted hover:text-fg';
@@ -149,7 +149,7 @@ const EcoRow = () => {
               title={a.name}
               className="inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-hovered"
             >
-              <EcoMark item={a} base={base} />
+              <EcoMark item={a} />
               <span className="sr-only">{a.name} (mở tab mới)</span>
             </a>
           </li>
