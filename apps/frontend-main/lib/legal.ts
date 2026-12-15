@@ -23,9 +23,9 @@ export const OPERATOR = {
   // tương ứng đã bật và có route chuyển tiếp. Công bố địa chỉ chưa định tuyến
   // còn tệ hơn để trống: người dùng gửi khiếu nại và thư dội ngược trong im lặng.
   // 15/12/2026: contact@ (chủ dự án xác nhận nhận thư), abuse@, security@ có route Email Routing ở tsumind.com tới cùng hộp
-  // thư đã xác minh (đo bằng token chỉ đọc). privacy@tsumind.com CHƯA có route ⇒ giữ privacy@tsudev.com tới khi thêm.
+  // thư đã xác minh (đo bằng token chỉ đọc). privacy@ thêm route cùng ngày (chủ dự án), đo lại đã BẬT.
   email: 'contact@tsumind.com',
-  privacyEmail: 'privacy@tsudev.com',
+  privacyEmail: 'privacy@tsumind.com',
   abuseEmail: 'abuse@tsumind.com',
   phone: '0329577500',
 };
@@ -47,7 +47,7 @@ export const TERMS_DOC_DATES = {
 // (phiếu SYN1, 26/11/2026) - tách khỏi DOC_DATES để /rules không đổi ngày theo.
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '11/12/2026',
+  updated: '15/12/2026',
 };
 
 // Cơ sở pháp lý được viện dẫn trong cả ba văn bản. Rà lại mỗi khi luật thay đổi:
