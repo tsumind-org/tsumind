@@ -55,7 +55,7 @@ nhu cầu thực tế hằng ngày, miễn phí, mã nguồn mở, không quản
 ## 7. Liên kết công khai
 
 - GitHub: https://github.com/tsumind-org
-- Email liên hệ công khai: contact@tsumind.com (chờ xác nhận bí danh đã tạo trên Email Routing của `tsumind.com`)
+- Email liên hệ công khai: contact@tsumind.com (chủ dự án xác nhận nhận được thư 15/12/2026)
 - Mạng xã hội khác: Chờ cập nhật
 
 ## 8. Lời nhắn cuối thẻ (1 câu, tuỳ chọn)

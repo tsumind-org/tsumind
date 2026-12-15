@@ -27,7 +27,7 @@
  *   ... --apply --noi-dung                         # + đăng nội dung THẬT thay thế
  *
  * `--noi-dung` upsert (theo slug) các tài liệu/bài viết ở scripts/noi-dung-he-sinh-thai.js,
- * tác giả là tài khoản `tsudev`, cột tìm kiếm chuẩn hoá tính bằng @tsumind/search -
+ * tác giả là tài khoản `tsumind`, cột tìm kiếm chuẩn hoá tính bằng @tsumind/search -
  * đúng hàm content-service dùng, nên bài mới tìm được ngay. Không có nó thì site
  * rỗng và cron canh-site-cron báo động mỗi ngày.
  *
@@ -134,7 +134,7 @@ async function main() {
 
 async function dangNoiDung() {
   const tacGia = await prisma.user.findUnique({
-    where: { username: 'tsudev' },
+    where: { username: 'tsumind' },
     select: { id: true },
   });
   if (!tacGia) throw new Error('Không có tài khoản TsuMIND - không đăng nội dung.');

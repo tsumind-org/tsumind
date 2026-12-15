@@ -20,7 +20,7 @@ const ID = (process.env.E2E_ID_URL || publicUrl(loadTopology(), 'id')).replace(/
 // Đăng nhập bằng ĐÚNG luồng của người dùng thật - mật khẩu Argon2id trong DB,
 // kiểm bởi auth-service, rồi mã TOTP cho tài khoản đã bật 2FA. Helper dùng
 // chung: e2e/tests/helpers/login.js.
-const signIn = (page, user = 'tsudev') => signInAs(page, MAIN, user);
+const signIn = (page, user = 'tsumind') => signInAs(page, MAIN, user);
 
 test('trang chủ dựng được và mang thương hiệu TsuMIND', async ({ page }) => {
   await page.goto(MAIN, { waitUntil: 'networkidle' });
@@ -101,11 +101,11 @@ test('alice (không TOTP) đăng nhập một bước', async ({ page }) => {
   });
 });
 
-// tsudev là OWNER và có TOTP đã xác nhận (seed dev). Mật khẩu đúng mà thiếu mã
+// tsumind là OWNER và có TOTP đã xác nhận (seed dev). Mật khẩu đúng mà thiếu mã
 // thì PHẢI dừng ở bước hai, không có phiên. Hỏng chỗ này là 2FA chỉ để trang trí:
 // lộ mật khẩu là đủ vào khu quản trị.
-test('tsudev: mật khẩu đúng mà thiếu mã TOTP thì không có phiên', async ({ page }) => {
-  await submitPassword(page, MAIN, 'tsudev');
+test('tsumind: mật khẩu đúng mà thiếu mã TOTP thì không có phiên', async ({ page }) => {
+  await submitPassword(page, MAIN, 'tsumind');
   await expect(page.locator(TOTP_INPUT)).toBeVisible();
   expect(new URL(page.url()).pathname).toBe('/login');
 
@@ -117,7 +117,7 @@ test('tsudev: mật khẩu đúng mà thiếu mã TOTP thì không có phiên', 
   await expect(page.locator('header button[aria-controls="tsu-user-menu"]')).toHaveCount(0);
 });
 
-test('khu vực quản trị mở được sau khi đăng nhập bằng tsudev', async ({ page }) => {
+test('khu vực quản trị mở được sau khi đăng nhập bằng tsumind', async ({ page }) => {
   await signIn(page);
   await page.goto(`${CONSOLE}/`, { waitUntil: 'networkidle' });
   // Chưa đăng nhập thì trang hiện lời mời đăng nhập - thấy nút đó nghĩa là hỏng.

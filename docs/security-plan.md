@@ -238,7 +238,7 @@ báo động; xoá một dòng nhật ký ở DB ⇒ trigger từ chối.
 ## 5. Việc của chủ dự án (agent không làm được)
 
 1. Bật **2FA** (ưu tiên passkey/khoá phần cứng) cho tài khoản GitHub, Cloudflare,
-   Render, Neon, và tài khoản `tsudev` trên site.
+   Render, Neon, và tài khoản `tsumind` trên site.
 2. Đổi mật khẩu Neon (đã lộ trong ảnh chụp phiên 33) rồi cập nhật `DATABASE_URL`.
 3. Tạo khoá API VirusTotal (miễn phí) và đặt `VIRUSTOTAL_API_KEY` ở Render
    (giai đoạn 2 đã dựng xong mã, 06/11/2026). Sinh `RELEASE_INTEGRITY_TOKEN`

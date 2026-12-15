@@ -73,10 +73,10 @@ const DEV_TOTP_SECRET = process.env.DEV_SEED_TOTP_SECRET || 'TSUDEVDEVONLYTOTPTS
 const TOTP_ROLES = new Set(['AUTHOR', 'MODERATOR', 'ADMIN', 'OWNER'])
 
 const USERS = [
-  // OWNER, KHÔNG phải ADMIN: packages/db/prisma/seed.js đặt tsudev là OWNER và
-  // script này chạy SAU nó - ghi ADMIN ở đây từng hạ tsudev xuống ADMIN ở mọi
-  // DB dev/CI, lệch với production (OWNER chỉ tsudev giữ, cấp bằng seed).
-  { username: 'tsudev', role: 'OWNER' },
+  // OWNER, KHÔNG phải ADMIN: packages/db/prisma/seed.js đặt tsumind là OWNER và
+  // script này chạy SAU nó - ghi ADMIN ở đây từng hạ tsumind xuống ADMIN ở mọi
+  // DB dev/CI, lệch với production (OWNER chỉ tsumind giữ, cấp bằng seed).
+  { username: 'tsumind', role: 'OWNER' },
   { username: 'alice', role: 'MEMBER' },
   // bob là AUTHOR (trước 04/11/2026 là VIP - vé vào Con dấu, nay đã gỡ):
   // tài khoản dev để thử đường đăng bài/tài liệu mà không cần quyền ADMIN.
@@ -95,6 +95,11 @@ async function main() {
     throw new Error(
       '[seed-dev-users] DEV_SEED_TOTP_SECRET phải là base32 (A-Z, 2-7), tối thiểu 16 ký tự.'
     )
+  }
+  // DB dev dựng trước 15/12/2026 còn tên cũ: đổi tại chỗ (cùng đoạn trong packages/db/prisma/seed.js) - lệnh này hay
+  // được chạy một mình, thiếu nó là có hai OWNER.
+  if (!(await prisma.user.findUnique({ where: { username: 'tsumind' } }))) {
+    await prisma.user.updateMany({ where: { username: 'tsudev' }, data: { username: 'tsumind' } })
   }
   const passwordHash = await hashPassword(DEV_PASSWORD)
   const totpUsers = []

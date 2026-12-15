@@ -61,7 +61,7 @@ không đăng nhập được - một nút bấm câm là lỗi khó chẩn đo�
 
 **Không có provider dev nào.** Đăng nhập ở local đi qua đúng đường của
 production: mật khẩu Argon2id trong DB. Tài khoản dev do `npm run db:seed:dev`
-đặt (`tsudev` ADMIN · `alice` MEMBER · `bob` AUTHOR, mật khẩu `tsudev-dev-2026!`).
+đặt (`tsumind` OWNER · `alice` MEMBER · `bob` AUTHOR, mật khẩu `tsudev-dev-2026!`).
 
 > Bản trước có provider `e2e-dev` nhận **bất kỳ username nào** với mật khẩu
 > `devpass`, gác sau một cờ môi trường bỏ qua xác thực. Ngày 16/08/2026 bản

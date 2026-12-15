@@ -14,7 +14,7 @@ const { signIn } = require('./helpers/login');
 test('đăng nhập rồi tải tệp lên qua storage-service', async ({ page }) => {
   const base = process.env.E2E_BASE_URL || publicUrl(loadTopology(), 'main');
 
-  await signIn(page, base, process.env.E2E_USER || 'tsudev');
+  await signIn(page, base, process.env.E2E_USER || 'tsumind');
 
   // Khẳng định phiên có thật trước khi thử tải lên: thiếu bước này thì lỗi
   // "chưa đăng nhập" hiện ra dưới dạng "tải lên hỏng", và chẩn đoán đi sai

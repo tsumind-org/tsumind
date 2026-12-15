@@ -49,7 +49,7 @@ do dữ liệu quyết định nghĩa là ai ghi được vào bảng đó là t
 
 ## Seed
 
-`prisma/seed.js` tạo dữ liệu tham chiếu và ba tài khoản dev: `tsudev` (ADMIN),
+`prisma/seed.js` tạo dữ liệu tham chiếu và ba tài khoản dev: `tsumind` (OWNER),
 `alice` (MEMBER), `bob` (VIP). Chạy được ở mọi môi trường.
 
 Dữ liệu **giả** để xem giao diện trust nằm riêng ở

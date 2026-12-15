@@ -19,3 +19,10 @@ test.each([
 ])('%s', (_ten, path, can) => {
   expect(read(...path)).toContain(can);
 });
+
+test('đường dẫn hồ sơ cũ /people/tsudev chuyển hướng sang tên mới', () => {
+  const cfg = readFileSync(join(__dirname, '../next.config.js'), 'utf8');
+  expect(cfg).toContain(
+    "{ source: '/people/tsudev', destination: '/people/tsumind', permanent: true }"
+  );
+});

@@ -32,7 +32,7 @@ import { DataTable, type Column } from '../ui/DataTable';
 import { PageHeader } from '../ui/PageHeader';
 import { StatusBadge } from '../ui/StatusBadge';
 
-// Trang quản lý tài khoản & phân quyền - CHỈ tài khoản OWNER (tsudev) dùng được.
+// Trang quản lý tài khoản & phân quyền - CHỈ tài khoản OWNER (tsumind) dùng được.
 //
 // Cổng thật nằm ở auth-service (requireOwner, đọc User.role từ DB, fail closed);
 // trang này chỉ là giao diện. Vì thế gating ở đây bám theo PHẢN HỒI của backend

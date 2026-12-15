@@ -34,7 +34,7 @@ import { hienIp } from '../../frontend-main/lib/ip';
 
 export { getServerSideProps } from '../lib/ssr';
 
-// Console nhật ký bảo mật xuyên tài khoản - CHỈ OWNER (tsudev).
+// Console nhật ký bảo mật xuyên tài khoản - CHỈ OWNER (tsumind).
 //
 // Cổng thật ở auth-service (requireOwner, đọc User.role từ DB, fail closed);
 // trang này bám PHẢN HỒI backend (401/403) chứ không tin `session.role` (có thể

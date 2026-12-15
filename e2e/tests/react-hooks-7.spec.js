@@ -12,7 +12,7 @@ const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
 const CONSOLE = process.env.E2E_CONSOLE_URL || publicUrl(loadTopology(), 'console');
 
 test('accounts: bộ lọc trong URL được nhận vào ô tìm và giữ trên URL', async ({ page }) => {
-  await signIn(page, MAIN, 'tsudev');
+  await signIn(page, MAIN, 'tsumind');
   await page.goto(`${CONSOLE}/accounts?q=alice`, { waitUntil: 'networkidle' });
   const box = page.getByPlaceholder('Tìm tên đăng nhập, email, tên hiển thị…');
   await expect(box).toHaveValue('alice');
@@ -23,7 +23,7 @@ test('accounts: bộ lọc trong URL được nhận vào ô tìm và giữ trê
 });
 
 test('accounts: xoá ô tìm thì URL bỏ tham số và bảng có lại mọi người', async ({ page }) => {
-  await signIn(page, MAIN, 'tsudev');
+  await signIn(page, MAIN, 'tsumind');
   await page.goto(`${CONSOLE}/accounts?q=alice`, { waitUntil: 'networkidle' });
   await page.getByPlaceholder('Tìm tên đăng nhập, email, tên hiển thị…').fill('');
   await expect(page).not.toHaveURL(/[?&]q=/);
@@ -31,7 +31,7 @@ test('accounts: xoá ô tìm thì URL bỏ tham số và bảng có lại mọi 
 });
 
 test('các trang nạp dữ liệu bằng useLoader có nội dung thật', async ({ page }) => {
-  await signIn(page, MAIN, 'tsudev');
+  await signIn(page, MAIN, 'tsumind');
   for (const [path, text] of [
     ['/security', 'Đăng nhập'],
     // Lọc mặc định là nội dung do agent sinh (Toà soạn đã gỡ) ⇒ rỗng là ĐÚNG; câu

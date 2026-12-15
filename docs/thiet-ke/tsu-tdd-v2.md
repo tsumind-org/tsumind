@@ -1874,7 +1874,7 @@ website.
 | Công bố        | "Đã công bố. Trang công khai cập nhật trong vòng 5 phút." (PF-06)                                      |
 | Sửa chồng      | "Bài đã được sửa lúc HH:mm bởi X." [Tải bản mới] [Xem khác biệt]                                       |
 | Step-up        | "Vì đây là thay đổi quan trọng, hãy xác nhận lại danh tính của bạn."                                   |
-| Lỗi chung      | "Đã có lỗi xảy ra. Mã tham chiếu: <requestId>. Hãy thử lại hoặc liên hệ contact@tsudev.com."           |
+| Lỗi chung      | "Đã có lỗi xảy ra. Mã tham chiếu: <requestId>. Hãy thử lại hoặc liên hệ contact@tsumind.com."          |
 | Không có quyền | "Bạn không có quyền xem trang này." + liên kết về `/` (`EmptyState forbidden`)                         |
 
 Bỏ "Phiên sắp hết sau 2 phút" (phiên 14 ngày, không phiên Studio riêng - SEC-02).

@@ -33,7 +33,7 @@ test('AUTHOR viết → gửi duyệt → duyệt → bài hiện ở /blog', as
 
   const modCtx = await browser.newContext({ ignoreHTTPSErrors: true });
   const mod = await modCtx.newPage();
-  await signIn(mod, MAIN, 'tsudev');
+  await signIn(mod, MAIN, 'tsumind');
   await mod.goto(`${CONSOLE}/review`, { waitUntil: 'networkidle' });
   const row = mod.locator('tr', { hasText: title });
   await expect(row).toBeVisible();

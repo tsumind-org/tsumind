@@ -77,7 +77,7 @@ Mở ở **http://tsudev.localhost:8080**.
 `*.localhost` tự trỏ loopback - không phải sửa `/etc/hosts`. Proxy hỏng thì
 `DEV_PROXY=0 npm run dev:local` quay về gõ thẳng cổng từng app.
 
-Đăng nhập dev: `tsudev`=ADMIN · `alice`=MEMBER · `bob`=AUTHOR, mật khẩu
+Đăng nhập dev: `tsumind`=OWNER · `alice`=MEMBER · `bob`=AUTHOR, mật khẩu
 `tsudev-dev-2026!` (do `npm run db:seed:dev` đặt - hash Argon2id THẬT, đi qua
 đúng đường của production). **Không còn** "bất kỳ username + devpass".
 
@@ -264,7 +264,7 @@ nguồn là hiện trạng; TSD là đích đến.
   `packages/types`). AUTHOR = tài khoản đăng bài (đặc quyền tối thiểu). `VIP`
   là vé vào Con dấu đã gỡ: còn trong enum (Postgres không `DROP VALUE`) nhưng
   KHÔNG cấp được nữa. **OWNER là trần,
-  chỉ tài khoản `tsudev` giữ, và CẤP DUY NHẤT bằng seed/DB - không endpoint nào
+  chỉ tài khoản `tsumind` giữ (tên cũ `tsudev` bị chặn vĩnh viễn), và CẤP DUY NHẤT bằng seed/DB - không endpoint nào
   cấp được.** Đổi thang này nhớ chạy `db:generate` (enum Prisma) và thêm migration.
 - **MỘT đường nâng vai trò bằng dữ liệu: trang quản lý tài khoản**
   (`/api/identity/useradmin/*`, gác `requireOwner`) - chỉ OWNER, cấp tối đa

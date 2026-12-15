@@ -20,9 +20,10 @@ export const OPERATOR = {
   address: 'An Giang, Việt Nam',
   owner: 'Nguyễn Trang Tình Sử',
   // Ba địa chỉ này chỉ nhận được thư khi Cloudflare Email Routing của zone
-  // tsudev.com đã bật và có route chuyển tiếp. Công bố địa chỉ chưa định tuyến
+  // tương ứng đã bật và có route chuyển tiếp. Công bố địa chỉ chưa định tuyến
   // còn tệ hơn để trống: người dùng gửi khiếu nại và thư dội ngược trong im lặng.
-  email: 'contact@tsudev.com',
+  // 15/12/2026: chủ dự án xác nhận contact@tsumind.com nhận được thư. privacy@/abuse@ chưa xác nhận ở tsumind.com ⇒ giữ.
+  email: 'contact@tsumind.com',
   privacyEmail: 'privacy@tsudev.com',
   abuseEmail: 'abuse@tsudev.com',
   phone: '0329577500',
@@ -32,13 +33,13 @@ export const OPERATOR = {
 // ngày hiệu lực của luật. Dùng cho /privacy, /rules.
 export const DOC_DATES = {
   effective: '05/11/2026',
-  updated: '05/11/2026',
+  updated: '15/12/2026',
 };
 
-/** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e). */
+/** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e); 15/12/2026: đổi email liên hệ. */
 export const TERMS_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '11/12/2026',
+  updated: '15/12/2026',
 };
 
 // /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7
