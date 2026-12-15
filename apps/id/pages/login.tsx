@@ -192,13 +192,30 @@ export default function LoginPage({ oauth }: LoginProps) {
   // thẳng provider đó MỘT lần. Chỉ provider đã cấu hình thật; có lỗi trả về thì KHÔNG tự mở
   // lại (tránh vòng lặp) - người dùng thấy trang đăng nhập đầy đủ.
   const idp = typeof router.query.idp === 'string' ? router.query.idp : '';
-  const autoIdp = useRef(false);
+  // Ô đồng ý không bao giờ tích sẵn ⇒ `?idp=` cũng đi qua bước đồng ý như nút bấm (AUTH_AND_ACCOUNT 13.4); trước
+  // 15/12/2026 nó mở thẳng nhà cung cấp. Chỉnh state trong render (một lần), không trong effect.
+  const [idpDone, setIdpDone] = useState(false);
+  const idpProvider = oauth.find((p) => p.id === idp);
+  if (!idpDone && idpProvider && status === 'unauthenticated' && !queryError) {
+    setIdpDone(true);
+    setStep({
+      kind: 'consent',
+      method: oauthMethod(idpProvider),
+      run: () => {
+        setStep({ kind: 'redirect', provider: idpProvider });
+        void startOAuth(idpProvider.id, next);
+      },
+    });
+  }
+
+  // Quay lại từ trang Google/GitHub (bfcache): đưa về biểu mẫu thay vì đứng im ở "Đang chuyển tới".
   useEffect(() => {
-    if (autoIdp.current || status !== 'unauthenticated' || queryError) return;
-    if (!oauth.some((p) => p.id === idp)) return;
-    autoIdp.current = true;
-    void startOAuth(idp, next);
-  }, [idp, next, oauth, queryError, status]);
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setStep((s) => (s?.kind === 'redirect' ? null : s));
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
   const shown =
     error || (queryError ? (ERROR_TEXT[queryError] ?? 'Đăng nhập không thành công.') : '');
 
@@ -319,7 +336,14 @@ export default function LoginPage({ oauth }: LoginProps) {
     const { method, run } = step;
     return (
       <AuthShell key="consent" compact title={method.title} description={method.hint}>
-        <div ref={stepRef} tabIndex={-1} className="outline-none" data-step="consent">
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="tsu-auth-title"
+          className="outline-none"
+          data-step="consent"
+        >
           <div className="flex items-start gap-3 rounded-lg border border-line bg-subtle p-4 text-sm text-fg-secondary">
             <span className="mt-0.5 shrink-0 text-fg">{method.icon}</span>
             <p>
@@ -351,7 +375,14 @@ export default function LoginPage({ oauth }: LoginProps) {
   if (step?.kind === 'redirect')
     return (
       <AuthShell key="redirect" compact title={`Đang chuyển tới ${step.provider.name}`}>
-        <div ref={stepRef} tabIndex={-1} className="outline-none" data-step="redirect">
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="tsu-auth-title"
+          className="outline-none"
+          data-step="redirect"
+        >
           <p role="status" className="flex items-center gap-3 text-sm text-fg-secondary">
             <span className="shrink-0 text-fg">{ICONS[step.provider.id]}</span>
             Hoàn tất đăng nhập ở trang của {step.provider.name}, bạn sẽ được đưa về TsuMIND.
@@ -364,7 +395,14 @@ export default function LoginPage({ oauth }: LoginProps) {
   if (step?.kind === 'qr')
     return (
       <AuthShell key="qr" compact title={QR.title} description={QR.hint}>
-        <div ref={stepRef} tabIndex={-1} className="outline-none" data-step="qr">
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="tsu-auth-title"
+          className="outline-none"
+          data-step="qr"
+        >
           <QrLogin callbackUrl={next} />
           <div className="mt-5">{back('Chọn cách khác')}</div>
         </div>
