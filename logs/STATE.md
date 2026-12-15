@@ -17,7 +17,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 tối) - kế tiếp phiếu XD-0067 (lotus-share), rồi ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - ✅ XD-0067 ĐÓNG + HD-0212 lên production - kế tiếp ECO-c (chạy rà quét định kỳ trước)
+>
+> XD-0067: bí mật riêng `lotus-share` [github,scoop,winget] (`bi-mat-nang-ban-ke.sh --dat`, Render `dep-dcgi663ncjis738uaqog`), phiên lotus-share
+> chạy `Kenh phat hanh` ⇒ bản kê có `lotus-share` github+scoop 26.11.1901 (winget chờ winget-pkgs #478033). HD-0212 (#676, làn C, rà opus 2
+> lượt ĐẠT): `latest_pre`/`url_pre` + bảng `AppVersionPre` (migration áp Neon TRƯỚC, sao lưu `truoc-hd0212-20261215-1931.dump.age`), Render
+> live `a9de80a5`, `deploy-2026.12.15.9`. CodeQL: sửa js/request-forgery (mã hoá từng đoạn URL), dismiss #188/#192 dương tính giả rate-limit.
+> Phiếu HD-0212 giữ MỞ tới khi bộ quy ước có `--pre` và tsuscan nâng `latest_pre` lần đầu. Nợ nhỏ (PR riêng): `nangPhienBan` (latest chính
+> thức) còn khe đua + nhật ký ngoài giao dịch như `nangBanThu` đã vá. Bẫy: Tsu Guard chặn `curl -H x-versions-token` kể cả giá trị giả.
+>
+> (cũ) 🔔 15/12/2026 tối - kế tiếp phiếu XD-0067 (lotus-share), rồi ECO-c
 >
 > Email `@tsumind.com` (Email Routing đo bằng token chỉ đọc `tsu-kv` bó `cloudflare-tsumind-chi-doc`; chủ dự án thêm route privacy@) + chuẩn
 > hoá tên trong nội dung DB (#673, #674, `deploy-2026.12.15.8`, `don-noi-dung-lac-de.js --chi-noi-dung` lên Neon). Phiếu gửi điều phối:
