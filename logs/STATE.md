@@ -7,22 +7,25 @@ giấy phép/NOTICE/workflow/cổng/Dependabot MAJOR, bắt buộc rà độc l�
 mật, khoá ký/updater, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng). Hook bản ADR-0024 + `autoMode.allow` đã cài 06/12. Cài lại
 hook: CHỈ dòng `!` mà `ap-mau-quyen.py --kiem` in ra (v13.48.0, KN-0028 - không cài từ bản checkout cục bộ).
 
-| Việc      | Tóm tắt                                                                                                                                                                                                                                             | Rủi ro | Lệnh |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
-| ⏰ KUH    | **Từ 15/12/2026** nhắc chủ dự án dựng kênh ủng hộ quốc tế (GitHub Sponsors, PayPal.me, Ko-fi tuỳ chọn; thử ZaloPay quét VietQR) - đi cùng từng bước theo `docs/huong-dan-kenh-ung-ho.md`, chỉ nhận URL công khai; có URL ⇒ ECO-d ghim vào `/ung-ho` | -      | -    |
-| ⏰ SECTXT | **Từ 01/10/2027** gia hạn `Expires` của `apps/frontend-main/public/.well-known/security.txt` (hết 24/11/2027, RFC 9116; PG-12)                                                                                                                      | -      | -    |
-| WEB-0003  | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main                                                                                                         | -      | -    |
+| Việc       | Tóm tắt                                                                                                                                                                                                                                             | Rủi ro | Lệnh |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- |
+| ⏰ KUH     | **Từ 15/12/2026** nhắc chủ dự án dựng kênh ủng hộ quốc tế (GitHub Sponsors, PayPal.me, Ko-fi tuỳ chọn; thử ZaloPay quét VietQR) - đi cùng từng bước theo `docs/huong-dan-kenh-ung-ho.md`, chỉ nhận URL công khai; có URL ⇒ ECO-d ghim vào `/ung-ho` | -      | -    |
+| ⏰ SECTXT  | **Từ 01/10/2027** gia hạn `Expires` của `apps/frontend-main/public/.well-known/security.txt` (hết 24/11/2027, RFC 9116; PG-12)                                                                                                                      | -      | -    |
+| ⏰ HD-0217 | **Từ 15/01/2027** đo lại kênh `tsumind.*` (winget-pkgs, APT) và đổi mã gói; ngoại lệ hết hạn 31/01/2027, cổng chưa tự canh (LO-0043)                                                                                                                | -      | -    |
+| WEB-0003   | Tsu Scan có logo riêng (cú + tia quét) - phiếu `20261204_WEB-0003_tsuscan-logo-rieng.md`; ưu tiên thấp, làm SAU khi PR P7c tsuscan gộp main                                                                                                         | -      | -    |
 
 Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (làn B: `install.ps1` tìm kho Scoop theo URL, tên kho là đối số,
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - HD-0217 phần làm được xong (nhánh `chore/hd-0217-ma-goi-tsumind`) - kế tiếp ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - ✅ HD-0217 phần làm được đã gộp (#681, không cần deploy) - kế tiếp ECO-c
 >
 > HD-0217: đồng bộ bộ quy ước v13.98.0; `check-ma-goi.py` ĐẠT. Kênh `tsumind.*` CHƯA có (winget-pkgs không có thư mục `tsumind`, đo
 > 15/12) ⇒ mã `tsudev.cwico`/`tsudev.SWICO`/`tsudev-luyen-go-phim` giữ, gom vào trường `ecosystem.ts` + hằng ở
 > `noi-dung-he-sinh-thai.js` có `TMNC-EXCEPTION` hạn 31/01/2027; ảnh minh hoạ trang chủ lấy mã từ danh bạ. Phiếu giữ MỞ: đổi khi phiếu
 > `WEB` báo kênh mới; bí danh thư console (Render `CF_ZONE_ID` + chuyển quy tắc) và `metadata.json` là việc riêng.
+> #681: làn C, rà opus ĐẠT (2 phát hiện thấp ghi vào phiếu). Cổng không canh hạn ngoại lệ ⇒ LO-0043 gửi bộ quy ước. Bẫy: GitHub kẹt
+> `trivy-config` ở `in_progress` dù kết luận `success` ⇒ PR BLOCKED; chạy lại đúng job đó là xong.
 >
 > (cũ) 15/12/2026 đêm - ✅ giao diện trang chủ mới (#678) + LO-0042 (#679) lên production - kế tiếp ECO-c
 >
