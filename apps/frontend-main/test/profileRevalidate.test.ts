@@ -17,8 +17,8 @@ describe('revalidateProfile', () => {
 
   test('dựng lại /people/<username> và /team', async () => {
     const { res, calls } = mkRes();
-    await revalidateProfile(res, { username: 'tsudev', affectsPublicProfile: true });
-    expect(calls.sort()).toEqual(['/people/tsudev', '/team']);
+    await revalidateProfile(res, { username: 'tsumind', affectsPublicProfile: true });
+    expect(calls.sort()).toEqual(['/people/tsumind', '/team']);
   });
 
   test('username lạ/thiếu ⇒ không gọi gì (không dựng đường do người gửi tự đặt)', async () => {
@@ -32,7 +32,7 @@ describe('revalidateProfile', () => {
   test('hồ sơ không công khai trước lẫn sau ⇒ không dựng lại (tiết kiệm Neon)', async () => {
     for (const affectsPublicProfile of [false, undefined, 'true']) {
       const { res, calls } = mkRes();
-      await revalidateProfile(res, { username: 'tsudev', affectsPublicProfile });
+      await revalidateProfile(res, { username: 'tsumind', affectsPublicProfile });
       expect(calls).toEqual([]);
     }
   });
@@ -40,7 +40,7 @@ describe('revalidateProfile', () => {
   test('dựng lại lỗi KHÔNG làm hỏng lượt lưu', async () => {
     const { res } = mkRes(true);
     await expect(
-      revalidateProfile(res, { username: 'tsudev', affectsPublicProfile: true })
+      revalidateProfile(res, { username: 'tsumind', affectsPublicProfile: true })
     ).resolves.toBeUndefined();
   });
 

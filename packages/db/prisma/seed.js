@@ -4,7 +4,7 @@ const path = require('path')
 require('dotenv').config({ quiet: true, path: path.join(__dirname, '../../../.env') })
 
 // ACC1: chốt TRƯỚC khi nạp Prisma (không mở kết nối nào tới DB lạ). Tệp này tạo
-// alice/bob và nâng `tsudev` lên OWNER - chạy nhầm vào Neon là sự cố bảo mật.
+// alice/bob và nâng `tsumind` lên OWNER - chạy nhầm vào Neon là sự cố bảo mật.
 try {
   require('./localOnly').assertLocalDatabase('seed')
 } catch (e) {
@@ -15,23 +15,27 @@ const { prisma } = require('../src/index')
 
 async function main() {
   // --- Users ---
-  // tsudev là OWNER - quản trị cao nhất, bậc duy nhất tạo được tài khoản và cấp
+  // tsumind (tên cũ `tsudev`) là OWNER - quản trị cao nhất, bậc duy nhất tạo được tài khoản và cấp
   // vai trò. `update.role` được đặt CÓ CHỦ ĐÍCH (khác các user khác dưới đây):
-  // tài khoản tsudev đã tồn tại từ đợt seed cũ với role ADMIN, nên phải nâng nó
+  // tài khoản tsumind đã tồn tại từ đợt seed cũ với role ADMIN, nên phải nâng nó
   // ở nhánh update, không chỉ nhánh create. Đây là đường DUY NHẤT cấp OWNER -
   // không endpoint dữ liệu nào cấp được bậc này.
-  // tsudev do người vận hành kiểm soát, gắn với hộp thư thật; seed nó là đã xác
+  // tsumind do người vận hành kiểm soát, gắn với hộp thư thật; seed nó là đã xác
   // minh - đây là tài khoản gốc, không đi qua luồng đăng ký nên không có token
   // xác minh nào. Đặt ở CẢ create lẫn update vì tài khoản đã tồn tại từ đợt seed
   // cũ (emailVerifiedAt = NULL), cùng lý do với role.
+  // DB dev dựng trước 15/12/2026 còn tên cũ `tsudev`: đổi tên tại chỗ, đừng sinh OWNER thứ hai.
+  if (!(await prisma.user.findUnique({ where: { username: 'tsumind' } }))) {
+    await prisma.user.updateMany({ where: { username: 'tsudev' }, data: { username: 'tsumind' } })
+  }
   const admin = await prisma.user.upsert({
-    where: { username: 'tsudev' },
+    where: { username: 'tsumind' },
     update: { role: 'OWNER', emailVerifiedAt: new Date() },
     create: {
-      username: 'tsudev',
+      username: 'tsumind',
       // Email giả cục bộ (ACC1): repo Public, không đặt hộp thư thật của OWNER vào đây.
       // Nhánh `update` không chạm email nên DB đã có giữ nguyên.
-      email: 'tsudev@tsudev.localhost',
+      email: 'tsumind@tsudev.localhost',
       displayName: 'Nguyễn Trang Tình Sử',
       role: 'OWNER',
       emailVerifiedAt: new Date(),

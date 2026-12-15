@@ -130,6 +130,16 @@ export const ACCOUNT_SUSPENDED_MESSAGE =
 export const isReadMethod = (req: Request): boolean =>
   req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
 
+/**
+ * Tên đăng nhập ĐÃ BỎ, không ai dùng lại được. 15/12/2026: tài khoản OWNER đổi `tsudev` -> `tsumind`.
+ *
+ * Hai lý do phải chặn: (1) cookie phiên phát trước lúc đổi vẫn mang tên cũ, mà `resolveUser` tạo tài khoản khi chưa
+ * có - sẽ mọc ra một tài khoản ma; (2) người lạ đăng ký lại tên cũ là mạo danh được chủ dự án. GIỮ VÔ THỜI HẠN.
+ */
+const RETIRED_USERNAMES: ReadonlySet<string> = new Set(['tsudev']);
+export const isRetiredUsername = (username: string): boolean =>
+  RETIRED_USERNAMES.has(username.trim().toLowerCase());
+
 /** `username` (= `sub` của khẳng định) có đang bị tạm khoá không. NÉM khi lỗi DB. */
 async function isSuspended(username: string): Promise<boolean> {
   const u = await prisma.user.findUnique({ where: { username }, select: { suspendedAt: true } });
@@ -146,7 +156,7 @@ async function isSuspended(username: string): Promise<boolean> {
  */
 export async function resolveUser(req: Request): Promise<User | null> {
   const username = req.user?.preferred_username || req.user?.sub;
-  if (!username) return null;
+  if (!username || isRetiredUsername(username)) return null;
   const user = await prisma.user.upsert({
     where: { username },
     update: {},

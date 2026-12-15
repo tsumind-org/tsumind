@@ -5,7 +5,7 @@ const path = require('path');
 // tài khoản đã bật. Không có cờ bỏ qua nào; một E2E đi cửa sau chỉ chứng minh
 // cửa sau chạy được.
 //
-// Tài khoản và bí mật do `npm run db:seed:dev` đặt: `tsudev` (OWNER) mang một
+// Tài khoản và bí mật do `npm run db:seed:dev` đặt: `tsumind` (OWNER) mang một
 // TOTP ĐÃ XÁC NHẬN với bí mật dev `DEV_SEED_TOTP_SECRET`; alice/bob không có.
 
 const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsudev-dev-2026!';
@@ -55,7 +55,7 @@ const submitPassword = async (page, baseUrl, user) => {
   await settle(page);
 };
 
-const signIn = async (page, baseUrl, user = 'tsudev') => {
+const signIn = async (page, baseUrl, user = 'tsumind') => {
   await submitPassword(page, baseUrl, user);
   if (!onLoginPage(page) || !(await page.locator(TOTP_INPUT).isVisible())) return;
 

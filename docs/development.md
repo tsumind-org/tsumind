@@ -130,7 +130,7 @@ bao giờ được trỏ vào tên miền tuỳ chỉnh của R2 - xem `docs/dep
 
 ## Đăng nhập khi dev
 
-Ba tài khoản dev do `npm run db:seed:dev` đặt: `tsudev` (OWNER), `alice`
+Ba tài khoản dev do `npm run db:seed:dev` đặt: `tsumind` (OWNER), `alice`
 (MEMBER), `bob` (AUTHOR) - mật khẩu `tsudev-dev-2026!` (đổi bằng
 `DEV_SEED_PASSWORD`).
 
@@ -143,11 +143,11 @@ một đường đăng nhập đang chờ tới lượt hỏng.
 
 Tài khoản đã seed:
 
-| Username | Vai trò | Dùng để thử                               |
-| -------- | ------- | ----------------------------------------- |
-| `tsudev` | OWNER   | console: `/`, `/projects` (bản phát hành) |
-| `alice`  | MEMBER  | luồng người dùng thường                   |
-| `bob`    | AUTHOR  | console: `/studio` - đăng bài và tài liệu |
+| Username  | Vai trò | Dùng để thử                               |
+| --------- | ------- | ----------------------------------------- |
+| `tsumind` | OWNER   | console: `/`, `/projects` (bản phát hành) |
+| `alice`   | MEMBER  | luồng người dùng thường                   |
+| `bob`     | AUTHOR  | console: `/studio` - đăng bài và tài liệu |
 
 Trang điều hành (CP3) ở `http://console.tsudev.localhost:8080` - đăng nhập ở `tsudev.localhost:8080` trước, cookie
 phiên dùng chung miền. Console ký khẳng định bằng `INTERNAL_IDENTITY_SECRET_CONSOLE` (giá trị dev trong

@@ -213,6 +213,13 @@ describe('liệt kê & tạo', () => {
     expect(res.body.error).toBe('invalid_role')
   }, 20000)
 
+  test('tên đăng nhập đã bỏ không tạo lại được, kể cả bởi OWNER', async () => {
+    const body = { email: 'test-ua-cu@tsumind.com', password: PW, role: 'MEMBER' }
+    const res = await post('create', OWNER, { ...body, username: 'tsudev' })
+    expect(res.status).toBe(409)
+    expect(res.body.error).toBe('username_taken')
+  }, 20000)
+
   test('tên/email trùng bị 409', async () => {
     const dup = { email: 'x@tsumind.com', password: PW, role: 'MEMBER' }
     expect((await post('create', OWNER, { ...dup, username: OWNER })).body.error).toBe(

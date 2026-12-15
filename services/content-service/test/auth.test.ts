@@ -81,7 +81,7 @@ describe('content-service: đọc công khai, ghi cần quản trị', () => {
   test('header x-dev-user không còn cấp danh tính nào', async () => {
     const res = await request(app)
       .post('/api/admin/projects')
-      .set('x-dev-user', 'tsudev')
+      .set('x-dev-user', 'tsumind')
       .set('x-dev-roles', 'admin,ADMIN')
       .send({ slug: 'header-tran-khong-du', name: 'X', summary: 'Y' })
     expect(res.status).toBe(401)

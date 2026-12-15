@@ -79,6 +79,8 @@ const nextConfig = {
       { source: '/dieu-khoan', destination: '/terms', permanent: true },
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },
+      // 15/12/2026: tài khoản chủ dự án đổi tên đăng nhập; tên cũ bị chặn đăng ký lại (`isRetiredUsername`). GIỮ VÔ THỜI HẠN.
+      { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
       { source: '/about', destination: '/gioi-thieu', permanent: true },
       // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).
       { source: '/pro', destination: '/ung-ho', permanent: true },

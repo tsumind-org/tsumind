@@ -49,10 +49,10 @@ Các lần sau chỉ cần `npm run dev:local` (DB đã có sẵn).
 - Mở http://tsudev.localhost:8080 (một cổng vào duy nhất qua
   `scripts/dev-proxy.js`; `*.localhost` tự trỏ loopback, không phải sửa
   `/etc/hosts`). Proxy hỏng: `DEV_PROXY=0 npm run dev:local`.
-- Đăng nhập dev: `tsudev` (ADMIN) · `alice` (MEMBER) · `bob` (AUTHOR), mật khẩu
+- Đăng nhập dev: `tsumind` (OWNER) · `alice` (MEMBER) · `bob` (AUTHOR), mật khẩu
   `tsudev-dev-2026!`. Do `npm run db:seed:dev` đặt - hash Argon2id thật, đi qua
   ĐÚNG đường mà người dùng thật đi. Không còn "bất kỳ username nào + devpass".
-  `tsudev` = ADMIN (xem `/admin`), `alice` = MEMBER, `bob` = AUTHOR.
+  `tsumind` = OWNER (xem `/admin`), `alice` = MEMBER, `bob` = AUTHOR.
 
 Không cần Docker cho việc thường ngày. `docker-compose.yml` chỉ dùng khi cần
 MinIO thật.

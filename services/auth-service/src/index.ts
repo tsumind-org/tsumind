@@ -20,6 +20,7 @@ import {
   createAuthMiddleware,
   edgeGuard,
   isReadMethod,
+  isRetiredUsername,
   hasConfirmedTotp,
   internalTokenMatches,
   issueStepUp,
@@ -297,7 +298,8 @@ app.post(
     // Tên đăng nhập bị chiếm thì PHẢI nói thẳng - người dùng cần chọn tên khác,
     // và tên đăng nhập vốn công khai trên site nên không có gì để giấu.
     const takenName = await prisma.user.findUnique({ where: { username }, select: { id: true } })
-    if (takenName) return res.status(409).json({ error: 'username_taken' })
+    if (takenName || isRetiredUsername(username))
+      return res.status(409).json({ error: 'username_taken' })
 
     // Email trùng thì NGƯỢC LẠI: trả về như thể đã tạo xong. Nói "email này đã
     // đăng ký" biến form đăng ký thành công cụ dò xem ai có tài khoản ở đây.
@@ -519,7 +521,7 @@ async function generateUsername(base: string): Promise<string> {
       where: { username: candidate },
       select: { id: true },
     })
-    if (!taken) return candidate
+    if (!taken && !isRetiredUsername(candidate)) return candidate
     candidate = `${slug}${randomInt(1000, 10000)}`
   }
   return `${slug}${Date.now().toString(36)}`
@@ -2011,7 +2013,7 @@ app.post(
 )
 
 // ---------------------------------------------------------------------------
-// Quản lý tài khoản & phân quyền - CHỈ OWNER (tài khoản tsudev)
+// Quản lý tài khoản & phân quyền - CHỈ OWNER (tài khoản tsumind)
 //
 // Đây là bề mặt cấp/thu hồi vai trò, nên nó là ranh giới leo thang đặc quyền.
 // Ba bất biến, mỗi cái chặn một đường tự nâng quyền:
@@ -2804,7 +2806,10 @@ app.post(
     // Công cụ quản trị nội bộ: nói thẳng khi trùng. Khác form đăng ký công khai
     // (nơi trùng email bị giấu để không thành máy dò tài khoản) - ở đây chỉ OWNER
     // gọi được, không có gì để dò.
-    if (await prisma.user.findUnique({ where: { username }, select: { id: true } })) {
+    if (
+      isRetiredUsername(username) ||
+      (await prisma.user.findUnique({ where: { username }, select: { id: true } }))
+    ) {
       return res.status(409).json({ error: 'username_taken' })
     }
     if (await findEmailOwnerId(email)) {

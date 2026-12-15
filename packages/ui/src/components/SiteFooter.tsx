@@ -22,7 +22,7 @@ const OPERATOR_PARTS = [
   'Chủ sở hữu: Nguyễn Trang Tình Sử',
   'MST 8536310833',
   'An Giang, Việt Nam',
-  'contact@tsudev.com',
+  'contact@tsumind.com',
   '0329577500',
 ];
 
