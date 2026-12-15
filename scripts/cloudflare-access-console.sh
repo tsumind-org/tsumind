@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# cloudflare-access-console.sh - dựng Cloudflare Access (Zero Trust Free) cho console.tsudev.com
+# cloudflare-access-console.sh - dựng Cloudflare Access (Zero Trust Free) cho console.tsumind.com (+ console.tsudev.com cũ)
 # (CONTROL_PLANE.md lớp L1, ADR-0005, phiếu 20261126-CP1 phase CP2). Chạy lại nhiều lần vẫn an toàn:
 # thứ đã có thì giữ, danh sách email của policy thì đồng bộ theo tệp.
 #
@@ -21,11 +21,15 @@
 #   ./scripts/cloudflare-access-console.sh            # xem trước (chỉ đọc)
 #   ./scripts/cloudflare-access-console.sh --ap-dung  # tạo/cập nhật
 #   ./scripts/cloudflare-access-console.sh --ap-dung --team tsudev
+#
+# ⚠️ PUT ứng dụng Access THAY toàn bộ ứng dụng (phiếu LO-0042, 15/12/2026): bản cũ gửi thân dựng mới không có
+# `destinations` ⇒ tên miền thứ hai rơi khỏi Access. Nay ĐỌC-SỬA-GHI qua `scripts/access_app_body.py` (giữ
+# destinations, policies, AUD) rồi GET lại đối chiếu - lệch là thoát 1.
 set -euo pipefail
 
 APPLY=0
 TEAM=tsudev
-DOMAIN=console.tsudev.com
+DOMAIN=console.tsumind.com
 while [ $# -gt 0 ]; do
   case "$1" in
     --ap-dung) APPLY=1 ;;
@@ -41,14 +45,17 @@ done
 ACCOUNT_PINNED=9541f44e84433a32b013ec31bae14848
 CFG=~/.config/tsumind
 [ -f "$CFG/cloudflare-access.env" ] || CFG=~/.config/tsudev
-val() { grep -E "^$2=" "$1" 2>/dev/null | head -1 | cut -d= -f2- | tr -d ' \r\n"'; }
-TOKEN=$(val "$CFG/cloudflare-access.env" CLOUDFLARE_ACCESS_TOKEN)
+# Tệp thiếu/không đọc được: KHÔNG để `pipefail` + `set -e` thoát im lặng mã 2 (lỗi cũ) - trả rỗng rồi báo rõ bên dưới.
+val() { [ -r "$1" ] || return 0; { grep -E "^$2=" "$1" 2>/dev/null || true; } | head -1 | cut -d= -f2- | tr -d ' \r\n"'; }
+# Ưu tiên biến môi trường (chạy qua kho bí mật: `tsu-kv chay <bo> -- ./scripts/cloudflare-access-console.sh`, ADR-0007).
+TOKEN=${CLOUDFLARE_ACCESS_TOKEN:-$(val "$CFG/cloudflare-access.env" CLOUDFLARE_ACCESS_TOKEN)}
 ACCOUNT=${CLOUDFLARE_ACCOUNT_ID:-$ACCOUNT_PINNED}
 EMAILS_FILE="$CFG/console-access-emails.txt"
-[ -n "$TOKEN" ] || { echo "Thiếu CLOUDFLARE_ACCESS_TOKEN trong $CFG/cloudflare-access.env" >&2; exit 1; }
+[ -n "$TOKEN" ] || { echo "Thiếu CLOUDFLARE_ACCESS_TOKEN (biến môi trường hoặc $CFG/cloudflare-access.env)" >&2; exit 1; }
 [[ "$ACCOUNT" =~ ^[0-9a-f]{32}$ ]] || { echo "CLOUDFLARE_ACCOUNT_ID không hợp lệ" >&2; exit 1; }
 [ -s "$EMAILS_FILE" ] || { echo "Thiếu $EMAILS_FILE (mỗi dòng một email)" >&2; exit 1; }
-chmod 600 "$CFG/cloudflare-access.env" "$EMAILS_FILE"
+chmod 600 "$EMAILS_FILE"
+[ -f "$CFG/cloudflare-access.env" ] && chmod 600 "$CFG/cloudflare-access.env"
 
 API="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/access"
 # cf <METHOD> <đường> [thân JSON] - in JSON trả về; token đi qua header từ tệp tạm, không lên dòng lệnh của tiến trình khác.
@@ -84,26 +91,35 @@ fi
 echo "  ${OTP:-(sẽ tạo)}"
 
 echo "== Ứng dụng Access $DOMAIN (self-hosted, phủ CẢ tên miền kể cả /api)"
+HELPER="$(dirname "$0")/access_app_body.py"
 APPS=$(cf GET "/apps?per_page=100")
-APP_ID=$(echo "$APPS" | jq_ "print(next((a['id'] for a in d.get('result') or [] if a.get('domain')=='$DOMAIN'),''))")
-BODY=$(python3 - "$DOMAIN" "$OTP" <<'EOF'
+# Tìm theo `domain` HOẶC theo `destinations` - ứng dụng có thể mang domain chính là tên miền còn lại.
+APP_ID=$(echo "$APPS" | python3 -c '
 import json, sys
-dom, otp = sys.argv[1], sys.argv[2]
-print(json.dumps({
-  "name": "TsuMIND console", "domain": dom, "type": "self_hosted", "session_duration": "24h",
-  "allowed_idps": [otp] if otp else [], "auto_redirect_to_identity": bool(otp),
-  "app_launcher_visible": False, "http_only_cookie_attribute": True,
-  "same_site_cookie_attribute": "lax", "enable_binding_cookie": True,
-  "skip_interstitial": True,
-}))
-EOF
-)
+dom = sys.argv[1]
+d = json.load(sys.stdin)
+for a in d.get("result") or []:
+    uris = [x.get("uri") for x in a.get("destinations") or [] if isinstance(x, dict)]
+    if a.get("domain") == dom or dom in uris:
+        print(a["id"]); break
+' "$DOMAIN")
+if [ -n "$APP_ID" ]; then
+  BEFORE=$(cf GET "/apps/$APP_ID")
+  echo "$BEFORE" | ok || { echo "  LỖI đọc ứng dụng: $(echo "$BEFORE" | err)" >&2; exit 1; }
+else
+  BEFORE='{}'
+fi
+BODY=$(echo "$BEFORE" | python3 -I "$HELPER" body "$DOMAIN" "$OTP")
+echo "  đích sau khi ghi: $(echo "$BODY" | jq_ 'print(", ".join(x["uri"] for x in d["destinations"]))')"
 if [ $APPLY = 1 ]; then
   if [ -n "$APP_ID" ]; then R=$(cf PUT "/apps/$APP_ID" "$BODY"); else R=$(cf POST /apps "$BODY"); fi
   echo "$R" | ok || { echo "  LỖI ứng dụng: $(echo "$R" | err)" >&2; exit 1; }
   APP_ID=$(echo "$R" | jq_ 'print(d["result"]["id"])')
-  AUD=$(echo "$R" | jq_ 'print(d["result"]["aud"])')
-  echo "  id ${APP_ID:0:8}…, có AUD"
+  AFTER=$(cf GET "/apps/$APP_ID")
+  printf '{"before":%s,"after":%s}' "$BEFORE" "$AFTER" | python3 -I "$HELPER" verify "$DOMAIN" \
+    || { echo "  ⛔ Ứng dụng sau khi ghi LỆCH trước khi ghi - kiểm ngay trên Zero Trust (trạm điều hành có thể hở)." >&2; exit 1; }
+  AUD=$(echo "$AFTER" | jq_ 'print(d["result"]["aud"])')
+  echo "  id ${APP_ID:0:8}…, có AUD, đã đối chiếu destinations/AUD/policy"
 else
   echo "  ${APP_ID:-(sẽ tạo)}"
 fi
