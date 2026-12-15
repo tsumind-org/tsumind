@@ -54,6 +54,17 @@ gọi là slug đã gỡ; `lib/api.ts` coi mọi 404 là lỗi (503 không cache
 
 Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site không trống.
 
+## Phase ABOUT - Trang giới thiệu + avatar header ở cổng `id.` (chủ dự án yêu cầu 15/12/2026)
+
+- [x] `/gioi-thieu` (tĩnh, sitemap, chân trang, `/about` 308): danh tính, các tên gọi trước đây, mốc 01/06/2026
+- [x] Avatar vỡ ở `id.tsumind.com`: bỏ ảnh GitHub/Google khỏi phiên (`lib/sessionAvatar.ts`), KHÔNG nới CSP
+- [x] Phiếu `HD` cho bộ quy ước (PROJECT_STRUCTURE 2.1) + AKB
+- [x] Hồ sơ `/people/tsudev`: giới thiệu mới trong DB (15/12)
+- [ ] Deploy `tsumind.com` + `id.` + `console.`, đo lại
+- [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); đổi tên đăng nhập `tsudev` hay giữ
+
+Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.
+
 ## Phase NEON-ORG - Chuyển project Neon `tsudev` sang org TsuMIND (chủ dự án quyết 07/12/2026)
 
 Project đang ở org "XÃ NÚI CẤM". Neon không tạo org qua API ⇒ chủ dự án tạo org; phần còn lại agent làm bằng khoá tạm.

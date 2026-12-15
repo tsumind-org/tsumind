@@ -18,6 +18,7 @@ import { SESSION_COOKIE_NAME, readSessionToken } from '../../../lib/sessionCooki
 import { usernameFromToken } from '../../../lib/identity';
 import { LINK_INTENT_COOKIE, verifyLinkIntent } from '../../../lib/linkIntent';
 import { XD_TICKET_COOKIE, readCookie } from '../../../lib/crossDevice';
+import { dropProviderPicture, dropSessionImage } from '../../../lib/sessionAvatar';
 import type { JWT } from 'next-auth/jwt';
 import { CONSOLE_URL, ID_URL, MAIN_URL } from '@tsumind/ui';
 
@@ -435,6 +436,7 @@ export const authOptions: NextAuthOptions = {
     signIn: (params) => oauthSignIn(params, {}),
     redirect: async ({ url, baseUrl }) => safeRedirect(url, baseUrl),
     async jwt({ token, user, trigger }) {
+      dropProviderPicture(token);
       // `user` chỉ có mặt ở lần đăng nhập đầu; các lần sau token đã mang sẵn.
       if (user) {
         token.role = (user as { role?: string }).role;
@@ -459,6 +461,7 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
+        dropSessionImage(session.user);
         (session.user as { role?: string }).role =
           typeof token.role === 'string' ? token.role : undefined;
       }

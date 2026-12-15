@@ -17,7 +17,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya muộn) - ✅ WEB-0039 XONG + DEPLOY - kế tiếp ECO-c (chạy rà quét định kỳ trước)
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 trưa) - Phase ABOUT (`docs/PLAN.md`) - kế tiếp ECO-c
+>
+> Trang `/gioi-thieu` + chân trang; avatar vỡ ở `id.`: next-auth đưa ảnh GitHub/Google vào phiên, CSP `img-src` của `id.` chặn ⇒ bỏ ảnh ở
+> nguồn (`lib/sessionAvatar.ts`), không nới CSP. Phiếu HD-0215 gửi bộ quy ước, AKB ISS-20261215-1145-e8c0. Hồ sơ `/people/tsudev`: giới
+> thiệu mới đã ghi Neon (1 dòng). Sau gộp: deploy CẢ BA app (`frontend-main`, `id`, `console`). Chờ 👤: tên đăng nhập `tsudev`.
+>
+> (cũ) 15/12/2026 khuya muộn - ✅ WEB-0039 XONG + DEPLOY - kế tiếp ECO-c (chạy rà quét định kỳ trước)
 >
 > WEB-0039: TsuScan Android bản chính thức 26.12.1402 (đối chiếu website + Release không Pre-release) ⇒ `platforms: ['android']`, bỏ
 > "Bản thử nghiệm" (#666, làn A). Deploy `deploy-2026.12.15.4`: `/apps` thẻ TsuScan chip Android, không còn "Bản thử nghiệm"; `/`,

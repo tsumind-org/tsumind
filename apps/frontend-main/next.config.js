@@ -79,6 +79,7 @@ const nextConfig = {
       { source: '/dieu-khoan', destination: '/terms', permanent: true },
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },
+      { source: '/about', destination: '/gioi-thieu', permanent: true },
       // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).
       { source: '/pro', destination: '/ung-ho', permanent: true },
       { source: '/pro/:path*', destination: '/ung-ho', permanent: true },

@@ -40,6 +40,7 @@ const COLS: Col[] = [
   {
     title: 'Nội dung',
     links: [
+      eco('Giới thiệu', '/gioi-thieu'),
       eco('Blog', '/blog'),
       // Lối vào DUY NHẤT tới /team (và từ đó /people/*): trước 14/12/2026 trang có từ #614 mà
       // không liên kết nào trỏ tới - chủ dự án "không thấy Profile trên website".
