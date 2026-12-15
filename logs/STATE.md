@@ -21,7 +21,8 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 >
 > Trang `/gioi-thieu` + chân trang; avatar vỡ ở `id.`: next-auth đưa ảnh GitHub/Google vào phiên, CSP `img-src` của `id.` chặn ⇒ bỏ ảnh ở
 > nguồn (`lib/sessionAvatar.ts`), không nới CSP. Phiếu HD-0215 gửi bộ quy ước, AKB ISS-20261215-1145-e8c0. Hồ sơ `/people/tsudev`: giới
-> thiệu mới đã ghi Neon (1 dòng). Sau gộp: deploy CẢ BA app (`frontend-main`, `id`, `console`). Chờ 👤: tên đăng nhập `tsudev`.
+> thiệu mới đã ghi Neon (1 dòng). #668 gộp (làn C, rà opus 2 lượt ĐẠT), deploy `tsumind.com` `deploy-2026.12.15.5` + `id.` Worker `fbd88741`:
+> `/gioi-thieu` 200, `/about` 308, hồ sơ mới đã hiện. Chờ 👤: xác nhận avatar; tên đăng nhập `tsudev`; nội dung "Kỹ năng và kinh nghiệm".
 >
 > (cũ) 15/12/2026 khuya muộn - ✅ WEB-0039 XONG + DEPLOY - kế tiếp ECO-c (chạy rà quét định kỳ trước)
 >
