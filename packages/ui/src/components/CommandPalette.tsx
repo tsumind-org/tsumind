@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL } from '../lib/ecosystem';
 import { foldVi } from '../lib/foldVi';
 import { useCombobox } from '../lib/useCombobox';
@@ -189,22 +190,22 @@ export const CommandPalette = ({
   const failed = !!found && found.q === query && found.error;
   const groups: Group[] = ['apps', 'content', 'commands'];
 
-  return (
-    <div className="fixed inset-0 z-modal flex items-start justify-center sm:px-4 sm:pt-[12vh]">
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- nền trang trí; Esc là đường thoát bằng bàn phím */}
-      <div
-        className="absolute inset-0"
-        style={{ backgroundColor: 'var(--overlay)' }}
-        aria-hidden="true"
-        onClick={onClose}
-      />
+  // CỔNG ra `document.body` (sửa 15/12/2026): bảng lệnh vẽ trong `<header>`, mà header có `backdrop-filter`
+  // (kính mờ) ⇒ header thành KHỐI CHỨA của mọi phần tử `fixed` con. Nền "toàn màn hình" khi đó chỉ phủ đúng
+  // dải header (dải tối ở đầu trang), bấm ra vùng trống không trúng nền nên bảng KHÔNG đóng, và `pt-[12vh]`
+  // đẩy bảng xuống xa header. Ra khỏi header thì `fixed inset-0` mới thật là cả cửa sổ.
+  // Nền TRONG SUỐT (vẫn nhận cú bấm để đóng) - không phủ tối trang; bảng nổi ngay dưới header (h-16 + 8px).
+  const node = (
+    <div className="fixed inset-0 z-modal flex items-start justify-center sm:px-4 sm:pt-[4.5rem]">
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- nền bắt cú bấm ra ngoài; Esc là đường thoát bằng bàn phím */}
+      <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label="Bảng lệnh"
         tabIndex={-1}
-        className="relative flex h-full w-full flex-col overflow-hidden bg-surface shadow-lg outline-hidden sm:h-auto sm:max-h-[70vh] sm:max-w-xl sm:rounded-lg sm:border sm:border-line-strong"
+        className="relative flex h-full w-full flex-col overflow-hidden bg-surface shadow-lg outline-hidden sm:h-auto sm:max-h-[min(70vh,36rem)] sm:max-w-xl sm:rounded-lg sm:border sm:border-line-strong sm:shadow-2xl"
       >
         <div className="flex items-center gap-2 border-b border-line px-4">
           <svg
@@ -306,4 +307,5 @@ export const CommandPalette = ({
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? node : createPortal(node, document.body);
 };

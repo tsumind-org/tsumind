@@ -5,6 +5,7 @@ import Seo from '../components/Seo';
 import DownloadSection from '../components/DownloadSection';
 import EcoAppCard from '../components/EcoAppCard';
 import HomeShowcase from '../components/HomeShowcase';
+import HomeIntro from '../components/HomeIntro';
 import { useScrollReveal } from '../lib/useScrollReveal';
 import RevealCell from '../components/RevealCell';
 import {
@@ -61,60 +62,14 @@ export default function Home({
         description="Hệ sinh thái phần mềm TsuMIND: tìm, tải và cài ứng dụng cho Windows, Android - website riêng từng sản phẩm, winget, SHA-256 và chữ ký Ed25519."
       />
 
-      {/* ---------- HERO NGẮN ----------
-          Hero chỉ giữ tiêu đề, một câu, ô tìm (là <form method="get"> THẬT trỏ vào /apps - chạy cả
-          khi JavaScript chưa tải) và cặp nút. Nền là hoạ tiết `quang-sang` (tĩnh) của bản sắc
-          tsudev-standards v5.0.0. KHÔNG có hiệu ứng hiện dần: khối màn đầu phải vẽ ngay ở khung
-          hình đầu - `animate-fade-up` cũ làm hero vô hình ~0,2 s rồi mới hiện ở mỗi lần Ctrl+F5
-          (phiếu 20261125-UX2). Lưới thẻ danh mục của bố cục `cong` đã dời sang /apps (chủ dự án
-          25/11/2026); data-layout giữ để og-image và test nhận diện hero. */}
+      {/* ---------- KHỐI GIỚI THIỆU ----------
+          Chủ dự án 15/12/2026: bỏ hero chữ (tiêu đề, câu phụ, mô tả, ô tìm, cặp nút) - màn đầu chỉ còn cú lớn +
+          chữ TSUMIND có gạch chân, cuộn thì thu về logo header (components/HomeIntro.tsx). Tìm app vẫn có ở
+          Ctrl+K (header) và /apps. Nền vẫn là hoạ tiết `quang-sang` (tĩnh); KHÔNG hiệu ứng hiện dần (phiếu
+          20261125-UX2). data-layout giữ để og-image và test nhận diện khối màn đầu. */}
       <section className="relative" data-layout="cong">
         <div className="tsu-quang-sang" aria-hidden="true" data-motif="quang-sang" />
-        <div className="relative max-w-4xl mx-auto px-4 pt-12 pb-8 md:pt-16 md:pb-10 text-center">
-          <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-fg text-balance leading-[1.08] md:leading-(--text-6xl--line-height)">
-            Phần mềm TsuMIND
-            {/* Câu phụ nhỏ hơn tiêu đề, luôn MỘT dòng (chủ dự án yêu cầu 19/11/2026): cỡ chữ co
-                theo bề ngang màn hình để vừa cả máy 320 px mà không phải xuống dòng. */}
-            <span className="tsu-text-gradient mt-3 block whitespace-nowrap text-[clamp(1.0625rem,5vw,2.25rem)] leading-tight">
-              Làm được, dùng được, chơi được
-            </span>
-          </h1>
-          <p className="mt-5 mx-auto max-w-2xl text-base md:text-lg text-fg-secondary text-pretty">
-            Mở website riêng của từng sản phẩm, hoặc cài bằng một lệnh qua winget, Scoop, APT/DNF có
-            chữ ký.
-          </p>
-
-          <form
-            action="/apps"
-            method="get"
-            role="search"
-            className="mt-7 mx-auto flex max-w-xl items-center gap-2 rounded-lg border border-line-strong tsu-glass p-1.5 pl-3 text-left transition-colors hover:border-line-control focus-within:border-primary"
-          >
-            <Icon name="search" size={18} />
-            <input
-              type="search"
-              name="q"
-              aria-label="Tìm ứng dụng trong hệ sinh thái TsuMIND"
-              placeholder="Bạn cần app gì? Ví dụ: chuyển đổi tệp"
-              className="h-9 min-w-0 flex-1 bg-transparent text-sm text-fg outline-hidden placeholder:text-fg-muted"
-            />
-            <button
-              type="submit"
-              className="inline-flex h-8 shrink-0 items-center rounded-control border border-line-strong bg-subtle px-3 text-sm font-medium text-fg transition-colors hover:bg-hovered"
-            >
-              Tìm
-            </button>
-          </form>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button as="a" href="/apps" size="lg">
-              Duyệt ứng dụng
-            </Button>
-            <Button as="a" href="/install" variant="secondary" size="lg">
-              <Icon name="code" size={16} />
-              Cài bằng một lệnh
-            </Button>
-          </div>
-        </div>
+        <HomeIntro />
       </section>
 
       <div className="max-w-6xl mx-auto px-4">

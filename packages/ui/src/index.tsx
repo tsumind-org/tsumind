@@ -10,7 +10,7 @@ import { Card } from './components/Card';
 import { EmptyState } from './components/EmptyState';
 import { Modal } from './components/Modal';
 import { Toast } from './components/Toast';
-import { Logo } from './components/Logo';
+import { Logo, WORDMARK_LINE_RATIO } from './components/Logo';
 import { Badge } from './components/Badge';
 import { SectionHeading } from './components/SectionHeading';
 import { Avatar } from './components/Avatar';
@@ -84,6 +84,7 @@ export {
   Modal,
   Toast,
   Logo,
+  WORDMARK_LINE_RATIO,
   Badge,
   SectionHeading,
   Avatar,

@@ -364,6 +364,87 @@ async function buildWordmarks(lockup, lockupLight) {
   }
 }
 
+/**
+ * Chữ TSUMIND CÓ đường mạch gạch chân (cắt từ logo ngang, chỉ bỏ cú) - khối giới thiệu đầu trang
+ * chủ (chủ dự án 15/12/2026: cú lớn ở trên, "TSUMIND có gạch chân" ở dưới, cuộn thì thu về header).
+ * Hai bản như logo ngang: chữ bạc cho nền Tối, chữ Midnight Navy (`lockup-light`) cho nền Sáng -
+ * chữ bạc trên nền trắng gần như mất (đo bằng ảnh xem trước 15/12/2026).
+ */
+async function wordmarkLineOf(buf) {
+  const cols = await widestGap(buf, 'x');
+  if (!cols.gap || cols.gap[1] - cols.gap[0] < 8)
+    throw new Error('wordmark-line: không tìm thấy khe giữa cú và chữ');
+  const text = await sharp(buf)
+    .extract({ left: cols.gap[1], top: 0, width: cols.width - cols.gap[1], height: cols.height })
+    .png()
+    .toBuffer();
+  return sharp(text).trim().png().toBuffer();
+}
+
+/** Bậc chiều cao wordmark-line (Logo.tsx đọc cùng danh sách - đổi thì đổi cả hai). */
+const WORDMARK_LINE_HEIGHTS = [32, 64, 96];
+/** Bậc cạnh emblem (cú + chữ TSUMIND ngang thân - logo header từ 15/12/2026). */
+const EMBLEM_SIZES = [48, 96, 144, 192];
+
+/**
+ * Emblem: master `source/tsumind-emblem.png` (chủ dự án giao 15/12/2026, bản 4088px thu về 1024)
+ * + wordmark-line cho khối giới thiệu trang chủ.
+ */
+async function buildEmblem(lockup, lockupLight, mark) {
+  const emblem = await loadMaster('tsumind-emblem');
+  // Cú lớn của khối giới thiệu trang chủ (~240px, màn 2x cần ~480): thêm bậc 384/512 cho `tsumind-mark`.
+  for (const s of [384, 512]) {
+    const base = sharp(await square(mark, s));
+    emit(
+      `brand/tsumind-mark-${s}.avif`,
+      await base.clone().avif({ quality: 70, effort: 9 }).toBuffer()
+    );
+    emit(
+      `brand/tsumind-mark-${s}.webp`,
+      await base.clone().webp({ quality: 90, effort: 6 }).toBuffer()
+    );
+  }
+  for (const s of EMBLEM_SIZES) {
+    const base = sharp(await square(emblem, s));
+    emit(
+      `brand/tsumind-emblem-${s}.avif`,
+      await base.clone().avif({ quality: 70, effort: 9 }).toBuffer()
+    );
+    emit(
+      `brand/tsumind-emblem-${s}.webp`,
+      await base.clone().webp({ quality: 90, effort: 6 }).toBuffer()
+    );
+  }
+  emit(
+    'brand/tsumind-emblem-256.png',
+    await sharp(await square(emblem, 256))
+      .png(pngOpts)
+      .toBuffer()
+  );
+  for (const [name, buf] of [
+    ['tsumind-wordmark-line', lockup],
+    ['tsumind-wordmark-line-light', lockupLight],
+  ]) {
+    const line = await wordmarkLineOf(buf);
+    const meta = await sharp(line).metadata();
+    console.log(
+      `  ${name}: ${meta.width}x${meta.height} (tỉ lệ ${(meta.width / meta.height).toFixed(4)})`
+    );
+    for (const h of WORDMARK_LINE_HEIGHTS) {
+      const base = lockupAt(line, h);
+      emit(
+        `brand/${name}-${h}h.avif`,
+        await base.clone().avif({ quality: 70, effort: 9 }).toBuffer()
+      );
+      emit(
+        `brand/${name}-${h}h.webp`,
+        await base.clone().webp({ quality: 90, effort: 6 }).toBuffer()
+      );
+    }
+    emit(`brand/${name}-96h.png`, await lockupAt(line, 96).png(pngOpts).toBuffer());
+  }
+}
+
 async function main() {
   for (const pub of APPS) ensureDir(pub);
 
@@ -377,6 +458,7 @@ async function main() {
   const lockupLight = await loadMaster('tsumind-lockup-light');
   if (process.argv.includes('--chi-og')) return buildOg(lockup);
   if (process.argv.includes('--chi-wordmark')) return buildWordmarks(lockup, lockupLight);
+  if (process.argv.includes('--chi-emblem')) return buildEmblem(lockup, lockupLight, mark);
 
   emit(
     'brand/tsumind-mark.png',
@@ -421,6 +503,7 @@ async function main() {
     emit(`brand/${name}-160h.png`, await lockupAt(buf, 160).png(pngOpts).toBuffer());
   }
   await buildWordmarks(lockup, lockupLight);
+  await buildEmblem(lockup, lockupLight, mark);
 
   console.log('\n[2/5] Avatar mặc định - quả cầu lưới, 6 tông × 2 mức chi tiết');
   for (const d of [DETAIL.lg, DETAIL.sm]) {

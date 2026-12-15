@@ -19,6 +19,12 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - ✅ XD-0067 ĐÓNG + HD-0212 lên production - kế tiếp ECO-c (chạy rà quét định kỳ trước)
 >
+> Nhận (15/12 khuya, phiên điều phối): bộ quy ước v13.97.0 có `nang-ban-ke.py --pre`; tsuscan sẽ nhắn khi bản kê production có `latest_pre`
+> ⇒ lúc đó đóng HD-0212. Phiếu con `20261215_HD-0217.tsudev_chuan-hoa-ma-goi-tsumind.md` (MỞ, CAO, cổng `check-ma-goi.py` trượt từ
+> 01/02/2027): chờ v13.98.0 phát hành để đồng bộ (hiện 13.92.0); việc làm được ngay: bí danh thư console `tsudev.com` ⇒ `tsumind.com`
+> (`apps/console/components/EmailAliases.tsx`); lệnh cài `HomeShowcase.tsx:276`/`ecosystem.ts` chỉ đổi khi kênh mới có thật (phiếu `WEB`).
+> Giữ `/.well-known/tsudev/` (XD-0062).
+>
 > XD-0067: bí mật riêng `lotus-share` [github,scoop,winget] (`bi-mat-nang-ban-ke.sh --dat`, Render `dep-dcgi663ncjis738uaqog`), phiên lotus-share
 > chạy `Kenh phat hanh` ⇒ bản kê có `lotus-share` github+scoop 26.11.1901 (winget chờ winget-pkgs #478033). HD-0212 (#676, làn C, rà opus 2
 > lượt ĐẠT): `latest_pre`/`url_pre` + bảng `AppVersionPre` (migration áp Neon TRƯỚC, sao lưu `truoc-hd0212-20261215-1931.dump.age`), Render

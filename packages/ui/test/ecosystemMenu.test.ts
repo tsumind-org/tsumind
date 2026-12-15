@@ -128,13 +128,28 @@ describe('useDisclosure: bấm-để-mở, đóng bằng Esc/bấm ngoài/focus 
       /e\.key === 'Escape'\) \{\s*setOpen\(false\);\s*btn\.current\?\.focus\(\);/
     );
   });
-  test('bấm ngoài + focus rời đều đóng; không mở bằng hover', () => {
+  test('bấm ngoài + focus rời đều đóng; menu tài khoản không mở bằng hover', () => {
     expect(src).toContain("addEventListener('mousedown'");
     expect(src).toContain('e.relatedTarget');
-    const comps = ['EcosystemMenu.tsx', 'SiteHeader.tsx'].map((f) =>
-      readFileSync(join(__dirname, '..', 'src', 'components', f), 'utf8')
+    const header = readFileSync(
+      join(__dirname, '..', 'src', 'components', 'SiteHeader.tsx'),
+      'utf8'
     );
-    for (const c of comps) expect(c).not.toMatch(/onMouse(Enter|Over)/);
+    expect(header).not.toMatch(/onMouse(Enter|Over)|onPointer(Enter|Over)/);
+  });
+  // Chủ dự án 15/12/2026: "Hệ sinh thái" mở khi CHUỘT đưa vào, đóng khi rời cả chữ lẫn bảng.
+  test('Hệ sinh thái: hover CHUỘT mở, rời thì đóng có trễ; cảm ứng vẫn bấm-để-mở', () => {
+    const eco = readFileSync(
+      join(__dirname, '..', 'src', 'components', 'EcosystemMenu.tsx'),
+      'utf8'
+    );
+    expect(eco).toMatch(/onPointerEnter=\{onPointerEnter\} onPointerLeave=\{onPointerLeave\}/);
+    // Hai trình xử lý đều lọc `pointerType` - hover giả trên màn hình cảm ứng không mở/đóng nhầm.
+    expect(eco.match(/e\.pointerType !== 'mouse'\) return;/g)).toHaveLength(2);
+    expect(eco).toMatch(/setTimeout\(close, HOVER_CLOSE_MS\)/);
+    // Bảng là con DOM của khối nhận pointerleave ⇒ rời chữ sang bảng không đóng.
+    expect(eco.indexOf('onPointerLeave=')).toBeLessThan(eco.indexOf('id="tsu-eco-menu"'));
+    expect(eco).not.toMatch(/onMouse(Enter|Over)/);
   });
 });
 

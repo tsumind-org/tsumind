@@ -6,8 +6,8 @@ import type { FocusEvent } from 'react';
  * hướng bằng phím mũi tên và bắt trình đọc màn hình đổi chế độ, trong khi các khối này chỉ là danh sách liên kết -
  * Tab đi qua là đủ (TDD v2 mục 6.2 + 6.4, MD-02).
  *
- * Mở/đóng bằng bấm (Enter/Space trên `<button>` là bấm) - KHÔNG mở bằng hover: hover mở nhầm và không dùng được trên
- * màn hình cảm ứng. Đóng khi: Esc (trả focus về nút), bấm ra ngoài, focus rời khỏi khối.
+ * Mở/đóng bằng bấm (Enter/Space trên `<button>` là bấm). Hook KHÔNG mở bằng hover; nơi nào cần hover (mega-menu
+ * "Hệ sinh thái", chủ dự án 15/12/2026) tự thêm và CHỈ cho `pointerType === 'mouse'` - cảm ứng vẫn bấm. Đóng khi: Esc (trả focus về nút), bấm ra ngoài, focus rời khỏi khối.
  */
 export function useDisclosure<B extends HTMLElement = HTMLButtonElement>() {
   const [open, setOpen] = useState(false);

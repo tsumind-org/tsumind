@@ -1516,6 +1516,30 @@ html:not([data-auth-author]) .tsu-auth-author {
   display: none;
 }
 
+/* Khối giới thiệu trang chủ (components/HomeIntro.tsx, 15/12/2026): cú + chữ TSUMIND bay về logo header khi
+   cuộn. Mảnh bay nằm TRÊN header dính (z-40) và không bắt chuột (lúc đã mờ hẳn vẫn đè lên logo header). Trên
+   trang có khối này, logo header ẩn theo `--tsu-dock` (script đặt 0 → 1 khi mảnh tới nơi); chưa có script thì
+   mặc định 0 - đúng màn đầu ở đỉnh trang. Giảm chuyển động ⇒ không bay, logo header hiện bình thường. */
+.tsu-intro-piece {
+  position: relative;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.tsu-intro-owl img {
+  filter: drop-shadow(0 18px 40px color-mix(in srgb, var(--primary) 22%, transparent));
+}
+/* z-index 50 chỉ đặt LÚC BAY (HomeIntro `paint`) - đứng yên mà z-50 thì cú vẽ đè lên mega-menu "Hệ sinh thái" (menu
+   nằm trong ngữ cảnh xếp lớp z-40 của header). Menu mở thì luôn nhường. */
+:root:has(#tsu-eco-menu) .tsu-intro-piece {
+  z-index: auto !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.tsu-intro) .tsu-header-logo {
+    opacity: var(--tsu-dock, 0);
+  }
+}
+
 /* Drawer (packages/ui `Drawer.tsx`, TDD v2 mục 13): trượt `translateX` khi mở. `prefers-reduced-motion` đã rút
    mọi animation về ~0 ở khối chung phía trên. */
 @keyframes tsu-drawer-in-left {
