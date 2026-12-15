@@ -17,11 +17,18 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026) - ✅ ECO-h XONG + DEPLOY - kế tiếp ECO-b, rồi phiếu WEB-0039
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - ✅ ECO-b XONG + DEPLOY - kế tiếp phiếu WEB-0039, rồi ECO-c
+>
+> ECO-b (#664, làn A; chủ dự án uỷ quyền tự chọn kiểu hoạ tiết): nền lưới chấm 24px + lưới kẻ 96px `--primary` ≤ 16% cố định, bỏ
+> quầng loang header/footer/CTA; thẻ trang chủ + `/apps` hiện dần qua `RevealCell`. Bẫy đo được trên dev: class bậc thang theo chỉ số
+> đổi khi lọc ⇒ React ghi đè `class` ⇒ mất `is-in` ⇒ thẻ kẹt opacity 0 ⇒ className hằng số + `:nth-child` (AKB lesson). Deploy
+> `deploy-2026.12.15.3` (Worker `af9e14d7`): `/apps` 18 ô, lọc/bỏ lọc + cuộn hết ⇒ 0 kẹt; `/`, `/apps`, `/blog`, `/docs` 200 đủ nội dung;
+> providers github+google. Hàng đợi: phiếu MỞ `logs/handover/20261215_WEB-0039_tsuscan-ban-chinh-thuc-26-12-1402.md`, rồi ECO-c.
+>
+> (cũ) 15/12/2026 - ✅ ECO-h XONG + DEPLOY - kế tiếp ECO-b, rồi phiếu WEB-0039
 >
 > 15/12/2026 tối: chủ dự án đổi nhãn ⇒ "Cộng đồng: N người đóng góp" (#662, làn A) + deploy `deploy-2026.12.15.2` (Worker
-> `95123a8f`): `/` và `/apps` có "Cộng đồng: 254/85/52 người đóng góp", providers github+google. ECO-b chờ 👤 chọn kiểu hoạ tiết
-> nền (lưới chấm / lưới kẻ / mạch); mặc định đề xuất: lưới chấm mảnh xanh logo mờ dần.
+> `95123a8f`): `/` và `/apps` có "Cộng đồng: 254/85/52 người đóng góp", providers github+google. ECO-b: chủ dự án uỷ quyền tự chọn (xong ở #664).
 >
 > Gộp #659 + #658 (dữ liệu, làn A - tách đôi vì API diff GitHub từ chối PR > 300 tệp) rồi #657 (mã, làn C, rà độc lập opus lần 2
 > ĐẠT; ghi chú không chặn: `sharp` giải mã ảnh trong job có quyền ghi, theo dõi cache npm). Deploy `deploy-2026.12.15.1` (Worker
