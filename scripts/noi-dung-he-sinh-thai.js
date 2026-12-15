@@ -18,13 +18,13 @@
  * kêu oan: nó coi /blog, /docs, feed.xml, tìm kiếm RỖNG là sự cố.
  */
 
-/** Slug cũ ⇒ slug mới. `don-noi-dung-lac-de.js` đổi tại chỗ TRƯỚC khi upsert (không sinh bản trùng). */
 // Mã gói ĐANG có thật ở kho (đo 15/12/2026): winget-pkgs chưa có `tsumind.*`, APT chưa có gói `tsumind-*`. HD-0217
 // (NAMING_CONVENTION 21.4): đổi sang mã `tsumind` NGAY khi kênh mới có thật (phiếu WEB của sản phẩm) - sửa đúng ba dòng dưới.
 const WINGET_CWICO = 'tsudev.cwico'; // TMNC-EXCEPTION: winget tsumind.TsuCwico chưa có, hạn 31/01/2027
 const WINGET_SWICO = 'tsudev.SWICO'; // TMNC-EXCEPTION: winget tsumind.TsuSwico chưa có, hạn 31/01/2027
 const APT_LUYEN_GO_PHIM = 'tsudev-luyen-go-phim'; // TMNC-EXCEPTION: gói APT mới chưa có, hạn 31/01/2027
 
+/** Slug cũ ⇒ slug mới. `don-noi-dung-lac-de.js` đổi tại chỗ TRƯỚC khi upsert (không sinh bản trùng). */
 const DOI_SLUG = {
   doc: { 'gioi-thieu-he-sinh-thai-tsudev': 'gioi-thieu-he-sinh-thai-tsumind' },
   post: {
