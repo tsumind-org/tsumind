@@ -25,6 +25,7 @@
  *   node scripts/don-noi-dung-lac-de.js            # CHỈ IN - không ghi gì
  *   node scripts/don-noi-dung-lac-de.js --apply    # xoá mềm những mục đã in
  *   ... --apply --noi-dung                         # + đăng nội dung THẬT thay thế
+ *   node scripts/don-noi-dung-lac-de.js --chi-noi-dung  # CHỈ đổi slug cũ + upsert nội dung thật, không xoá mềm gì
  *
  * `--noi-dung` upsert (theo slug) các tài liệu/bài viết ở scripts/noi-dung-he-sinh-thai.js,
  * tác giả là tài khoản `tsumind`, cột tìm kiếm chuẩn hoá tính bằng @tsumind/search -
@@ -38,7 +39,7 @@ const path = require('path');
 require('dotenv').config({ quiet: true, path: path.join(__dirname, '..', '.env') });
 const { prisma } = require('../packages/db/src/index');
 const { buildPostSearch, buildDocSearch } = require('../packages/search/dist/index.js');
-const { DOCS, POSTS } = require('./noi-dung-he-sinh-thai');
+const { DOCS, POSTS, DOI_SLUG } = require('./noi-dung-he-sinh-thai');
 
 const SEED_POSTS = ['welcome-to-tsudev', 'kien-truc-microservices', 'toi-uu-seo-nextjs'];
 const SEED_DOCS = ['getting-started', 'api-reference'];
@@ -62,6 +63,7 @@ const agentOrSeed = (seedSlugs) => ({
 
 async function main() {
   const apply = process.argv.includes('--apply');
+  if (process.argv.includes('--chi-noi-dung')) return dangNoiDung();
   const host = (process.env.DATABASE_URL || '').replace(/^[^@]*@/, '').replace(/[/?].*$/, '');
   console.log(
     `DB: ${host || '(chưa đặt DATABASE_URL)'} - chế độ: ${apply ? 'ÁP DỤNG' : 'CHỈ IN'}\n`
@@ -138,6 +140,17 @@ async function dangNoiDung() {
     select: { id: true },
   });
   if (!tacGia) throw new Error('Không có tài khoản TsuMIND - không đăng nội dung.');
+  // Đổi slug cũ tại chỗ (giữ id, ngày đăng, lượt xem) - chỉ khi slug mới chưa có.
+  for (const [model, map] of [
+    [prisma.doc, DOI_SLUG.doc],
+    [prisma.post, DOI_SLUG.post],
+  ]) {
+    for (const [cu, moi] of Object.entries(map)) {
+      if (await model.findUnique({ where: { slug: moi }, select: { id: true } })) continue;
+      const r = await model.updateMany({ where: { slug: cu }, data: { slug: moi } });
+      if (r.count) console.log(`  ~ đổi slug ${cu} -> ${moi}`);
+    }
+  }
   const now = new Date();
   for (const d of DOCS) {
     const data = { ...d, ...buildDocSearch(d), deletedAt: null };

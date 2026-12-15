@@ -74,6 +74,12 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
 - [ ] Màn Cloudflare Access của `console.` còn "Log in to TsuDEV console" (tên ứng dụng Access tạo 26/11, script đổi tên ở #433 mà
       chưa chạy lại) ⇒ phiếu XD-0069 gửi phiên điều phối (chủ dự án chốt 15/12); repo này sửa `cloudflare-access-console.sh`
       (giữ `destinations`, `DOMAIN` mặc định tên mới) - KHÔNG chạy lại script nguyên trạng
+- [x] Email: Cloudflare Email Routing `tsumind.com` đo bằng token chỉ đọc - contact/security/abuse/privacy (chủ dự án thêm privacy
+      15/12) cùng hộp thư đã xác minh; DNS SPF/DKIM (Cloudflare + Resend)/DMARC `p=reject` đủ ⇒ website dùng `@tsumind.com` (#673)
+- [ ] Rà chữ `tsudev` trên production (39 URL + mã các trang cần đăng nhập): nội dung DB (4 tài liệu + 1 bài, đổi 2 slug + 308), TOTP
+      issuer `TsuMIND` ⇒ PR nội dung; chạy `node scripts/don-noi-dung-lac-de.js --chi-noi-dung` lên Neon SAU khi gộp + deploy (308 phải
+      có trước). GIỮ có chủ đích: mã winget `tsudev.*`, gói APT `tsudev-*`, `/.well-known/tsudev/...`, muối mật mã, bucket, khoá
+      localStorage, repo `tsudev-tsudev/app-la-ban` (tài khoản GitHub giữ tên), `contact.tsudev.com` (chưa có tên mới)
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); xác nhận `privacy@`, `abuse@`, `security@tsumind.com` nhận được thư
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.

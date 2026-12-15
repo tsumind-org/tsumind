@@ -59,7 +59,7 @@ describe('TOTP theo RFC 6238', () => {
     expect(uri).toContain('otpauth://totp/')
     expect(uri).toContain('digits=6')
     expect(uri).toContain('period=30')
-    expect(uri).toContain('issuer=tsudev')
+    expect(uri).toContain('issuer=TsuMIND')
   })
 })
 

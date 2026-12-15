@@ -80,6 +80,17 @@ const nextConfig = {
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },
       // 15/12/2026: tài khoản chủ dự án đổi tên đăng nhập; tên cũ bị chặn đăng ký lại (`isRetiredUsername`). GIỮ VÔ THỜI HẠN.
+      // 15/12/2026: chuẩn hoá tên TsuMIND - slug nội dung có `tsudev` (scripts/noi-dung-he-sinh-thai.js DOI_SLUG). GIỮ VÔ THỜI HẠN.
+      {
+        source: '/docs/gioi-thieu-he-sinh-thai-tsudev',
+        destination: '/docs/gioi-thieu-he-sinh-thai-tsumind',
+        permanent: true,
+      },
+      {
+        source: '/blog/tsudev-com-giao-dien-moi-va-danh-ba-ung-dung',
+        destination: '/blog/tsumind-com-giao-dien-moi-va-danh-ba-ung-dung',
+        permanent: true,
+      },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
       { source: '/about', destination: '/gioi-thieu', permanent: true },
       // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).
