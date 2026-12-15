@@ -166,7 +166,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           'Content-Type': 'application/json',
           'x-versions-token': token,
         },
-        body: JSON.stringify({ latest: req.body?.latest, url: req.body?.url }),
+        // Trường `undefined` bị JSON.stringify bỏ: thân cũ (chỉ latest) không đổi. latest_pre: bản thử (HD-0212).
+        body: JSON.stringify({
+          latest: req.body?.latest,
+          latest_pre: req.body?.latest_pre,
+          url: req.body?.url,
+        }),
       });
       const data = await r.json().catch(() => ({}));
       if (r.status === 200) pair = null; // lượt đọc kế tiếp lấy bản kê mới

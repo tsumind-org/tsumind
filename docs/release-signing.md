@@ -200,6 +200,16 @@ proxy `apps/frontend-main/pages/api/versions/[...path].ts`, bảng `AppVersionCh
    được "trang còn sống" - pipeline của kênh đó PHẢI tự xác nhận bản đã qua duyệt (API cửa hàng) trước khi gọi.
 3. Mỗi lượt nâng ghi `TrustAuditLog` (`versions.raise`, từ đâu lên đâu, url, IP) - bất biến.
 
+**Nâng `latest_pre` - bản thử nghiệm** (HD-0212, APP_INTEGRITY 2.1.4; mã `versionsPre.ts`, bảng `AppVersionPre`): cùng đường, cùng bí
+mật, body `{"latest_pre":"26.12.1301-beta.2","url":"https://github.com/<chủ>/<repo>/releases/tag/v26.12.1301-beta.2"}`.
+
+- Khuôn `YY.M.DDNN-beta.N` (N 1-999); gửi kèm `latest` ⇒ 400 `ambiguous_version`; không hạ (so gốc rồi `N` theo số) ⇒ 409.
+- Chỉ kênh `github` (kênh khác 400 `pre_channel_unsupported`): máy chủ hỏi GitHub API, Release phải đúng thẻ, đã xuất bản và đánh dấu
+  pre-release; API lỗi hoặc hết lượt ⇒ 409 `download_unverified`, pipeline thử lại.
+- Bản kê: `latest_pre` + `url_pre` nằm cạnh `latest` của kênh, không vào `recent`. Sản phẩm chưa có bản chính thức ⇒ kênh chỉ có hai
+  trường này, KHÔNG có `latest` (app coi như "không biết"). Nâng `latest` không xoá `latest_pre` - app tự so.
+- Nhật ký: `versions.raise_pre`.
+
 **Bí mật của pipeline - RIÊNG từng sản phẩm** (VR1, phiếu HD-0065, 13/12/2026): `VERSIONS_RAISE_TOKENS` ở Render giữ
 `<ma-san-pham>:<sha256 hex của bí mật>[:<kênh>,<kênh>...]`, các mục cách nhau `;` - máy chủ CHỈ giữ băm. Mã:
 `services/content-service/src/versionsRaiseAuth.ts`, test `versionsRaiseAuth.test.ts` + `versionsManifest.test.ts`.

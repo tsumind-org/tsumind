@@ -48,6 +48,8 @@ export const PRODUCT_RE = /^[a-z0-9][a-z0-9-]{1,39}$/
 export const CHANNEL_RE = /^[a-z][a-z0-9-]{1,23}$/
 /** `latest` là bản CHÍNH THỨC `YY.M.DDNN` (VERSIONING 2.1) - không `v`, không `-beta.N`. */
 export const VERSION_RE = /^\d{1,4}\.\d{1,4}\.\d{1,6}$/
+/** `latest_pre` là bản THỬ NGHIỆM `YY.M.DDNN-beta.N`, N 1-999 (APP_INTEGRITY 2.1.4, HD-0212). */
+export const PRE_VERSION_RE = /^\d{1,4}\.\d{1,4}\.\d{1,6}-beta\.[1-9]\d{0,2}$/
 
 /**
  * Kênh cửa hàng: URL không chứa phiên bản, nên máy chủ chỉ đo được "trang tải còn sống"
@@ -217,6 +219,8 @@ export function jwks(): { keys: Array<Record<string, unknown>> } {
 // ---------------------------------------------------------------------------
 
 export type ChannelRow = { product: string; channel: string; latest: string; url: string | null }
+/** Bản thử nghiệm mới nhất của một kênh (bảng `AppVersionPre`). */
+export type PreRow = { product: string; channel: string; latest: string; url: string }
 /** Một phiên bản đã đo tải được của một kênh (bảng `AppVersionHistory`). */
 export type HistoryRow = { product: string; channel: string; version: string }
 
@@ -284,7 +288,15 @@ export function kiemBanKe(manifest: unknown): string[] {
         errs.push(`${where}: không phải đối tượng`)
         continue
       }
-      kiemRecent(where, c)
+      const coPre = c.latest_pre !== undefined || c.url_pre !== undefined
+      if (coPre) {
+        if (typeof c.latest_pre !== 'string' || !PRE_VERSION_RE.test(c.latest_pre))
+          errs.push(`${where}: latest_pre không hợp lệ`)
+        if (typeof c.url_pre !== 'string' || !c.url_pre) errs.push(`${where}: thiếu url_pre`)
+      }
+      // Kênh chỉ có bản thử (chưa từng có bản chính thức): thiếu `latest` là hợp lệ, app coi như "không biết".
+      if (!coPre || c.latest !== undefined) kiemRecent(where, c)
+      else if (c.recent !== undefined) errs.push(`${where}: có recent mà thiếu latest`)
       if (c.platforms === undefined) continue
       if (!isObj(c.platforms)) {
         errs.push(`${where}: platforms không phải đối tượng`)
@@ -323,9 +335,16 @@ export function kiemBanKe(manifest: unknown): string[] {
 export function buildBody(
   rows: ChannelRow[],
   issuedAtS: number,
-  history: HistoryRow[] = []
+  history: HistoryRow[] = [],
+  pres: PreRow[] = []
 ): string {
-  type Entry = { latest: string; recent: string[]; url?: string }
+  type Entry = {
+    latest?: string
+    recent?: string[]
+    url?: string
+    latest_pre?: string
+    url_pre?: string
+  }
   const products: Record<string, { channels: Record<string, Entry> }> = {}
   const byChannel = new Map<string, string[]>()
   for (const h of history) {
@@ -344,11 +363,19 @@ export function buildBody(
       ? { latest: r.latest, recent, url: r.url }
       : { latest: r.latest, recent }
   }
+  // `latest_pre` KHÔNG vào `recent` (recent chỉ đếm bản chính thức). Sắp lại khoá để vẫn tất định.
+  for (const t of pres) {
+    const p = (products[t.product] ??= { channels: {} })
+    p.channels[t.channel] = { ...p.channels[t.channel], latest_pre: t.latest, url_pre: t.url }
+  }
+  const sapKhoa = <T>(o: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
+  for (const p of Object.values(products)) p.channels = sapKhoa(p.channels)
   return JSON.stringify({
     v: 1,
     issued_at: issuedAtS,
     expires_at: issuedAtS + MANIFEST_TTL_S,
-    products,
+    products: sapKhoa(products),
   })
 }
 
@@ -364,13 +391,16 @@ export function invalidate(): void {
 export async function current(now = Date.now()): Promise<Built | null> {
   if (!key) return null
   if (cache && now - cache.builtAt < REBUILD_AFTER_MS) return cache
-  const [rows, history] = await Promise.all([
+  const [rows, history, pres] = await Promise.all([
     prisma.appVersionChannel.findMany({
       select: { product: true, channel: true, latest: true, url: true },
     }),
     prisma.appVersionHistory.findMany({ select: { product: true, channel: true, version: true } }),
+    prisma.appVersionPre.findMany({
+      select: { product: true, channel: true, latest: true, url: true },
+    }),
   ])
-  const body = buildBody(rows, Math.floor(now / 1000), history)
+  const body = buildBody(rows, Math.floor(now / 1000), history, pres)
   // Pipeline ký kiểm ràng buộc trước (APP_INTEGRITY 2.1.1, 2.6): sai ⇒ KHÔNG ký, ném 500 ồn ào.
   const loi = kiemBanKe(JSON.parse(body))
   if (loi.length) throw new Error(`Bản kê vi phạm ràng buộc, không ký: ${loi.join('; ')}`)

@@ -33,6 +33,7 @@ import type { Doc, Post, Prisma, Project, ProjectRelease, User } from '@prisma/c
 import { hasAtLeastRole, emailUsable, pageMeta, parsePaging, MAX_PAGE_SIZE } from '@tsumind/types'
 import * as releaseSigning from './releaseSigning'
 import * as versions from './versionsManifest'
+import * as versionsPre from './versionsPre'
 import * as raiseAuth from './versionsRaiseAuth'
 import * as anNinh from './releaseSecurity'
 import { createSlugIndex, type SlugKind } from './slugIndex'
@@ -3714,13 +3715,73 @@ async function nangPhienBan(
   return res.json({ data: row })
 }
 
+/** HD-0212 (APP_INTEGRITY 2.1.4): nâng `latest_pre` - cùng hợp đồng với `nangPhienBan`, nhánh bản thử riêng. */
+async function nangBanThu(
+  req: FlatParamsRequest,
+  res: Response,
+  actor: { id: string; name: string },
+  ghiChu = ''
+) {
+  const { product, channel } = req.params
+  const latest = typeof req.body?.latest_pre === 'string' ? req.body.latest_pre.trim() : ''
+  const url = typeof req.body?.url === 'string' ? req.body.url.trim() : ''
+  // Một lượt gọi nâng ĐÚNG một nhánh: gửi cả hai thì không biết `url` là của bản nào.
+  if (req.body?.latest !== undefined) return res.status(400).json({ error: 'ambiguous_version' })
+  if (!product || !versions.PRODUCT_RE.test(product)) {
+    return res.status(400).json({ error: 'invalid_product' })
+  }
+  if (!channel || !versions.CHANNEL_RE.test(channel)) {
+    return res.status(400).json({ error: 'invalid_channel' })
+  }
+  if (!versionsPre.PRE_CHANNELS.has(channel)) {
+    return res.status(400).json({ error: 'pre_channel_unsupported' })
+  }
+  if (!versions.PRE_VERSION_RE.test(latest)) {
+    return res.status(400).json({ error: 'invalid_latest_pre' })
+  }
+  if (!url) return res.status(400).json({ error: 'url_required' })
+  if (url.length > 500) return res.status(400).json({ error: 'invalid_url' })
+
+  const where = { product_channel: { product, channel } }
+  const prev = await prisma.appVersionPre.findUnique({ where })
+  if (prev && versionsPre.comparePre(latest, prev.latest) < 0) {
+    return res.status(409).json({ error: 'version_not_newer', current: prev.latest })
+  }
+  const v = await versionsPre.verifyPreRelease(url, latest)
+  if (!v.ok) return res.status(409).json({ error: 'download_unverified', reason: v.reason })
+
+  const data = { latest, url, verifiedAt: new Date(), raisedBy: actor.name }
+  const row = await prisma.appVersionPre.upsert({
+    where,
+    create: { product, channel, ...data },
+    update: data,
+  })
+  await prisma.trustAuditLog.create({
+    data: {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'versions.raise_pre',
+      targetType: 'AppVersionChannel',
+      targetId: `${product}/${channel}`,
+      targetLabel: `${product}/${channel}`,
+      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url} | ip: ${peerIp(req)}${ghiChu}`,
+    },
+  })
+  versions.invalidate()
+  return res.json({ data: row })
+}
+
+/** Chọn nhánh theo thân yêu cầu; người gọi ĐÃ qua đúng một cổng xác thực ở route. */
+const nang: typeof nangPhienBan = (req, res, actor, ghiChu) =>
+  (req.body?.latest_pre !== undefined ? nangBanThu : nangPhienBan)(req, res, actor, ghiChu)
+
 app.post(
   '/api/admin/versions/:product/:channel',
   versionsLimit,
   asyncHandler(async (req, res) => {
     const admin = await requireAdmin(req, res)
     if (!admin) return
-    return nangPhienBan(req, res, { id: admin.id, name: admin.username })
+    return nang(req, res, { id: admin.id, name: admin.username })
   })
 )
 
@@ -3744,7 +3805,7 @@ app.post(
         )
       }
     }
-    return nangPhienBan(req, res, { id: kq.actor, name: kq.actor }, ghiChu)
+    return nang(req, res, { id: kq.actor, name: kq.actor }, ghiChu)
   })
 )
 

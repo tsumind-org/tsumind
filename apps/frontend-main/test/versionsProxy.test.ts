@@ -145,6 +145,24 @@ test('chưa có bản nào + upstream hỏng ⇒ 503 Retry-After', async () => {
   expect(r.headers['retry-after']).toBe('300');
 });
 
+test('POST raise: chuyển latest_pre (HD-0212); thân chỉ có latest giữ nguyên, trường lạ bị bỏ', async () => {
+  const f = jest.fn(async () => new Response('{}', { status: 200 }));
+  global.fetch = f as never;
+  const gui = async (body: Record<string, unknown>) => {
+    f.mockClear();
+    await call('POST', ['raise', 'tsuscan', 'github'], {
+      headers: { 'x-versions-token': 'token-gia-cho-test' },
+      body,
+    });
+    const init = (f.mock.calls as unknown as [string, { body: string }][])[0]![1];
+    return JSON.parse(init.body);
+  };
+  const thu = { latest_pre: '26.12.1301-beta.2', url: 'https://github.com/a/b' };
+  expect(await gui({ ...thu, la: 1 })).toEqual(thu);
+  const chinh = { latest: '26.12.1402', url: 'https://github.com/a/b' };
+  expect(await gui(chinh)).toEqual(chinh);
+});
+
 test('POST raise: thiếu token 401, đích sai 400, đường lạ 404', async () => {
   expect((await call('POST', ['raise', 'qulythuchi', 'github'], { body: {} })).status).toBe(401);
   expect((await call('POST', ['raise', 'Q!', 'github'], { body: {} })).status).toBe(400);

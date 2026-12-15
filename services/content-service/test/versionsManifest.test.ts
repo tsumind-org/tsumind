@@ -24,6 +24,7 @@ const { prisma } = require('@tsumind/db')
 const { signIdentity } = require('@tsumind/identity-token')
 const { app } = require('../src/index')
 const v = require('../src/versionsManifest')
+const pre = require('../src/versionsPre')
 
 const P = 'test-vm-app'
 const MEMBER = 'test-vm-member'
@@ -49,6 +50,7 @@ const clean = async () => {
   ])
   await prisma.appVersionChannel.deleteMany({ where: { product: { startsWith: 'test-vm-' } } })
   await prisma.appVersionHistory.deleteMany({ where: { product: { startsWith: 'test-vm-' } } })
+  await prisma.appVersionPre.deleteMany({ where: { product: { startsWith: 'test-vm-' } } })
   await prisma.user.deleteMany({ where: { username: MEMBER } })
   v.invalidate()
 }
@@ -206,6 +208,142 @@ describe('recent (APP_INTEGRITY 2.6, phiếu HD9B)', () => {
         })
       )
     ).not.toEqual([])
+  })
+})
+
+describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
+  const PRE = '26.12.1301-beta.2'
+  const repo = 'https://github.com/tsumind-org/test-vm-app'
+  const tag = (x: string) => `${repo}/releases/tag/v${x}`
+  const api = (x: string) =>
+    `https://api.github.com/repos/tsumind-org/test-vm-app/releases/tags/v${x}`
+  const release = (x: string, over: Record<string, unknown> = {}) => ({
+    status: 200,
+    json: async () => ({
+      tag_name: `v${x}`,
+      draft: false,
+      prerelease: true,
+      published_at: '2026-12-13T14:56:58Z',
+      ...over,
+    }),
+  })
+  const gh = (table: Record<string, unknown>) =>
+    jest.fn(async (u: string) => table[u] ?? { status: 404, json: async () => ({}) })
+  const raisePre = (
+    body: Record<string, unknown>,
+    { product = P, channel = 'github', headers = TOKEN as Record<string, string> } = {}
+  ) => request(app).post(`/api/pipeline/versions/${product}/${channel}`).set(headers).send(body)
+
+  test('so thứ tự: gốc trước, rồi N theo số', () => {
+    expect(pre.comparePre('26.12.1301-beta.10', '26.12.1301-beta.9')).toBeGreaterThan(0)
+    expect(pre.comparePre('26.12.1401-beta.1', '26.12.1301-beta.9')).toBeGreaterThan(0)
+    expect(pre.comparePre(PRE, PRE)).toBe(0)
+  })
+
+  test('khuôn: N 1-999, không số 0 đầu, không hậu tố khác', () => {
+    for (const ok of [PRE, '26.12.1301-beta.1', '26.12.1301-beta.999'])
+      expect(v.PRE_VERSION_RE.test(ok)).toBe(true)
+    for (const sai of [
+      '26.12.1301',
+      '26.12.1301-beta.0',
+      '26.12.1301-beta.01',
+      '26.12.1301-beta.1000',
+      '26.12.1301-rc.1',
+      `v${PRE}`,
+      `${PRE}\n`,
+    ])
+      expect(v.PRE_VERSION_RE.test(sai)).toBe(false)
+  })
+
+  test('verifyPreRelease: chỉ Release đã xuất bản + pre-release của đúng thẻ; URL lạ không gọi mạng', async () => {
+    const kiem = async (r: unknown) =>
+      (await pre.verifyPreRelease(tag(PRE), PRE, gh({ [api(PRE)]: r }))).ok
+    expect(await kiem(release(PRE))).toBe(true)
+    expect(await kiem(release(PRE, { prerelease: false }))).toBe(false)
+    expect(await kiem(release(PRE, { draft: true }))).toBe(false)
+    expect(await kiem(release(PRE, { published_at: null }))).toBe(false)
+    expect(await kiem(release(PRE, { tag_name: 'v26.12.1301-beta.1' }))).toBe(false)
+    expect(await kiem({ status: 403, json: async () => ({}) })).toBe(false) // hết lượt API
+    const f = gh({})
+    for (const url of [
+      tag('26.12.1301-beta.1'),
+      `${repo}/releases/latest`,
+      `${tag(PRE)}?x=1`,
+      `https://evil.example/a/b/releases/tag/v${PRE}`,
+      `https://github.com/../b/releases/tag/v${PRE}`,
+      `http://github.com/a/b/releases/tag/v${PRE}`,
+    ])
+      expect((await pre.verifyPreRelease(url, PRE, f)).ok).toBe(false)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  test('bản kê: latest_pre cạnh latest, không vào recent; chỉ có bản thử ⇒ không có latest; vẫn tất định', () => {
+    const rows = [{ product: 'b', channel: 'github', latest: '26.12.1402', url: TAG }]
+    const pres = [
+      { product: 'b', channel: 'github', latest: PRE, url: tag(PRE) },
+      { product: 'a', channel: 'github', latest: PRE, url: tag(PRE) },
+    ]
+    const body = v.buildBody(rows, 1, [], pres)
+    expect(v.buildBody(rows, 1, [], [...pres].reverse())).toBe(body)
+    const m = JSON.parse(body)
+    expect(Object.keys(m.products)).toEqual(['a', 'b'])
+    expect(m.products.b.channels.github).toEqual({
+      latest: '26.12.1402',
+      recent: ['26.12.1402'],
+      url: TAG,
+      latest_pre: PRE,
+      url_pre: tag(PRE),
+    })
+    expect(m.products.a.channels.github).toEqual({ latest_pre: PRE, url_pre: tag(PRE) })
+    expect(v.kiemBanKe(m)).toEqual([])
+    // Không có bản thử nào ⇒ byte y như trước HD-0212.
+    expect(v.buildBody(rows, 1, [], [])).toBe(v.buildBody(rows, 1))
+    const ch = (c: Record<string, unknown>) => ({ products: { a: { channels: { github: c } } } })
+    expect(v.kiemBanKe(ch({ latest_pre: '26.12.1301', url_pre: TAG }))).not.toEqual([])
+    expect(v.kiemBanKe(ch({ latest_pre: PRE }))).not.toEqual([])
+    expect(v.kiemBanKe(ch({ latest_pre: PRE, url_pre: TAG, recent: ['1.1.1'] }))).not.toEqual([])
+    expect(v.kiemBanKe(ch({}))).not.toEqual([])
+  })
+
+  test('API: nâng ⇒ có trong bản kê đã ký + nhật ký; không hạ; latest chính thức không bị chạm', async () => {
+    global.fetch = gh({ [api(PRE)]: release(PRE) }) as never
+    const r = await raisePre({ latest_pre: PRE, url: tag(PRE) })
+    expect(r.status).toBe(200)
+    expect(r.body.data).toMatchObject({ latest: PRE, raisedBy: `pipeline:${P}` })
+    const body = await request(app).get('/.well-known/tsudev/versions.json')
+    const sig = await request(app).get('/.well-known/tsudev/versions.json.sig')
+    expect(v.verifyDetached(body.text, sig.text)).toBe(true)
+    expect(JSON.parse(body.text).products[P].channels.github).toEqual({
+      latest_pre: PRE,
+      url_pre: tag(PRE),
+    })
+    const log = await prisma.trustAuditLog.findFirst({ where: { targetId: `${P}/github` } })
+    expect(log).toMatchObject({ action: 'versions.raise_pre' })
+    expect(await prisma.appVersionChannel.count({ where: { product: P } })).toBe(0)
+
+    const ha = await raisePre({
+      latest_pre: '26.12.1301-beta.1',
+      url: tag('26.12.1301-beta.1'),
+    })
+    expect(ha.status).toBe(409)
+    expect(ha.body).toMatchObject({ error: 'version_not_newer', current: PRE })
+  })
+
+  test('API: Release không phải pre-release ⇒ 409, không ghi; thân/kênh sai 400; quyền như latest', async () => {
+    global.fetch = gh({ [api(PRE)]: release(PRE, { prerelease: false }) }) as never
+    const ok = { latest_pre: PRE, url: tag(PRE) }
+    const r = await raisePre(ok)
+    expect([r.status, r.body.error]).toEqual([409, 'download_unverified'])
+    const loi = async (b: Record<string, unknown>) => (await raisePre(b)).body.error
+    expect(await loi({ ...ok, latest: '26.12.1301' })).toBe('ambiguous_version')
+    expect(await loi({ ...ok, latest_pre: '26.12.1301' })).toBe('invalid_latest_pre')
+    expect(await loi({ ...ok, latest_pre: null })).toBe('invalid_latest_pre')
+    expect(await loi({ latest_pre: PRE })).toBe('url_required')
+    expect((await raisePre(ok, { channel: 'scoop' })).body.error).toBe('pre_channel_unsupported')
+    const khac = { 'x-versions-token': SECRET_KHAC }
+    expect((await raisePre(ok, { headers: khac })).status).toBe(401)
+    expect((await raisePre(ok, { product: 'test-vm-khac', headers: khac })).status).toBe(403)
+    expect(await prisma.appVersionPre.count({ where: { product: P } })).toBe(0)
   })
 })
 
