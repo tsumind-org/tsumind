@@ -15,6 +15,7 @@ phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyê
 <https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.15.3 - 15/12/2026 - Nền toàn site đổi sang lưới chấm và lưới kẻ mảnh màu xanh logo thay quầng loang màu; thẻ ứng dụng ở trang chủ và /apps hiện dần khi cuộn tới (#664).
 - deploy-2026.12.15.2 - 15/12/2026 - Thẻ ứng dụng: nhãn ghi đủ "Cộng đồng: N người đóng góp" thay "Cộng đồng · N" (#662).
 - deploy-2026.12.15.1 - 15/12/2026 - Thẻ ứng dụng: nhãn tác giả "Độc lập" hoặc "Cộng đồng · N" (bỏ icon, nền chuyển sắc); bấm "Cộng đồng · N" mở danh sách người đóng góp có phân trang, ảnh đại diện lưu ngay trên tsumind.com nên trình duyệt không gọi GitHub (#657, #658, #659).
 - (chờ deploy) - 11/12/2026 - Gỡ hẳn TsuMIND Pro (ADR-0030): bỏ trang `/pro`, chính sách thanh toán, huy hiệu, chủ đề màu Pro, đối soát thanh toán ở console và máy chủ quyền lợi (`/ent/me`, `/api/rp/entitlements/*`); `/pro` và `/chinh-sach-thanh-toan` chuyển 308 về `/ung-ho`; trang Ủng hộ chỉ còn QR tĩnh.
