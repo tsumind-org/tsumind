@@ -5,7 +5,7 @@ import type { Installable } from '@tsumind/ui';
 /**
  * Phần HIỆN của một lệnh: bước cài cuối cùng (sau `;` / `&&`), có "… " khi phía trước còn
  * bước thêm nguồn. Ô hẹp chỉ chứa ~30 ký tự - trước 13/11/2026 nó hiện phần ĐẦU
- * ("scoop bucket add tsudev h…"), giống hệt nhau giữa các app nên không đọc được gì.
+ * ("scoop bucket add <nguồn> h…"), giống hệt nhau giữa các app nên không đọc được gì.
  * Nút Chép vẫn chép NGUYÊN lệnh; `title` hiện nguyên lệnh khi rê chuột.
  */
 export function visiblePart(cmd: string): string {

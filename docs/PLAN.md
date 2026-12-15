@@ -82,6 +82,11 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
       localStorage, repo `tsudev-tsudev/app-la-ban` (tài khoản GitHub giữ tên), `contact.tsudev.com` (chưa có tên mới)
       ⇒ XONG 15/12: #673 + #674 gộp, `deploy-2026.12.15.8`, `--chi-noi-dung` lên Neon (đổi 2 slug, 5 bài); quét lại chỉ còn định danh
       giữ có chủ đích + `/gioi-thieu`, `/security`. Chủ dự án quyết đổi CẢ định danh gói (chưa có người dùng) ⇒ phiếu HD-0217 gửi điều phối
+- [x] HD-0217 (phần làm được 15/12): bộ quy ước v13.98.0, `check-ma-goi.py` ĐẠT - mã winget/APT `tsudev` còn thật gom về hằng/trường có
+      `TMNC-EXCEPTION` (hạn 31/01/2027), ảnh minh hoạ trang chủ lấy mã winget từ `ecosystem.ts`
+- [ ] HD-0217 còn: đổi `winget`/`pkg` trong `ecosystem.ts` + hằng `WINGET_*`/`APT_*` ở `scripts/noi-dung-he-sinh-thai.js` + `install.ps1`
+      khi kênh `tsumind.*` có thật (phiếu `WEB` từng sản phẩm; hạn ngoại lệ 31/01/2027); bí danh thư console `tsudev.com` ⇒ `tsumind.com`
+      (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng); `scripts/he-sinh-thai/metadata.json`
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); xác nhận `privacy@`, `abuse@`, `security@tsumind.com` nhận được thư
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.

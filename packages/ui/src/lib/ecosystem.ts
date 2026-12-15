@@ -262,8 +262,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       id: 'trafficmonitor',
       // Tên sản phẩm TsuTramon từ 24/11/2026 (repo tsumind-org/tsutramon, phiếu 20261124-TM1).
       // GIỮ: id `trafficmonitor` (data-product, logo). Gói Scoop `tsutramon` từ 04/12/2026 (phiếu WEB-0004).
-      // winget `tsudev.TrafficMonitor` CHƯA có (PR winget-pkgs #477193 chờ duyệt) - đừng
-      // thêm trường `winget` trước khi gói vào kho.
+      // winget CHƯA có: đích là `tsumind.TsuTramon` (HD-0217, NAMING_CONVENTION 21.4 - PR mã cũ
+      // `tsudev.TrafficMonitor` #477193 đóng, nộp lại mã mới); đừng thêm trường `winget` trước khi gói vào kho.
       name: 'TsuTramon',
       tagline:
         'Theo dõi tốc độ mạng, CPU, RAM trên thanh tác vụ Windows - bản Việt hoá, gia cố bảo mật của TrafficMonitor.',
@@ -281,7 +281,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'cwico',
       // Tên sản phẩm TsuCwico từ 16/11/2026 (repo tsumind-org/tsucwico, phiếu 20261116-90).
-      // GIỮ: id `cwico`, winget `tsudev.cwico`, cwico.tsudev.com, logo.
+      // GIỮ: id `cwico`, cwico.tsudev.com, logo. winget `tsudev.cwico` đổi sang `tsumind.TsuCwico` khi gói mới vào kho (HD-0217).
       name: 'TsuCwico',
       tagline:
         'Rà quét sâu và gỡ phần mềm thừa trên Windows - chặn cứng thành phần hệ thống, tạo điểm khôi phục trước mỗi lần chạy.',
@@ -290,7 +290,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       website: 'https://cwico.tsumind.com', // đo 03/12/2026: cwico.tsudev.com 301 sang đây
       oldWebsites: ['https://cwico.tsudev.com'],
       releases: 'https://github.com/tsumind-org/tsucwico/releases/latest',
-      winget: 'tsudev.cwico',
+      winget: 'tsudev.cwico', // TMNC-EXCEPTION: tsumind.TsuCwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
       repo: 'tsumind-org/tsucwico',
       // Logo riêng do chủ dự án giao 13/11/2026 (packages/brand/source/eco/) - repo cwico
       // nhận phiếu 20261113-01 để dùng nó cho app + website.
@@ -301,7 +301,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'swico',
       // Tên sản phẩm TsuSwico từ 16/11/2026 (ADR-0001 repo tsumind-org/tsuswico, phiếu 20261116-S1).
-      // GIỮ: id `swico`, winget `tsudev.SWICO`, swico.tsudev.com, lệnh swico.exe.
+      // GIỮ: id `swico`, swico.tsudev.com, lệnh swico.exe. winget `tsudev.SWICO` đổi sang `tsumind.TsuSwico` khi gói mới vào kho (HD-0217).
       name: 'TsuSwico',
       tagline:
         'Kiểm tra bản quyền Windows, Office và thu thập cấu hình phần cứng bằng một tệp .exe - dữ liệu không rời khỏi máy.',
@@ -310,7 +310,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       website: 'https://swico.tsumind.com', // đo 03/12/2026: swico.tsudev.com 301 sang đây
       oldWebsites: ['https://swico.tsudev.com'],
       releases: 'https://github.com/tsumind-org/tsuswico/releases/latest',
-      winget: 'tsudev.SWICO',
+      winget: 'tsudev.SWICO', // TMNC-EXCEPTION: tsumind.TsuSwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
       repo: 'tsumind-org/tsuswico',
       logo: '/eco/swico.webp',
       tint: ['#059669', '#064e3b'],
@@ -462,7 +462,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'contact',
       // Tên sản phẩm TsuContact từ 16/11/2026 (repo tsumind-org/tsucontact, phiếu 20261116-C1).
-      // GIỮ: id `contact`, contact.tsudev.com. Winget `tsudev.TsuContact` chưa phát hành ⇒ chưa khai.
+      // GIỮ: id `contact`, contact.tsudev.com. Winget chưa phát hành ⇒ chưa khai; đích `tsumind.TsuContact` (HD-0217).
       name: 'TsuContact',
       tagline:
         'Chuyển danh bạ CSV sang vCard (.vcf) để nạp vào điện thoại, có xem trước từng trang.',
