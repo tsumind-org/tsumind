@@ -201,10 +201,7 @@ export default function LoginPage({ oauth }: LoginProps) {
     setStep({
       kind: 'consent',
       method: oauthMethod(idpProvider),
-      run: () => {
-        setStep({ kind: 'redirect', provider: idpProvider });
-        void startOAuth(idpProvider.id, next);
-      },
+      run: () => openOAuth(idpProvider),
     });
   }
 
