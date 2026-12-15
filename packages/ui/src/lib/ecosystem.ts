@@ -484,11 +484,12 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Logo riêng từ phiếu WEB-0003 (cú + tia quét), `build-eco-icons.js`.
       // WEB-0038 (14/12/2026, tsuscan ADR-0017): gỡ hẳn Windows - không "Sắp có", chỉ còn Android.
       // WEB-0036 (14/12/2026): màu bản sắc `xanh-tuoi` (bộ quy ước >= v13.90.0) ⇒ `tint` theo #0166D0.
+      // WEB-0039 (15/12/2026): bản chính thức Android 26.12.1402 (Release 14/12, không Pre-release; website ghi
+      // "Bản chính thức") ⇒ Android vào `platforms`, bỏ dòng "Bản thử nghiệm".
       name: 'TsuScan',
       tagline: 'Quét giấy tờ, nhận dạng chữ tiếng Việt ngay trên máy, dữ liệu được mã hóa.',
       category: 'files',
-      platforms: [],
-      otherPlatforms: [{ label: 'Android', icons: ['android'], status: 'beta' }],
+      platforms: ['android'],
       website: 'https://scan.tsumind.com',
       releases: 'https://scan.tsumind.com/#tai-ve',
       repo: 'tsumind-org/tsuscan',
