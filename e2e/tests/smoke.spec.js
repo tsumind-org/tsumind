@@ -195,6 +195,7 @@ const PUBLIC_ROUTES = [
   '/docs/getting-started',
   '/search',
   '/team',
+  '/gioi-thieu',
   '/ung-ho',
   '/security',
 ];

@@ -28,7 +28,7 @@ const DOCS = [
 - **TsuSwico** - kiểm tra bản quyền Windows, Office và cấu hình phần cứng (Windows): [swico.tsumind.com](https://swico.tsumind.com)
 - **TsuFiles** - chuyển đổi tệp ngoại tuyến bằng kéo thả (Windows, macOS, Linux): [files.tsumind.com](https://files.tsumind.com)
 - **Lotus Share** - gửi tệp, tin nhắn trong cùng mạng Wi-Fi, mã hoá đầu cuối (Windows, Android, macOS/iOS, Linux): [lotus.tsumind.com](https://lotus.tsumind.com)
-- **La bàn** - la bàn, toạ độ, độ cao, thước thuỷ (Android): [compass.tsudev.com](https://compass.tsudev.com)
+- **La bàn** - la bàn, toạ độ, độ cao, thước thuỷ (Android): [compass.tsumind.com](https://compass.tsumind.com)
 - **TsuContact** - chuyển danh bạ CSV sang vCard .vcf (Windows): [contact.tsudev.com](https://contact.tsudev.com)
 
 ## Trò chơi

@@ -1,0 +1,21 @@
+/** `/gioi-thieu` phải có lối vào (chân trang), có trong sitemap, và `/about` chuyển về nó. */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
+
+test.each([
+  [
+    'chân trang',
+    ['..', '..', 'packages', 'ui', 'src', 'components', 'SiteFooter.tsx'],
+    "eco('Giới thiệu', '/gioi-thieu')",
+  ],
+  ['sitemap', ['pages', 'sitemap.xml.ts'], "path: '/gioi-thieu'"],
+  [
+    'chuyển hướng /about',
+    ['next.config.js'],
+    "{ source: '/about', destination: '/gioi-thieu', permanent: true }",
+  ],
+])('%s', (_ten, path, can) => {
+  expect(read(...path)).toContain(can);
+});

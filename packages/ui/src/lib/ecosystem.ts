@@ -450,7 +450,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         'La bàn thông minh: bắc thực theo mô hình từ trường WMM, toạ độ, độ cao, thước thuỷ - không quảng cáo theo dõi.',
       category: 'utility',
       platforms: ['android'],
-      website: 'https://compass.tsudev.com',
+      website: 'https://compass.tsumind.com', // đo 15/12/2026: compass.tsudev.com 301 sang đây
+      oldWebsites: ['https://compass.tsudev.com'],
       // Repo PUBLIC (đo 25/11/2026) ⇒ OPEN. Giữ nguyên chủ `tsudev-tsudev` - KHÔNG chuyển/đổi tên repo.
       // Chưa có `releases`: mới có bản pre-release, `/releases/latest` của GitHub bỏ qua pre-release ⇒ 404.
       repo: 'tsudev-tsudev/app-la-ban',
