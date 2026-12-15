@@ -109,7 +109,9 @@ const QR: Method = {
  * đầu thẻ mà nội dung mới hiện ở cuối thẻ, ngoài màn hình.
  */
 type Step =
-  | { kind: 'consent'; method: Method; run: () => void }
+  // `oauth`: bước mở từ `?idp=` - lệnh mở nhà cung cấp chỉ dựng lúc người dùng bấm Đồng ý (CodeQL
+  // js/user-controlled-bypass: giá trị trong URL không được trực tiếp dẫn tới lệnh đăng nhập).
+  | { kind: 'consent'; method: Method; run?: () => void; oauth?: OAuthProvider }
   | { kind: 'redirect'; provider: OAuthProvider }
   | { kind: 'qr' };
 
@@ -198,11 +200,7 @@ export default function LoginPage({ oauth }: LoginProps) {
   const idpProvider = oauth.find((p) => p.id === idp);
   if (!idpDone && idpProvider && status === 'unauthenticated' && !queryError) {
     setIdpDone(true);
-    setStep({
-      kind: 'consent',
-      method: oauthMethod(idpProvider),
-      run: () => openOAuth(idpProvider),
-    });
+    setStep({ kind: 'consent', method: oauthMethod(idpProvider), oauth: idpProvider });
   }
 
   // Quay lại từ trang Google/GitHub (bfcache): đưa về biểu mẫu thay vì đứng im ở "Đang chuyển tới".
@@ -330,7 +328,7 @@ export default function LoginPage({ oauth }: LoginProps) {
   );
 
   if (step?.kind === 'consent') {
-    const { method, run } = step;
+    const { method, run, oauth: provider } = step;
     return (
       <AuthShell key="consent" compact title={method.title} description={method.hint}>
         <div
@@ -357,7 +355,8 @@ export default function LoginPage({ oauth }: LoginProps) {
               onClick={() => {
                 setAgreed(true);
                 setStep(null);
-                run();
+                if (provider) openOAuth(provider);
+                else run?.();
               }}
             >
               Đồng ý và tiếp tục
