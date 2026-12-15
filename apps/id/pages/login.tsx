@@ -83,7 +83,7 @@ const LEGACY_RP_IDS = LEGACY_MAIN_URLS.map((u) => new URL(u).hostname);
 /** Lối vào người dùng vừa bấm - để bước đồng ý nói đúng tên và biểu tượng của nó. */
 type Method = { title: string; hint: string; icon: React.ReactNode };
 
-const oauthMethod = (p: OAuthProvider): Method => ({
+const labelFor = (p: OAuthProvider): Method => ({
   title: `Tiếp tục với ${p.name}`,
   hint: `Bạn sẽ được chuyển sang trang đăng nhập của ${p.name}, rồi quay lại TsuMIND.`,
   icon: ICONS[p.id],
@@ -200,7 +200,7 @@ export default function LoginPage({ oauth }: LoginProps) {
   const idpProvider = oauth.find((p) => p.id === idp);
   if (!idpDone && idpProvider && status === 'unauthenticated' && !queryError) {
     setIdpDone(true);
-    setStep({ kind: 'consent', method: oauthMethod(idpProvider), oauth: idpProvider });
+    setStep({ kind: 'consent', method: labelFor(idpProvider), oauth: idpProvider });
   }
 
   // Quay lại từ trang Google/GitHub (bfcache): đưa về biểu mẫu thay vì đứng im ở "Đang chuyển tới".
@@ -429,7 +429,7 @@ export default function LoginPage({ oauth }: LoginProps) {
                 key={p.id}
                 variant="secondary"
                 className="w-full"
-                onClick={() => guard(oauthMethod(p), () => openOAuth(p))}
+                onClick={() => guard(labelFor(p), () => openOAuth(p))}
               >
                 {ICONS[p.id]}
                 Tiếp tục với {p.name}
