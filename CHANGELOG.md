@@ -15,6 +15,7 @@ phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyê
 <https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.15.8 - 15/12/2026 - Email liên hệ, bảo mật, khiếu nại và quyền riêng tư chuyển sang @tsumind.com; tài liệu và bài viết dùng tên TsuMIND (hai đường dẫn cũ có chữ tsudev tự chuyển sang đường mới), bỏ hướng dẫn Homebrew/macOS đang tạm dừng; ứng dụng xác thực hai lớp hiện tên TsuMIND khi bật mới (#673, #674).
 - deploy-2026.12.15.7 - 15/12/2026 - Trang đăng nhập id.tsumind.com: bấm Google/GitHub, khoá truy cập hoặc mã QR khi chưa đồng ý Điều khoản thì chuyển sang một bước riêng gọn trong thẻ thay vì chèn bảng dưới biểu mẫu; bỏ nút "Passkey tạo trên tsudev.com"; chân trang và menu Hệ sinh thái ở id./console. hiện đúng logo của từng sản phẩm; Núi Cấm 3D dẫn sang nuicam3d.tsumind.com (#671).
 - deploy-2026.12.15.6 - 15/12/2026 - Tên đăng nhập của chủ dự án đổi thành tsumind (/people/tsudev chuyển sang /people/tsumind, tên cũ không đăng ký lại được); email liên hệ đổi thành contact@tsumind.com (#670).
 - deploy-2026.12.15.5 - 15/12/2026 - Thêm trang Giới thiệu TsuMIND (/gioi-thieu); sửa ảnh đại diện vỡ ở góc trên bên phải id.tsumind.com; La bàn dẫn sang compass.tsumind.com (#668).

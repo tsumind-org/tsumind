@@ -17,7 +17,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 chiều) - Phase ABOUT gần xong - kế tiếp phiếu XD-0067 (lotus-share), rồi ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 tối) - kế tiếp phiếu XD-0067 (lotus-share), rồi ECO-c
+>
+> Email `@tsumind.com` (Email Routing đo bằng token chỉ đọc `tsu-kv` bó `cloudflare-tsumind-chi-doc`; chủ dự án thêm route privacy@) + chuẩn
+> hoá tên trong nội dung DB (#673, #674, `deploy-2026.12.15.8`, `don-noi-dung-lac-de.js --chi-noi-dung` lên Neon). Phiếu gửi điều phối:
+> XD-0069 (tên ứng dụng Access "TsuDEV console"), HD-0217 (chủ dự án: đổi MỌI mã gói/định danh `tsudev` ⇒ `tsumind`, chưa có người dùng;
+> giữ rào khoá ký/tên repo cũ/muối mật mã). Chờ 👤: "Kỹ năng và kinh nghiệm". Chưa làm: bí danh thư console mặc định `tsudev.com`.
+>
+> (cũ) 15/12/2026 chiều - Phase ABOUT gần xong - kế tiếp phiếu XD-0067 (lotus-share), rồi ECO-c
 >
 > Chủ dự án xác nhận avatar `id.` đã hiện + `contact@tsumind.com` nhận thư + đổi tên đăng nhập. #670 (làn A, rà opus 2 lượt): chặn vĩnh
 > viễn tên `tsudev` (`isRetiredUsername`), 308 `/people/tsudev`; Render live TRƯỚC rồi UPDATE 1 dòng Neon (`tsudev` ⇒ `tsumind`, OWNER
