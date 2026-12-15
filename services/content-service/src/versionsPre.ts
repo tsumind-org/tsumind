@@ -35,8 +35,10 @@ export async function verifyPreRelease(
   if (!m || m[3] !== latestPre || !PRE_VERSION_RE.test(latestPre)) {
     return { ok: false, reason: `URL phải là trang releases/tag/v${latestPre} trên github.com` }
   }
-  // Host hằng số; chủ/repo/thẻ đã khớp khuôn, không có `/`, `?`, `#`, `%` (chặn SSRF và đổi đường dẫn).
-  const api = `https://api.github.com/repos/${m[1]}/${m[2]}/releases/tags/v${latestPre}`
+  // Chặn SSRF và đổi đường dẫn: host hằng số, chủ/repo/thẻ đã khớp khuôn (không `/`, không bắt đầu bằng `.`), và
+  // mỗi đoạn còn được mã hoá riêng - nới khuôn ở trên cũng không thoát được khỏi đoạn của nó.
+  const [chu, repo, the] = [m[1], m[2], `v${m[3]}`].map((x) => encodeURIComponent(x ?? ''))
+  const api = `https://api.github.com/repos/${chu}/${repo}/releases/tags/${the}`
   let d: {
     tag_name?: unknown
     draft?: unknown
