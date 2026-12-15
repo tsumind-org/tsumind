@@ -23,7 +23,7 @@ Release v26.11.1901". Bản kê `https://tsumind.com/.well-known/tsudev/versions
 - [ ] (phiên điều phối) `dat-versions-env.sh --chi-moi-truong tsumind-org/lotus-share` - Environment `versions` (nhánh `main` + thẻ `v*`).
       Repo đã có ruleset thẻ `Tag phát hành bất biến` (26918815) + `Tag phát hành: chỉ quản trị tạo tag` (26918817).
 - [ ] (phiên website chính) Thêm sản phẩm `lotus-share` vào bản kê + cấp bí mật RIÊNG: `scripts/bi-mat-nang-ban-ke.sh --dat lotus-share
-  tsumind-org/lotus-share github,scoop,winget` (HD-0210). Kênh: `github`; `scoop` manifest `lotus-share` (asset
+tsumind-org/lotus-share github,scoop,winget` (HD-0210). Kênh: `github`; `scoop` manifest `lotus-share` (asset
       `lotus-share_{version}_windows-x64.zip`); `winget` `tsudev.LotusShare` (PR winget-pkgs #478033 chưa gộp ⇒ kênh này chờ).
 - [ ] `dat-versions-env.sh --kiem tsumind-org/lotus-share` ĐẠT ⇒ nhắn phiên lotus-share. Phiên lotus-share sẽ: đặt biến repo
       `PHAT_HANH_SAN_SANG=true`, chạy tay `Kenh phat hanh` với `version=26.11.1901` để bản kê có `latest` = bản hiện hành, rồi
