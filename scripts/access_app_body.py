@@ -18,6 +18,8 @@ import sys
 
 # Trường do API sinh ra - không gửi lại.
 READ_ONLY = {"id", "uid", "aud", "created_at", "updated_at"}
+# Trường đã lỗi thời song song với `destinations`: gửi lại thì API có thể lấy nó thay `destinations` ⇒ bỏ.
+LEGACY = {"self_hosted_domains"}
 
 # Trường bảo mật script ÉP giá trị (giữ nguyên ý nghĩa bản cũ).
 FORCED = {
@@ -48,7 +50,7 @@ def _uris(app):
 
 
 def build(existing, domain, otp):
-    app = {k: v for k, v in _result(existing).items() if k not in READ_ONLY}
+    app = {k: v for k, v in _result(existing).items() if k not in READ_ONLY | LEGACY}
     app.update(FORCED)
     app.setdefault("name", DEFAULT_NAME)
     if not app.get("name"):

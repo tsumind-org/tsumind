@@ -29,6 +29,7 @@ const existing = {
     ],
     policies: [{ id: 'pol-1', precedence: 1, name: 'Người điều hành', decision: 'allow' }],
     session_duration: '24h',
+    self_hosted_domains: ['console.tsudev.com'],
     created_at: '2026-11-26T00:00:00Z',
   },
 };
@@ -44,7 +45,9 @@ describe('access_app_body.py body - PUT phải giữ cả hai destinations', () 
     ]);
     expect(body.policies).toEqual([{ id: 'pol-1', precedence: 1 }]);
     expect(body.domain).toBe('console.tsudev.com');
-    for (const k of ['id', 'aud', 'created_at']) expect(body).not.toHaveProperty(k);
+    // `self_hosted_domains` lỗi thời: gửi lại có thể đè `destinations`.
+    for (const k of ['id', 'aud', 'created_at', 'self_hosted_domains'])
+      expect(body).not.toHaveProperty(k);
     expect(body.allowed_idps).toEqual(['otp-1']);
     expect(body.http_only_cookie_attribute).toBe(true);
   });
@@ -107,6 +110,11 @@ describe('cloudflare-access-console.sh', () => {
     expect(src).toContain('python3 -I "$HELPER" body "$DOMAIN" "$OTP"');
     expect(src).toContain('python3 -I "$HELPER" verify "$DOMAIN"');
     expect(src).not.toMatch(/"name": "TsuMIND console", "domain": dom/);
+  });
+  test('GET danh sách/đọc lại lỗi ⇒ dừng (không POST ứng dụng trùng); nhiều ứng dụng khớp ⇒ dừng', () => {
+    expect(src).toMatch(/echo "\$APPS" \| ok \|\| \{/);
+    expect(src).toMatch(/echo "\$AFTER" \| ok \|\| \{/);
+    expect(src).toContain('Nhiều ứng dụng Access khớp');
   });
   test('cú pháp bash hợp lệ', () => {
     expect(() => execFileSync('bash', ['-n', SCRIPT])).not.toThrow();

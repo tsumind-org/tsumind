@@ -93,6 +93,8 @@ echo "  ${OTP:-(sẽ tạo)}"
 echo "== Ứng dụng Access $DOMAIN (self-hosted, phủ CẢ tên miền kể cả /api)"
 HELPER="$(dirname "$0")/access_app_body.py"
 APPS=$(cf GET "/apps?per_page=100")
+# GET lỗi mà coi như "chưa có ứng dụng" ⇒ --ap-dung POST ứng dụng trùng. Dừng hẳn.
+echo "$APPS" | ok || { echo "  LỖI liệt kê ứng dụng: $(echo "$APPS" | err)" >&2; exit 1; }
 # Tìm theo `domain` HOẶC theo `destinations` - ứng dụng có thể mang domain chính là tên miền còn lại.
 APP_ID=$(echo "$APPS" | python3 -c '
 import json, sys
@@ -101,8 +103,10 @@ d = json.load(sys.stdin)
 for a in d.get("result") or []:
     uris = [x.get("uri") for x in a.get("destinations") or [] if isinstance(x, dict)]
     if a.get("domain") == dom or dom in uris:
-        print(a["id"]); break
+        print(a["id"])
 ' "$DOMAIN")
+# Hai ứng dụng cùng khớp (mỗi tên miền một ứng dụng) ⇒ không tự chọn - người vận hành gộp trên Zero Trust trước.
+[ "$(printf '%s' "$APP_ID" | grep -c .)" -le 1 ] || { echo "  ⛔ Nhiều ứng dụng Access khớp $DOMAIN - gộp tay rồi chạy lại." >&2; exit 1; }
 if [ -n "$APP_ID" ]; then
   BEFORE=$(cf GET "/apps/$APP_ID")
   echo "$BEFORE" | ok || { echo "  LỖI đọc ứng dụng: $(echo "$BEFORE" | err)" >&2; exit 1; }
@@ -116,6 +120,7 @@ if [ $APPLY = 1 ]; then
   echo "$R" | ok || { echo "  LỖI ứng dụng: $(echo "$R" | err)" >&2; exit 1; }
   APP_ID=$(echo "$R" | jq_ 'print(d["result"]["id"])')
   AFTER=$(cf GET "/apps/$APP_ID")
+  echo "$AFTER" | ok || { echo "  ⛔ Đã ghi nhưng không đọc lại được ứng dụng: $(echo "$AFTER" | err) - kiểm ngay trên Zero Trust." >&2; exit 1; }
   printf '{"before":%s,"after":%s}' "$BEFORE" "$AFTER" | python3 -I "$HELPER" verify "$DOMAIN" \
     || { echo "  ⛔ Ứng dụng sau khi ghi LỆCH trước khi ghi - kiểm ngay trên Zero Trust (trạm điều hành có thể hở)." >&2; exit 1; }
   AUD=$(echo "$AFTER" | jq_ 'print(d["result"]["aud"])')
