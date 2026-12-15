@@ -19,7 +19,7 @@ import { EcoMark } from './EcoMark';
  * - Tên nhóm là `<p>` gắn `aria-labelledby` cho danh sách, KHÔNG `h2`: header đứng trước `h1` của trang, tiêu đề ở
  *   đây làm sai thứ tự tiêu đề (axe `heading-order`).
  * - Khối nội dung chỉ vẽ khi MỞ ⇒ logo không tải ở lần vẽ đầu (không cộng vào LCP/`budget:js` của trang).
- * - Biểu tượng: `EcoMark` (dùng chung với menu di động - logo thật cùng origin, ô glyph ở `id.`/`console.`).
+ * - Biểu tượng: `EcoMark` (dùng chung với menu di động - logo thật ở mọi origin).
  */
 
 const CATEGORY_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
@@ -89,12 +89,7 @@ export const EcosystemMenu = ({ base }: Props) => {
                   <ul className="space-y-0.5" aria-labelledby={`tsu-eco-${g.key}`}>
                     {g.apps.map((a) => (
                       <li key={a.id}>
-                        <EcoLink
-                          href={a.website || to('/apps')}
-                          item={a}
-                          base={base}
-                          onClick={close}
-                        />
+                        <EcoLink href={a.website || to('/apps')} item={a} onClick={close} />
                       </li>
                     ))}
                   </ul>
@@ -112,7 +107,7 @@ export const EcosystemMenu = ({ base }: Props) => {
                 <ul className="space-y-0.5" aria-labelledby="tsu-eco-games">
                   {ECO_GAMES.map((g) => (
                     <li key={g.id}>
-                      <EcoLink href={g.website} item={g} base={base} onClick={close} compact />
+                      <EcoLink href={g.website} item={g} onClick={close} compact />
                     </li>
                   ))}
                 </ul>
@@ -144,19 +139,18 @@ export const EcosystemMenu = ({ base }: Props) => {
 type EcoLinkProps = {
   href: string;
   item: EcoApp | EcoGame;
-  base: string;
   onClick: () => void;
   /** Bỏ dòng mô tả (cột Trò chơi hẹp). */
   compact?: boolean;
 };
 
-const EcoLink = ({ href, item, base, onClick, compact }: EcoLinkProps) => (
+const EcoLink = ({ href, item, onClick, compact }: EcoLinkProps) => (
   <a
     href={href}
     onClick={onClick}
     className="flex items-start gap-3 px-2 py-1.5 rounded-md transition-colors hover:bg-hovered"
   >
-    <EcoMark item={item} base={base} />
+    <EcoMark item={item} />
     <span className="min-w-0">
       <span className="block text-sm font-medium text-fg truncate">{item.name}</span>
       {!compact && <span className="block text-xs text-fg-muted truncate">{item.tagline}</span>}

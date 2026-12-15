@@ -64,10 +64,15 @@ test('Đ2 kéo: máy mới hiện QR ở /login ⇒ máy đã đăng nhập qué
   expect(await sessionUser(pc)).toBe('alice');
 });
 
-test('ô đồng ý chưa tích ⇒ bấm lối vào hiện bảng "Đồng ý và tiếp tục"', async ({ page }) => {
+test('ô đồng ý chưa tích ⇒ bấm lối vào sang bước "Đồng ý và tiếp tục" thay biểu mẫu', async ({
+  page,
+}) => {
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Đăng nhập bằng mã QR' }).click();
   await expect(page.getByRole('button', { name: 'Đồng ý và tiếp tục' })).toBeVisible();
+  await expect(page.locator('input[name="identifier"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Đồng ý và tiếp tục' }).click();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập bằng mã QR' })).toBeVisible();
+  await page.getByRole('button', { name: 'Chọn cách khác' }).click();
   await expect(page.locator('input[name="consent"]')).toBeChecked();
 });

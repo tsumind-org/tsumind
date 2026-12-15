@@ -5,23 +5,16 @@ import type { EcoApp, EcoGame } from '../lib/ecosystem';
  * Biểu tượng một sản phẩm/trò chơi trong menu "Hệ sinh thái" - DÙNG CHUNG cho mega-menu PC (`EcosystemMenu`) và
  * accordion di động (`MobileEcosystem` trong `SiteHeader`) (Phase UX3-ic). Đừng chép lại phần vẽ này ở menu thứ ba.
  *
- * - `EcoIcon` nằm ở frontend-main nên không dùng được ở đây ⇒ vẽ `<img>` logo thật khi header ở CÙNG origin với site
- *   chính (`base` trống). Ở cổng `id.`/`console.` (`base` là URL tuyệt đối) CSP `img-src 'self'` chặn ảnh của site
- *   chính ⇒ vẽ ô glyph (`tint` + `icon`) - không mạng, không nới CSP.
+ * - `EcoIcon` nằm ở frontend-main nên không dùng được ở đây ⇒ vẽ `<img>` logo thật. Đường ảnh LUÔN tương đối
+ *   (`/eco/...`): mỗi app tự phục vụ bản sao của mình (`copy-shared-assets.js` chép `eco/` sang `id.`/`console.` lúc
+ *   dựng) nên hợp CSP `img-src 'self'`. Trước 15/12/2026 `id.`/`console.` vẽ ô glyph thay logo dù ảnh đã có sẵn.
+ * - Ô glyph (`tint` + `icon`) CHỈ dành cho sản phẩm chưa có logo.
  * - Logo hai bản (`logoLight`): `.tsu-eco-dark`/`.tsu-eco-light` ẩn theo chế độ (`globals.css` của frontend-main).
  * - `alt=""`: tên sản phẩm đã có chữ ngay cạnh. `loading="lazy"` + `decoding="async"` để menu mở không giật.
  */
-export const EcoMark = ({
-  item,
-  base,
-  size = 28,
-}: {
-  item: EcoApp | EcoGame;
-  base: string;
-  size?: number;
-}) => {
+export const EcoMark = ({ item, size = 28 }: { item: EcoApp | EcoGame; size?: number }) => {
   const light = 'logoLight' in item ? item.logoLight : undefined;
-  if (item.logo && !base) {
+  if (item.logo) {
     const pairs: Array<[string, string]> = light
       ? [
           [item.logo, 'tsu-eco-dark'],

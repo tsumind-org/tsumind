@@ -220,7 +220,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
       {/* Menu di động: Drawer trái có bẫy focus (TDD v2 mục 6.6, UI-06, MD-05). Nhãn nav khác nav chính. */}
       <Drawer open={open} onClose={closeMenu} id="tsu-mobile-nav" title="Menu">
         <nav aria-label="Chính - di động">
-          <MobileEcosystem to={to} base={base} />
+          <MobileEcosystem to={to} />
           {NAV.map((n) => (
             <a
               key={n.key}
@@ -456,7 +456,7 @@ const ECO_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
 const MOBILE_ECO_ROW =
   'flex min-h-11 items-center gap-3 px-2 py-2 rounded-md text-sm text-fg-secondary hover:bg-subtle';
 
-const MobileEcosystem = ({ to, base }: { to: (path: string) => string; base: string }) => (
+const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
   <details className="group">
     <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle">
       Hệ sinh thái
@@ -486,7 +486,7 @@ const MobileEcosystem = ({ to, base }: { to: (path: string) => string; base: str
             <p className="px-2 pb-1 text-xs font-medium text-fg-muted">{ECO_CATEGORY_LABEL[c]}</p>
             {apps.map((a) => (
               <a key={a.id} href={a.website || to('/apps')} className={MOBILE_ECO_ROW}>
-                <EcoMark item={a} base={base} size={24} />
+                <EcoMark item={a} size={24} />
                 <span className="min-w-0 truncate">{a.name}</span>
               </a>
             ))}
@@ -498,7 +498,7 @@ const MobileEcosystem = ({ to, base }: { to: (path: string) => string; base: str
           <p className="px-2 pb-1 text-xs font-medium text-fg-muted">Trò chơi</p>
           {ECO_GAMES.map((g) => (
             <a key={g.id} href={g.website} className={MOBILE_ECO_ROW}>
-              <EcoMark item={g} base={base} size={24} />
+              <EcoMark item={g} size={24} />
               <span className="min-w-0 truncate">{g.name}</span>
             </a>
           ))}

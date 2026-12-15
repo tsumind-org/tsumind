@@ -37,7 +37,10 @@ export const GATE_PATHS: RegExp[] = [
   /^\/api\/(auth|identity|account|xd)\/.+$/,
   /^\/api\/(account-link|turnstile-site-key|healthz|oidc-consent-legacy)\/?$/,
   /^\/(robots\.txt|favicon\.ico|favicon-16x16\.png|favicon-32x32\.png|apple-touch-icon\.png)$/,
-  /^\/(fonts|brand)\/[\w.-]+$/,
+  /^\/(fonts|brand|eco)\/[\w.-]+$/,
+  // Ảnh mặc định + logo hệ sinh thái (copy-shared-assets.js chép sang). Production trả tệp tĩnh trước proxy nên trước
+  // 15/12/2026 chỉ dev lộ ra: thiếu ở đây ⇒ 307 sang site chính, logo chân trang vỡ.
+  /^\/avatars\/(sm\/)?[\w.-]+$/,
   /^\/_next\//,
 ];
 
