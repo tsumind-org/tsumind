@@ -60,7 +60,8 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
 - [x] Avatar vỡ ở `id.tsumind.com`: bỏ ảnh GitHub/Google khỏi phiên (`lib/sessionAvatar.ts`), KHÔNG nới CSP
 - [x] Phiếu `HD` cho bộ quy ước (PROJECT_STRUCTURE 2.1) + AKB
 - [x] Hồ sơ `/people/tsudev`: giới thiệu mới trong DB (15/12)
-- [ ] Deploy `tsumind.com` + `id.` + `console.`, đo lại
+- [x] Deploy `tsumind.com` (`deploy-2026.12.15.5`) + `id.` (Worker `fbd88741`), đo lại 15/12; `console.` không cần (footer riêng, không đọc ảnh phiên)
+- [ ] 👤 Mở lại `id.tsumind.com/settings/security` xác nhận avatar (agent không có phiên đăng nhập thật)
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); đổi tên đăng nhập `tsudev` hay giữ
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.
