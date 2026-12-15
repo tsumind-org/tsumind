@@ -82,8 +82,31 @@ export function useScrollReveal(): void {
     goc.dataset.reveal = 'on';
     for (const el of ngoai) obs.observe(el);
 
+    // Khối `.reveal` sinh ra SAU lần quét đầu (đổi bộ lọc /apps, nạp thêm) chưa được ai theo dõi ⇒ nằm ở
+    // `opacity: 0` vĩnh viễn. MutationObserver nhận chúng: đang trong khung nhìn ⇒ hiện ngay, ngoài ⇒ observe.
+    const theoDoiMoi = (el: Element) => {
+      if (el.classList.contains('is-in')) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
+      else obs.observe(el);
+    };
+    const mo =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver((ds) => {
+            for (const d of ds) {
+              for (const n of Array.from(d.addedNodes)) {
+                if (!(n instanceof Element)) continue;
+                if (n.classList.contains('reveal')) theoDoiMoi(n);
+                n.querySelectorAll('.reveal').forEach(theoDoiMoi);
+              }
+            }
+          });
+    mo?.observe(document.body, { childList: true, subtree: true });
+
     return () => {
       obs.disconnect();
+      mo?.disconnect();
       // Gỡ thuộc tính khi rời trang: trang kế tiếp có thể không gọi hook này, và
       // để `data-reveal="on"` ở lại sẽ ẩn mọi `.reveal` của trang đó mà không
       // có observer nào hiện chúng ra.

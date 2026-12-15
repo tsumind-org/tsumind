@@ -18,6 +18,8 @@ import EcoAppCard from '../components/EcoAppCard';
 import CategoryTiles from '../components/CategoryTiles';
 import EcoGameCard from '../components/EcoGameCard';
 import InstallTray from '../components/InstallTray';
+import RevealCell from '../components/RevealCell';
+import { useScrollReveal } from '../lib/useScrollReveal';
 import { ONE_LINERS } from '../lib/installChannels';
 
 /**
@@ -49,6 +51,8 @@ const chip = (on: boolean) =>
 
 export default function AppsPage() {
   const router = useRouter();
+  // ECO-b: thẻ hiện dần khi cuộn (RevealCell). Thẻ mới sinh ra khi đổi bộ lọc do MutationObserver của hook nhận.
+  useScrollReveal();
   const urlQ = typeof router.query.q === 'string' ? router.query.q : '';
   const [typed, setTypedRaw] = useState<string | null>(null);
   const q = typed ?? urlQ;
@@ -227,14 +231,15 @@ export default function AppsPage() {
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {list.map((a, i) => (
-              <EcoAppCard
-                key={a.id}
-                app={a}
-                eager={i < 3}
-                selectable
-                selected={picked.includes(a.id)}
-                onToggle={toggle}
-              />
+              <RevealCell key={a.id}>
+                <EcoAppCard
+                  app={a}
+                  eager={i < 3}
+                  selectable
+                  selected={picked.includes(a.id)}
+                  onToggle={toggle}
+                />
+              </RevealCell>
             ))}
           </div>
         )}
@@ -254,12 +259,9 @@ export default function AppsPage() {
           ) : (
             <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {games.map((g) => (
-                <EcoGameCard
-                  key={g.id}
-                  game={g}
-                  selected={picked.includes(g.id)}
-                  onToggle={toggle}
-                />
+                <RevealCell key={g.id}>
+                  <EcoGameCard game={g} selected={picked.includes(g.id)} onToggle={toggle} />
+                </RevealCell>
               ))}
             </div>
           )}

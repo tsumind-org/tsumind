@@ -370,6 +370,16 @@
   transition-delay: var(--motion-stagger-3);
 }
 
+/* Ô lưới thẻ (RevealCell, ECO-b): bậc thang theo CỘT bằng `:nth-child`, KHÔNG bằng class theo chỉ số -
+   class đổi khi bộ lọc đổi vị trí thì React ghi đè `class` và xoá `is-in` (xem components/RevealCell.tsx).
+   Lưới 3 cột (lg); ở 2 cột/1 cột trễ lệch một nhịp, vô hại. */
+[data-reveal='on'] .tsu-reveal-cell:nth-child(3n + 2) {
+  transition-delay: var(--motion-stagger-1);
+}
+[data-reveal='on'] .tsu-reveal-cell:nth-child(3n) {
+  transition-delay: var(--motion-stagger-2);
+}
+
 /* Liên kết bỏ qua điều hướng - ẩn cho tới khi được focus bằng bàn phím. */
 .skip-link {
   position: absolute;
@@ -418,28 +428,60 @@
    Mọi màu dưới đây trộn từ TOKEN, không mã hex: hai chế độ tự đổi theo bảng. Tên
    lớp `tsu-*` giữ nguyên để nơi gọi không phải đổi - chỉ hình thức đổi. */
 
-/* Quầng xanh rất nhẹ CỐ ĐỊNH ở đỉnh khung nhìn, cho mọi trang (Layout). Cố định
-   nên khi cuộn nó không tạo ra ranh giới nào. */
+/* NỀN TOÀN SITE (Phase ECO-b, 15/12/2026): hoạ tiết SẮC NÉT kiểu mặt bản vẽ kỹ thuật thay quầng loang -
+   lưới chấm 1px mỗi 24px + lưới kẻ mảnh mỗi 96px (đúng 4 ô chấm), màu --primary (xanh logo) pha ≤ 16%.
+   CỐ ĐỊNH theo khung nhìn (Layout, z-index -1) ⇒ cuộn không tạo ranh giới nào ("một nền liền mạch").
+   Mặt nạ tắt dần từ đỉnh xuống ⇒ vùng đọc giữa trang gần như phẳng, chữ giữ nguyên tương phản.
+   TĨNH: không animation (test/sitePattern.test.ts canh độ phủ, không animation, không quầng loang).
+   Phương án đã bác: lưới kẻ dày đặc (rối khi đọc), đường mạch bảng mạch (cần ảnh SVG, nặng + lệch giữa
+   hai chế độ), hoạ tiết chuyển động theo cuộn (tốn GPU, phạm prefers-reduced-motion). */
 .tsu-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(60% 40% at 50% -12%, var(--glow), transparent 70%);
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--primary) 16%, transparent) 1px,
+        transparent 1.3px
+      )
+      0 0 / 24px 24px,
+    linear-gradient(
+        to right,
+        color-mix(in srgb, var(--primary) 7%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 96px 96px,
+    linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--primary) 7%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 96px 96px;
+  mask-image: linear-gradient(to bottom, #000 0, rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.12) 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    rgb(0 0 0 / 0.35) 55%,
+    rgb(0 0 0 / 0.12) 100%
+  );
 }
 
-/* Quầng sáng TĨNH sau hero / khối kêu gọi (trước 10/11/2026 là aurora chuyển động). */
-.tsu-aurora {
+/* Khối kêu gọi cuối trang chủ: cùng lưới chấm, toả từ đỉnh thẻ (thay quầng aurora loang, ECO-b). */
+.tsu-cta-pattern {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(50% 55% at 50% 0%, var(--glow), transparent 72%),
-    radial-gradient(35% 40% at 85% 20%, var(--glow-alt), transparent 70%);
-}
-.tsu-aurora > span {
-  display: none;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--primary) 22%, transparent) 1px,
+      transparent 1.3px
+    )
+    0 0 / 18px 18px;
+  mask-image: radial-gradient(70% 90% at 50% 0%, #000 10%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 90% at 50% 0%, #000 10%, transparent 75%);
 }
 
 /* Hoạ tiết chữ ký `quang-sang` của TsuMIND (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4;
@@ -1430,23 +1472,13 @@ html:not([data-auth-author]) .tsu-auth-author {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(
-      38% 160% at 100% 0%,
-      color-mix(in srgb, var(--accent) 12%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      30% 160% at 0% 100%,
-      color-mix(in srgb, var(--primary) 9%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-        circle,
-        color-mix(in srgb, var(--primary) 14%, transparent) 1px,
-        transparent 1.4px
-      )
-      0 0 / 16px 16px;
+  /* ECO-b: bỏ hai quầng loang ở góc, giữ lưới chấm sắc nét. */
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--primary) 14%, transparent) 1px,
+      transparent 1.4px
+    )
+    0 0 / 16px 16px;
   mask-image: linear-gradient(to right, transparent 35%, #000 100%);
   -webkit-mask-image: linear-gradient(to right, transparent 35%, #000 100%);
 }
@@ -1460,12 +1492,8 @@ html:not([data-auth-author]) .tsu-auth-author {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* ECO-b: bỏ quầng loang ở góc, giữ đường chéo + lưới chấm sắc nét. */
   background:
-    radial-gradient(
-      50% 60% at 85% 100%,
-      color-mix(in srgb, var(--accent) 10%, transparent),
-      transparent 70%
-    ),
     repeating-linear-gradient(
       -45deg,
       color-mix(in srgb, var(--primary) 7%, transparent) 0 1px,
