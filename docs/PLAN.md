@@ -86,9 +86,11 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
       `TMNC-EXCEPTION` (hạn 31/01/2027), ảnh minh hoạ trang chủ lấy mã winget từ `ecosystem.ts`
 - [ ] HD-0217 còn: đổi `winget`/`pkg` trong `ecosystem.ts` + hằng `WINGET_*`/`APT_*` ở `scripts/noi-dung-he-sinh-thai.js` + `install.ps1`
       khi kênh `tsumind.*` có thật (phiếu `WEB` từng sản phẩm; hạn ngoại lệ 31/01/2027); bí danh thư console `tsudev.com` ⇒ `tsumind.com`
-      (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng); `scripts/he-sinh-thai/metadata.json`;
+      (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng, 👤 trong STATE);
       `pkgCatalog.generated.ts` (tệp sinh, theo kho gói) + `.github/workflows/install-scripts.yml` (gọi thẳng `tsudev-luyen-go-phim`).
-      Cổng CHƯA canh hạn ngoại lệ (LO-0043 gửi bộ quy ước) ⇒ dòng ⏰ HD-0217 trong STATE
+      (`metadata.json` XONG 16/12: dựng lại từ trạng thái thật, `--check` khớp.) Cổng CHƯA canh hạn ngoại lệ (LO-0043 gửi bộ quy ước) ⇒ dòng ⏰ HD-0217 trong STATE
+- [ ] HD-0220 (chủ dự án 16/12/2026): gỡ mọi liên kết/nút tới repo và Org GitHub khỏi website, repo giữ Public. Chờ phiếu con của bộ quy ước
+      (đổi chiều PRODUCT_POLICY 3.7.7, chốt đường thay cho nút Tải về + nghĩa vụ mã nguồn AGPL/GPL); kiểm kê tệp ở mục 5 của phiếu
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); xác nhận `privacy@`, `abuse@`, `security@tsumind.com` nhận được thư
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.
