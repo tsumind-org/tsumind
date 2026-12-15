@@ -17,7 +17,17 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 trưa) - Phase ABOUT (`docs/PLAN.md`) - kế tiếp ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 chiều) - Phase ABOUT gần xong - kế tiếp phiếu XD-0067 (lotus-share), rồi ECO-c
+>
+> Chủ dự án xác nhận avatar `id.` đã hiện + `contact@tsumind.com` nhận thư + đổi tên đăng nhập. #670 (làn A, rà opus 2 lượt): chặn vĩnh
+> viễn tên `tsudev` (`isRetiredUsername`), 308 `/people/tsudev`; Render live TRƯỚC rồi UPDATE 1 dòng Neon (`tsudev` ⇒ `tsumind`, OWNER
+> giữ nguyên, 0 dòng `tsudev`; 5 dòng `TrustAuditLog.targetLabel` giữ là lịch sử) ⇒ `deploy-2026.12.15.6`. #671 (làn C, rà opus 2 lượt,
+> sửa CodeQL js/user-controlled-bypass): bước đồng ý Điều khoản thay biểu mẫu, `?idp=` qua bước đồng ý, logo thật ở chân trang id./console.
+> ⇒ `deploy-2026.12.15.7` + id. `7e2839aa` + console `8aa92560`. Chờ: XD-0069 (tên ứng dụng Access "TsuDEV console", phiên điều phối);
+> 👤 `privacy@`/`abuse@`/`security@tsumind.com` nhận thư chưa; "Kỹ năng và kinh nghiệm". Phiếu MỞ gửi tới repo này: XD-0067 (lotus-share
+> lên bản kê chung + bí mật riêng), WEB-0040 (đã đúng sẵn - chỉ cần đóng sổ). Thẻ deploy đẩy bằng `SKIP_TEST_CHAM=1` (pre-push không kiểm được thẻ).
+>
+> (cũ) 15/12/2026 trưa - Phase ABOUT (`docs/PLAN.md`) - kế tiếp ECO-c
 >
 > Trang `/gioi-thieu` + chân trang; avatar vỡ ở `id.`: next-auth đưa ảnh GitHub/Google vào phiên, CSP `img-src` của `id.` chặn ⇒ bỏ ảnh ở
 > nguồn (`lib/sessionAvatar.ts`), không nới CSP. Phiếu HD-0215 gửi bộ quy ước, AKB ISS-20261215-1145-e8c0. Hồ sơ `/people/tsudev`: giới
