@@ -11,13 +11,20 @@
  *
  * 15/12/2026 (chủ dự án): chuẩn hoá tên TsuMIND - đổi slug có `tsudev` (bảng DOI_SLUG, `next.config.js` chuyển 308 từ slug
  * cũ), bỏ Homebrew và macOS/iOS khỏi lời khuyên (ADR-0009 tạm dừng). GIỮ nguyên định danh thật: mã winget `tsudev.cwico`/
- * `tsudev.SWICO`, gói APT `tsudev-luyen-go-phim`, đường JWKS `/.well-known/tsudev-release-jwks.json` - đổi là gãy cài đặt.
+ * `tsudev.SWICO`, gói APT `tsudev-luyen-go-phim` (các hằng WINGET_ và APT_ bên dưới - đổi khi kênh `tsumind` có thật, HD-0217),
+ * đường JWKS `/.well-known/tsudev-release-jwks.json` - đổi sớm là gãy cài đặt.
  *
  * Có tài liệu/bài viết thật cũng giữ cho cron `canh-site-cron` (demNoiDung.ts) không
  * kêu oan: nó coi /blog, /docs, feed.xml, tìm kiếm RỖNG là sự cố.
  */
 
 /** Slug cũ ⇒ slug mới. `don-noi-dung-lac-de.js` đổi tại chỗ TRƯỚC khi upsert (không sinh bản trùng). */
+// Mã gói ĐANG có thật ở kho (đo 15/12/2026): winget-pkgs chưa có `tsumind.*`, APT chưa có gói `tsumind-*`. HD-0217
+// (NAMING_CONVENTION 21.4): đổi sang mã `tsumind` NGAY khi kênh mới có thật (phiếu WEB của sản phẩm) - sửa đúng ba dòng dưới.
+const WINGET_CWICO = 'tsudev.cwico'; // TMNC-EXCEPTION: winget tsumind.TsuCwico chưa có, hạn 31/01/2027
+const WINGET_SWICO = 'tsudev.SWICO'; // TMNC-EXCEPTION: winget tsumind.TsuSwico chưa có, hạn 31/01/2027
+const APT_LUYEN_GO_PHIM = 'tsudev-luyen-go-phim'; // TMNC-EXCEPTION: gói APT mới chưa có, hạn 31/01/2027
+
 const DOI_SLUG = {
   doc: { 'gioi-thieu-he-sinh-thai-tsudev': 'gioi-thieu-he-sinh-thai-tsumind' },
   post: {
@@ -51,7 +58,7 @@ Chơi ngay trên trình duyệt, không cần cài:
 - **Chú Chim Vỗ Cánh** - trò chơi hành động: [chu-chim-vo-canh.tsumind.com](https://chu-chim-vo-canh.tsumind.com)
 - **Lật Mảnh Ghép** - trò chơi giải đố: [lat-manh-ghep.tsumind.com](https://lat-manh-ghep.tsumind.com)
 - **Nối Hình Giống Nhau** - trò chơi trí tuệ: [noi-hinh-giong-nhau.tsumind.com](https://noi-hinh-giong-nhau.tsumind.com)
-- **Luyện Gõ Phím** - công cụ luyện tập: [luyen-go-phim.tsumind.com](https://luyen-go-phim.tsumind.com) (có bản cài Linux: \`sudo apt install tsudev-luyen-go-phim\`)
+- **Luyện Gõ Phím** - công cụ luyện tập: [luyen-go-phim.tsumind.com](https://luyen-go-phim.tsumind.com) (có bản cài Linux: \`sudo apt install ${APT_LUYEN_GO_PHIM}\`)
 - **Núi Cấm 3D** - trò chơi thế giới mở 3D: [nuicam3d.tsumind.com](https://nuicam3d.tsumind.com)
 
 Danh bạ đầy đủ, có tìm kiếm và lọc theo nền tảng: [/apps](/apps). Muốn ủng hộ hệ sinh thái: [/ung-ho](/ung-ho).
@@ -80,10 +87,10 @@ Thay \`<tên-gói>\` bằng \`--list\` (Windows: \`-List\`) để xem gói có t
 
 Có sẵn trong Windows, không cần thêm nguồn:
 
-- **TsuCwico**: \`winget install --id tsudev.cwico -e\`
-- **TsuSwico**: \`winget install --id tsudev.SWICO -e\`
+- **TsuCwico**: \`winget install --id ${WINGET_CWICO} -e\`
+- **TsuSwico**: \`winget install --id ${WINGET_SWICO} -e\`
 
-\`-e\` (khớp chính xác) đảm bảo winget cài đúng gói có mã đó. Cập nhật: \`winget upgrade --id tsudev.cwico -e\`. Ở [/apps](/apps) có thể đánh dấu nhiều ứng dụng rồi chép một lệnh gộp.
+\`-e\` (khớp chính xác) đảm bảo winget cài đúng gói có mã đó. Cập nhật: \`winget upgrade --id ${WINGET_CWICO} -e\`. Ở [/apps](/apps) có thể đánh dấu nhiều ứng dụng rồi chép một lệnh gộp.
 
 ## Scoop (Windows, không cần quyền quản trị)
 
@@ -106,7 +113,7 @@ sudo apt update && sudo apt install lotus-share
 
 Fedora: \`sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo https://pkg.tsumind.com/rpm/tsumind.repo && sudo dnf install lotus-share\`.
 
-Có trong kho: lotus-share, Luyện Gõ Phím (tên gói \`tsudev-luyen-go-phim\`, x86-64). Vân tay khoá ký: \`3883 10F4 7FA8 224D 76C0  A9C7 9745 B6AF 3EA3 3C74\`.
+Có trong kho: lotus-share, Luyện Gõ Phím (tên gói \`${APT_LUYEN_GO_PHIM}\`, x86-64). Vân tay khoá ký: \`3883 10F4 7FA8 224D 76C0  A9C7 9745 B6AF 3EA3 3C74\`.
 
 Ứng dụng chưa có gói ở kênh nào thì tải từ website riêng hoặc trang phát hành GitHub của nó.`,
   },

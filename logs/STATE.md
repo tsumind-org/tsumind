@@ -17,7 +17,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 đêm) - ✅ giao diện trang chủ mới (#678) + LO-0042 (#679) lên production - kế tiếp ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - HD-0217 phần làm được xong (nhánh `chore/hd-0217-ma-goi-tsumind`) - kế tiếp ECO-c
+>
+> HD-0217: đồng bộ bộ quy ước v13.98.0; `check-ma-goi.py` ĐẠT. Kênh `tsumind.*` CHƯA có (winget-pkgs không có thư mục `tsumind`, đo
+> 15/12) ⇒ mã `tsudev.cwico`/`tsudev.SWICO`/`tsudev-luyen-go-phim` giữ, gom vào trường `ecosystem.ts` + hằng ở
+> `noi-dung-he-sinh-thai.js` có `TMNC-EXCEPTION` hạn 31/01/2027; ảnh minh hoạ trang chủ lấy mã từ danh bạ. Phiếu giữ MỞ: đổi khi phiếu
+> `WEB` báo kênh mới; bí danh thư console (Render `CF_ZONE_ID` + chuyển quy tắc) và `metadata.json` là việc riêng.
+>
+> (cũ) 15/12/2026 đêm - ✅ giao diện trang chủ mới (#678) + LO-0042 (#679) lên production - kế tiếp ECO-c
 >
 > #678 (làn C, rà opus 2 lượt - lượt 1 bắt cú z-50 đè mega-menu, đã vá): trang chủ bỏ hero chữ, cú lớn + TSUMIND gạch chân bay về
 > logo header (`components/HomeIntro.tsx`, `--tsu-dock`); header logo emblem (master `packages/brand/source/tsumind-emblem.png` chủ dự án

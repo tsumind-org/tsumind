@@ -258,6 +258,9 @@ function AppsVisual() {
   );
 }
 
+// Mã winget lấy từ danh bạ (ecosystem.ts) - đổi sang `tsumind.*` ở đó là ảnh minh hoạ đổi theo (HD-0217).
+const DEMO_WINGET = ECOSYSTEM_APPS.find((a) => a.winget)?.winget ?? 'winget-id';
+
 function DocsVisual() {
   return (
     <div className="flex h-full min-h-72 items-center justify-center p-8" aria-hidden="true">
@@ -273,7 +276,7 @@ function DocsVisual() {
           <div className="h-2 w-full rounded bg-fg/10" />
           <div className="h-2 w-5/6 rounded bg-fg/10" />
           <pre className="mt-3 overflow-hidden rounded-md bg-subtle px-3 py-2 font-mono text-xs text-fg-secondary">
-            <span className="text-link">$</span> winget install tsudev.cwico
+            <span className="text-link">$</span> winget install {DEMO_WINGET}
           </pre>
           <div className="flex items-center gap-2 text-xs text-fg-muted">
             <Icon name="check-circle" size={14} /> SHA-256 · chữ ký Ed25519
