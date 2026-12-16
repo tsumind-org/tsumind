@@ -1522,27 +1522,77 @@ html:not([data-auth-author]) .tsu-auth-author {
   display: none;
 }
 
-/* Khối giới thiệu trang chủ (components/HomeIntro.tsx, 15/12/2026): cú + chữ TSUMIND bay về logo header khi
-   cuộn. Mảnh bay nằm TRÊN header dính (z-40) và không bắt chuột (lúc đã mờ hẳn vẫn đè lên logo header). Trên
-   trang có khối này, logo header ẩn theo `--tsu-dock` (script đặt 0 → 1 khi mảnh tới nơi); chưa có script thì
-   mặc định 0 - đúng màn đầu ở đỉnh trang. Giảm chuyển động ⇒ không bay, logo header hiện bình thường. */
-.tsu-intro-piece {
+/* Khối giới thiệu trang chủ (components/HomeIntro.tsx, làm lại chuyển động 16/12/2026): cú + chữ TSUMIND tự thu vào
+   logo header khi cuộn xuống, tự phóng ra giữa khi về đầu trang. Script chỉ đặt cờ, mọi chuyển động nằm ở đây:
+     data-live    đã đo xong ⇒ hai mảnh ghim vào khung nhìn, thanh cuộn không kéo đi (hết rung);
+     data-docked  đang nằm ở header (vị trí đích qua biến --fly-*);
+     data-flying  đang bay ⇒ bật transition và nổi trên header (z-40).
+   Chỉ động `transform` + `opacity` (GPU, không layout, không vẽ lại). Không bắt chuột. */
+.tsu-intro {
   position: relative;
-  transform-origin: 0 0;
+  min-height: max(calc(78svh - 4rem), 26rem);
+}
+.tsu-intro-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
-  will-change: transform, opacity;
+}
+.tsu-intro-stage[data-live] {
+  position: fixed;
+  inset: var(--intro-top) 0 auto;
+  height: var(--intro-height);
+}
+.tsu-intro-piece {
+  transform-origin: 0 0;
 }
 .tsu-intro-owl img {
   filter: drop-shadow(0 18px 40px color-mix(in srgb, var(--primary) 22%, transparent));
 }
-/* z-index 50 chỉ đặt LÚC BAY (HomeIntro `paint`) - đứng yên mà z-50 thì cú vẽ đè lên mega-menu "Hệ sinh thái" (menu
-   nằm trong ngữ cảnh xếp lớp z-40 của header). Menu mở thì luôn nhường. */
-:root:has(#tsu-eco-menu) .tsu-intro-piece {
-  z-index: auto !important;
+.tsu-intro-stage[data-docked] {
+  visibility: hidden;
 }
-@media (prefers-reduced-motion: no-preference) {
+.tsu-intro-stage[data-docked] .tsu-intro-piece {
+  opacity: 0;
+  transform: translate3d(var(--fly-x), var(--fly-y), 0) scale(var(--fly-scale));
+}
+/* z-index 50 chỉ có LÚC BAY - đứng yên mà z-50 thì cú vẽ đè lên mega-menu "Hệ sinh thái" (menu nằm trong ngữ cảnh
+   xếp lớp z-40 của header). Menu mở thì luôn nhường. */
+.tsu-intro-stage[data-flying] {
+  z-index: 50;
+  visibility: visible;
+}
+:root:has(#tsu-eco-menu) .tsu-intro-stage {
+  z-index: auto;
+}
+/* Phóng ra: hiện ngay rồi bay. Thu vào: bay gần tới nơi mới mờ dần, đúng lúc emblem header hiện lên. */
+.tsu-intro-stage[data-flying] .tsu-intro-piece {
+  transition:
+    transform 620ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 90ms linear;
+}
+.tsu-intro-stage[data-flying][data-docked] .tsu-intro-piece {
+  transition:
+    transform 480ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 140ms linear 320ms;
+}
+/* Trên trang có khối này, logo header ẩn khi cú lớn còn đứng giữa trang. Không có JavaScript / giảm chuyển động ⇒
+   không ghim, không bay, logo header hiện bình thường. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   :root:has(.tsu-intro) .tsu-header-logo {
-    opacity: var(--tsu-dock, 0);
+    opacity: 0;
+    transition: opacity 90ms linear;
+  }
+  :root[data-tsu-intro='docked']:has(.tsu-intro) .tsu-header-logo {
+    opacity: 1;
+    transition: opacity 140ms linear 300ms;
+  }
+  /* Đi tới bằng phím Tab thì phải thấy mình đang ở đâu. */
+  :root:has(.tsu-intro) .tsu-header-logo:focus-visible {
+    opacity: 1;
   }
 }
 

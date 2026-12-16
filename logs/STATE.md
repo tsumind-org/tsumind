@@ -19,7 +19,22 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 trưa) - ✅ HD-0220 (#688) lên production `deploy-2026.12.16.2` - WEB-0041 đóng, WEB-0042 ở PR
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 chiều) - ✅ WEB-0042 lên production `deploy-2026.12.16.3`; ✅ bộ quy ước v13.99.2
+> (#690) + lần rà sâu đầu tiên (`logs/RA_QUET.md`, 0 vi phạm); PR TsuLich + logo trang chủ đang chờ gộp - kế tiếp: deploy, rồi ECO-d
+>
+> TsuLich (phiếu `WEB-U2KDN` của repo `tsumind-org/app-lich`, đặt trên MÁY KHÁC nên không có tệp ở đây; cùng đợt có `WEB-TB1DJ`
+> mở liên kết, `WEB-TA00C`, `WEB-TP4ZN`): đo `lich.tsumind.com` 200 + `<title>` "TsuLich - Lịch âm dương Việt Nam". Thêm vào
+> `ecosystem.ts` id `lich`, trường mới `web: true` (website chính là app ⇒ nền tảng "Trình duyệt"), Android "Sắp có", logo
+> `/eco/lich*.svg` vẽ lại từ favicon (đỏ Tết #B3261E / #FF8A7E ở nền Tối). Chưa có tệp bản sắc `tokens/products/tsulich.json` trong
+> bộ quy ước (phiếu `HD-TZ3MC` của họ) ⇒ thẻ chưa có viền màu sản phẩm, tự có khi bộ quy ước thêm. `WEB-TP4ZN` (xác minh Domain
+> `tsumind.com` ở Search Console + Bing, nộp sitemap TsuLich) cần bản ghi TXT DNS ⇒ 👤 chủ dự án hoặc phiên có token DNS.
+> Logo trang chủ (chủ dự án 16/12/2026: cuộn bị giật/đơ): bỏ cách JS bù vị trí theo thanh cuộn (luôn trễ một nhịp so với luồng cuộn
+> của trình duyệt) - hai mảnh ghim `position: fixed`, qua ngưỡng (có trễ, 24-64px) thì CSS transition `transform`/`opacity` tự thu
+> vào header / tự phóng ra; đo bằng `ResizeObserver`, không nghe `resize` (thanh địa chỉ điện thoại). Test `introDock.test.ts` +
+> E2E `home-intro.spec.js` (390/1280px, giảm chuyển động). Bẫy máy: Chromium Playwright ERR_CONNECTION_REFUSED tới mọi địa chỉ
+> (ISS-20261216-1518-447b) ⇒ E2E chỉ đo được trên CI.
+>
+> (cũ) 16/12/2026 trưa - ✅ HD-0220 (#688) lên production `deploy-2026.12.16.2` - WEB-0041 đóng, WEB-0042 ở PR
 > riêng - kế tiếp: gộp + deploy PR WEB-0042, đồng bộ bộ quy ước v13.99.1 (3.10 điểm 7a, lấy #688 làm mẫu), rồi ECO-d
 >
 > HD-0220 (#688, làn C, rà độc lập opus ĐẠT, 1 trung + 4 thấp đã sửa trong PR): đồng bộ v13.99.0, `check-lien-ket-github.py` 44 ⇒ ĐẠT

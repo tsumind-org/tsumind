@@ -19,7 +19,7 @@ import Seo from '../../components/Seo';
 import PageHeader from '../../components/PageHeader';
 import EcoIcon from '../../components/EcoIcon';
 import InstallCommands from '../../components/InstallCommands';
-import PlatformRow from '../../components/PlatformRow';
+import PlatformRow, { platformsOf } from '../../components/PlatformRow';
 import ExternalArrow from '../../components/ExternalArrow';
 import DownloadModal from '../../components/DownloadModal';
 import { AuthorBadges, installNote } from '../../components/EcoAppCard';
@@ -106,6 +106,8 @@ export default function AppDetail({
   const releases = project ? tatCa.filter((r) => !isStoppedRelease(r.platform, project.slug)) : [];
   // Trang tải ngoài (website sản phẩm) - KHÔNG BAO GIỜ GitHub của hệ (PRODUCT_POLICY 3.10, HD-0220).
   const downloadPage = app.releases ?? app.website;
+  // Chỉ chạy trên trình duyệt, chưa có bản cài nào ⇒ không nói "trang tải", "phiên bản".
+  const webOnly = Boolean(app.web) && app.platforms.length === 0;
   // Nút "Tải về" chính theo nền tảng đoán từ UA (máy chủ vẽ Windows, trình duyệt đổi sau hydrat).
   const target = useGuessedTarget();
   const targetMeta = INSTALL_TARGETS.find((t) => t.id === target)!;
@@ -241,13 +243,23 @@ export default function AppDetail({
             ) : (
               <p className="text-fg-secondary">{app.tagline}</p>
             )}
-            <PlatformRow platforms={app.platforms} other={app.otherPlatforms} />
+            <PlatformRow platforms={platformsOf(app)} other={app.otherPlatforms} />
           </section>
 
           <section id="cai-dat" aria-labelledby="h-cai-dat" className="scroll-mt-32">
             <h2 id="h-cai-dat" className="text-xl font-semibold text-fg mb-3">
               Cài đặt
             </h2>
+            {webOnly && (
+              <p className="text-sm text-fg-secondary">
+                Không cần cài: mở{' '}
+                <a className="text-link underline" href={app.website} {...NEW_TAB}>
+                  website {app.name}
+                  <span className="sr-only"> (mở tab mới)</span>
+                </a>{' '}
+                là dùng được ngay trên trình duyệt.
+              </p>
+            )}
             <InstallCommands name={app.name} item={app} note={installNote(app)} />
             <p className="mt-4 text-sm text-fg-secondary">
               Cài nhiều ứng dụng một lượt hoặc tự kiểm tệp tải về:{' '}
@@ -290,7 +302,7 @@ export default function AppDetail({
               </ul>
             ) : (
               <p className="text-sm text-fg-secondary">
-                {downloadPage ? (
+                {downloadPage && !webOnly ? (
                   <>
                     Bản mới nhất và ghi chú phát hành nằm ở{' '}
                     <a className="text-link underline" href={downloadPage} {...NEW_TAB}>
@@ -300,7 +312,7 @@ export default function AppDetail({
                     .
                   </>
                 ) : (
-                  'Chưa có bản phát hành công khai.'
+                  'Chưa có bản cài đặt công khai.'
                 )}
               </p>
             )}
@@ -347,7 +359,11 @@ export default function AppDetail({
               <div className="flex justify-between gap-4 py-2 border-b border-line">
                 <dt className="text-fg-muted">Phiên bản</dt>
                 <dd className="font-mono text-fg-secondary">
-                  {project?.version ? `v${project.version}` : 'Xem trang phát hành'}
+                  {project?.version
+                    ? `v${project.version}`
+                    : webOnly
+                      ? 'Bản web'
+                      : 'Xem trang phát hành'}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-2 border-b border-line">

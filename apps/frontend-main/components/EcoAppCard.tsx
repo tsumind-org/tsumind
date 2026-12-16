@@ -14,7 +14,7 @@ import EcoIcon from './EcoIcon';
 import InstallCommands from './InstallCommands';
 import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
-import PlatformRow from './PlatformRow';
+import PlatformRow, { platformsOf } from './PlatformRow';
 import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
 import ContributorsModal from './ContributorsModal';
 
@@ -231,7 +231,7 @@ export default function EcoAppCard({
         )}
       </div>
 
-      <PlatformRow platforms={app.platforms} other={app.otherPlatforms} />
+      <PlatformRow platforms={platformsOf(app)} other={app.otherPlatforms} />
     </article>
   );
 }

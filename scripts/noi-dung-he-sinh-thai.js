@@ -48,6 +48,7 @@ const DOCS = [
 - **TsuFiles** - chuyển đổi tệp ngoại tuyến bằng kéo thả (Windows): [files.tsumind.com](https://files.tsumind.com)
 - **Lotus Share** - gửi tệp, tin nhắn trong cùng mạng Wi-Fi, mã hoá đầu cuối (Windows, Android, Linux): [lotus.tsumind.com](https://lotus.tsumind.com)
 - **La bàn** - la bàn, toạ độ, độ cao, thước thuỷ (Android): [compass.tsumind.com](https://compass.tsumind.com)
+- **TsuLich** - lịch âm dương Việt Nam, dùng ngay trên trình duyệt: [lich.tsumind.com](https://lich.tsumind.com)
 - **TsuContact** - chuyển danh bạ CSV sang vCard .vcf (Windows): [contact.tsudev.com](https://contact.tsudev.com) (website đang chuyển sang tên miền mới)
 
 ## Trò chơi

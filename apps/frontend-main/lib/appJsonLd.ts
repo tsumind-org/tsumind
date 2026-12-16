@@ -19,7 +19,7 @@ const SCHEMA_OS: Record<EcoApp['platforms'][number], string> = {
 
 /** JSON-LD `SoftwareApplication` (thuần - có test). */
 export function appJsonLd(
-  app: Pick<EcoApp, 'id' | 'name' | 'tagline' | 'category' | 'platforms' | 'website'>,
+  app: Pick<EcoApp, 'id' | 'name' | 'tagline' | 'category' | 'platforms' | 'website' | 'web'>,
   baseUrl: string,
   version?: string | null
 ): Record<string, unknown> {
@@ -30,7 +30,9 @@ export function appJsonLd(
     description: app.tagline,
     url: `${baseUrl}/apps/${app.id}`,
     applicationCategory: SCHEMA_CATEGORY[app.category],
-    operatingSystem: app.platforms.map((p) => SCHEMA_OS[p]).join(', '),
+    operatingSystem: [...(app.web ? ['Web'] : []), ...app.platforms.map((p) => SCHEMA_OS[p])].join(
+      ', '
+    ),
     ...(version ? { softwareVersion: version } : {}),
     // Miễn phí, không quảng cáo (PRODUCT_POLICY).
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
