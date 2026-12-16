@@ -333,9 +333,13 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
           u,
           eco: false,
         });
-      expect({ id: item.id, s: JSON.stringify(shown) }).not.toEqual({
+      // So chuỗi, không regex (CodeQL js/regex/missing-regexp-anchor).
+      expect({
         id: item.id,
-        s: expect.stringMatching(/github\.com/i),
+        gh: JSON.stringify(shown).toLowerCase().includes('github.com'),
+      }).toEqual({
+        id: item.id,
+        gh: false,
       });
     }
   });
