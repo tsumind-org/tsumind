@@ -20,7 +20,10 @@ sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 chiều) - ✅ WEB-0042 lên production `deploy-2026.12.16.3`; ✅ bộ quy ước v13.99.2
-> (#690) + lần rà sâu đầu tiên (`logs/RA_QUET.md`, 0 vi phạm); PR TsuLich + logo trang chủ đang chờ gộp - kế tiếp: deploy, rồi ECO-d
+> (#690) + lần rà sâu đầu tiên (`logs/RA_QUET.md`, 0 vi phạm); ✅ TsuLich + logo trang chủ (#691) lên production
+> `deploy-2026.12.16.4`, đã đo (`/apps/lich` 200, logo thu 240px -> 52px và phóng ngược lại). Rà 6 trang blog/tài liệu trong sitemap:
+> 0 liên kết GitHub của hệ (đóng nợ thấp của HD-0220). Kế tiếp: ECO-d - phần kênh quốc tế chờ 👤 gửi URL (dòng `⏰ KUH`), phần
+> modal + VietQR nhập số tiền (`docs/PLAN.md` dòng ECO-d) chưa bắt đầu và không cần URL.
 >
 > TsuLich (phiếu `WEB-U2KDN` của repo `tsumind-org/app-lich`, đặt trên MÁY KHÁC nên không có tệp ở đây; cùng đợt có `WEB-TB1DJ`
 > mở liên kết, `WEB-TA00C`, `WEB-TP4ZN`): đo `lich.tsumind.com` 200 + `<title>` "TsuLich - Lịch âm dương Việt Nam". Thêm vào
