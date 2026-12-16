@@ -553,6 +553,10 @@ cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-k
       địa chỉ `tsumind.com` ⇒ mọi `scoop update` về sau đi qua chuyển hướng (thêm một gốc tin cậy lâu dài cho chuỗi cập nhật: chiếm
       `tsumind.com` = chiếm bucket). Hiện `tsumind.com` CHƯA có chuyển hướng (404). Chưa đổi lệnh hiển thị - 👤 [OWNER] chọn: giữ URL GitHub
       (đang đúng ADR-0036) hay thêm chuyển hướng ở website chính rồi đo lại trên production
+- [x] Chốt 16/12/2026 (chủ dự án ủy quyền chọn phương án tối ưu, tin cậy nhất): **GIỮ URL GitHub** trong lệnh `scoop bucket add`, KHÔNG
+      thêm chuyển hướng `tsumind.com/scoop-bucket`. Lý do: chuyển hướng biến website chính thành gốc tin cậy vĩnh viễn của chuỗi cập nhật
+      (`origin` giữ URL website) và thêm một điểm hỏng; GitHub là nơi đã giữ bucket nên trỏ thẳng là ít mắt xích nhất; khớp ADR-0036 mục 2
+      điểm 3. `PACKAGING.md` giữ nguyên.
 
 Nghiệm thu: mọi repo ĐẠT `check-lien-ket-github.py`; `tsumind.com` không còn liên kết GitHub của hệ ngoài khối lệnh cài.
 

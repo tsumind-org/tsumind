@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import { Modal } from './Modal';
 
-// Lối vào "Ủng hộ" ở chân trang (Phase ECO-d). Vẫn là <a> thật: không có JS, bấm kèm phím
-// bổ trợ hay mở tab mới thì đi thẳng tới trang. Bấm thường ⇒ modal "Ủng hộ tính năng mới",
-// lời văn theo mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 2; không số tài khoản, QR hay số tiền.
+// Lối vào "Đồng hành" ở chân trang (Phase ECO-d, ADR-0038). Vẫn là <a> thật: không có JS, bấm kèm phím
+// bổ trợ hay mở tab mới thì đi thẳng tới trang. Bấm thường ⇒ modal "Mời tác giả ly cà phê",
+// lời văn nguyên văn theo mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 2; không số tài khoản, QR hay số tiền.
 // Không tự bật (PRODUCT_POLICY 3.8).
 export const UngHoLink = ({
   href,
@@ -33,17 +33,16 @@ export const UngHoLink = ({
       >
         {label}
       </a>
-      <Modal open={open} onClose={close} title="Ủng hộ tính năng mới" closeButton={false}>
+      <Modal open={open} onClose={close} title="Mời tác giả ly cà phê" closeButton={false}>
         <p>
-          TsuMIND được tác giả xây dựng từ nhu cầu thực tế hằng ngày và phát hành miễn phí, không
-          quảng cáo, không thu thập dữ liệu.
+          TsuMIND miễn phí và không quảng cáo. Nếu TsuMIND giúp bạn tiết kiệm thời gian, hãy mời tác
+          giả một ly cà phê để có thêm động lực duy trì và phát triển TsuMIND.
         </p>
         <p className="mt-3">
-          Nếu TsuMIND có ích với bạn, khoản ủng hộ giúp tác giả có thêm thời gian phát triển tính
-          năng mới cho TsuMIND. Ủng hộ là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn
-          phí cho tất cả mọi người.
+          Đồng hành là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi
+          người.
         </p>
-        <p className="mt-3">Kênh ủng hộ được công bố duy nhất tại tsumind.com.</p>
+        <p className="mt-3">Kênh đồng hành chỉ được công bố tại tsumind.com.</p>
         <div className="mt-5 flex flex-wrap justify-end gap-sp2">
           <button
             type="button"
@@ -53,7 +52,7 @@ export const UngHoLink = ({
             Đóng
           </button>
           <a href={href} className={`${btn} border border-control text-fg hover:bg-hovered`}>
-            Mở trang ủng hộ
+            Mở trang đồng hành
           </a>
         </div>
       </Modal>

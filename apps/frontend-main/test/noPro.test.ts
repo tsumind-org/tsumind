@@ -6,7 +6,7 @@ import { join } from 'path';
 
 /**
  * ECO-e (ADR-0030 bộ quy ước, 10/12/2026): TsuMIND Pro đã gỡ hẳn - không gói, không quyền lợi, không huy hiệu,
- * không chủ đề Pro, không thanh toán trên website. Chỉ còn trang Ủng hộ tĩnh (`/ung-ho`), không đổi lấy gì.
+ * không chủ đề Pro, không thanh toán trên website. Chỉ còn trang Đồng hành tĩnh (`/ung-ho`), không đổi lấy gì.
  *
  * Test quét NGUỒN (không chạy app): thứ này hỏng im lặng - một PR "khôi phục" dễ dàng đưa lại một route
  * thanh toán mà không bộ test nào của tính năng đó còn để đỏ. Muốn bán lại ⇒ ADR mới + chủ dự án duyệt.
