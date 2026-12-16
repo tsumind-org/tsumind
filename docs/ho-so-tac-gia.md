@@ -54,7 +54,7 @@ nhu cầu thực tế hằng ngày, miễn phí, mã nguồn mở, không quản
 
 ## 7. Liên kết công khai
 
-- GitHub: https://github.com/tsumind-org
+- GitHub: https://github.com/tsumind-org (KHÔNG hiện trên website - HD-0220, PRODUCT_POLICY 3.10)
 - Email liên hệ công khai: contact@tsumind.com (chủ dự án xác nhận nhận được thư 15/12/2026)
 - Mạng xã hội khác: Chờ cập nhật
 

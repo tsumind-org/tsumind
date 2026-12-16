@@ -1,5 +1,6 @@
 // Hồ sơ tác giả ở trang chủ (ECO-c, phiếu `20261125-ECO1`). Nguồn sự thật DUY NHẤT là `docs/ho-so-tac-gia.md`
 // (chủ dự án đưa 10/12/2026): mọi chuỗi dưới đây chép NGUYÊN VĂN từ tệp đó, ô "Chờ cập nhật" không đưa vào.
+// Không liên kết GitHub (HD-0220, PRODUCT_POLICY 3.10) dù tệp nguồn có ghi.
 // `test/hoSoTacGia.test.ts` canh: chuỗi nào không có trong tệp nguồn ⇒ đỏ. Đừng tự thêm thành tích, năm, con số.
 
 export type HoSoLienKet = { label: string; href: string; external?: boolean };
@@ -33,8 +34,5 @@ export const HO_SO_TAC_GIA = {
       items: ['Ed25519', 'Argon2id', 'TOTP/2FA', 'passkey (WebAuthn)', 'OpenID Connect'],
     },
   ],
-  links: [
-    { label: 'GitHub', href: 'https://github.com/tsumind-org', external: true },
-    { label: 'contact@tsumind.com', href: 'mailto:contact@tsumind.com' },
-  ] as HoSoLienKet[],
+  links: [{ label: 'contact@tsumind.com', href: 'mailto:contact@tsumind.com' }] as HoSoLienKet[],
 } as const;
