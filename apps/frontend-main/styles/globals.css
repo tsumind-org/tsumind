@@ -396,8 +396,16 @@ html[data-theme-switching] *::after {
 .tsu-reveal-cell,
 .tsu-sc {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 320px;
+  contain-intrinsic-block-size: auto 350px;
   overflow-clip-margin: 8px;
+}
+/* Trang chủ tắt neo cuộn (`overflow-anchor` ở khối giới thiệu) nên ước lượng lệch bao nhiêu thì cuộn ngược nhảy bấy
+   nhiêu: thẻ ở đây không có khối cài đặt, cao 283-334px. */
+html:has(.tsu-intro) .tsu-reveal-cell {
+  contain-intrinsic-block-size: auto 300px;
+}
+.tsu-sc {
+  contain-intrinsic-block-size: auto 310px;
 }
 @media (max-width: 767px) {
   .tsu-sc {

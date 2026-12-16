@@ -20,9 +20,9 @@ const TRANG = [
 ];
 
 // Lighthouse chấm CPU của máy (`benchmarkIndex`); điện thoại tầm trung khoảng 400. Hãm theo tỉ lệ đó thay vì hãm cố
-// định 4 lần, để máy CI chậm không bị phạt hai lần và máy nhanh không được lợi.
+// định 4 lần, để máy chậm không bị phạt hai lần và máy nhanh không được lợi (runner CI đo ~3300 ⇒ hãm ~8 lần).
 const CPU_TAM_TRUNG = 400;
-const mucHam = (bench) => Math.min(4, Math.max(1, bench / CPU_TAM_TRUNG));
+const mucHam = (bench) => Math.min(10, Math.max(1, bench / CPU_TAM_TRUNG));
 
 const trungVi = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
@@ -62,7 +62,8 @@ async function doPhanHoi(browser, url, nut, rate) {
     await page.addInitScript(() => {
       window.__tuongTac = [];
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) if (e.interactionId) window.__tuongTac.push(e.duration);
+        for (const e of list.getEntries())
+          if (e.interactionId) window.__tuongTac.push({ ten: e.name, ms: e.duration });
       }).observe({ type: 'event', durationThreshold: 16, buffered: true });
     });
     await page.goto(url, { waitUntil: 'networkidle' });
@@ -77,8 +78,14 @@ async function doPhanHoi(browser, url, nut, rate) {
       await page.waitForTimeout(1000); // hết cuộn và hiện dần: chỉ đo phản hồi của cú chạm
       await page.evaluate(() => window.__tuongTac.splice(0).length);
       await loc.first().tap();
-      await page.waitForTimeout(600);
-      kq[ten] = await page.evaluate(() => Math.max(0, ...window.__tuongTac.splice(0)));
+      // Chờ ĐÚNG mục `click`: trình duyệt chỉ ghi nó sau khung hình kế tiếp, còn `pointerdown` về trước với ~16 ms.
+      // Chờ một khoảng cố định thì trang càng chậm cổng càng xanh (chặn vẽ 900 ms mà đọc ra 16 ms). Quá hạn là ĐỎ.
+      await page.waitForFunction(() => window.__tuongTac.some((e) => e.ten === 'click'), null, {
+        timeout: 10_000,
+      });
+      kq[ten] = await page.evaluate(() =>
+        Math.max(...window.__tuongTac.splice(0).map((e) => e.ms))
+      );
       if (ten === 'Menu') {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
@@ -97,12 +104,15 @@ for (const { path, nut } of TRANG) {
     const port = 9400 + info.workerIndex;
     const browser = await chromium.launch({ args: [`--remote-debugging-port=${port}`] });
     try {
-      // Bản dựng trong CI không có backend nên trang ISR ra khung rỗng; lượt đầu kích dựng lại, rồi mới đo.
-      for (let i = 0; i < 2; i++) {
+      // Bản dựng trong CI không gọi được backend nên trang ISR ra khung rỗng (`*Failed: true`); lượt gọi đầu kích dựng
+      // lại. Chờ tới khi có dữ liệu thật: đo trên trang rỗng thì nhẹ hơn thật và cổng xanh giả.
+      await expect(async () => {
         const res = await fetch(url);
         expect(res.status, `${url} phải trả 200`).toBe(200);
-        await new Promise((r) => setTimeout(r, 2500));
-      }
+        const html = await res.text();
+        expect(html, 'trang đang báo lỗi tải dữ liệu').not.toMatch(/"\w*failed":true/i);
+        if (path === '/') expect(html, 'trang chủ chưa có bài viết').toContain('"posts":[{');
+      }).toPass({ timeout: 60_000, intervals: [1500] });
 
       const tai = [];
       for (let i = 0; i < SO_LUOT; i++) tai.push(await doTaiTrang(url, port));
@@ -119,11 +129,13 @@ for (const { path, nut } of TRANG) {
       };
 
       console.log(
+        `[toc-do] ${path} LCP từng lượt: ${tai.map((t) => Math.round(t.lcp)).join(', ')} ms`
+      );
+      console.log(
         `[toc-do] ${path} LCP ${Math.round(kq.lcp)} ms (${tai[0].phanTuLcp}) · CLS ${kq.cls.toFixed(3)} · ` +
           `INP ${kq.inp} ms ${JSON.stringify(theoNut)} · TBT ${Math.round(trungVi(tai.map((t) => t.tbt)))} ms · ` +
           `CPU ${Math.round(bench)}, hãm ${rate.toFixed(1)}x`
       );
-      expect(kq.inp, 'không ghi được cú chạm nào: bộ đo INP hỏng').toBeGreaterThan(0);
       expect.soft(kq.lcp, 'LCP (ms)').toBeLessThanOrEqual(NGUONG.lcp);
       expect.soft(kq.cls, 'CLS').toBeLessThanOrEqual(NGUONG.cls);
       expect.soft(kq.inp, `INP (ms) ${JSON.stringify(theoNut)}`).toBeLessThanOrEqual(NGUONG.inp);
