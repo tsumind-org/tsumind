@@ -135,7 +135,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       ECOSYSTEM_APPS.filter((x) => x.logoLight)
         .map((x) => x.id)
         .sort()
-    ).toEqual(['contact', 'disk', 'sounddb', 'tmylink']);
+    ).toEqual(['contact', 'disk', 'lich', 'sounddb', 'tmylink']);
   });
 
   it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {
@@ -535,6 +535,19 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(t.platforms).toEqual(['android']);
     expect(t.otherPlatforms).toBeUndefined();
     expect(t.releases).toBe('https://scan.tsumind.com/#tai-ve');
+  });
+
+  it('TsuLich (WEB-U2KDN): dùng ngay trên website, Android sắp có, chưa có kênh cài nào', () => {
+    const t = ECOSYSTEM_APPS.find((a) => a.id === 'lich')!;
+    expect(t.website).toBe('https://lich.tsumind.com');
+    expect([t.web, t.platforms]).toEqual([true, []]);
+    expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'soon']]);
+    expect(t.releases ?? t.winget ?? t.scoop ?? t.pkg).toBeUndefined();
+  });
+
+  it('app không có nền tảng cài đặt nào thì phải chạy được trên trình duyệt (thẻ không trống nền tảng)', () => {
+    for (const a of ECOSYSTEM_APPS.filter((x) => x.platforms.length === 0))
+      expect([a.id, a.web, Boolean(a.website)]).toEqual([a.id, true, true]);
   });
 
   it('Lotus Share làm Linux song song (ngoại lệ ADR-0009 mục 4): còn Linux, không macOS/iOS', () => {

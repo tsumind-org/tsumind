@@ -6,12 +6,12 @@ import {
   ECO_SOON_LABEL,
   ECO_BETA_LABEL,
 } from '@tsumind/ui';
-import type { EcoOtherPlatform, EcoPlatform, IconName } from '@tsumind/ui';
+import type { EcoApp, EcoOtherPlatform, EcoPlatform, IconName } from '@tsumind/ui';
 
 /**
  * Hàng biểu tượng nền tảng ở ĐÁY thẻ sản phẩm. Mô tả của thẻ giãn (`flex-1`) nên trong
  * lưới các thẻ cao bằng nhau, hàng này của mọi thẻ cùng hàng nằm thẳng nhau ở đáy.
- * `web` = chạy trên trình duyệt (trò chơi).
+ * `web` = chạy trên trình duyệt (trò chơi, app có `EcoApp.web`).
  *
  * Chỉ liệt kê nền tảng ĐANG làm (HD-0193) - không có biến thể cho nền tảng đã dừng.
  *
@@ -19,6 +19,10 @@ import type { EcoOtherPlatform, EcoPlatform, IconName } from '@tsumind/ui';
  * chữ mờ, nhãn tự viết (`EcoApp.otherPlatforms`).
  */
 type Platform = EcoPlatform | 'web';
+
+/** Nền tảng hiện trên thẻ một app: trình duyệt trước (ADR-0009: website đi đầu), rồi nền tảng cài đặt. */
+export const platformsOf = (app: Pick<EcoApp, 'platforms' | 'web'>): readonly Platform[] =>
+  app.web ? ['web', ...app.platforms] : app.platforms;
 
 const ICON: Record<Platform, IconName> = {
   windows: 'windows',
