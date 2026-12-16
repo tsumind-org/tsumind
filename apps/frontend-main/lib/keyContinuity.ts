@@ -39,4 +39,15 @@ export const KEY_CONTINUITY: readonly KeyContinuityEntry[] = [
       // GHLINK-MAY: danh tính chứng thư Sigstore mà cosign kiểm - chữ trong khối lệnh, không phải liên kết
       'cosign verify-blob --bundle tsumind.json.sigstore.json --certificate-identity https://github.com/tsumind-org/tsumind/.github/workflows/ky-tuyen-bo.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com tsumind.json',
   },
+  {
+    // Phiếu WEB-0042 (tsufiles, 16/12/2026): ký bằng khoá chính + khoá dự phòng của trình cập nhật (ECDSA P-256, chữ ký r||s).
+    // Lệnh chạy được trên Windows PowerShell 5.1 có sẵn (đã thử: True với tệp gốc, False khi sửa một byte); khoá công khai
+    // gõ thẳng trong lệnh để không phải tin khoá nằm trong chính tệp đang kiểm - test đối chiếu với `public_key` của tệp.
+    product: 'tsufiles',
+    name: 'TsuFiles - khoá ký bản cập nhật (PowerShell trên Windows, in True là đạt)',
+    keyId: 'tsufiles-updater',
+    fingerprint: 'sha256:f8fe2e047cf3349b67a7c8206492e83d351eafd25c08c9cf434af497db0bdaee',
+    verify:
+      "$b=[Convert]::FromBase64String('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd6wff/VGVI01nwgKA80+DWbDGj9hj3sw2n6nBnj6UggzGd99dK7IMLX78y0T3bJHNaapYIw9n0BLcItu4DIKZQ=='); $q=New-Object Security.Cryptography.ECPoint; $q.X=[byte[]]$b[27..58]; $q.Y=[byte[]]$b[59..90]; $p=New-Object Security.Cryptography.ECParameters; $p.Curve=[Security.Cryptography.ECCurve]::CreateFromFriendlyName('nistP256'); $p.Q=$q; $k=[Security.Cryptography.ECDsa]::Create($p); $k.VerifyData([IO.File]::ReadAllBytes((Resolve-Path tsufiles.json).ProviderPath),[Convert]::FromBase64String((Get-Content tsufiles.json.tsufiles-updater.sig -Raw).Trim()),[Security.Cryptography.HashAlgorithmName]::SHA256)",
+  },
 ];
