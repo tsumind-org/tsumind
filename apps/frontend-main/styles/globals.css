@@ -248,6 +248,14 @@
   }
 }
 
+/* Đổi Sáng/Tối không chạy `transition` (ECO-f): `applyTheme` ở ThemeToggle.tsx đặt thuộc tính này đúng một khung hình.
+   Thiếu luật này thì mỗi phần tử đổi màu thành một hoạt ảnh riêng và nút đổi chế độ phản hồi chậm hơn 200 ms. */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
@@ -378,6 +386,23 @@
 }
 [data-reveal='on'] .tsu-reveal-cell:nth-child(3n) {
   transition-delay: var(--motion-stagger-2);
+}
+
+/* Thẻ ngoài màn hình không tính style, không dựng bố cục, không vẽ (ECO-f, 17/12/2026): đổi Sáng/Tối ở `/apps` tính lại
+   570 phần tử thay vì 1546. Vùng bị bỏ qua vẫn tìm được bằng Ctrl+F, Tab và trình đọc màn hình.
+   - Chiều cao ước lượng lấy theo thẻ thật (đo ở 390/820/1280px); `auto` nhớ chiều cao thật sau lần hiện đầu.
+   - `overflow-clip-margin`: thuộc tính này cắt mọi thứ vẽ ra ngoài ô, gồm viền focus (2px + cách 2px) và viền chọn.
+   - Phần tử `position: fixed` đặt TRONG thẻ sẽ neo theo thẻ: hộp thoại mở từ thẻ phải dùng portal. */
+.tsu-reveal-cell,
+.tsu-sc {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 320px;
+  overflow-clip-margin: 8px;
+}
+@media (max-width: 767px) {
+  .tsu-sc {
+    contain-intrinsic-block-size: auto 580px;
+  }
 }
 
 /* Liên kết bỏ qua điều hướng - ẩn cho tới khi được focus bằng bàn phím. */

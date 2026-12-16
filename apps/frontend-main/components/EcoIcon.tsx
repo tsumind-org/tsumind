@@ -26,9 +26,9 @@ type Props = {
 };
 
 export default function EcoIcon({ name, logo, logoLight, tint, icon, size = 48, eager }: Props) {
-  const load = eager
-    ? ({ loading: 'eager', fetchPriority: 'high' } as const)
-    : ({ loading: 'lazy' } as const);
+  // Không đặt ưu tiên tải cao: sáu biểu tượng cùng ưu tiên cao thì giành băng thông với ảnh LCP của trang chủ, con cú
+  // ở khối giới thiệu (ECO-f).
+  const load = { loading: eager ? 'eager' : 'lazy' } as const;
   if (logo && logoLight) {
     return (
       <span

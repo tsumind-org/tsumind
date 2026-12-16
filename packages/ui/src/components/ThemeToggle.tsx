@@ -52,8 +52,22 @@ const prefersDark = () =>
 export const resolveTheme = (choice: ThemeChoice): ThemeMode =>
   choice === 'system' ? (prefersDark() ? 'dark' : 'light') : choice;
 
+/**
+ * Đổi bảng màu KHÔNG kèm `transition`. Đổi `data-theme` làm mọi phần tử đổi màu cùng lúc; phần tử nào có `transition`
+ * màu thì chạy hoạt ảnh riêng trên luồng chính (ECO-f, 17/12/2026: một lần bấm ở `/apps` tốn 928 ms CPU, bỏ transition
+ * còn 222 ms). Thuộc tính này bật luật tắt transition ở `globals.css` của frontend-main (`id.`/`console.` nhập lại tệp
+ * đó). Gỡ SAU khung hình: `requestAnimationFrame` chạy trước khi vẽ, `setTimeout` lồng trong nó chạy sau. Gỡ sớm hơn
+ * thì transition lại chạy.
+ */
+const SWITCHING = 'data-theme-switching';
+
 const applyTheme = (mode: ThemeMode) => {
-  document.documentElement.setAttribute('data-theme', mode);
+  const root = document.documentElement;
+  if (root.getAttribute('data-theme') !== mode) {
+    root.setAttribute(SWITCHING, '');
+    window.requestAnimationFrame(() => window.setTimeout(() => root.removeAttribute(SWITCHING), 0));
+  }
+  root.setAttribute('data-theme', mode);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', BASE[mode]);
 };
