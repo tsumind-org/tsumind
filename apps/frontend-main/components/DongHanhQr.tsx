@@ -38,13 +38,13 @@ export function DongHanhQr({
   const lan = useRef(0);
 
   const tao = async (v: string) => {
+    const id = ++lan.current;
     const soTien = docSoTien(v);
     if (soTien === null) {
       setKq(null);
       setLoi(`Nhập số tiền từ ${dong(SO_TIEN_MIN)} đến ${dong(SO_TIEN_MAX)}.`);
       return;
     }
-    const id = ++lan.current;
     setLoi('');
     try {
       const q = new URLSearchParams({ soTien: String(soTien), ...(app ? { app } : {}) });
@@ -105,7 +105,7 @@ export function DongHanhQr({
     >
       <div className="mx-auto w-full max-w-64 md:mx-0">
         {/* Mã QR luôn nền trắng ở cả hai chế độ để ứng dụng ngân hàng quét được. */}
-        <div className="rounded-lg bg-white p-3" aria-live="polite">
+        <div className="rounded-lg bg-white p-3">
           {kq ? (
             <QrSvg value={kq.payload} label={`Mã QR chuyển khoản ${dong(kq.soTien)}`} />
           ) : (
@@ -131,7 +131,7 @@ export function DongHanhQr({
           </a>
         )}
         {kq && (
-          <p className="mt-2 text-sm text-fg-secondary">
+          <p className="mt-2 text-sm text-fg-secondary" aria-live="polite">
             Số tiền <strong className="font-semibold text-fg">{dong(kq.soTien)}</strong>, nội dung{' '}
             <span className="font-mono text-fg">{kq.noiDung}</span>.
           </p>
