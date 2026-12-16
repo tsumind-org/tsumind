@@ -34,6 +34,20 @@ export function thresholds(gap: number): { dock: number; undock: number } {
   return { dock, undock: dock / 2 };
 }
 
+// Khối co thế nào khi logo vào header. `open` = chiều cao lúc mở, `rest` = chiều cao tối thiểu khi co.
+// Còn nhìn thấy khối ⇒ co đúng tới quãng đã cuộn (`y + rest`), nên phần "Sản phẩm" dừng NGAY DƯỚI header chứ không
+// chui vào dưới nó. Đã cuộn qua hết khối (kéo thanh cuộn, phím End) ⇒ co hết và trả `shift` để trừ vào vị trí cuộn,
+// nội dung đang đọc đứng yên.
+export function collapse(
+  y: number,
+  open: number,
+  rest: number,
+  slack: number
+): { height: number; shift: number } {
+  if (y >= open + slack) return { height: rest, shift: open - rest };
+  return { height: Math.min(open, Math.max(0, y) + rest), shift: 0 };
+}
+
 /** Trạng thái kế tiếp theo vị trí cuộn (có trễ giữa hai ngưỡng). */
 export function nextDocked(
   docked: boolean,

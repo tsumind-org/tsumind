@@ -324,7 +324,12 @@ export default function HomeShowcase({ posts }: { posts: Post[] }) {
             className={`tsu-sc tsu-pt tsu-sc-${it.tone} reveal ${right ? 'reveal-from-right md:ml-auto' : 'reveal-from-left'} group relative w-full overflow-hidden rounded-2xl border border-line md:w-[88%]`}
           >
             <div className={`grid md:grid-cols-2 ${right ? 'md:[&>*:first-child]:order-2' : ''}`}>
-              <div className="relative flex flex-col justify-center p-7 md:p-10">
+              <div className="relative isolate flex flex-col justify-center p-7 md:p-10">
+                <span className="tsu-wm tsu-wm-icon tsu-wm-sc" aria-hidden="true">
+                  <span>
+                    <Icon name={it.icon} size={176} />
+                  </span>
+                </span>
                 <span className="tsu-sc-badge mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl">
                   <Icon name={it.icon} size={24} />
                 </span>

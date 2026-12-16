@@ -1,10 +1,16 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { flight, nextDocked, thresholds, wordTarget } from '../lib/introDock';
+import { collapse, flight, nextDocked, thresholds, wordTarget } from '../lib/introDock';
 
 // Khối giới thiệu trang chủ: logo tự thu vào header khi cuộn, tự phóng ra khi về đầu trang (16/12/2026).
 
 describe('introDock', () => {
+  test('khối co đúng tới quãng đã cuộn; đã qua hết khối thì co hết và bù vị trí cuộn', () => {
+    expect(collapse(100, 560, 16, 64)).toEqual({ height: 116, shift: 0 });
+    expect(collapse(600, 560, 16, 64)).toEqual({ height: 560, shift: 0 });
+    expect(collapse(2000, 560, 16, 64)).toEqual({ height: 16, shift: 544 });
+  });
+
   test('phép bay đưa đúng khung đầu về khung đích', () => {
     const from = { x: 500, y: 200, w: 240, h: 240 };
     const to = { x: 40, y: 6, w: 52, h: 52 };

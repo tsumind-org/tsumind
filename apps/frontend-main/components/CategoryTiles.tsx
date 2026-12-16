@@ -96,7 +96,7 @@ type Props = {
 };
 
 const TILE =
-  'tsu-glow-card tsu-tile group flex h-full w-full min-w-0 flex-col rounded-lg border bg-surface p-4 text-left transition-colors hover:border-line-control';
+  'tsu-glow-card tsu-tile group relative isolate flex h-full w-full min-w-0 flex-col rounded-lg border bg-surface p-4 text-left transition-colors hover:border-line-control';
 
 export default function CategoryTiles({ active, onPick }: Props) {
   return (
@@ -136,10 +136,12 @@ export default function CategoryTiles({ active, onPick }: Props) {
 function TileBody({ t }: { t: Tile }) {
   return (
     <>
-      <span className="tsu-monogram tsu-tile-icon relative inline-flex h-9 w-9 items-center justify-center rounded-md">
-        <Icon name={t.icon} size={18} />
+      <span className="tsu-wm tsu-wm-icon" aria-hidden="true">
+        <span className="tsu-tile-icon">
+          <Icon name={t.icon} size={96} />
+        </span>
       </span>
-      <span className="mt-3 font-medium text-fg leading-snug group-hover:text-link">{t.title}</span>
+      <span className="font-medium text-fg leading-snug group-hover:text-link">{t.title}</span>
       <span className="mt-1 text-xs text-fg-muted">{t.note}</span>
       {t.marks.length > 0 && (
         <span className="mt-auto flex items-center pt-3" aria-hidden="true">

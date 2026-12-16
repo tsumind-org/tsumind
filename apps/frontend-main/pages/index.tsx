@@ -78,7 +78,7 @@ export default function Home({
             nơi giới thiệu đầy đủ và tải bản cài đặt của từng app. */}
         {/* Lưới 6 thẻ danh mục đã dời sang /apps (chủ dự án 25/11/2026) - trang chủ gọn: hero
             rồi tới thẳng sản phẩm. */}
-        <section className="pt-4 pb-6" id="he-sinh-thai">
+        <section className="scroll-mt-16 pt-4 pb-6" id="he-sinh-thai">
           <SectionHeading
             className="reveal"
             title="Sản phẩm của TsuMIND"

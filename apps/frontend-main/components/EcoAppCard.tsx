@@ -133,6 +133,14 @@ export function installNote(app: EcoApp): string | undefined {
  * (`productAccents.generated.ts`); hai giá trị Sáng/Tối đi qua biến CSS, `.tsu-sp-accent` ở
  * globals.css chọn theo `data-theme`. App chưa có tệp bản sắc thì không có dải - không đoán màu.
  */
+function watermarkStyle(app: Pick<EcoApp, 'logo' | 'logoLight'>): React.CSSProperties {
+  if (!app.logo) return {};
+  return {
+    '--wm-dark': `url("${app.logo}")`,
+    '--wm-light': `url("${app.logoLight ?? app.logo}")`,
+  } as React.CSSProperties;
+}
+
 function accentStyle(id: string): React.CSSProperties | undefined {
   const c = PRODUCT_PRIMARY[id];
   return c ? ({ '--sp-light': c.light, '--sp-dark': c.dark } as React.CSSProperties) : undefined;
@@ -159,6 +167,10 @@ export default function EcoAppCard({
         selectable ? 'cursor-pointer' : ''
       } ${selected ? 'border-primary ring-1 ring-primary' : 'border-line'}`}
     >
+      {/* Logo app làm hình chìm (ECO-a): nền CSS, không thêm <img>; độ mờ `--wm-a` qua cổng AA ở categoryPattern.test.ts. */}
+      {app.logo && (
+        <span className="tsu-wm tsu-wm-logo" aria-hidden="true" style={watermarkStyle(app)} />
+      )}
       <EcoRibbon open={app.openSource} />
       <div className="flex items-start gap-4 pr-12">
         <EcoIcon

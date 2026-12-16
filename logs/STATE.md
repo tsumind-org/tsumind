@@ -19,7 +19,12 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 tối) - ✅ ECO-d modal "Ủng hộ tính năng mới" + VietQR kèm số tiền (#693,
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026) - ✅ ECO-a + chuẩn hoá header/trang chủ (nhánh `feat/eco-a-logo-chim-header`, chờ gộp + deploy):
+> khối giới thiệu co/giãn theo cuộn (hết khoảng trống), "Tải ứng dụng" hiện mọi bề rộng, menu tài khoản "Tên hiển thị" + `@username`
+> (JWT mang `displayName`, auth-service `session-state` trả thêm), bấm vào tên không đóng menu (`useDisclosure.onBlur`), hình chìm ECO-a.
+> Kế tiếp: ECO-f (Lighthouse). Rà quét 34 trang production: 0 lỗi (chỉ 404 cố ý).
+>
+> (cũ) 16/12/2026 tối - ✅ ECO-d modal "Ủng hộ tính năng mới" + VietQR kèm số tiền (#693,
 > `deploy-2026.12.16.5`); kênh quốc tế (#695): PayPal.me hiện, GitHub Sponsors BẬT 16/12/2026 sau khi được duyệt (ngoại lệ ADR-0036 chờ phiếu `HD-0225`,
 > miễn trừ tạm hết 13/06/2027). 👤: gửi thử 1-2 USD qua PayPal.me; quét thử mã kèm số tiền bằng app ngân hàng. Không cần chờ 👤:
 > ECO-a (logo chìm trên thẻ) rồi ECO-f (Lighthouse), Phase NEON-HM còn mục `res.revalidate`.

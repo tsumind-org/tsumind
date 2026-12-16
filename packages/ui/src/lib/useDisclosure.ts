@@ -33,9 +33,14 @@ export function useDisclosure<B extends HTMLElement = HTMLButtonElement>() {
     };
   }, [open]);
 
-  /** Gắn vào khối bọc: focus đi ra ngoài khối (Tab qua mục cuối) ⇒ đóng. */
+  // Gắn vào khối bọc: focus đi SANG một phần tử ngoài khối (Tab qua mục cuối) ⇒ đóng.
+  //
+  // `relatedTarget` rỗng = focus không tới phần tử nào: bấm vào chữ không focus được NGAY TRONG khối (dòng tên
+  // tài khoản đầu menu - lỗi chủ dự án báo 16/12/2026: bấm vào tên là menu tự đóng), hoặc cửa sổ mất focus.
+  // Không đóng ở đó: bấm ra ngoài đã có `mousedown` ở trên lo, Esc có `keydown`.
   const onBlur = (e: FocusEvent<HTMLElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+    const next = e.relatedTarget as Node | null;
+    if (next && !e.currentTarget.contains(next)) setOpen(false);
   };
 
   return { open, setOpen, toggle: () => setOpen((v) => !v), box, btn, onBlur };
