@@ -3,7 +3,7 @@ import { isStoppedRelease } from '../../lib/releasePlatform';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
 import Seo from '../../components/Seo';
 import PageHeader from '../../components/PageHeader';
-import { Layout, Card, Badge, Button, EmptyState, Icon } from '@tsumind/ui';
+import { Layout, Card, Badge, Button, EmptyState, Icon, isEcosystemGithubUrl } from '@tsumind/ui';
 import DownloadModal from '../../components/DownloadModal';
 import { api } from '../../lib/api';
 import { renderMarkdown } from '../../lib/md';
@@ -103,7 +103,7 @@ export default function ProjectDetail({
         }
         actions={
           <>
-            {project.repoUrl && (
+            {project.repoUrl && !isEcosystemGithubUrl(project.repoUrl) && (
               <Button as="a" href={project.repoUrl} rel="noopener noreferrer" target="_blank">
                 Mã nguồn
               </Button>

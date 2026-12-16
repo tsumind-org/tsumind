@@ -104,6 +104,8 @@ for (const theme of ['dark', 'light']) {
     await expect(dialog).toBeVisible();
     const items = dialog.locator('[data-contributors-list] li');
     await expect(items.first()).toBeVisible();
+    // HD-0220 (PRODUCT_POLICY 3.10): danh sách không dẫn hồ sơ GitHub - không có liên kết nào trong modal.
+    await expect(dialog.locator('[data-contributors-list] a')).toHaveCount(0);
     const srcs = await dialog
       .locator('img')
       .evaluateAll((els) => els.map((e) => e.getAttribute('src')));

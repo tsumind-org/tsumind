@@ -135,7 +135,6 @@ async function main() {
       status: 'BETA',
       version: '0.1.0',
       license: 'MIT',
-      repoUrl: 'https://github.com/tsumind-org/tsumind',
       copyrightStatus: 'PENDING',
       copyrightOwner: 'Nguyễn Trang Tình Sử',
       featured: true,
@@ -213,7 +212,7 @@ async function main() {
       slug: 'tsudev-ui',
       version: '0.1.0',
       platform: 'SOURCE',
-      externalUrl: 'https://github.com/tsumind-org/tsumind',
+      externalUrl: 'https://tsumind.com/docs',
       releaseNotesMd: '- Bộ token ba chế độ Sáng/Ấm/Tối\n- 78 icon theo vai trò màu\n',
     },
     {
@@ -243,7 +242,7 @@ async function main() {
       slug: 'tsudev-trust-crypto',
       version: '0.1.0',
       platform: 'SOURCE',
-      externalUrl: 'https://github.com/tsumind-org/tsumind/tree/main/packages/trust-crypto',
+      externalUrl: 'https://tsumind.com/security',
       releaseNotesMd: '- Ed25519 bằng Rust → WASM\n- Tương thích từng byte với node:crypto\n',
     },
   ]

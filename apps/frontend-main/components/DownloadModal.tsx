@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Modal, Button, Badge, Icon } from '@tsumind/ui';
+import { Modal, Button, Badge, Icon, isEcosystemGithubUrl } from '@tsumind/ui';
 import type { IconName } from '@tsumind/ui';
 
 import type { Project, ProjectRelease, ReleasePlatform } from '../lib/types';
@@ -320,7 +320,7 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
                       <Icon name="download" size={16} />
                       Tải {r.fileName ? `· ${r.fileName}` : NEN_TANG[r.platform].nhan}
                     </Button>
-                  ) : r.externalUrl ? (
+                  ) : r.externalUrl && !isEcosystemGithubUrl(r.externalUrl) ? (
                     <Button as="a" href={r.externalUrl} variant="secondary" rel="noopener">
                       <Icon name="external" size={16} />
                       {r.platform === 'SOURCE' ? 'Xem mã nguồn' : 'Mở ứng dụng'}

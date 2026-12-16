@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ORG = 'tsumind-org';
+const ORG = 'tsumind-org'; // GHLINK-MAY: org hỏi API GitHub đo tín hiệu
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SNAP_DIR = path.join(ROOT, 'logs', 'tin-hieu');
 const JSON_ONLY = process.argv.includes('--json');
@@ -40,6 +40,7 @@ const gh = (args) => {
 
 async function scorecard(name) {
   try {
+    // GHLINK-MAY: API Scorecard đọc điểm của repo (công cụ CI, không hiển thị)
     const r = await fetch(`https://api.securityscorecards.dev/projects/github.com/${ORG}/${name}`, {
       signal: AbortSignal.timeout(15000),
     });

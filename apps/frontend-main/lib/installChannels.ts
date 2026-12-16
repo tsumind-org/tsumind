@@ -52,8 +52,3 @@ export const CHANNELS: { name: string; os: string; icon: IconName; setup: string
       note: 'Kho pkg.tsumind.com ký GPG; apt/dnf tự kiểm chữ ký. Hiện dành cho Lotus Share.',
     },
   ];
-
-export const SOURCES: [string, string][] = [
-  ['tsumind-org/scoop-bucket', 'https://github.com/tsumind-org/scoop-bucket'],
-  ['tsumind-org/linux-packages', PKG_REPO.source],
-];

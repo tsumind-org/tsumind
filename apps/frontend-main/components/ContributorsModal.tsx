@@ -83,12 +83,8 @@ export default function ContributorsModal({ appName, repo, total, onClose }: Pro
             <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" data-contributors-list="">
               {shown.map((p) => (
                 <li key={p.id}>
-                  <a
-                    href={`https://github.com/${p.login}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-w-0 items-center gap-3 rounded-md border border-line px-3 py-2 transition-colors hover:border-line-strong hover:bg-hovered"
-                  >
+                  {/* Không dẫn hồ sơ GitHub (PRODUCT_POLICY 3.10, HD-0220) - chỉ tên + số đóng góp. */}
+                  <div className="flex min-w-0 items-center gap-3 rounded-md border border-line px-3 py-2">
                     {/* Ảnh trang trí - tên đứng ngay cạnh. eslint: <img> thường vì ảnh tĩnh tự host cỡ cố định. */}
                     <img
                       src={ecoContributorAvatarUrl(p.id)}
@@ -105,8 +101,7 @@ export default function ContributorsModal({ appName, repo, total, onClose }: Pro
                         {p.contributions.toLocaleString('vi-VN')} đóng góp
                       </span>
                     </span>
-                    <span className="sr-only"> - hồ sơ GitHub (mở tab mới)</span>
-                  </a>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -13,7 +13,7 @@ import {
 import type { Installable, InstallTarget } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
-import { CHANNELS, ONE_LINERS, SOURCES } from '../lib/installChannels';
+import { CHANNELS, ONE_LINERS } from '../lib/installChannels';
 import { useGuessedTarget } from '../lib/useGuessedTarget';
 
 // `/install` - cài bằng một lệnh (PG-06, UX3-c2, TDD v2 mục 7.3). Trang TĨNH: dữ liệu là danh mục trong `@tsumind/ui`,
@@ -221,24 +221,6 @@ export default function InstallPage() {
                 copyLabel="Sao chép lệnh kiểm SHA-256 trên Windows"
                 wrap
               />
-            </li>
-            <li>
-              Mã nguồn kho gói:{' '}
-              {SOURCES.map(([label, href], i) => (
-                <React.Fragment key={href}>
-                  {i > 0 && ', '}
-                  <a
-                    href={href}
-                    className="text-link underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {label}
-                    <span className="sr-only"> (mở tab mới)</span>
-                  </a>
-                </React.Fragment>
-              ))}
-              .
             </li>
           </ol>
         </section>
