@@ -19,7 +19,20 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026) - ✅ v13.98.1 (#684) + ECO-c (#685, #686) lên production - kế tiếp HD-0220 (CAO), rồi ECO-d
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 trưa) - ✅ HD-0220 (#688) lên production `deploy-2026.12.16.2` - WEB-0041 đóng, WEB-0042 ở PR
+> riêng - kế tiếp: gộp + deploy PR WEB-0042, đồng bộ bộ quy ước v13.99.1 (3.10 điểm 7a, lấy #688 làm mẫu), rồi ECO-d
+>
+> HD-0220 (#688, làn C, rà độc lập opus ĐẠT, 1 trung + 4 thấp đã sửa trong PR): đồng bộ v13.99.0, `check-lien-ket-github.py` 44 ⇒ ĐẠT
+> (18 dòng `GHLINK-MAY`, 0 miễn trừ tệp). Danh bạ bỏ `releases` GitHub; `isEcosystemGithubUrl` (phân tích bằng `URL`) ẩn liên kết GitHub
+> của hệ đến từ DB (`repoUrl`, `externalUrl`); `security.txt` chỉ `mailto:` + `Policy:`; `trust.json` bỏ E10, Scorecard sang
+> `notApplicable`. Đo production: 9 trang không còn `href` tới GitHub; chỉ còn chữ trong khối lệnh (`scoop bucket add`, danh tính cosign).
+> Bẫy: CodeQL bắt cả regex không neo LẪN `includes('github.com')` trong TEST (js/incomplete-url-substring-sanitization) ⇒ viết bằng
+> `split(...).length`. Pre-push chặn đẩy thẻ deploy (đã biết) ⇒ `SKIP_TEST_CHAM=1` sau khi kiểm `<thẻ>^{commit}` == HEAD.
+> Nợ thấp (rà độc lập): nội dung blog/tài liệu trong DB có thể có liên kết GitHub của hệ (cổng không quét DB) - rà dữ liệu một lần;
+> tệp `/nguoi-dong-gop/<chủ>--<repo>.json` có thể đổi khoá sang `app.id`; chữ "mã nguồn trên GitHub" ở `/gioi-thieu`, `/terms`, `/install`.
+> WEB-0041 (TsuFiles 26.12.1601): không cần sửa mã. WEB-0042: tuyên bố liên tục khoá TsuFiles + lệnh PowerShell 5.1 (đã thử True/False).
+>
+> (cũ) 16/12/2026 - ✅ v13.98.1 (#684) + ECO-c (#685, #686) lên production - kế tiếp HD-0220 (CAO), rồi ECO-d
 >
 > HD-0220.tsudev (MỞ, CAO, phiếu `20261216_HD-0220.tsudev_go-lien-ket-github.md`): gỡ liên kết GitHub khỏi bề mặt người dùng thấy, repo này
 > làm TRƯỚC các repo khác; cần đồng bộ bộ quy ước >= 13.99.0 rồi `check-lien-ket-github.py` ĐẠT. Thẻ hồ sơ tác giả đã bỏ link GitHub (#686).

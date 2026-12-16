@@ -84,6 +84,11 @@ describe('Danh sách trên /security khớp tệp đã ký (không gõ vân tay 
     const key = doc.keys.find((x: { id: string }) => x.id === k.keyId);
     expect(key?.fingerprint).toBe(k.fingerprint);
     expect(fs.existsSync(`${file}.${k.keyId}.sig`)).toBe(true);
+    // Khoá ECDSA: lệnh kiểm nhắc đúng tệp chữ ký, và khoá gõ thẳng trong lệnh phải là CHÍNH khoá trong tệp đã ký.
+    if (key.alg === 'ecdsa-p256') {
+      expect(k.verify).toContain(`${k.product}.json.${k.keyId}.sig`);
+      expect(k.verify).toContain(`'${key.public_key}'`);
+    }
   });
 
   test('mọi tuyên bố đã công bố đều được liệt kê trên trang', () => {
