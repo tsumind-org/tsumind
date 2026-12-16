@@ -1,4 +1,4 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.4.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.4.1)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
@@ -282,6 +282,9 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
 6. Ngoài phạm vi: liên kết tới repo bên thứ ba; tệp nằm trong repo (README, CONTRIBUTING, SECURITY.md, `docs/`, workflow); hồ sơ nộp duyệt;
    đăng nhập GitHub OAuth; liên kết là dữ liệu người dùng (3.9 điểm 5).
 7. `MUST NOT` viết câu chữ khiến người dùng hiểu sai (vd. "mã nguồn riêng tư" khi repo Public).
+7a. **Nội dung động** (v7.4.1, kinh nghiệm website chính HD-0220): URL đến từ cơ sở dữ liệu, CMS, API, bản chụp dữ liệu lúc build (vd. `repoUrl`,
+   `externalUrl`) cổng tĩnh KHÔNG thấy ⇒ lớp hiển thị `MUST` lọc trước khi dựng liên kết (hàm kiểm URL GitHub của hệ, mẫu `isEcosystemGithubUrl`
+   ở tsumind PR #688) và có test; dữ liệu cũ trong DB dọn bằng migration/seed mới.
 8. Cổng: `.standards/scripts/check-lien-ket-github.py` (mục 5n `check-standards.sh`) - LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. Miễn trừ
    theo dòng: `GHLINK-MAY: <URL dùng vào việc gì>` (lớp máy, vĩnh viễn), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` (BẮT BUỘC hạn, <= 180 ngày); theo tệp:
    `.standards-lien-ket-github-bo-qua` ở gốc repo (`<tệp cụ thể>[ :: <chuỗi>]  # máy: <lý do>` hoặc `<glob>  # <lý do> hạn DD/MM/YYYY`).
