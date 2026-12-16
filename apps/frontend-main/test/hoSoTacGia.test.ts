@@ -1,0 +1,54 @@
+/**
+ * ECO-c: hồ sơ tác giả ở trang chủ chỉ dùng nội dung trong `docs/ho-so-tac-gia.md` (không tự thêm), ô "Chờ cập
+ * nhật" không hiện; avatar là SVG tự vẽ (không ảnh ngoài); hướng dẫn SmartScreen sống ở `/docs/windows-smartscreen`
+ * và có lối vào từ hộp tải về.
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { HO_SO_TAC_GIA } from '../lib/hoSoTacGia';
+
+const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
+const nguon = read('..', '..', 'docs', 'ho-so-tac-gia.md');
+
+const chuoi: string[] = [
+  HO_SO_TAC_GIA.name,
+  HO_SO_TAC_GIA.brand,
+  HO_SO_TAC_GIA.title,
+  HO_SO_TAC_GIA.location,
+  ...HO_SO_TAC_GIA.strengths,
+  ...HO_SO_TAC_GIA.tech.flatMap((t) => [t.group, ...t.items]),
+  ...HO_SO_TAC_GIA.links.map((l) => l.href.replace(/^mailto:/, '')),
+];
+
+test.each(chuoi)('"%s" có nguyên văn trong docs/ho-so-tac-gia.md', (s) => {
+  expect(nguon).toContain(s);
+});
+
+test('mỗi câu giới thiệu có trong mục 2 của tệp nguồn (bỏ ngắt dòng)', () => {
+  const phang = nguon.replace(/\s+/g, ' ');
+  for (const cau of HO_SO_TAC_GIA.intro) expect(phang).toContain(cau);
+});
+
+test('không đưa ô "Chờ cập nhật" lên website', () => {
+  expect(JSON.stringify(HO_SO_TAC_GIA)).not.toMatch(/Chờ cập nhật/i);
+});
+
+test('avatar là SVG tự vẽ, không ảnh ngoài', () => {
+  const src = read('components', 'AuthorProfile.tsx');
+  expect(src).toContain('<svg');
+  expect(src).not.toMatch(/<img|https?:\/\/[^'"\s]*\.(png|jpe?g|webp|svg)/);
+});
+
+test('trang chủ dùng hồ sơ tác giả, không còn khối cảnh báo Windows', () => {
+  const home = read('pages', 'index.tsx');
+  expect(home).toContain('<AuthorProfile />');
+  expect(home).not.toContain('Tải về rồi mà Windows cảnh báo?');
+});
+
+test('hướng dẫn SmartScreen có trang riêng, sitemap và lối vào từ hộp tải về', () => {
+  expect(read('pages', 'docs', 'windows-smartscreen.tsx')).toContain(
+    'path="/docs/windows-smartscreen"'
+  );
+  expect(read('pages', 'sitemap.xml.ts')).toContain("path: '/docs/windows-smartscreen'");
+  expect(read('components', 'DownloadModal.tsx')).toContain('href="/docs/windows-smartscreen"');
+});

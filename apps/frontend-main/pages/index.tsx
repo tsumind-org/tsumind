@@ -6,6 +6,7 @@ import DownloadSection from '../components/DownloadSection';
 import EcoAppCard from '../components/EcoAppCard';
 import HomeShowcase from '../components/HomeShowcase';
 import HomeIntro from '../components/HomeIntro';
+import AuthorProfile from '../components/AuthorProfile';
 import { useScrollReveal } from '../lib/useScrollReveal';
 import RevealCell from '../components/RevealCell';
 import {
@@ -16,7 +17,6 @@ import {
   SectionHeading,
   Avatar,
   EmptyState,
-  Icon,
   ECOSYSTEM_APPS,
 } from '@tsumind/ui';
 import { api } from '../lib/api';
@@ -233,34 +233,10 @@ export default function Home({
           </section>
         )}
 
-        {/* ---------- CTA ----------
-            Thẻ phẳng cùng hệ với mọi thẻ khác (nền bề mặt + viền hairline), quầng
-            xanh tĩnh phía trên - không aurora, không kính mờ. */}
-        <section className="pt-16 pb-8">
-          <div className="reveal relative overflow-hidden rounded-lg border border-line bg-surface">
-            <div className="tsu-cta-pattern" aria-hidden="true" />
-            <div className="relative p-10 md:p-14 text-center">
-              <span className="tsu-monogram inline-flex h-11 w-11 items-center justify-center rounded-lg mb-5">
-                <Icon name="shield" size={22} />
-              </span>
-              <h2 className="text-2xl md:text-3xl font-semibold text-fg text-balance">
-                Tải về rồi mà Windows cảnh báo?
-              </h2>
-              <p className="mt-3 text-fg-secondary max-w-lg mx-auto">
-                Dự án cá nhân không có chứng chỉ ký mã thương mại. Cài qua winget, Scoop hoặc kho
-                APT/DNF thì trình quản lý gói tự kiểm SHA-256 và chữ ký cho bạn.
-              </p>
-              <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <Button as="a" href="/install">
-                  Cài bằng lệnh
-                </Button>
-                <Button as="a" href="/docs" variant="secondary">
-                  Hướng dẫn cài đặt
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* ---------- Hồ sơ tác giả (ECO-c) ----------
+            Thay khối hướng dẫn cảnh báo SmartScreen cũ - hướng dẫn đó nay ở
+            /docs/windows-smartscreen (DownloadModal trỏ tới). */}
+        <AuthorProfile />
       </div>
     </Layout>
   );

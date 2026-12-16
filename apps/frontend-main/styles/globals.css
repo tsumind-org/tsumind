@@ -714,6 +714,12 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
+/* Avatar mặc định của hồ sơ tác giả (ECO-c): kính mờ (`.tsu-glass`) + viền màu chính + bóng mềm. */
+.tsu-author-avatar {
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
 /* Nhãn tác giả trên thẻ app ("Độc lập" / "Cộng đồng · N", ECO-h): không icon, nền chuyển sắc ĐỤC từ màu chính
    trộn vào nền thẻ (đục nên hoạ tiết thẻ phía dưới không làm giảm tương phản). Chữ --text-primary đạt AA ở điểm
    đậm nhất `--chip-a-from` (cả khi rê chuột `--chip-a-hover`) - categoryPattern.test.ts đọc THẲNG các số này. */
