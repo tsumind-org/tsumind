@@ -77,20 +77,8 @@ export default function Person({ person, failed, username }: PersonProps) {
           <p className="mt-4 whitespace-pre-line break-words text-sm text-fg-secondary">
             {person.bio || 'Chưa có giới thiệu.'}
           </p>
-          {(person.github || person.website) && (
+          {person.website && (
             <ul className="mt-4 flex flex-wrap gap-4 text-sm">
-              {person.github && (
-                <li>
-                  <a
-                    className="text-link underline"
-                    href={`https://github.com/${encodeURIComponent(person.github)}`}
-                    rel="noopener noreferrer nofollow"
-                    target="_blank"
-                  >
-                    GitHub: {person.github}
-                  </a>
-                </li>
-              )}
               {person.website && (
                 <li>
                   <a

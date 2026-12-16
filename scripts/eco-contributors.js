@@ -77,7 +77,7 @@ const REPO_RE = /^(tsumind-org|tsudev-tsudev)\/[A-Za-z0-9._-]+$/;
 // Repo sản phẩm ở tổ chức RIÊNG của hệ (ngoài tsumind-org) - liệt kê TỪNG repo, không mở cả tổ chức. Thêm dòng chỉ
 // khi tài khoản tsumind-tsudev là admin của tổ chức đó (`gh api user/memberships/orgs/<tổ chức>`, đo 03/12/2026
 // TsuTmyLINK: admin, active). Đồng bộ với test packages/ui/test/ecosystem.test.ts.
-const EXTRA_REPOS = new Set(['TsuTmyLINK/tsutmylink']);
+const EXTRA_REPOS = new Set(['TsuTmyLINK/tsutmylink']); // GHLINK-MAY: repo hỏi API GitHub khi chụp người đóng góp
 const OLD_NAMES = new Set([
   'tsudev',
   'tsudev-files',
@@ -115,7 +115,7 @@ function readRepos() {
 function readUpstreams() {
   const src = fs.readFileSync(ECOSYSTEM, 'utf8');
   const map = {};
-  for (const m of src.matchAll(/^\s*repo:\s*'([^']+)',\s*\n\s*upstream:\s*'([^']+)'/gm)) {
+  for (const m of src.matchAll(/^\s*repo:\s*'([^']+)',[^\n]*\n\s*upstream:\s*'([^']+)'/gm)) {
     if (!UPSTREAM_RE.test(m[2])) fail(`upstream không hợp lệ: ${m[2]}`);
     map[m[1]] = m[2];
   }
@@ -204,7 +204,8 @@ function listFiles(lists) {
     const people = [...lists[repo]]
       .sort((a, b) => b.contributions - a.contributions || a.login.localeCompare(b.login))
       .map((c) => ({ id: c.id, login: c.login, contributions: c.contributions }));
-    out[listName(repo)] = JSON.stringify({ repo, total: people.length, people }, null, 2) + '\n';
+    // Không ghi `repo` vào tệp phục vụ công khai (PRODUCT_POLICY 3.10, HD-0220) - tên tệp đã là khoá.
+    out[listName(repo)] = JSON.stringify({ total: people.length, people }, null, 2) + '\n';
   }
   return out;
 }

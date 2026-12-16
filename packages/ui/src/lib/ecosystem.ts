@@ -84,7 +84,10 @@ export type EcoApp = {
    * phiên bản mới. Không hiện ra giao diện.
    */
   oldWebsites?: readonly string[];
-  /** Trang phát hành mới nhất (GitHub Releases) - mở tab mới. */
+  /**
+   * Trang tải bản mới nhất trên miền TsuMIND (website sản phẩm) - mở tab mới. KHÔNG BAO GIỜ trỏ GitHub của hệ
+   * (PRODUCT_POLICY 3.10, ADR-0036, HD-0220 - test `ecosystem.test.ts` canh); không có ⇒ trang `/apps/<id>` là trang tải.
+   */
   releases?: string;
   /** Mã gói winget ĐÃ có trong microsoft/winget-pkgs. */
   winget?: string;
@@ -206,22 +209,15 @@ type EcoAppInput = Omit<EcoApp, 'openSource' | 'contributors'>;
 
 /**
  * Ghép từ bản chụp GitHub `contributors.json` (`npm run eco:contributors`) theo `repo`: nhãn OPEN khi và chỉ
- * khi repo `public` (PRODUCT_POLICY 3.7.7); repo không public thì 0 contributors và bỏ liên kết Releases
- * trỏ vào chính repo đó (repo private không được có nút/liên kết nguồn).
+ * khi repo `public` (PRODUCT_POLICY 3.7.7); repo không public thì 0 contributors. `repo` chỉ là khoá tra ở lớp máy -
+ * giao diện KHÔNG BAO GIỜ dẫn tới nó (PRODUCT_POLICY 3.10, HD-0220).
  */
 function withGithub(app: EcoAppInput): EcoApp {
   const visibility: Record<string, string> = CONTRIBUTORS.visibility;
   const counts: Record<string, number> = CONTRIBUTORS.repos;
   const open = Boolean(app.repo && visibility[app.repo] === 'public');
   if (open) return { ...app, openSource: true, contributors: counts[app.repo!] || 0 };
-  const { releases, ...rest } = app;
-  const leaksRepo = Boolean(app.repo && releases?.startsWith(`https://github.com/${app.repo}/`));
-  return {
-    ...rest,
-    ...(releases && !leaksRepo && { releases }),
-    openSource: false,
-    contributors: 0,
-  };
+  return { ...app, openSource: false, contributors: 0 };
 }
 
 /** Tác giả của một app, dạng có cấu trúc để giao diện tự trình bày (Phase UX3-m, phiếu 20261203-LO1 mục 2C). */
@@ -271,8 +267,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows'],
       // Tên miền tsumind.com từ TM10 (đo 03/12/2026: tramon.tsudev.com 301 sang đây).
       website: 'https://tramon.tsumind.com',
-      releases: 'https://github.com/tsumind-org/tsutramon/releases/latest',
-      repo: 'tsumind-org/tsutramon',
+      repo: 'tsumind-org/tsutramon', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'zhongyang219/TrafficMonitor',
       logo: '/eco/trafficmonitor.webp',
       tint: ['#4f46e5', '#312e81'],
@@ -289,9 +284,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows'],
       website: 'https://cwico.tsumind.com', // đo 03/12/2026: cwico.tsudev.com 301 sang đây
       oldWebsites: ['https://cwico.tsudev.com'],
-      releases: 'https://github.com/tsumind-org/tsucwico/releases/latest',
       winget: 'tsudev.cwico', // TMNC-EXCEPTION: tsumind.TsuCwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
-      repo: 'tsumind-org/tsucwico',
+      repo: 'tsumind-org/tsucwico', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       // Logo riêng do chủ dự án giao 13/11/2026 (packages/brand/source/eco/) - repo cwico
       // nhận phiếu 20261113-01 để dùng nó cho app + website.
       logo: '/eco/cwico.webp',
@@ -309,9 +303,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows'],
       website: 'https://swico.tsumind.com', // đo 03/12/2026: swico.tsudev.com 301 sang đây
       oldWebsites: ['https://swico.tsudev.com'],
-      releases: 'https://github.com/tsumind-org/tsuswico/releases/latest',
       winget: 'tsudev.SWICO', // TMNC-EXCEPTION: tsumind.TsuSwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
-      repo: 'tsumind-org/tsuswico',
+      repo: 'tsumind-org/tsuswico', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/swico.webp',
       tint: ['#059669', '#064e3b'],
       icon: 'M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6zM8.8 12.2l2.2 2.2 4.4-4.4',
@@ -337,8 +330,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       ],
       website: 'https://disk.tsumind.com', // phiếu 20261203-WEB1; tên cũ vẫn 200
       oldWebsites: ['https://disk.tsudev.com'],
-      releases: 'https://github.com/tsumind-org/tsudisk/releases/latest',
-      repo: 'tsumind-org/tsudisk',
+      repo: 'tsumind-org/tsudisk', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/disk.svg',
       logoLight: '/eco/disk-light.svg',
       tint: ['#b45309', '#78350f'],
@@ -362,8 +354,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows', 'android'],
       website: 'https://tmylink.tsumind.com',
       // Trang Release, không link thẳng tệp có số phiên bản (WEB-0002 3c).
-      releases: 'https://github.com/TsuTmyLINK/tsutmylink/releases/latest',
-      repo: 'TsuTmyLINK/tsutmylink',
+      repo: 'TsuTmyLINK/tsutmylink', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/tmylink.svg',
       logoLight: '/eco/tmylink-light.svg',
       tint: ['#0148cb', '#012a7a'],
@@ -380,7 +371,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Chỉ nền tảng đang làm (HD-0193, 11/12/2026): bản cuối của macOS/Linux vẫn ở Release, không dẫn từ giao diện.
       platforms: ['windows'],
       website: 'https://files.tsumind.com', // phiếu 20261202-WEB1
-      repo: 'tsumind-org/tsufiles',
+      repo: 'tsumind-org/tsufiles', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'KnifeLemon/Filee',
       // Phiếu WEB-0022 (10/12/2026): SVG nền trong suốt của files.tsumind.com, một tệp cho cả Sáng/Tối.
       logo: '/eco/files.svg',
@@ -400,8 +391,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       category: 'network',
       platforms: ['windows', 'android', 'linux'],
       website: 'https://lotus.tsumind.com',
-      releases: 'https://github.com/tsumind-org/lotus-share/releases/latest',
-      repo: 'tsumind-org/lotus-share',
+      repo: 'tsumind-org/lotus-share', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'localsend/localsend',
       logo: '/eco/lotus.webp',
       tint: ['#db2777', '#831843'],
@@ -418,8 +408,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Tên miền đổi 20/11/2026 (sound-db ADR-0007, phiếu SDB2); tên cũ giữ vĩnh viễn qua chuyển hướng.
       website: 'https://sound.tsumind.com', // đo 12/12/2026: canonical đã là tên mới; tên cũ vẫn 200
       oldWebsites: ['https://sound.tsudev.com', 'https://sounddb.tsudev.com'],
-      releases: 'https://github.com/tsumind-org/sound-db/releases/latest',
-      repo: 'tsumind-org/sound-db',
+      repo: 'tsumind-org/sound-db', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/sounddb.svg',
       logoLight: '/eco/sounddb-light.svg',
       tint: ['#0f766e', '#134e4a'],
@@ -438,7 +427,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['android', 'windows'],
       website: 'https://qulythuchi.tsumind.com', // đo 03/12/2026: qulythuchi.tsudev.com 301 sang đây
       oldWebsites: ['https://qulythuchi.tsudev.com'],
-      repo: 'tsumind-org/qulythuchi',
+      repo: 'tsumind-org/qulythuchi', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/qulythuchi.webp',
       tint: ['#0369a1', '#0c4a6e'],
       icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2',
@@ -453,8 +442,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       website: 'https://compass.tsumind.com', // đo 15/12/2026: compass.tsudev.com 301 sang đây
       oldWebsites: ['https://compass.tsudev.com'],
       // Repo PUBLIC (đo 25/11/2026) ⇒ OPEN. Giữ nguyên chủ `tsudev-tsudev` - KHÔNG chuyển/đổi tên repo.
-      // Chưa có `releases`: mới có bản pre-release, `/releases/latest` của GitHub bỏ qua pre-release ⇒ 404.
-      repo: 'tsudev-tsudev/app-la-ban',
+      repo: 'tsudev-tsudev/app-la-ban', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/compass.webp',
       tint: ['#2563eb', '#1e3a8a'],
       icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
@@ -470,8 +458,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows'],
       // Website lên 10/11/2026 (phiếu 20261110-04 của repo tsudev-contact; đo 200 + <title>).
       website: 'https://contact.tsudev.com',
-      releases: 'https://github.com/tsumind-org/tsucontact/releases/latest',
-      repo: 'tsumind-org/tsucontact',
+      repo: 'tsumind-org/tsucontact', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/contact.svg',
       logoLight: '/eco/contact-light.svg',
       tint: ['#0284c7', '#0c4a6e'],
@@ -493,7 +480,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['android'],
       website: 'https://scan.tsumind.com',
       releases: 'https://scan.tsumind.com/#tai-ve',
-      repo: 'tsumind-org/tsuscan',
+      repo: 'tsumind-org/tsuscan', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/scan.webp',
       tint: ['#0166d0', '#0b2a5c'],
       icon: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16',
@@ -638,12 +625,58 @@ export const ECO_GAMES: EcoGame[] = (
 ).map(withCatalog);
 
 /**
+ * Địa chỉ là repo/Org/tài khoản GitHub CỦA HỆ (PRODUCT_POLICY 3.10, ADR-0036, HD-0220) - giao diện ẩn mọi liên kết
+ * như vậy kể cả khi chúng đến từ DỮ LIỆU (cột `repoUrl`/`externalUrl` trong DB do người quản trị nhập).
+ */
+const ECO_GITHUB_OWNERS = new Set(
+  [
+    'tsumind-org',
+    'tsudev-org',
+    'tsudev-tsudev',
+    'tsumind-tsudev',
+    'nguyentrangtinhsu',
+    'TsuGameLabs',
+    'TsuTmyLINK',
+  ].map((o) => o.toLowerCase())
+);
+/** Miền GitHub mà đoạn đường dẫn đầu (sau `orgs/`, `users/`, `sponsors/`, `repos/`) là tên chủ. */
+const GITHUB_HOSTS = new Set([
+  'github.com',
+  'www.github.com',
+  'gist.github.com',
+  'api.github.com',
+  'raw.githubusercontent.com',
+  'codeload.github.com',
+  'objects.githubusercontent.com',
+]);
+const GITHUB_PREFIX = new Set(['orgs', 'users', 'sponsors', 'repos']);
+
+export function isEcosystemGithubUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  let u: URL;
+  try {
+    // `//github.com/...` (không giao thức) trình duyệt vẫn mở - phân tích như https.
+    u = new URL(url.trim(), 'https://tsumind.invalid');
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  // `URL` đã bỏ cổng mặc định, thông tin người dùng và chuẩn hoá chữ thường cho `hostname`.
+  const host = u.hostname.replace(/\.$/, '');
+  if (host.endsWith('.github.io'))
+    return ECO_GITHUB_OWNERS.has(host.slice(0, -'.github.io'.length));
+  if (!GITHUB_HOSTS.has(host)) return false;
+  const parts = u.pathname.split('/').filter(Boolean);
+  const owner = GITHUB_PREFIX.has(parts[0]?.toLowerCase() ?? '') ? parts[1] : parts[0];
+  return Boolean(owner && ECO_GITHUB_OWNERS.has(owner.toLowerCase()));
+}
+
+/**
  * Kho APT/RPM `pkg.tsumind.com` (tsumind-standards PACKAGING.md mục 5; phiếu WEB-0005 - khoá trùng từng byte bản tên cũ). Khóa chính RSA-4096 giữ ngoại tuyến;
  * CI chỉ có khóa con ký. Vân tay này PHẢI khớp `keys/` của tsumind-org/linux-packages.
  */
 export const PKG_REPO = {
   url: 'https://pkg.tsumind.com',
-  source: 'https://github.com/tsumind-org/linux-packages',
   keyring: 'https://pkg.tsumind.com/tsumind-archive-keyring.gpg',
   fingerprint: '3883 10F4 7FA8 224D 76C0  A9C7 9745 B6AF 3EA3 3C74',
 } as const;

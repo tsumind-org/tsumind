@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Modal, Button, Badge, Icon } from '@tsumind/ui';
+import { Modal, Button, Badge, Icon, isEcosystemGithubUrl } from '@tsumind/ui';
 import type { IconName } from '@tsumind/ui';
 
 import type { Project, ProjectRelease, ReleasePlatform } from '../lib/types';
@@ -320,6 +320,13 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
                       <Icon name="download" size={16} />
                       Tải {r.fileName ? `· ${r.fileName}` : NEN_TANG[r.platform].nhan}
                     </Button>
+                  ) : r.externalUrl && isEcosystemGithubUrl(r.externalUrl) ? (
+                    // Không dẫn GitHub của hệ (PRODUCT_POLICY 3.10, HD-0220) - dữ liệu ĐỦ, chỉ là không hiện liên kết.
+                    <p className="text-sm text-fg-muted">
+                      {r.platform === 'SOURCE'
+                        ? 'Mã nguồn không phát qua trang này.'
+                        : 'Bản này không phát qua trang này.'}
+                    </p>
                   ) : r.externalUrl ? (
                     <Button as="a" href={r.externalUrl} variant="secondary" rel="noopener">
                       <Icon name="external" size={16} />

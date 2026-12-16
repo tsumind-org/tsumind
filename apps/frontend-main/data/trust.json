@@ -9,13 +9,6 @@
       "measured": "2026-11-25"
     },
     {
-      "id": "E2",
-      "name": "OpenSSF Scorecard",
-      "status": "7.9 / 10",
-      "url": "https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsumind",
-      "measured": "2026-11-25"
-    },
-    {
       "id": "E3",
       "name": "Chữ ký bản phát hành (Ed25519 + SHA-256 do máy chủ tính)",
       "status": "JWKS công khai",
@@ -49,13 +42,6 @@
       "status": "đã nộp - đang chờ đưa vào danh sách (pending)",
       "url": "https://hstspreload.org/?domain=tsudev.com",
       "measured": "2026-11-25"
-    },
-    {
-      "id": "E10",
-      "name": "Báo lỗ hổng riêng tư trên GitHub",
-      "status": "đã bật",
-      "url": "https://github.com/tsumind-org/tsumind/security",
-      "measured": "2026-11-25"
     }
   ],
   "notApplicable": [
@@ -68,6 +54,11 @@
       "id": "E9",
       "name": "Tín nhiệm mạng (NCA) / Thông báo Bộ Công Thương",
       "reason": "Hồ sơ đã nộp 24/11/2026, đang chờ duyệt - chưa có trang xác minh do cổng cấp nên chưa hiện như bằng chứng."
+    },
+    {
+      "id": "E2",
+      "name": "OpenSSF Scorecard",
+      "reason": "Trang kết quả của Scorecard gắn với địa chỉ repo GitHub; website không dẫn tới GitHub của hệ (ADR-0036, HD-0220) nên không hiện như bằng chứng. Điểm vẫn được đo trong CI."
     }
   ],
   "products": {

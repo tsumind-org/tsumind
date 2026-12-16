@@ -77,18 +77,6 @@ export default function GioiThieuPage() {
     ['Kinh nghiệm', '10 năm tham gia đóng góp cho các dự án mã nguồn mở'],
     ['Nơi hoạt động', OPERATOR.address],
     [
-      'GitHub',
-      <a
-        key="gh"
-        className={link}
-        href="https://github.com/tsumind-org"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        tsumind-org<span className="sr-only"> (mở tab mới)</span>
-      </a>,
-    ],
-    [
       'Liên hệ',
       <a key="mail" className={link} href={`mailto:${OPERATOR.email}`}>
         {OPERATOR.email}
@@ -112,7 +100,6 @@ export default function GioiThieuPage() {
             alternateName: ['TsuDEV', ...FORMER_NAMES],
             description: DESCRIPTION,
             url: MAIN_URL,
-            sameAs: ['https://github.com/tsumind-org'],
           },
         }}
       />

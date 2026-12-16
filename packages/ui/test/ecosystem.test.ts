@@ -2,6 +2,7 @@ import {
   ECOSYSTEM_APPS,
   ECO_GAMES,
   PKG_REPO,
+  isEcosystemGithubUrl,
   installCommands,
   installPlan,
   guessInstallTarget,
@@ -156,7 +157,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
     expect(tm?.website).toBe('https://tramon.tsumind.com');
     // Gói Scoop `tsutramon` khai homepage tên mới (WEB-0004) ⇒ không cần tên cũ để ghép.
     expect(tm?.scoop).toBe('tsutramon');
-    expect(tm?.releases).toMatch(/^https:\/\/github\.com\/tsumind-org\/tsutramon\//);
+    expect(tm?.releases).toBeUndefined(); // HD-0220: không dẫn GitHub Releases - trang /apps/<id> là trang tải
     expect(JSON.stringify(ECOSYSTEM_APPS)).not.toMatch(/TrafficMonitor-VN/i);
   });
 });
@@ -321,6 +322,67 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     }
   });
 
+  it('MỌI nhãn (OPEN lẫn PRIVATE): dữ liệu hiển thị không dẫn tới GitHub của hệ (PRODUCT_POLICY 3.7.7 + 3.10, HD-0220)', () => {
+    for (const item of [...ECOSYSTEM_APPS, ...ECO_GAMES]) {
+      // `repo`/`upstream` là khoá tra ở lớp máy, không bao giờ vẽ ra giao diện.
+      const shown = { ...item, repo: undefined, upstream: undefined };
+      const urls = JSON.stringify(shown).match(/https?:\/\/[^"\s]+/g) ?? [];
+      for (const u of urls)
+        expect({ id: item.id, u, eco: isEcosystemGithubUrl(u) }).toEqual({
+          id: item.id,
+          u,
+          eco: false,
+        });
+      // Đếm số lần xuất hiện của tên miền GitHub trong dữ liệu hiển thị - phải 0 (khẳng định của test, không phải
+      // bộ lọc URL; viết bằng split để CodeQL không coi là lọc chuỗi con).
+      expect({
+        id: item.id,
+        gh:
+          JSON.stringify(shown)
+            .toLowerCase()
+            .split('github' + '.com').length - 1,
+      }).toEqual({
+        id: item.id,
+        gh: 0,
+      });
+    }
+  });
+
+  it('isEcosystemGithubUrl: bắt repo/Org/tài khoản của hệ, bỏ qua bên thứ ba và miền TsuMIND', () => {
+    for (const u of [
+      'https://github.com/tsumind-org/tsufiles',
+      'https://github.com/tsumind-org',
+      'https://github.com/orgs/tsumind-org/repositories',
+      'https://www.github.com/TsuTmyLINK/tsutmylink/releases/latest',
+      'https://raw.githubusercontent.com/tsumind-org/x/main/a.png',
+      'https://codeload.github.com/tsudev-tsudev/app-la-ban/zip/main',
+      'https://tsumind-org.github.io/',
+      ' https://GITHUB.com/TSUMIND-ORG/x ',
+      '//github.com/tsumind-org/tsufiles',
+      'https://github.com:443/tsumind-org/x',
+      'https://user@github.com/tsumind-org/x',
+      'https://github.com//tsumind-org',
+      'https://api.github.com/repos/tsumind-org/x',
+      'https://github.com./tsumind-org/x',
+    ])
+      expect({ u, eco: isEcosystemGithubUrl(u) }).toEqual({ u, eco: true });
+    for (const u of [
+      'https://github.com/localsend/localsend',
+      'https://github.com/tsumind-organization/x',
+      'https://tsumind.com/apps/files',
+      'https://scorecard.dev/viewer/?uri=github.com/x/y',
+      'https://github.com/orgs/other/tsumind-org',
+      'https://evil.com/github.com/tsumind-org',
+      'https://github.com.evil.com/tsumind-org',
+      'mailto:tsumind-org@github.com',
+      'không phải url',
+      '',
+      null,
+      undefined,
+    ])
+      expect({ u, eco: isEcosystemGithubUrl(u) }).toEqual({ u, eco: false });
+  });
+
   it('PRIVATE: không liên kết repo nguồn, không contributors, không chữ "mã nguồn mở"', () => {
     for (const app of ECOSYSTEM_APPS.filter((a) => !a.openSource)) {
       expect({ id: app.id, n: app.contributors }).toEqual({ id: app.id, n: 0 });
@@ -457,11 +519,11 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'na']]);
   });
 
-  it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, có bản tải (trang Release, Scoop từ catalog)', () => {
+  it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, Scoop từ catalog, không dẫn GitHub Releases (HD-0220)', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'tmylink')!;
     expect(t.website).toBe('https://tmylink.tsumind.com');
     expect(t.platforms).toEqual(['windows', 'android']);
-    expect(t.releases).toBe('https://github.com/TsuTmyLINK/tsutmylink/releases/latest');
+    expect(t.releases).toBeUndefined();
     expect(t.scoop).toBe('tsutmylink');
     expect(t.winget ?? t.pkg).toBeUndefined();
     expect(t.otherPlatforms).toBeUndefined();

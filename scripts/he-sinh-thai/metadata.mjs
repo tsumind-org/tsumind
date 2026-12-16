@@ -19,7 +19,7 @@ const CFG = JSON.parse(
   fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'metadata.json'), 'utf8')
 );
 const APPLY = process.argv.includes('--apply');
-const ORG = 'tsumind-org';
+const ORG = 'tsumind-org'; // GHLINK-MAY: org hỏi API GitHub đồng bộ metadata
 
 const api = (args, input) =>
   execFileSync('gh', ['api', ...args], {

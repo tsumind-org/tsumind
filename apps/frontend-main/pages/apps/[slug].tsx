@@ -38,9 +38,10 @@ import { useGuessedTarget } from '../../lib/useGuessedTarget';
 /**
  * Chi tiết một ứng dụng (TDD v2 mục 7.4, PG-07). `slug` = `EcoApp.id`.
  *
- * Phần TĨNH (tên, mô tả, nền tảng, kênh cài, website, GitHub) từ `ECOSYSTEM_APPS` - luôn có, kể cả khi backend
+ * Phần TĨNH (tên, mô tả, nền tảng, kênh cài, website) từ `ECOSYSTEM_APPS` - luôn có, kể cả khi backend
  * chết. Phần ĐỘNG: nếu có `Project` cùng slug thì lấy mô tả Markdown + bản phát hành đã niêm phong qua đúng
- * đường của `/projects/[slug]`. App không có `Project` vẫn có trang đầy đủ; mục Phát hành chỉ dẫn GitHub Releases.
+ * đường của `/projects/[slug]`. App không có `Project` vẫn có trang đầy đủ; mục Phát hành chỉ dẫn trang tải của website sản phẩm
+ * (KHÔNG GitHub - PRODUCT_POLICY 3.10, HD-0220).
  *
  * ISR (AR-04): slug lạ ⇒ 404 cache 7 ngày; lỗi backend lúc chạy ⇒ `keepStaleOnFailure` NÉM để giữ bản tốt.
  */
@@ -103,8 +104,8 @@ export default function AppDetail({
   // `id` luôn có trong danh mục: slug lạ đã 404 ở getStaticProps.
   const app = ECOSYSTEM_APPS.find((a) => a.id === id) as EcoApp;
   const releases = project ? tatCa.filter((r) => !isStoppedRelease(r.platform, project.slug)) : [];
-  const githubReleases = app.releases && /^https:\/\/github\.com\//.test(app.releases);
-  const repoUrl = app.repo && app.openSource ? `https://github.com/${app.repo}` : null;
+  // Trang tải ngoài (website sản phẩm) - KHÔNG BAO GIỜ GitHub của hệ (PRODUCT_POLICY 3.10, HD-0220).
+  const downloadPage = app.releases ?? app.website;
   // Nút "Tải về" chính theo nền tảng đoán từ UA (máy chủ vẽ Windows, trình duyệt đổi sau hydrat).
   const target = useGuessedTarget();
   const targetMeta = INSTALL_TARGETS.find((t) => t.id === target)!;
@@ -192,8 +193,8 @@ export default function AppDetail({
             )}
             {app.releases && (
               <Button as="a" href={app.releases} variant="ghost" {...NEW_TAB}>
-                <Icon name={githubReleases ? 'github' : 'download'} size={16} />
-                {githubReleases ? 'GitHub Releases' : 'Tải bản mới nhất'}
+                <Icon name="download" size={16} />
+                Tải bản mới nhất
                 <span className="sr-only"> (mở tab mới)</span>
               </Button>
             )}
@@ -289,11 +290,11 @@ export default function AppDetail({
               </ul>
             ) : (
               <p className="text-sm text-fg-secondary">
-                {app.releases ? (
+                {downloadPage ? (
                   <>
                     Bản mới nhất và ghi chú phát hành nằm ở{' '}
-                    <a className="text-link underline" href={app.releases} {...NEW_TAB}>
-                      {githubReleases ? 'GitHub Releases' : 'trang tải của sản phẩm'}
+                    <a className="text-link underline" href={downloadPage} {...NEW_TAB}>
+                      trang tải của sản phẩm
                       <span className="sr-only"> (mở tab mới)</span>
                     </a>
                     .
@@ -356,14 +357,8 @@ export default function AppDetail({
               <div className="flex justify-between gap-4 py-2">
                 <dt className="text-fg-muted">Mã nguồn</dt>
                 <dd className="text-fg-secondary">
-                  {repoUrl ? (
-                    <a className="text-link underline" href={repoUrl} {...NEW_TAB}>
-                      GitHub
-                      <span className="sr-only"> (mở tab mới)</span>
-                    </a>
-                  ) : (
-                    'Riêng tư'
-                  )}
+                  {/* Không liên kết tới repo (PRODUCT_POLICY 3.7.7 + 3.10, HD-0220); repo Public ⇒ nói đúng là mã nguồn mở. */}
+                  {app.openSource ? 'Mã nguồn mở' : 'Không công bố'}
                 </dd>
               </div>
             </dl>
@@ -475,7 +470,7 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
     api.searchPosts(q('doc')),
     api.searchPosts(q('post')),
   ]);
-  // Không có Project cùng slug là BÌNH THƯỜNG (app chỉ phát hành trên GitHub) - không 404.
+  // Không có Project cùng slug là BÌNH THƯỜNG (app phát hành qua website sản phẩm) - không 404.
   // Tìm kiếm lỗi cũng tính là lỗi: NÉM để giữ bản tốt, đừng cache mục "chưa có" sai 24 giờ.
   const failed = r.failed || (Boolean(r.data) && rRel.failed) || rDocs.failed || rPosts.failed;
   const revalidate = keepStaleOnFailure(failed, '/apps/[slug]');

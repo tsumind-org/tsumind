@@ -35,8 +35,8 @@ import ContributorsModal from './ContributorsModal';
  *
  * Nhãn OPEN / PRIVATE là DẢI CHÉO GÓC trên phải (`EcoRibbon`, phiếu ECO1-a + ECO2): theo `visibility` của
  * repo GitHub trong bản chụp `contributors.json` (không gọi GitHub lúc chạy). Dưới tên app là dòng tác giả
- * (`AuthorLine` + `AuthorBadges`, Phase UX3-m). Thẻ PRIVATE không có nút GitHub/Releases trỏ repo nguồn -
- * `withGithub()` ở ecosystem.ts đã bỏ liên kết đó, test ecosystem.test.ts canh.
+ * (`AuthorLine` + `AuthorBadges`, Phase UX3-m). Thẻ ở MỌI nhãn không có nút/liên kết tới GitHub của hệ
+ * (PRODUCT_POLICY 3.10, HD-0220) - dữ liệu danh bạ không mang URL đó, test ecosystem.test.ts canh.
  *
  * Nền thẻ mang hoạ tiết theo danh mục (`tsu-pt tsu-pt-<category>`, Phase UX3-n): vẽ bằng CSS ở `::before`,
  * mờ dần từ góc trên phải - xem khối HOẠ TIẾT THEO THỂ LOẠI ở globals.css.
@@ -147,7 +147,6 @@ export default function EcoAppCard({
   eager,
 }: Props) {
   const accent = accentStyle(app.id);
-  const releasesOnGithub = Boolean(app.releases && /^https:\/\/github\.com\//.test(app.releases));
   return (
     // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài" (jsx-a11y).
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
@@ -205,35 +204,22 @@ export default function EcoAppCard({
             <span className="sr-only"> (mở tab mới)</span>
           </a>
         )}
-        {app.releases &&
-          (releasesOnGithub ? (
-            // Nút ra GitHub: nền đen tuyền ở cả hai chế độ, dấu GitHub (hình tròn có mèo) màu
-            // trắng - chủ dự án yêu cầu 19/11/2026. Viền mờ để nút còn nổi trên nền tối.
-            <a
-              href={app.releases}
-              {...NEW_TAB}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/20 bg-black px-3 text-sm font-medium text-white transition-colors hover:border-white/40 hover:bg-neutral-900"
-            >
-              <Icon name="github" size={16} className="text-white!" />
-              GitHub
-              <span className="sr-only"> (mở tab mới)</span>
-            </a>
-          ) : (
-            <a
-              href={app.releases}
-              {...NEW_TAB}
-              className={`group inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors ${
-                app.website
-                  ? 'border-line-strong bg-surface text-fg hover:border-line-control hover:bg-hovered'
-                  : 'border-primary-hover bg-primary text-on-primary hover:bg-primary-hover'
-              }`}
-            >
-              <Icon name="download" size={16} />
-              Tải bản mới nhất
-              <ExternalArrow />
-              <span className="sr-only"> (mở tab mới)</span>
-            </a>
-          ))}
+        {app.releases && (
+          <a
+            href={app.releases}
+            {...NEW_TAB}
+            className={`group inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors ${
+              app.website
+                ? 'border-line-strong bg-surface text-fg hover:border-line-control hover:bg-hovered'
+                : 'border-primary-hover bg-primary text-on-primary hover:bg-primary-hover'
+            }`}
+          >
+            <Icon name="download" size={16} />
+            Tải bản mới nhất
+            <ExternalArrow />
+            <span className="sr-only"> (mở tab mới)</span>
+          </a>
+        )}
         {selectable && (
           <span className="ml-auto">
             <SelectCircle

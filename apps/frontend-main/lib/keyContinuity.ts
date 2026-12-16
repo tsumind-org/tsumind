@@ -36,6 +36,7 @@ export const KEY_CONTINUITY: readonly KeyContinuityEntry[] = [
     keyId: 'tsu-2026-12-97f5c9',
     fingerprint: 'sha256:22e53a2e776ed006ed65f4ca992150edf47f1d52f4497ad94d3f71e3fd539816',
     verify:
+      // GHLINK-MAY: danh tính chứng thư Sigstore mà cosign kiểm - chữ trong khối lệnh, không phải liên kết
       'cosign verify-blob --bundle tsumind.json.sigstore.json --certificate-identity https://github.com/tsumind-org/tsumind/.github/workflows/ky-tuyen-bo.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com tsumind.json',
   },
 ];

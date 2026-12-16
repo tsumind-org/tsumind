@@ -50,18 +50,9 @@ export default function SecurityPage() {
           </h2>
           <ul className="mt-3 space-y-2 text-fg-secondary">
             <li>
-              Kênh riêng tư (ưu tiên):{' '}
-              <a
-                className={link}
-                href="https://github.com/tsumind-org/tsumind/security/advisories/new"
-                {...ext}
-              >
-                GitHub Security Advisory
-              </a>
-            </li>
-            <li>
-              Thư điện tử:{' '}
-              <a className={link} href="mailto:security@tsumind.com">
+              Thư điện tử (kênh riêng tư):{' '}
+              {/* Liên kết giữa dòng chữ phải gạch chân sẵn (axe link-in-text-block). */}
+              <a className={inText} href="mailto:security@tsumind.com">
                 security@tsumind.com
               </a>
             </li>
