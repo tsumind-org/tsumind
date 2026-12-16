@@ -406,7 +406,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         `?app=` sống trong URL, chip chỉ app có mục), `feed.xml?type=release` (guid `release:<slug>@<bản>`, `type` lạ ⇒ 404, lỗi ⇒
         NÉM), sitemap, chân trang "Nhật ký phát hành". Test `changelog.test.ts`, `isrPages.test.ts`. Đo dev 1280 Tối + 390 Sáng:
         axe 0 serious/critical, 0 cuộn ngang, một h1
-- [ ] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1
+- [x] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1 - XONG ở ECO-f (#703)
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)
 - [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
 - [ ] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đo production sau UX2-b)
@@ -474,7 +474,8 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       `PaymentIntent` (Neon `pg_dump` 18 + `age` TRƯỚC, migrate TRƯỚC gộp); gỡ `entitlements.ts`, `entitlementRoutes.ts`, `paymentRoutes.ts`,
       `proReminders.ts`, `playBilling.ts`, claim quyền lợi trong `oidc.ts`; `/pro` + `/chinh-sach-thanh-toan` 308 ⇒ `/ung-ho`;
       `/settings/badge` bỏ "Mã thanh toán"; console `thanh-toan` gỡ; cron nhắc gia hạn gỡ; test quét nguồn chặn "Pro" mọc lại. Rà opus làn C
-- [ ] ECO-f: hiệu năng (gộp UX3-d): Lighthouse CI LCP <= 2,5 s, CLS <= 0,1, INP <= 200 ms trên `/`, `/apps`, `/ung-ho`
+- [x] ECO-f (XONG 17/12/2026, #703): hiệu năng (gộp UX3-d): Lighthouse CI LCP <= 2,5 s, CLS <= 0,1, INP <= 200 ms trên `/`, `/apps`, `/ung-ho`
+      (cổng `npm run e2e:toc-do`, `docs/testing.md`; CI: `/` LCP 2287 ms INP 136 ms, `/apps` 924/128, `/ung-ho` 1626/96, CLS <= 0,002)
 - [ ] Sau ECO-d (⏰ hỏi 👤): minh bạch ủng hộ (ECO1-f2: thống kê công khai, quản lý người ủng hộ) - chỉ khi có lượt ủng hộ thật
 
 - [x] Lỗi avatar `id.`/`console.` (10/12/2026, PR #556): `copy-shared-assets.js` không chép `avatars/` + `eco/` ⇒ id 307 sang tsumind.com
