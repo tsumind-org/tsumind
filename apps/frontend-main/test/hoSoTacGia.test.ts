@@ -54,5 +54,5 @@ test('hướng dẫn SmartScreen có trang riêng, sitemap và lối vào từ h
 });
 
 test('không liên kết tới GitHub (HD-0220)', () => {
-  expect(JSON.stringify(HO_SO_TAC_GIA)).not.toMatch(/github\.com/i);
+  expect(JSON.stringify(HO_SO_TAC_GIA).toLowerCase()).not.toContain('github.com');
 });
