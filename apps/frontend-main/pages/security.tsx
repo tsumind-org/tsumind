@@ -51,7 +51,8 @@ export default function SecurityPage() {
           <ul className="mt-3 space-y-2 text-fg-secondary">
             <li>
               Thư điện tử (kênh riêng tư):{' '}
-              <a className={link} href="mailto:security@tsumind.com">
+              {/* Gạch chân sẵn: liên kết nằm giữa dòng chữ (axe link-in-text-block). */}
+              <a className={`${link} underline`} href="mailto:security@tsumind.com">
                 security@tsumind.com
               </a>
             </li>
