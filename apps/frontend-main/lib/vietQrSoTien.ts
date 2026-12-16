@@ -43,9 +43,10 @@ export function noiDungChuyenKhoan(ten: string | null): string {
 // Chuỗi người dùng gõ (`50.000`, `50 000`, `50000`) -> số đồng hợp lệ, hoặc null.
 export function docSoTien(raw: unknown): number | null {
   if (typeof raw !== 'string' || raw.length > 20) return null;
-  const s = raw.replace(/[\s.]/g, '');
-  if (!/^\d+$/.test(s)) return null;
-  const n = Number(s);
+  // Dấu chấm/khoảng trắng chỉ nhận ở đúng vị trí hàng nghìn: `100.00` không được thành 10.000.
+  const t = raw.trim();
+  if (!/^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}( \d{3})+)$/.test(t)) return null;
+  const n = Number(t.replace(/[ .]/g, ''));
   return n >= SO_TIEN_MIN && n <= SO_TIEN_MAX ? n : null;
 }
 

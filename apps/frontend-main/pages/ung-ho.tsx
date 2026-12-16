@@ -148,6 +148,7 @@ export default function UngHoPage() {
             <p className="mt-1.5 text-sm text-fg-secondary">
               Mã QR được kiểm tự động mỗi lần dựng trang: mã phải chuyển tới đúng số tài khoản in
               bằng chữ ở trên, và ảnh QR được ghim mã băm SHA-256 - ai tráo ảnh thì bản dựng dừng.
+              Mã kèm số tiền được trình duyệt đối chiếu với cùng tài khoản đó trước khi hiện.
             </p>
           </div>
         </section>

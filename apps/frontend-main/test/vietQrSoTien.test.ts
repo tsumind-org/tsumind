@@ -54,6 +54,9 @@ describe('VietQR kèm số tiền', () => {
       '5e4',
       '50,5',
       'abc',
+      '100.00',
+      '20.000.0',
+      '50 00 0',
       ['50000'],
     ])
       expect(docSoTien(x)).toBeNull();

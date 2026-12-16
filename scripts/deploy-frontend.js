@@ -178,7 +178,7 @@ function chayDeploy(cfEnv) {
     // Cổng chống tráo QR / số tài khoản của /ung-ho (phiếu 20261112-01 mục 3.4): ảnh QR
     // phải khớp SHA-256 đã ghim và VietQR phải trỏ đúng tài khoản - lệch thì KHÔNG dựng.
     const GATE_TEST = {
-      'frontend-main': 'test/ungHo.test.ts',
+      'frontend-main': 'test/(ungHo|vietQrSoTien)\\.test\\.ts',
       console: 'test/consoleGate.test.ts',
       id: 'test/idGate.test.ts',
     };
