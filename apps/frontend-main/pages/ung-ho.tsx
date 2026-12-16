@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { Layout, Icon } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
+import { useRouter } from 'next/router';
+import { UngHoSoTien } from '../components/UngHoSoTien';
 import { KENH } from '../lib/ungHo';
+import { tenSanPham } from '../lib/vietQrSoTien';
 
 /**
  * Trang Ủng hộ TRUNG TÂM của hệ sinh thái tsudev (phiếu 20261112-01 + quyết định
@@ -17,6 +20,10 @@ import { KENH } from '../lib/ungHo';
  */
 export default function UngHoPage() {
   const [copied, setCopied] = useState<string | null>(null);
+  // Trang tĩnh: `?app=` chỉ có sau khi hydrate. Slug lạ ⇒ hiện như không có tham số.
+  const { query } = useRouter();
+  const ten = tenSanPham(query.app);
+  const app = ten ? String(query.app) : undefined;
 
   const copy = async (key: string, value: string) => {
     try {
@@ -39,10 +46,10 @@ export default function UngHoPage() {
         eyebrow="Hệ sinh thái TsuMIND"
         title={
           <>
-            Ủng hộ <span className="tsu-text-gradient">TsuMIND</span>
+            Ủng hộ <span className="tsu-text-gradient">tính năng mới</span>
           </>
         }
-        description="Mọi ứng dụng và trò chơi của TsuMIND đều miễn phí. Nếu chúng có ích cho bạn, một khoản ủng hộ nhỏ giúp duy trì máy chủ, chứng thư ký mã và thời gian phát triển."
+        description={`${ten ?? 'Mọi ứng dụng và trò chơi của TsuMIND'} được tác giả xây dựng từ nhu cầu thực tế hằng ngày và phát hành miễn phí, không quảng cáo, không thu thập dữ liệu. Nếu có ích với bạn, khoản ủng hộ giúp tác giả có thêm thời gian phát triển tính năng mới${ten ? ` cho ${ten}` : ''}. Ủng hộ là tự nguyện và không mở khoá gì thêm.`}
         crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Ủng hộ' }]}
       />
 
@@ -126,6 +133,8 @@ export default function UngHoPage() {
           );
         })}
 
+        <UngHoSoTien key={app ?? ''} app={app} ten={ten} />
+
         <section className="mt-10 grid gap-6 md:grid-cols-2" aria-label="Câu hỏi thường gặp">
           <div>
             <h2 className="text-base font-semibold text-fg">Ứng dụng có hỏi xin ủng hộ không?</h2>
@@ -139,6 +148,7 @@ export default function UngHoPage() {
             <p className="mt-1.5 text-sm text-fg-secondary">
               Mã QR được kiểm tự động mỗi lần dựng trang: mã phải chuyển tới đúng số tài khoản in
               bằng chữ ở trên, và ảnh QR được ghim mã băm SHA-256 - ai tráo ảnh thì bản dựng dừng.
+              Mã kèm số tiền được trình duyệt đối chiếu với cùng tài khoản đó trước khi hiện.
             </p>
           </div>
         </section>

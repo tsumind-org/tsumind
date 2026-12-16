@@ -465,6 +465,8 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       nhuận" - PRODUCT_POLICY 3.7.4); VietQR số tiền tự do (ô nhập + mức gợi ý, chặn trên/dưới, nội dung chuyển khoản do máy chủ sinh) - MoMo,
       ZaloPay và mọi app ngân hàng quét được; GitHub Sponsors / Ko-fi / PayPal.me là liên kết ra ngoài, URL ghim trong cấu hình, ẩn khi 👤
       chưa có tài khoản. Website không xử lý thanh toán. Nút "Ủng hộ" ở chân trang ⇒ cổng bản quyền (làn C, rà opus)
+      16/12/2026: XONG modal chân trang + `?app=` + VietQR kèm số tiền (`lib/vietQrSoTien.ts`, `/api/ung-ho/vietqr`, rà opus). CÒN: liên kết
+      quốc tế chờ 👤 gửi URL; GitHub Sponsors vướng ADR-0036 (cấm liên kết `github.com/<chủ>` trên website) ⇒ mặc định chỉ PayPal.me / Ko-fi
 - [ ] ⏰ **15/12/2026** (👤 hẹn làm sau 14/12): agent nhắc + hướng dẫn chủ dự án dựng kênh quốc tế theo
       [`docs/huong-dan-kenh-ung-ho.md`](huong-dan-kenh-ung-ho.md) (dòng `⏰ KUH` ở STATE); nhận URL công khai ⇒ ghim vào ECO-d
 - [x] ECO-e (XONG 11/12/2026: #582, Neon đã migrate, deploy-2026.12.11.3): gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/

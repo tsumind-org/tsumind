@@ -2,6 +2,7 @@ import React from 'react';
 import { useSession } from 'next-auth/react';
 import { Logo } from './Logo';
 import { EcoMark } from './EcoMark';
+import { UngHoLink } from './UngHoLink';
 import { ECOSYSTEM_APPS } from '../lib/ecosystem';
 import { ThemeToggle } from './ThemeToggle';
 import { ID_URL } from '../lib/siteUrls';
@@ -67,19 +68,27 @@ const FooterLinks = ({ links, className = '' }: { links: FooterLink[]; className
     <ul className={`mt-3 space-y-2 ${className}`}>
       {links.map(([label, href, external]) => (
         <li key={label}>
-          <a
-            href={withBase(base, href)}
-            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="text-sm text-fg-muted hover:text-fg transition-colors"
-          >
-            {label}
-            {external && (
-              <>
-                <span aria-hidden="true"> ↗</span>
-                <span className="sr-only"> (mở tab mới)</span>
-              </>
-            )}
-          </a>
+          {href === '/ung-ho' ? (
+            <UngHoLink
+              href={withBase(base, href)}
+              label={label}
+              className="text-sm text-fg-muted hover:text-fg transition-colors"
+            />
+          ) : (
+            <a
+              href={withBase(base, href)}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="text-sm text-fg-muted hover:text-fg transition-colors"
+            >
+              {label}
+              {external && (
+                <>
+                  <span aria-hidden="true"> ↗</span>
+                  <span className="sr-only"> (mở tab mới)</span>
+                </>
+              )}
+            </a>
+          )}
         </li>
       ))}
     </ul>
