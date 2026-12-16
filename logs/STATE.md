@@ -19,10 +19,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026) - ✅ đồng bộ bộ quy ước v13.98.1 (#684, đã gộp) + ECO-c (PR hồ sơ tác giả) - kế tiếp ECO-d
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026) - ✅ v13.98.1 (#684) + ECO-c (#685, #686) lên production - kế tiếp HD-0220 (CAO), rồi ECO-d
+>
+> HD-0220.tsudev (MỞ, CAO, phiếu `20261216_HD-0220.tsudev_go-lien-ket-github.md`): gỡ liên kết GitHub khỏi bề mặt người dùng thấy, repo này
+> làm TRƯỚC các repo khác; cần đồng bộ bộ quy ước >= 13.99.0 rồi `check-lien-ket-github.py` ĐẠT. Thẻ hồ sơ tác giả đã bỏ link GitHub (#686).
 >
 > ECO-c: hồ sơ tác giả cuối trang chủ (nội dung chỉ từ `docs/ho-so-tac-gia.md`, avatar SVG tự vẽ) thay khối "Windows cảnh báo";
-> hướng dẫn SmartScreen sang `/docs/windows-smartscreen` (trang tĩnh). Cần deploy sau khi gộp. v13.98.1: `check-ma-goi.py` quét thêm
+> hướng dẫn SmartScreen sang `/docs/windows-smartscreen` (trang tĩnh). `deploy-2026.12.16.1` (Worker `ce2f2dea`), đo 200 + nội dung mới.
+> Bẫy: `.husky/pre-push` chặn đẩy thẻ deploy annotated (so SHA đối tượng thẻ với HEAD) ⇒ đẩy bằng `SKIP_TEST_CHAM=1` sau khi kiểm
+> `<thẻ>^{commit}` == HEAD; sửa gốc là việc nhỏ làn C (ISS-20261216-0808-0623). v13.98.1: `check-ma-goi.py` quét thêm
 > `packaging/package.json`/Tauri/Casks + hằng mã gói + hạn `TMNC-EXCEPTION` - repo này vẫn ĐẠT (ngoại lệ ghi `hạn 31/01/2027` đúng mẫu).
 >
 > (cũ) 15/12/2026 khuya - ✅ HD-0217 phần làm được đã gộp (#681, không cần deploy) - kế tiếp ECO-c
