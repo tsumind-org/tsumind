@@ -19,7 +19,7 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026) - ✅ ECO-a + chuẩn hoá header/trang chủ (nhánh `feat/eco-a-logo-chim-header`, chờ gộp + deploy):
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026) - ✅ ECO-a + chuẩn hoá header/trang chủ: gộp #698, lên production `deploy-2026.12.17.1` (`/`, `/apps`, `/blog` 200; providers đúng):
 > khối giới thiệu co/giãn theo cuộn (hết khoảng trống), "Tải ứng dụng" hiện mọi bề rộng, menu tài khoản "Tên hiển thị" + `@username`
 > (JWT mang `displayName`, auth-service `session-state` trả thêm), bấm vào tên không đóng menu (`useDisclosure.onBlur`), hình chìm ECO-a.
 > Kế tiếp: ECO-f (Lighthouse). Rà quét 34 trang production: 0 lỗi (chỉ 404 cố ý).

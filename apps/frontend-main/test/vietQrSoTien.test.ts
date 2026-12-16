@@ -33,10 +33,10 @@ const goi = (query: Record<string, unknown>, method = 'GET') => {
 
 describe('VietQR kèm số tiền', () => {
   it('payload chuẩn: tài khoản ghim, số tiền, nội dung, CRC', () => {
-    const p = taoMaSoTien(50_000, 'UNG HO TSUMIND');
+    const p = taoMaSoTien(50_000, 'DONG HANH TSUMIND');
     const than =
       '00020101021238530010A0000007270123000697044101090564855060208QRIBFTTA' +
-      '53037045405500005802VN62180814UNG HO TSUMIND6304';
+      '53037045405500005802VN62210817DONG HANH TSUMIND6304';
     expect(p).toBe(than + crc16(than));
     expect(() => kiemVietQr({ bin: '970441', soTaiKhoan: '056485506', payload: p })).not.toThrow();
   });
@@ -70,19 +70,19 @@ describe('VietQR kèm số tiền', () => {
   });
 
   it('nội dung chuyển khoản: ASCII, tối đa 25 ký tự', () => {
-    expect(noiDungChuyenKhoan(null)).toBe('UNG HO TSUMIND');
-    expect(noiDungChuyenKhoan('La bàn')).toBe('UNG HO LA BAN');
+    expect(noiDungChuyenKhoan(null)).toBe('DONG HANH TSUMIND');
+    expect(noiDungChuyenKhoan('La bàn')).toBe('DONG HANH LA BAN');
     expect(noiDungChuyenKhoan('Một tên sản phẩm rất là dài đằng đẵng')).toMatch(
       /^[A-Z0-9 ]{1,25}$/
     );
   });
 
   it('trình duyệt từ chối mã khác tài khoản, số tiền hay nội dung đã chọn', () => {
-    const dung = taoMaSoTien(50_000, 'UNG HO TSUMIND');
-    expect(kiemMaSoTien(dung, 50_000, 'UNG HO TSUMIND')).toBe(dung);
+    const dung = taoMaSoTien(50_000, 'DONG HANH TSUMIND');
+    expect(kiemMaSoTien(dung, 50_000, 'DONG HANH TSUMIND')).toBe(dung);
     const than = dung.slice(0, -4).replace('056485506', '056485507');
-    for (const p of [than + crc16(than), taoMaSoTien(500_000, 'UNG HO TSUMIND'), null])
-      expect(() => kiemMaSoTien(p, 50_000, 'UNG HO TSUMIND')).toThrow(/không khớp/);
+    for (const p of [than + crc16(than), taoMaSoTien(500_000, 'DONG HANH TSUMIND'), null])
+      expect(() => kiemMaSoTien(p, 50_000, 'DONG HANH TSUMIND')).toThrow(/không khớp/);
   });
 
   it('API: nội dung do máy chủ sinh, bỏ qua mọi tham số tài khoản/nội dung từ client', () => {
@@ -90,8 +90,8 @@ describe('VietQR kèm số tiền', () => {
     expect(r.status).toBe(200);
     expect(r.body).toEqual({
       soTien: 20_000,
-      noiDung: 'UNG HO TSUFILES',
-      payload: taoMaSoTien(20_000, 'UNG HO TSUFILES'),
+      noiDung: 'DONG HANH TSUFILES',
+      payload: taoMaSoTien(20_000, 'DONG HANH TSUFILES'),
     });
     expect(r.headers['Cache-Control']).toBe('no-store');
     expect(goi({ soTien: '1' }).status).toBe(400);

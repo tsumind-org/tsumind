@@ -116,7 +116,7 @@ export const KENH_QUOC_TE: KenhQuocTe[] = [
   { ten: 'PayPal', url: 'https://paypal.me/nguyentrangtinhsu', icon: 'globe', bat: true },
   {
     ten: 'GitHub Sponsors',
-    // GHLINK-EXCEPTION: kênh ủng hộ, chủ dự án duyệt 16/12/2026, chờ sửa ADR-0036 hạn 13/06/2027
+    // Ngoại lệ vĩnh viễn ADR-0038 mục 2.3: đúng URL này, chỉ ở trang đồng hành của repo website chính
     url: 'https://github.com/sponsors/nguyentrangtinhsu',
     icon: 'github',
     bat: true,

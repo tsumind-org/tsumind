@@ -51,12 +51,12 @@ const SECTIONS = [
             truy cập passkey).
           </li>
         </ul>
-        <h3>Miễn phí và ủng hộ tự nguyện</h3>
+        <h3>Miễn phí và đồng hành tự nguyện</h3>
         <p>
           Mọi ứng dụng TsuMIND đều miễn phí; dự án gắn nhãn OPEN công khai mã nguồn trên GitHub. Bạn
           dùng được đầy đủ tính năng mà không phải trả tiền. Nếu muốn, bạn có thể{' '}
-          <a href="/ung-ho">ủng hộ tự nguyện</a> để tác giả duy trì và phát triển dự án; khoản ủng
-          hộ không đổi lấy quyền lợi hay tính năng nào.
+          <a href="/ung-ho">đồng hành (ủng hộ tự nguyện)</a> để tác giả duy trì và phát triển dự án;
+          khoản đồng hành không đổi lấy hàng hoá, dịch vụ, quyền lợi hay tính năng nào.
         </p>
         <p>
           Mã nguồn các dự án gắn nhãn OPEN được phát hành theo giấy phép mở ghi ở từng dự án; dự án

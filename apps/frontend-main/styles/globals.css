@@ -1734,3 +1734,49 @@ html:has(.tsu-intro) body {
     display: none;
   }
 }
+
+/* Ly cà phê trang Đồng hành (ADR-0038): hơi bốc lên, tắt khi giảm chuyển động. */
+.ly-ca-phe .hoi {
+  fill: none;
+  stroke: var(--text-muted, currentColor);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: ly-ca-phe-hoi 2.4s ease-in-out infinite;
+}
+.ly-ca-phe .hoi:nth-of-type(2) {
+  animation-delay: 0.8s;
+}
+.ly-ca-phe .hoi:nth-of-type(3) {
+  animation-delay: 1.6s;
+}
+.ly-ca-phe .ly {
+  fill: var(--primary, currentColor);
+}
+.ly-ca-phe .ca {
+  fill: #7a4a2b;
+}
+.ly-ca-phe .tay {
+  fill: none;
+  stroke: var(--primary, currentColor);
+  stroke-width: 5;
+}
+@keyframes ly-ca-phe-hoi {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ly-ca-phe .hoi {
+    animation: none;
+    opacity: 0.6;
+  }
+}

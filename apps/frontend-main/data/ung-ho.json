@@ -3,7 +3,7 @@
   "kenh": [
     {
       "ten": "Chuyển khoản ngân hàng (VietQR)",
-      "moTa": "Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử hỗ trợ VietQR/NAPAS 247, hoặc chuyển khoản theo thông tin bên dưới. Nội dung chuyển khoản gợi ý: Ung ho <tên sản phẩm>.",
+      "moTa": "Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử hỗ trợ VietQR/NAPAS 247, hoặc chuyển khoản theo thông tin bên dưới. Nội dung chuyển khoản gợi ý: Dong hanh <tên sản phẩm>.",
       "nganHang": "VIB (Ngân hàng TMCP Quốc Tế Việt Nam)",
       "soTaiKhoan": "056485506",
       "chuTaiKhoan": "NGUYEN TRANG TINH SU",

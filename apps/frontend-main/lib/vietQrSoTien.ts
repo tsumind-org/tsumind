@@ -9,7 +9,13 @@ import { KENH, crc16, kiemVietQr, type KenhUngHo } from './ungHo';
 
 export const SO_TIEN_MIN = 10_000;
 export const SO_TIEN_MAX = 50_000_000;
-export const MUC_GOI_Y = [20_000, 50_000, 100_000, 200_000] as const;
+export const MUC_GOI_Y = [20_000, 50_000, 100_000] as const;
+// Tên mức là lời mời, không phải hàng bán (PRODUCT_POLICY 3.7.4, ADR-0038 mục 2.2).
+export const MUC_NHAN: Record<(typeof MUC_GOI_Y)[number], string> = {
+  20_000: '1 Ly cà phê sữa',
+  50_000: '1 Ly cà phê đặc biệt',
+  100_000: 'Tiếp sức duy trì Server',
+};
 
 const gon = (s: string) =>
   s
@@ -37,7 +43,7 @@ export function noiDungChuyenKhoan(ten: string | null): string {
     .replace(/[đĐ]/g, 'd')
     .replace(/[^A-Za-z0-9 ]/g, '')
     .toUpperCase();
-  return `UNG HO ${t}`.slice(0, 25).trim();
+  return `DONG HANH ${t}`.slice(0, 25).trim();
 }
 
 // Chuỗi người dùng gõ (`50.000`, `50 000`, `50000`) -> số đồng hợp lệ, hoặc null.
