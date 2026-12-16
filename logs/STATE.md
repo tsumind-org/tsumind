@@ -22,7 +22,7 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau HD-0227) - ✅ trang Đồng hành "Mời tác giả ly cà phê" (#700, bộ quy ước v13.102.0,
 > `deploy-2026.12.17.2`): đo production đạt (bấm mức thì mã đổi, `DONG HANH <TÊN>`, không lỗi console). WEB-0043, WEB-0044 đóng.
 > 👤: quét QR bằng hai app ngân hàng (xong thì đóng HD-0227); thu hồi token gốc cũ
-> `tsumind-agent-tao-token`. XD-0076 ĐÃ DỰNG 17/12 (D1 x2, Access x2, Service Token x2; token CI `tsutmylink-ci-quantri-workers-d1`, id
+> `tsumind-agent-tao-token`. XD-0076 ĐÃ DỰNG 17/12 (D1 x2, Access x2, Service Token x2; token CI `tsutmylink-ci-quantri`, id
 > `b649193baaa64aa33c662db7a78a65d3`, hạn 15/01/2027, secret `CLOUDFLARE_ADMIN_API_TOKEN`), phần deploy do phiên tsutmylink làm. Kế tiếp: ECO-f (Lighthouse).
 >
 > (cũ) (17/12/2026) - ✅ ECO-a + chuẩn hoá header/trang chủ: gộp #698, lên production `deploy-2026.12.17.1` (`/`, `/apps`, `/blog` 200; providers đúng):
