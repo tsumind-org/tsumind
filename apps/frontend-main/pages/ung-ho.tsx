@@ -4,7 +4,7 @@ import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
 import { useRouter } from 'next/router';
 import { UngHoSoTien } from '../components/UngHoSoTien';
-import { KENH } from '../lib/ungHo';
+import { KENH, KENH_QUOC_TE } from '../lib/ungHo';
 import { tenSanPham } from '../lib/vietQrSoTien';
 
 /**
@@ -40,7 +40,7 @@ export default function UngHoPage() {
       <Seo
         title="Ủng hộ"
         path="/ung-ho"
-        description="Ủng hộ hệ sinh thái phần mềm TsuMIND bằng chuyển khoản VietQR - tự nguyện, 100% tới nhà phát triển, không mở khoá tính năng nào. Đây là nơi duy nhất công bố kênh ủng hộ."
+        description="Ủng hộ hệ sinh thái phần mềm TsuMIND bằng chuyển khoản VietQR hoặc PayPal - tự nguyện, tới thẳng nhà phát triển, không mở khoá tính năng nào. Đây là nơi duy nhất công bố kênh ủng hộ."
       />
       <PageHeader
         eyebrow="Hệ sinh thái TsuMIND"
@@ -65,9 +65,9 @@ export default function UngHoPage() {
             <strong className="font-semibold text-fg">
               Trang này là nơi duy nhất công bố kênh ủng hộ của TsuMIND
             </strong>{' '}
-            và chỉ có MỘT tài khoản nhận dưới đây. Ủng hộ là tự nguyện, 100% tới nhà phát triển,
-            không mở khoá tính năng, không gỡ quảng cáo. Ai gửi bạn số tài khoản hay mã QR khác nhân
-            danh TsuMIND đều không phải TsuMIND.
+            và chỉ nhận qua các kênh liệt kê dưới đây. Ủng hộ là tự nguyện, tới thẳng nhà phát
+            triển, không mở khoá tính năng, không gỡ quảng cáo. Ai gửi bạn số tài khoản hay mã QR
+            khác nhân danh TsuMIND đều không phải TsuMIND.
           </p>
         </div>
 
@@ -134,6 +134,36 @@ export default function UngHoPage() {
         })}
 
         <UngHoSoTien key={app ?? ''} app={app} ten={ten} />
+
+        <section
+          className="mt-8 rounded-lg border border-line bg-surface p-6 md:p-8"
+          aria-labelledby="ung-ho-quoc-te"
+        >
+          <h2 id="ung-ho-quoc-te" className="text-xl font-semibold text-fg">
+            Ủng hộ từ nước ngoài
+          </h2>
+          <p className="mt-1.5 text-sm text-fg-secondary">
+            Mời tác giả một ly cà phê qua nền tảng quốc tế. Bạn sẽ rời tsumind.com; nền tảng có thể
+            thu phí và quy đổi tiền tệ.
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-3">
+            {KENH_QUOC_TE.filter((k) => k.bat).map((k) => (
+              <li key={k.ten}>
+                <a
+                  href={k.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md border border-control px-4 text-sm font-semibold text-fg transition-colors hover:bg-hovered"
+                >
+                  <Icon name={k.icon} size={18} />
+                  {k.ten}
+                  <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> (mở tab mới)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className="mt-10 grid gap-6 md:grid-cols-2" aria-label="Câu hỏi thường gặp">
           <div>

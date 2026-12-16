@@ -19,6 +19,9 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
+> 🔔 16/12/2026 tối (sau #694) - kênh quốc tế ở `/ung-ho`: PayPal.me hiện; GitHub Sponsors TẮT tới khi 👤 đăng ký xong (`docs/huong-dan-kenh-ung-ho.md`
+> mục 2) - khi `github.com/sponsors/nguyentrangtinhsu` trả 200 thì đổi `bat: true` ở `lib/ungHo.ts` + test. 👤 gửi thử 1-2 USD qua PayPal.me.
+>
 > 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 tối) - ECO-d: modal "Ủng hộ tính năng mới" + VietQR kèm số tiền ở `/ung-ho` (nhánh
 > `feat/eco-d-vietqr-so-tien`, rà opus đạt). Sau gộp: deploy + đo `/ung-ho` và `/api/ung-ho/vietqr?soTien=50000`. 👤: quét thử mã kèm số
 > tiền bằng app ngân hàng (không cần chuyển tiền); gửi URL PayPal.me (dòng `⏰ KUH`; GitHub Sponsors vướng ADR-0036).

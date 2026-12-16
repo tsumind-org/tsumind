@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { KENH, crc16, kiemKenh, kiemVietQr } from '../lib/ungHo';
+import { KENH, KENH_QUOC_TE, crc16, kiemKenh, kiemVietQr } from '../lib/ungHo';
 import duLieu from '../data/ung-ho.json';
 
 /**
@@ -54,6 +54,14 @@ describe('trang ủng hộ trung tâm', () => {
     expect(() => kiemKenh([{ ...goc, anhQr: '/ung-ho/vietqr-vib.svg' }])).toThrow(/8 ký tự/);
     expect(() => kiemKenh([{ ...goc, moTa: 'hoặc ko-fi.com/abc' }])).toThrow(/kênh cũ/);
     expect(() => kiemKenh([])).toThrow(/không có kênh/);
+  });
+
+  it('kênh quốc tế ghim đúng URL của chủ dự án; Sponsors tắt tới khi được duyệt', () => {
+    expect(KENH_QUOC_TE.map((k) => [k.url, k.bat])).toEqual([
+      ['https://paypal.me/nguyentrangtinhsu', true],
+      // GHLINK-MAY: chuỗi đối chiếu trong test
+      ['https://github.com/sponsors/nguyentrangtinhsu', false],
+    ]);
   });
 
   it('ảnh QR có Cache-Control immutable (tên tệp đổi khi đổi QR)', () => {
