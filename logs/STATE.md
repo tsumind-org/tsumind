@@ -19,7 +19,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (15/12/2026 khuya) - ✅ HD-0217 phần làm được đã gộp (#681, không cần deploy) - kế tiếp ECO-c
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026) - ✅ đồng bộ bộ quy ước v13.98.1 (#684, đã gộp) + ECO-c (PR hồ sơ tác giả) - kế tiếp ECO-d
+>
+> ECO-c: hồ sơ tác giả cuối trang chủ (nội dung chỉ từ `docs/ho-so-tac-gia.md`, avatar SVG tự vẽ) thay khối "Windows cảnh báo";
+> hướng dẫn SmartScreen sang `/docs/windows-smartscreen` (trang tĩnh). Cần deploy sau khi gộp. v13.98.1: `check-ma-goi.py` quét thêm
+> `packaging/package.json`/Tauri/Casks + hằng mã gói + hạn `TMNC-EXCEPTION` - repo này vẫn ĐẠT (ngoại lệ ghi `hạn 31/01/2027` đúng mẫu).
+>
+> (cũ) 15/12/2026 khuya - ✅ HD-0217 phần làm được đã gộp (#681, không cần deploy) - kế tiếp ECO-c
 >
 > 16/12: `cho-ci.sh` không còn treo khi GitHub kẹt `in_progress` hoặc PR đã gộp (mã 4). `metadata.json` từng giữ tên `tsudev` trong khi
 > GitHub đã là TsuMIND (chạy `--apply` là ghi lùi) ⇒ dựng lại từ thật; bật báo lỗ hổng riêng tư cho `tsufiles-assets`. Phiếu HD-0220 gửi bộ

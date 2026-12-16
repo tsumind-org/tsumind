@@ -453,9 +453,14 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       ADR-0021): "Độc lập" thay "Tự phát triển", "Cộng đồng · N" thay "N người đóng góp" (N = số người đóng góp, KHÔNG dùng "Self"). Bấm nhãn đóng góp ⇒ modal danh sách người đóng góp (tên, avatar, số đóng góp, liên kết GitHub) từ
       `contributors.json` mở rộng; avatar TẢI LÚC DỰNG về WebP 48 px tự host (trình duyệt không gọi GitHub - riêng tư + CSP `img-src`),
       nạp lười theo app, phân trang cho repo lớn (lotus-share ~240)
-- [ ] ECO-c: hồ sơ tác giả thay khối "Tải về rồi mà Windows cảnh báo?": avatar mặc định SVG tự vẽ (không ảnh ngoài), nội dung CHỈ từ
+- [x] ECO-c: hồ sơ tác giả thay khối "Tải về rồi mà Windows cảnh báo?": avatar mặc định SVG tự vẽ (không ảnh ngoài), nội dung CHỈ từ
       `docs/ho-so-tac-gia.md` (ô chưa điền ⇒ ẩn, không tự thêm); hướng dẫn SmartScreen chuyển `/docs/windows-smartscreen`, liên kết cũ
       không gãy. Nội dung đã có (👤 đưa 10/12, agent điền `docs/ho-so-tac-gia.md`); mục "Chờ cập nhật" không hiện
+      XONG 16/12/2026: `components/AuthorProfile.tsx` (avatar SVG tự vẽ, màu `--primary`, kính mờ + bóng `.tsu-author-avatar`) thay khối
+      CTA cuối trang chủ; dữ liệu `lib/hoSoTacGia.ts` chép nguyên văn từ `docs/ho-so-tac-gia.md`, `test/hoSoTacGia.test.ts` canh từng chuỗi
+      có trong tệp nguồn + không "Chờ cập nhật". Hướng dẫn SmartScreen: trang TĨNH `/docs/windows-smartscreen` (thắng `docs/[slug]`, không
+      cần DB; bỏ nhắc APT/DNF theo ADR-0009), có trong sitemap, `DownloadModal` trỏ tới; khối cũ chỉ trỏ `/install` + `/docs` - cả hai vẫn
+      sống nên không có liên kết gãy. axe 0 critical/serious hai chế độ, 390 px không cuộn ngang (đo dev 16/12)
 - [ ] ECO-d: modal + trang `/ung-ho` "Ủng hộ tính năng mới" (`?app=<slug>` ghi tên dự án): lời giải thích (không dùng chữ "phi lợi
       nhuận" - PRODUCT_POLICY 3.7.4); VietQR số tiền tự do (ô nhập + mức gợi ý, chặn trên/dưới, nội dung chuyển khoản do máy chủ sinh) - MoMo,
       ZaloPay và mọi app ngân hàng quét được; GitHub Sponsors / Ko-fi / PayPal.me là liên kết ra ngoài, URL ghim trong cấu hình, ẩn khi 👤
