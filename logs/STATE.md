@@ -19,9 +19,10 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 tối) - ECO-d: modal "Ủng hộ tính năng mới" + VietQR kèm số tiền ở `/ung-ho` (nhánh
-> `feat/eco-d-vietqr-so-tien`, rà opus đạt). Sau gộp: deploy + đo `/ung-ho` và `/api/ung-ho/vietqr?soTien=50000`. 👤: quét thử mã kèm số
-> tiền bằng app ngân hàng (không cần chuyển tiền); gửi URL PayPal.me (dòng `⏰ KUH`; GitHub Sponsors vướng ADR-0036).
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (16/12/2026 tối) - ✅ ECO-d phần modal "Ủng hộ tính năng mới" + VietQR kèm số tiền (#693) lên production
+> `deploy-2026.12.16.5`, đã đo (modal chân trang mở, `/ung-ho` chọn 50.000 ₫ ra mã QR, API 400 với `100.00`). Còn của ECO-d: 👤 quét thử mã
+> kèm số tiền bằng app ngân hàng; 👤 gửi URL PayPal.me / Ko-fi (dòng `⏰ KUH`; GitHub Sponsors vướng ADR-0036). Không cần chờ 👤: ECO-a
+> (logo chìm trên thẻ) rồi ECO-f (Lighthouse), Phase NEON-HM còn mục `res.revalidate`.
 >
 > (cũ) 16/12/2026 chiều - ✅ WEB-0042 lên production `deploy-2026.12.16.3`; ✅ bộ quy ước v13.99.2
 > (#690) + lần rà sâu đầu tiên (`logs/RA_QUET.md`, 0 vi phạm); ✅ TsuLich + logo trang chủ (#691) lên production
