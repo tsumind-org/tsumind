@@ -20,7 +20,7 @@ const TRANG = [
 ];
 
 // Lighthouse chấm CPU của máy (`benchmarkIndex`); điện thoại tầm trung khoảng 400. Hãm theo tỉ lệ đó thay vì hãm cố
-// định 4 lần, để máy chậm không bị phạt hai lần và máy nhanh không được lợi (runner CI đo ~3300 ⇒ hãm ~8 lần).
+// định 4 lần, để máy chậm không bị phạt hai lần và máy nhanh không được lợi (runner CI đo 2300-3300 ⇒ hãm 6-8 lần).
 const CPU_TAM_TRUNG = 400;
 const mucHam = (bench) => Math.min(10, Math.max(1, bench / CPU_TAM_TRUNG));
 
@@ -86,6 +86,9 @@ async function doPhanHoi(browser, url, nut, rate) {
       kq[ten] = await page.evaluate(() =>
         Math.max(...window.__tuongTac.splice(0).map((e) => e.ms))
       );
+      // Trang hỏng JavaScript thì nút vẫn sinh `click` rất nhanh mà không làm gì: đòi cú chạm có tác dụng thật.
+      const mode = { Tối: 'dark', Sáng: 'light' }[ten];
+      if (mode) await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
       if (ten === 'Menu') {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
