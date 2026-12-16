@@ -105,3 +105,20 @@ export function kiemKenh(kenh: unknown[]): KenhUngHo[] {
 }
 
 export const KENH: KenhUngHo[] = kiemKenh(duLieu.kenh);
+
+// Kênh quốc tế: liên kết ra ngoài, URL ghim TRONG MÃ (không đọc từ dữ liệu/cấu hình) -
+// tráo URL phải qua PR và test/ungHo.test.ts. `bat: false` ⇒ không hiện.
+// GitHub Sponsors: chủ dự án mở ngoại lệ ADR-0036 ngày 16/12/2026. Bật khi trang Sponsors
+// được duyệt (hiện URL còn chuyển hướng về trang hồ sơ).
+export type KenhQuocTe = { ten: string; url: string; icon: 'github' | 'globe'; bat: boolean };
+
+export const KENH_QUOC_TE: KenhQuocTe[] = [
+  { ten: 'PayPal', url: 'https://paypal.me/nguyentrangtinhsu', icon: 'globe', bat: true },
+  {
+    ten: 'GitHub Sponsors',
+    // GHLINK-EXCEPTION: kênh ủng hộ, chủ dự án duyệt 16/12/2026, chờ sửa ADR-0036 hạn 13/06/2027
+    url: 'https://github.com/sponsors/nguyentrangtinhsu',
+    icon: 'github',
+    bat: false,
+  },
+];
