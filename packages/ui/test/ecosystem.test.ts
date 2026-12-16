@@ -350,6 +350,12 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
       'https://codeload.github.com/tsudev-tsudev/app-la-ban/zip/main',
       'https://tsumind-org.github.io/',
       ' https://GITHUB.com/TSUMIND-ORG/x ',
+      '//github.com/tsumind-org/tsufiles',
+      'https://github.com:443/tsumind-org/x',
+      'https://user@github.com/tsumind-org/x',
+      'https://github.com//tsumind-org',
+      'https://api.github.com/repos/tsumind-org/x',
+      'https://github.com./tsumind-org/x',
     ])
       expect({ u, eco: isEcosystemGithubUrl(u) }).toEqual({ u, eco: true });
     for (const u of [
@@ -357,6 +363,11 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
       'https://github.com/tsumind-organization/x',
       'https://tsumind.com/apps/files',
       'https://scorecard.dev/viewer/?uri=github.com/x/y',
+      'https://github.com/orgs/other/tsumind-org',
+      'https://evil.com/github.com/tsumind-org',
+      'https://github.com.evil.com/tsumind-org',
+      'mailto:tsumind-org@github.com',
+      'không phải url',
       '',
       null,
       undefined,

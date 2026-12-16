@@ -320,7 +320,14 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
                       <Icon name="download" size={16} />
                       Tải {r.fileName ? `· ${r.fileName}` : NEN_TANG[r.platform].nhan}
                     </Button>
-                  ) : r.externalUrl && !isEcosystemGithubUrl(r.externalUrl) ? (
+                  ) : r.externalUrl && isEcosystemGithubUrl(r.externalUrl) ? (
+                    // Không dẫn GitHub của hệ (PRODUCT_POLICY 3.10, HD-0220) - dữ liệu ĐỦ, chỉ là không hiện liên kết.
+                    <p className="text-sm text-fg-muted">
+                      {r.platform === 'SOURCE'
+                        ? 'Mã nguồn không phát qua trang này.'
+                        : 'Bản này không phát qua trang này.'}
+                    </p>
+                  ) : r.externalUrl ? (
                     <Button as="a" href={r.externalUrl} variant="secondary" rel="noopener">
                       <Icon name="external" size={16} />
                       {r.platform === 'SOURCE' ? 'Xem mã nguồn' : 'Mở ứng dụng'}

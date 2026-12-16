@@ -38,9 +38,10 @@ import { useGuessedTarget } from '../../lib/useGuessedTarget';
 /**
  * Chi tiết một ứng dụng (TDD v2 mục 7.4, PG-07). `slug` = `EcoApp.id`.
  *
- * Phần TĨNH (tên, mô tả, nền tảng, kênh cài, website, GitHub) từ `ECOSYSTEM_APPS` - luôn có, kể cả khi backend
+ * Phần TĨNH (tên, mô tả, nền tảng, kênh cài, website) từ `ECOSYSTEM_APPS` - luôn có, kể cả khi backend
  * chết. Phần ĐỘNG: nếu có `Project` cùng slug thì lấy mô tả Markdown + bản phát hành đã niêm phong qua đúng
- * đường của `/projects/[slug]`. App không có `Project` vẫn có trang đầy đủ; mục Phát hành chỉ dẫn GitHub Releases.
+ * đường của `/projects/[slug]`. App không có `Project` vẫn có trang đầy đủ; mục Phát hành chỉ dẫn trang tải của website sản phẩm
+ * (KHÔNG GitHub - PRODUCT_POLICY 3.10, HD-0220).
  *
  * ISR (AR-04): slug lạ ⇒ 404 cache 7 ngày; lỗi backend lúc chạy ⇒ `keepStaleOnFailure` NÉM để giữ bản tốt.
  */
@@ -469,7 +470,7 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
     api.searchPosts(q('doc')),
     api.searchPosts(q('post')),
   ]);
-  // Không có Project cùng slug là BÌNH THƯỜNG (app chỉ phát hành trên GitHub) - không 404.
+  // Không có Project cùng slug là BÌNH THƯỜNG (app phát hành qua website sản phẩm) - không 404.
   // Tìm kiếm lỗi cũng tính là lỗi: NÉM để giữ bản tốt, đừng cache mục "chưa có" sai 24 giờ.
   const failed = r.failed || (Boolean(r.data) && rRel.failed) || rDocs.failed || rPosts.failed;
   const revalidate = keepStaleOnFailure(failed, '/apps/[slug]');

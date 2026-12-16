@@ -625,25 +625,56 @@ export const ECO_GAMES: EcoGame[] = (
 ).map(withCatalog);
 
 /**
- * Kho APT/RPM `pkg.tsumind.com` (tsumind-standards PACKAGING.md mục 5; phiếu WEB-0005 - khoá trùng từng byte bản tên cũ). Khóa chính RSA-4096 giữ ngoại tuyến;
- * CI chỉ có khóa con ký. Vân tay này PHẢI khớp `keys/` của tsumind-org/linux-packages.
- */
-/**
  * Địa chỉ là repo/Org/tài khoản GitHub CỦA HỆ (PRODUCT_POLICY 3.10, ADR-0036, HD-0220) - giao diện ẩn mọi liên kết
  * như vậy kể cả khi chúng đến từ DỮ LIỆU (cột `repoUrl`/`externalUrl` trong DB do người quản trị nhập).
  */
-const ECO_GITHUB_HOSTS =
-  'tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|TsuGameLabs|TsuTmyLINK';
-const ECO_GITHUB_URL = new RegExp(
-  `^https?://(?:(?:www\\.|gist\\.)?github\\.com/(?:orgs/|sponsors/|users/)?|raw\\.githubusercontent\\.com/|codeload\\.github\\.com/)(?:${ECO_GITHUB_HOSTS})(?:[/?#]|$)` +
-    `|^https?://(?:${ECO_GITHUB_HOSTS})\\.github\\.io(?:[/?#:]|$)`,
-  'i'
+const ECO_GITHUB_OWNERS = new Set(
+  [
+    'tsumind-org',
+    'tsudev-org',
+    'tsudev-tsudev',
+    'tsumind-tsudev',
+    'nguyentrangtinhsu',
+    'TsuGameLabs',
+    'TsuTmyLINK',
+  ].map((o) => o.toLowerCase())
 );
+/** Miền GitHub mà đoạn đường dẫn đầu (sau `orgs/`, `users/`, `sponsors/`, `repos/`) là tên chủ. */
+const GITHUB_HOSTS = new Set([
+  'github.com',
+  'www.github.com',
+  'gist.github.com',
+  'api.github.com',
+  'raw.githubusercontent.com',
+  'codeload.github.com',
+  'objects.githubusercontent.com',
+]);
+const GITHUB_PREFIX = new Set(['orgs', 'users', 'sponsors', 'repos']);
 
 export function isEcosystemGithubUrl(url: string | null | undefined): boolean {
-  return Boolean(url && ECO_GITHUB_URL.test(url.trim()));
+  if (!url) return false;
+  let u: URL;
+  try {
+    // `//github.com/...` (không giao thức) trình duyệt vẫn mở - phân tích như https.
+    u = new URL(url.trim(), 'https://tsumind.invalid');
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  // `URL` đã bỏ cổng mặc định, thông tin người dùng và chuẩn hoá chữ thường cho `hostname`.
+  const host = u.hostname.replace(/\.$/, '');
+  if (host.endsWith('.github.io'))
+    return ECO_GITHUB_OWNERS.has(host.slice(0, -'.github.io'.length));
+  if (!GITHUB_HOSTS.has(host)) return false;
+  const parts = u.pathname.split('/').filter(Boolean);
+  const owner = GITHUB_PREFIX.has(parts[0]?.toLowerCase() ?? '') ? parts[1] : parts[0];
+  return Boolean(owner && ECO_GITHUB_OWNERS.has(owner.toLowerCase()));
 }
 
+/**
+ * Kho APT/RPM `pkg.tsumind.com` (tsumind-standards PACKAGING.md mục 5; phiếu WEB-0005 - khoá trùng từng byte bản tên cũ). Khóa chính RSA-4096 giữ ngoại tuyến;
+ * CI chỉ có khóa con ký. Vân tay này PHẢI khớp `keys/` của tsumind-org/linux-packages.
+ */
 export const PKG_REPO = {
   url: 'https://pkg.tsumind.com',
   keyring: 'https://pkg.tsumind.com/tsumind-archive-keyring.gpg',

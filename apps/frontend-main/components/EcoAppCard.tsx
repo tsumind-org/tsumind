@@ -35,8 +35,8 @@ import ContributorsModal from './ContributorsModal';
  *
  * Nhãn OPEN / PRIVATE là DẢI CHÉO GÓC trên phải (`EcoRibbon`, phiếu ECO1-a + ECO2): theo `visibility` của
  * repo GitHub trong bản chụp `contributors.json` (không gọi GitHub lúc chạy). Dưới tên app là dòng tác giả
- * (`AuthorLine` + `AuthorBadges`, Phase UX3-m). Thẻ PRIVATE không có nút GitHub/Releases trỏ repo nguồn -
- * `withGithub()` ở ecosystem.ts đã bỏ liên kết đó, test ecosystem.test.ts canh.
+ * (`AuthorLine` + `AuthorBadges`, Phase UX3-m). Thẻ ở MỌI nhãn không có nút/liên kết tới GitHub của hệ
+ * (PRODUCT_POLICY 3.10, HD-0220) - dữ liệu danh bạ không mang URL đó, test ecosystem.test.ts canh.
  *
  * Nền thẻ mang hoạ tiết theo danh mục (`tsu-pt tsu-pt-<category>`, Phase UX3-n): vẽ bằng CSS ở `::before`,
  * mờ dần từ góc trên phải - xem khối HOẠ TIẾT THEO THỂ LOẠI ở globals.css.
