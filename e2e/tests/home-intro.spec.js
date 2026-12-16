@@ -37,7 +37,9 @@ for (const width of [390, 1280]) {
     await page.waitForTimeout(100);
     expect((await state(page)).owl).toEqual(top.owl);
 
+    // Sự kiện cuộn tới ở khung hình sau: chờ cờ đổi trước, rồi chờ chuyến bay xong (không thì đọc trạng thái cũ).
     await scrollTo(page, 400);
+    await expect(page.locator('html')).toHaveAttribute('data-tsu-intro', 'docked');
     await expect.poll(async () => (await state(page)).flying).toBe(false);
     const docked = await state(page);
     expect(docked.stage).toBe('hidden');
@@ -46,6 +48,7 @@ for (const width of [390, 1280]) {
       expect(Math.abs(docked.owl[k] - docked.header[k])).toBeLessThan(1.5);
 
     await scrollTo(page, 0);
+    await expect(page.locator('html')).toHaveAttribute('data-tsu-intro', 'top');
     await expect.poll(async () => (await state(page)).flying).toBe(false);
     const back = await state(page);
     expect(back.owl).toEqual(top.owl);
