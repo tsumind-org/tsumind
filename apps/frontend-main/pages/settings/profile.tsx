@@ -25,7 +25,7 @@ type Form = { displayName: string; bio: string; website: string; isPublic: boole
 const MAX_BIO = 500;
 
 export default function ProfileSettings() {
-  const { status } = useSession();
+  const { status, update } = useSession();
   const [msg, setMsg] = useState<Msg>(null);
   const [saved, setSaved] = useState<Form | null>(null);
   const [form, setForm] = useState<Form>({
@@ -88,6 +88,9 @@ export default function ProfileSettings() {
     }
     setSaved(form);
     setMsg({ kind: 'ok', text: 'Đã lưu hồ sơ.' });
+    // Làm mới phiên để menu tài khoản ở header hiện tên hiển thị mới ngay: callback `jwt` đọc lại TỪ DB
+    // (session-state), không lấy tham số client truyền vào. Lỗi mạng ở đây chỉ làm tên cũ ở lại tới lần sau.
+    void update().catch(() => undefined);
   };
 
   if (status === 'unauthenticated')

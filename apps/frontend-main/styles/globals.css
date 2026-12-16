@@ -1366,12 +1366,75 @@ html:not([data-auth-author]) .tsu-auth-author {
 }
 
 /* ============================================================
+   HÌNH CHÌM TRÊN THẺ (Phase ECO-a, 16/12/2026)
+   ============================================================
+   Logo app (thẻ sản phẩm) hoặc biểu tượng nhóm (thẻ danh mục, khối trang chủ) vẽ lớn, mờ, sau chữ. Cha phải
+   `relative` + `isolation: isolate`. Độ mờ TỐI ĐA là `--wm-a`; mặt nạ và bộ lọc chỉ làm nhạt thêm (opacity áp sau
+   filter). categoryPattern.test.ts đọc đúng các số này và đo chữ trên điểm tệ nhất ở cả hai chế độ. */
+.tsu-wm {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.tsu-wm-logo::before,
+.tsu-wm-icon > span {
+  position: absolute;
+  opacity: var(--wm-a);
+  mask-image: linear-gradient(135deg, #000 30%, transparent 96%);
+  -webkit-mask-image: linear-gradient(135deg, #000 30%, transparent 96%);
+}
+.tsu-wm-logo {
+  --wm-a: 0.08;
+}
+.tsu-wm-logo::before {
+  content: '';
+  right: -1.25rem;
+  bottom: 1.25rem;
+  width: 10rem;
+  height: 10rem;
+  background: var(--wm-dark) center / contain no-repeat;
+  filter: blur(0.6px) drop-shadow(0 8px 14px color-mix(in srgb, var(--primary) 45%, transparent));
+}
+[data-theme='light'] .tsu-wm-logo::before {
+  background-image: var(--wm-light);
+}
+.tsu-wm-icon {
+  --wm-a: 0.07;
+  --wm-color: var(--primary);
+}
+.tsu-wm-icon > span {
+  right: -1rem;
+  bottom: -1rem;
+  display: inline-flex;
+  color: var(--wm-color);
+  filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--wm-color) 45%, transparent));
+}
+/* Icon tự mang màu vai trò; hình chìm phải đúng màu đã đo AA. */
+.tsu-wm-icon .tsu-icon {
+  color: inherit;
+}
+.tsu-wm-icon.tsu-wm-sc {
+  --wm-a: 0.02;
+  --wm-color: var(--sc);
+}
+/* Trên thẻ có logo chìm, chữ phụ dùng --text-secondary: --text-muted ở chế độ Tối không còn dư địa AA cho lớp nào nữa. */
+.tsu-glow-card:has(> .tsu-wm-logo) .text-fg-muted {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
    THẺ DANH MỤC /apps (components/CategoryTiles.tsx, 25/11/2026)
    ============================================================
    Mỗi thể loại một chuyển động biểu tượng khi rê chuột / focus bàn phím, đúng nghĩa của nó.
    Chỉ dùng transform + opacity (chạy trên GPU, không đổi bố cục). Tắt dưới reduced-motion. */
 .tsu-tile .tsu-tile-icon .tsu-icon {
   transition: transform var(--motion-base) var(--motion-easing);
+}
+.tsu-tile-icon {
+  border-radius: 9999px;
 }
 .tsu-tile-icon::after {
   content: '';
@@ -1381,9 +1444,6 @@ html:not([data-auth-author]) .tsu-auth-author {
   border: 1px solid var(--primary);
   opacity: 0;
   pointer-events: none;
-}
-.tsu-tile:is(:hover, :focus-visible) .tsu-tile-icon {
-  border-color: var(--primary);
 }
 .tsu-tile[data-motion='spin']:is(:hover, :focus-visible) .tsu-tile-icon .tsu-icon {
   animation: tsu-tile-spin 2.4s linear infinite;
@@ -1528,9 +1588,36 @@ html:not([data-auth-author]) .tsu-auth-author {
      data-docked  đang nằm ở header (vị trí đích qua biến --fly-*);
      data-flying  đang bay ⇒ bật transition và nổi trên header (z-40).
    Chỉ động `transform` + `opacity` (GPU, không layout, không vẽ lại). Không bắt chuột. */
+/* Khối co lại khi logo đã ở header (`data-tsu-intro='docked'`) để phần "Sản phẩm" lên sát header, giãn về khi về đầu
+   trang (chủ dự án 16/12/2026). `.tsu-intro-ruler` giữ chiều cao lúc mở để HomeIntro đo (ResizeObserver) không đổi
+   theo lúc co giãn. */
 .tsu-intro {
+  --intro-open: max(calc(78svh - 4rem), 26rem);
   position: relative;
-  min-height: max(calc(78svh - 4rem), 26rem);
+  height: var(--intro-open);
+}
+.tsu-intro-ruler {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--intro-open);
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Khối co về 1rem: thước tràn ra dưới nhưng vô hình, không bắt chuột, `absolute` nên không chiếm chỗ trong luồng. */
+:root[data-tsu-intro='docked'] .tsu-intro[data-live] {
+  height: var(--intro-docked, 1rem);
+}
+.tsu-intro[data-anim] {
+  transition: height 620ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root[data-tsu-intro='docked'] .tsu-intro[data-anim] {
+  transition-duration: 480ms;
+}
+/* Khối co giãn phía trên vùng đang nhìn: neo cuộn của trình duyệt sẽ bù `scrollY` (kéo thanh cuộn về 0 ⇒ logo phóng
+   ra ⇒ khối giãn ⇒ lại thu...). Tắt neo trên trang có khối này. */
+html:has(.tsu-intro),
+html:has(.tsu-intro) body {
+  overflow-anchor: none;
 }
 .tsu-intro-stage {
   position: absolute;

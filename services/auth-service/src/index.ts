@@ -495,12 +495,14 @@ const oauthPublicUser = (u: {
   id: string
   username: string
   email: string
+  displayName?: string | null
   role: string
   sessionVersion: number
 }) => ({
   id: u.id,
   username: u.username,
   email: u.email,
+  displayName: u.displayName ?? null,
   role: u.role,
   sessionVersion: u.sessionVersion,
 })
@@ -1996,7 +1998,7 @@ app.use('/api/identity/session-state', auth)
  * hướng tiếp tục giấu mục "Viết bài" - trông y hệt như việc đổi vai trò không có
  * tác dụng, và không có lỗi nào để lần theo.
  *
- * Chỉ trả về ba trường. Đây là đường mà callback `jwt` gọi, và bất cứ thứ gì
+ * Chỉ trả về bốn trường (tên hiển thị để menu tài khoản đổi theo khi người dùng sửa hồ sơ). Đây là đường mà callback `jwt` gọi, và bất cứ thứ gì
  * trả về ở đây đều đi thẳng vào JWT của người dùng.
  */
 app.post(
@@ -2006,6 +2008,7 @@ app.post(
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
     return res.json({
       username: user.username,
+      displayName: user.displayName ?? null,
       role: user.role,
       sessionVersion: user.sessionVersion,
     })

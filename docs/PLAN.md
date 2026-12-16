@@ -429,7 +429,7 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       lossless) + bản `-light` khi > 20% nét chìm vào nền trang (đổi nét chìm sang màu nền ô gốc) ⇒ `EcoGame.logoLight`. Cổng
       `npm run eco:logo-kiem` (4 góc đục, hoặc 4 giữa cạnh đục + phủ >= 85%) chạy trong CI qua `test/ecoLogoTransparent.test.ts`.
       Phiếu con HD-0092 tới từng repo sản phẩm do điều phối gửi (HD-0115..0134) ⇒ repo có dấu trong suốt thì đổi nguồn sang URL đó
-- [ ] ECO-a: logo app làm hình chìm trên thẻ (`EcoAppCard`, `HomeShowcase`): CSS nền + lớp phủ token, không thêm `<img>` vào LCP, chữ trên
+- [x] ECO-a (XONG 17/12/2026: `.tsu-wm` hình chìm trên thẻ app, thẻ nhóm, khối trang chủ; độ mờ 8%/7% qua cổng AA ở categoryPattern.test.ts): logo app làm hình chìm trên thẻ (`EcoAppCard`, `HomeShowcase`): CSS nền + lớp phủ token, không thêm `<img>` vào LCP, chữ trên
       nền đạt AA (thêm cặp vào `categoryPattern.test.ts`); thẻ nhóm "Hệ thống / Tệp & dữ liệu / Mạng & chia sẻ / Tiện ích / Trò chơi trên
       web / Cài bằng một lệnh" bỏ icon phía trên, thay hình chìm cùng kiểu - mỗi nhóm một biểu tượng riêng hợp nội dung (vẽ SVG bằng
       token). Hiệu ứng: mờ (opacity thấp) + bóng + kính mờ/gradient token, chữ luôn đạt AA (👤 nhắc lại 10/12)

@@ -148,12 +148,14 @@ const passkeyProvider = CredentialsProvider({
       id: string;
       username: string;
       email: string;
+      displayName?: string | null;
       role: string;
       sessionVersion: number;
     };
     return {
       id: user.id,
       name: user.username,
+      displayName: user.displayName ?? null,
       email: user.email,
       role: user.role,
       sessionVersion: user.sessionVersion,
@@ -187,12 +189,14 @@ const qrProvider = CredentialsProvider({
       id: string;
       username: string;
       email: string;
+      displayName?: string | null;
       role: string;
       sessionVersion: number;
     };
     return {
       id: user.id,
       name: user.username,
+      displayName: user.displayName ?? null,
       email: user.email,
       role: user.role,
       sessionVersion: user.sessionVersion,
@@ -251,6 +255,7 @@ const localProviders: Provider[] = [
       return {
         id: user.id,
         name: user.username,
+        displayName: user.displayName ?? null,
         email: user.email,
         role: user.role,
         sessionVersion: user.sessionVersion,
@@ -301,7 +306,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
  */
 async function freshSessionState(
   token: import('next-auth/jwt').JWT
-): Promise<{ role: string; sessionVersion: number } | null> {
+): Promise<{ role: string; sessionVersion: number; displayName?: string | null } | null> {
   try {
     const res = await fetch(`${IDENTITY}/api/identity/session-state`, {
       method: 'POST',
@@ -313,9 +318,18 @@ async function freshSessionState(
       body: '{}',
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as { role?: unknown; sessionVersion?: unknown };
+    const data = (await res.json()) as {
+      role?: unknown;
+      sessionVersion?: unknown;
+      displayName?: unknown;
+    };
     if (typeof data.role !== 'string' || typeof data.sessionVersion !== 'number') return null;
-    return { role: data.role, sessionVersion: data.sessionVersion };
+    return {
+      role: data.role,
+      sessionVersion: data.sessionVersion,
+      // Backend bản cũ chưa trả trường này ⇒ undefined, để lần gọi sau còn thử lại.
+      displayName: 'displayName' in data ? cleanDisplayName(data.displayName) : undefined,
+    };
   } catch {
     return null;
   }
@@ -337,6 +351,7 @@ async function upsertOAuthUser(
   id: string;
   username: string;
   email: string;
+  displayName?: string | null;
   role: string;
   sessionVersion: number;
 } | null> {
@@ -364,6 +379,7 @@ async function upsertOAuthUser(
       id: string;
       username: string;
       email: string;
+      displayName?: string | null;
       role: string;
       sessionVersion: number;
     };
@@ -417,6 +433,16 @@ async function resolveOAuthEmail(
   return { email: user.email ?? null, emailVerified: false };
 }
 
+/**
+ * Tên hiển thị đưa vào JWT/phiên: chuỗi đã cắt khoảng trắng, tối đa 80 ký tự (giới hạn của auth-service), rỗng ⇒ null
+ * (menu lùi về username). Không phải định danh - chỉ để vẽ.
+ */
+function cleanDisplayName(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const t = v.trim().slice(0, 80);
+  return t || null;
+}
+
 export const authOptions: NextAuthOptions = {
   providers,
   secret: process.env.NEXTAUTH_SECRET,
@@ -441,6 +467,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = (user as { role?: string }).role;
         token.sessionVersion = (user as { sessionVersion?: number }).sessionVersion ?? 0;
+        token.displayName = cleanDisplayName((user as { displayName?: unknown }).displayName);
         return token;
       }
       // Client gọi `update()` từ useSession. Vai trò đọc lại từ DB qua
@@ -455,7 +482,12 @@ export const authOptions: NextAuthOptions = {
         if (fresh) {
           token.role = fresh.role;
           token.sessionVersion = fresh.sessionVersion;
+          if (fresh.displayName !== undefined) token.displayName = fresh.displayName;
         }
+      } else if (token.displayName === undefined) {
+        // Phiên cấp trước khi JWT mang tên hiển thị: bù MỘT lần từ DB, chỉ trường này.
+        const fresh = await freshSessionState(token);
+        if (fresh && fresh.displayName !== undefined) token.displayName = fresh.displayName;
       }
       return token;
     },
@@ -464,6 +496,10 @@ export const authOptions: NextAuthOptions = {
         dropSessionImage(session.user);
         (session.user as { role?: string }).role =
           typeof token.role === 'string' ? token.role : undefined;
+        // Tên hiển thị (hồ sơ) cho dòng đầu menu tài khoản; `name` vẫn là username (định danh, dòng `@username`).
+        (session.user as { displayName?: string | null }).displayName = cleanDisplayName(
+          token.displayName
+        );
       }
       return session;
     },
@@ -564,6 +600,7 @@ async function oauthSignIn(
     // username thay cho tên hiển thị của bên thứ ba, kèm role + sessionVersion.
     user.id = linked.id;
     user.name = linked.username;
+    (user as { displayName?: string | null }).displayName = linked.displayName ?? null;
     user.email = linked.email;
     (user as { role?: string }).role = linked.role;
     (user as { sessionVersion?: number }).sessionVersion = linked.sessionVersion;

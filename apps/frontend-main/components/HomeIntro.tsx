@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Logo, WORDMARK_LINE_RATIO } from '@tsumind/ui';
-import { flight, nextDocked, thresholds, wordTarget } from '../lib/introDock';
+import { collapse, flight, nextDocked, thresholds, wordTarget } from '../lib/introDock';
 import type { Box } from '../lib/introDock';
 
 /**
@@ -17,12 +17,20 @@ import type { Box } from '../lib/introDock';
  *  - đo bố cục bằng `ResizeObserver` trên chính khối này, KHÔNG bằng sự kiện `resize`: thanh địa chỉ trên điện
  *    thoại co giãn khi cuộn cũng bắn `resize`, đo lại giữa chuyến bay là khựng hình (khối cao theo `svh` nên đứng yên).
  *
+ *  - thu vào thì khối CO LẠI để phần "Sản phẩm của TsuMIND" tự đẩy lên sát header, phóng ra thì giãn về và đẩy phần
+ *    đó xuống chỗ cũ (chủ dự án 16/12/2026: trước đó khối giữ nguyên chiều cao nên để lại một khoảng trống lớn).
+ *    Bố cục đo trên "thước" `.tsu-intro-ruler` (luôn cao bằng khối lúc mở) nên khối co giãn không làm đo lại, và
+ *    trang tắt neo cuộn (`overflow-anchor`) để trình duyệt không tự bù vị trí cuộn khi khối co - bù là thanh cuộn
+ *    tụt về 0, logo phóng ra, khối giãn, rồi lại thu: vòng lặp.
+ *
  * `prefers-reduced-motion: reduce` hoặc không có JavaScript ⇒ khối nằm yên trong luồng trang, không ghim, không bay,
  * logo header hiện bình thường (globals.css). HTML dựng sẵn vẽ đủ ở khung hình đầu (`banSacCong.test.ts`).
  */
 
 // Dài hơn mọi transition của `.tsu-intro-stage` (globals.css) một chút - hết bay thì gỡ lớp nổi.
 const FLIGHT_MS = 700;
+// Chiều cao còn lại của khối khi đã co hết (khoảng thở giữa header và tiêu đề "Sản phẩm").
+const REST_PX = 16;
 
 const boxOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
@@ -31,6 +39,7 @@ const boxOf = (el: Element): Box => {
 
 export default function HomeIntro() {
   const intro = useRef<HTMLDivElement>(null);
+  const rulerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const owlRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
@@ -38,10 +47,11 @@ export default function HomeIntro() {
   useEffect(() => {
     const root = document.documentElement;
     const block = intro.current;
+    const ruler = rulerRef.current;
     const stage = stageRef.current;
     const owl = owlRef.current;
     const word = wordRef.current;
-    if (!block || !stage || !owl || !word) return undefined;
+    if (!block || !ruler || !stage || !owl || !word) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     let docked = false;
@@ -58,10 +68,24 @@ export default function HomeIntro() {
       stage.removeAttribute('data-flying');
     };
 
+    const shrink = () => {
+      const c = collapse(window.scrollY, ruler.offsetHeight, REST_PX, at.dock);
+      block.style.setProperty('--intro-docked', `${c.height}px`);
+      if (!c.shift) return;
+      // Khối đã khuất hẳn: co tức thì và trừ vị trí cuộn trong cùng khung hình - mắt không thấy gì đổi.
+      const animated = block.hasAttribute('data-anim');
+      block.removeAttribute('data-anim');
+      root.dataset.tsuIntro = 'docked';
+      void block.offsetHeight;
+      window.scrollBy({ top: -c.shift, behavior: 'instant' });
+      if (animated) window.requestAnimationFrame(() => block.setAttribute('data-anim', ''));
+    };
+
     const onScroll = () => {
       const next = nextDocked(docked, window.scrollY, at);
       if (next === docked) return;
       docked = next;
+      if (docked) shrink();
       stage.setAttribute('data-flying', '');
       apply();
       window.clearTimeout(timer);
@@ -72,7 +96,7 @@ export default function HomeIntro() {
       // Đo ở tư thế đứng giữa, không transition: gỡ cờ trước khi đọc, đặt lại ngay trong cùng khung hình.
       land();
       stage.removeAttribute('data-docked');
-      const b = boxOf(block);
+      const b = boxOf(ruler);
       const top = b.y + window.scrollY;
       stage.style.setProperty('--intro-top', `${top}px`);
       stage.style.setProperty('--intro-height', `${b.h}px`);
@@ -98,11 +122,18 @@ export default function HomeIntro() {
     };
 
     measure();
+    // Lần đầu (kể cả trình duyệt khôi phục vị trí cuộn giữa trang) đặt thẳng tư thế, KHÔNG co giãn có chuyển động;
+    // bật chuyển động chiều cao từ khung hình kế.
+    block.setAttribute('data-live', '');
+    const raf = window.requestAnimationFrame(() => block.setAttribute('data-anim', ''));
     const observer = new ResizeObserver(measure);
-    observer.observe(block);
+    observer.observe(ruler);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       observer.disconnect();
+      window.cancelAnimationFrame(raf);
+      block.removeAttribute('data-live');
+      block.removeAttribute('data-anim');
       window.removeEventListener('scroll', onScroll);
       window.clearTimeout(timer);
       delete root.dataset.tsuIntro;
@@ -111,6 +142,7 @@ export default function HomeIntro() {
 
   return (
     <div ref={intro} className="tsu-intro">
+      <div ref={rulerRef} className="tsu-intro-ruler" aria-hidden="true" />
       <h1 className="sr-only">TsuMIND - hệ sinh thái phần mềm cho người Việt</h1>
       <div ref={stageRef} className="tsu-intro-stage" aria-hidden="true">
         <div ref={owlRef} className="tsu-intro-piece">

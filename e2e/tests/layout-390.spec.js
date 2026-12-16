@@ -191,7 +191,13 @@ for (const theme of ['dark', 'light']) {
     await expect(drawer).toHaveCount(0);
     await expect(btn).toBeFocused();
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
-    // Nút tìm di động mở bảng lệnh toàn màn hình.
+    // Dưới 420px chỗ của nút tìm nhường cho "Tải ứng dụng" (16/12/2026) - Drawer vẫn có mục "Tìm kiếm".
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'Tải ứng dụng' })
+    ).toBeVisible();
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    // Từ 420px nút tìm di động hiện và mở bảng lệnh toàn màn hình.
+    await page.setViewportSize({ width: 430, height: 900 });
     await page.getByRole('banner').getByRole('link', { name: 'Tìm kiếm' }).click();
     await expect(page.getByRole('dialog', { name: 'Bảng lệnh' })).toBeVisible();
     expect(await overflowX(page)).toBeLessThanOrEqual(0);

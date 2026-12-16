@@ -66,6 +66,9 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
   const roleLabel = isRole(role) ? ROLE_LABEL[role] : '';
   // Tên hiển thị = username (callback `session` của next-auth). KHÔNG lùi về email: header không lộ email (TDD 6.4).
   const userName = session?.user?.name || '';
+  // Tên hiển thị ở hồ sơ (callback `session` đọc từ JWT, làm mới bằng `update()` khi lưu hồ sơ). Không có ⇒ username.
+  const displayName =
+    (session?.user as { displayName?: string | null } | undefined)?.displayName || userName;
   // `loading` = HTML dựng sẵn + khoảng chờ /api/auth/session. Lúc đó vẽ CẢ HAI biến
   // thể; CSS (globals.css, theo `data-auth` do script ở _document.tsx đặt trước lần
   // vẽ đầu) ẩn biến thể sai. Trước 13/11/2026 nhánh này vẽ nút "Đăng nhập" cho người
@@ -166,14 +169,36 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             href={to('/search')}
             onClick={openPalette}
             aria-label="Tìm kiếm"
-            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
+            className="hidden min-[420px]:inline-flex md:hidden h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
           >
             <SearchIcon />
+          </a>
+          {/* "Tải ứng dụng" hiện ở MỌI bề rộng và cả khi đã đăng nhập (chủ dự án 16/12/2026: trên điện thoại trước đây
+              nút bị ẩn - `hidden sm:inline-flex` - nên không có lối nhìn thấy được tới /apps). Dưới `sm` nút gọn lại,
+              nút tìm nhường chỗ (Drawer có mục "Tìm kiếm"). 360 px không cuộn ngang - `e2e` canh. */}
+          {(!session || pending) && (
+            // Link chứ không phải nút gọi signIn(): /login là trang thật của cổng `id.` (CP4),
+            // mở được bằng chuột giữa và chạy cả khi JavaScript chưa tải.
+            <a
+              href={`${ID_URL}/login`}
+              className={`inline-flex items-center h-8 px-2.5 sm:px-3 rounded-md border border-line-strong bg-surface text-sm font-medium text-fg whitespace-nowrap transition-colors hover:border-line-control hover:bg-hovered${
+                pending ? ' tsu-auth-out' : ''
+              }`}
+            >
+              Đăng nhập
+            </a>
+          )}
+          <a
+            href={to('/apps')}
+            className="tsu-header-download inline-flex items-center h-8 px-2.5 sm:px-3 rounded-md border border-primary-hover bg-primary text-sm font-medium text-on-primary whitespace-nowrap transition-colors hover:bg-primary-hover"
+          >
+            Tải ứng dụng
           </a>
           {(session || pending) && (
             <UserMenu
               pending={pending}
               name={userName}
+              displayName={displayName}
               roleLabel={roleLabel}
               image={session?.user?.image || undefined}
               canAuthor={canAuthor}
@@ -181,24 +206,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
               onLogout={logout}
               base={base}
             />
-          )}
-          {(!session || pending) && (
-            // Link chứ không phải nút gọi signIn(): /login là trang thật của cổng `id.` (CP4),
-            // mở được bằng chuột giữa và chạy cả khi JavaScript chưa tải.
-            <div className={`flex items-center gap-2${pending ? ' tsu-auth-out' : ''}`}>
-              <a
-                href={`${ID_URL}/login`}
-                className="inline-flex items-center h-8 px-3 rounded-md border border-line-strong bg-surface text-sm font-medium text-fg transition-colors hover:border-line-control hover:bg-hovered"
-              >
-                Đăng nhập
-              </a>
-              <a
-                href={to('/apps')}
-                className="hidden sm:inline-flex items-center h-8 px-3 rounded-md border border-primary-hover bg-primary text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover"
-              >
-                Tải ứng dụng
-              </a>
-            </div>
           )}
           <button
             type="button"
@@ -316,7 +323,10 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
 
 type UserMenuProps = {
   pending: boolean;
+  /** Username (định danh) - dòng `@username` và nhãn nút. */
   name: string;
+  /** Tên hiển thị ở hồ sơ (lùi về username khi trống) - dòng đầu của menu. */
+  displayName: string;
   /** Vai trò bằng chữ (`ROLE_LABEL`). Email KHÔNG hiện ở đây - chỉ ở trang tài khoản (giảm lộ khi chia sẻ màn hình). */
   roleLabel: string;
   image?: string;
@@ -342,6 +352,7 @@ type UserMenuProps = {
 const UserMenu = ({
   pending,
   name,
+  displayName,
   roleLabel,
   image,
   canAuthor,
@@ -389,13 +400,14 @@ const UserMenu = ({
       {open && (
         <div
           id="tsu-user-menu"
-          className="absolute right-0 mt-2 w-64 rounded-lg border border-line-strong bg-surface p-1.5 shadow-lg z-50"
+          tabIndex={-1}
+          className="outline-none absolute right-0 mt-2 w-64 rounded-lg border border-line-strong bg-surface p-1.5 shadow-lg z-50"
         >
           <div className="flex items-center gap-2.5 px-3 py-2">
             <Avatar name={name} src={image} size={32} />
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
-                <span className="truncate">{name}</span>
+                <span className="truncate">{displayName || name}</span>
               </p>
               {name && (
                 <p className="text-xs text-fg-muted truncate">

@@ -159,6 +159,56 @@ describe.each(MODES)('chữ trên nền hoạ tiết - chế độ %s', (_label,
     }
   });
 
+  // Hình chìm (ECO-a) nằm TRÊN hoạ tiết, dưới chữ. Logo có màu bất kỳ ⇒ đo với hai cực đen/trắng; biểu tượng nhóm
+  // vẽ bằng token ⇒ đo với chính token đó.
+  test.each(CATEGORIES)('logo chìm trên thẻ /apps danh mục %s', (kind) => {
+    expect(block('.tsu-glow-card:has(> .tsu-wm-logo) .text-fg-muted')).toMatch(
+      /color:\s*var\(--text-secondary\)/
+    );
+    const a = num(block('.tsu-wm-logo'), '--wm-a');
+    const surface = v('--bg-surface');
+    for (const base of [surface, mix(v('--bg-hover'), surface, 0.55)]) {
+      for (const [color, pa] of layers(kind, spec(kind).tone, CARD_K)) {
+        for (const pixel of ['#000000', '#ffffff']) {
+          const bg = mix(pixel, mix(v(color), base, pa), a);
+          // Chữ phụ trên thẻ này được nâng lên --text-secondary (luật `:has(> .tsu-wm-logo)`).
+          for (const ink of ['--text-primary', '--text-secondary']) {
+            expect({ ink, pixel, ok: contrast(v(ink), bg) >= 4.5 }).toEqual({
+              ink,
+              pixel,
+              ok: true,
+            });
+          }
+        }
+      }
+    }
+  });
+
+  test('biểu tượng chìm trên thẻ danh mục', () => {
+    // Icon mặc định mang màu vai trò - phép đo dưới chỉ đúng khi nó ăn `--wm-color`.
+    expect(block('.tsu-wm-icon .tsu-icon')).toMatch(/color:\s*inherit/);
+    expect(block('.tsu-wm-icon')).toMatch(/--wm-color:\s*var\(--primary\)/);
+    const a = num(block('.tsu-wm-icon'), '--wm-a');
+    const surface = v('--bg-surface');
+    for (const base of [surface, mix(v('--bg-hover'), surface, 0.55)]) {
+      const bg = mix(v('--primary'), base, a);
+      for (const ink of ['--text-primary', '--text-muted', '--text-link']) {
+        expect({ ink, ok: contrast(v(ink), bg) >= 4.5 }).toEqual({ ink, ok: true });
+      }
+    }
+  });
+
+  test.each(SHOWCASE)('biểu tượng chìm trên thẻ trang chủ %s (%s)', (_tone, kind, sc) => {
+    const a = num(block('.tsu-wm-icon.tsu-wm-sc'), '--wm-a');
+    const base = mix(v(sc), v('--bg-surface'), 0.04);
+    for (const [color, pa] of layers(kind, sc, 1)) {
+      const bg = mix(v(sc), mix(v(color), base, pa), a);
+      for (const ink of ['--text-primary', '--text-secondary', '--text-link']) {
+        expect({ ink, color, ok: contrast(v(ink), bg) >= 4.5 }).toEqual({ ink, color, ok: true });
+      }
+    }
+  });
+
   // Thẻ /apps: nền --bg-surface, khi rê chuột 55% --bg-hover (.tsu-glow-card); hoạ tiết nhân `--pt-k` của `.tsu-glow-card.tsu-pt`.
   test.each(CATEGORIES)('thẻ /apps danh mục %s', (kind) => {
     const surface = v('--bg-surface');
