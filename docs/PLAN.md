@@ -576,16 +576,16 @@ Hiện trạng (đo 17/12/2026): nút "Báo cáo nội dung" ở `/blog/[slug]` 
 route, không trang quản lý. Đích: người đọc bấm ⇒ MODAL nổi đủ trường; MODERATOR+ xem, lọc, xử lý ở console. Làn C (route ghi công khai
 mới + migration) ⇒ rà độc lập opus. Migration: `db:migrate` lên Neon TRƯỚC khi gộp, `pg_dump` 18 mã hoá age trước (bộ nhớ "Cách migrate Neon").
 
-- [ ] a. ADR của repo `docs/adr/0009-bao-cao-noi-dung.md` (ngắn): mô hình dữ liệu, ai thấy gì, lưu bao lâu, không thu thập gì thêm. Dữ liệu cá nhân: email liên hệ TUỲ CHỌN,
+- [x] a. ADR của repo `docs/adr/0009-bao-cao-noi-dung.md` (ngắn): mô hình dữ liệu, ai thấy gì, lưu bao lâu, không thu thập gì thêm. Dữ liệu cá nhân: email liên hệ TUỲ CHỌN,
       không lưu IP thô (chỉ băm có muối theo ngày để chống spam), xoá báo cáo đã đóng sau 180 ngày (ghi ở `/privacy`)
-- [ ] b. Migration mới `ContentReport` (id, targetType POST|DOC|PROJECT|APP|PROFILE, targetSlug, targetTitle chụp lúc gửi, reason enum
+- [x] b. Migration mới `ContentReport` (id, targetType POST|DOC|PROJECT|APP|PROFILE, targetSlug, targetTitle chụp lúc gửi, reason enum
       SPAM|SAI_SU_THAT|VI_PHAM_BAN_QUYEN|NOI_DUNG_DOC_HAI|LUA_DAO|DU_LIEU_CA_NHAN|KHAC, detail ≤ 2000, evidenceUrl tuỳ chọn, contactEmail
       tuỳ chọn, reporterId tuỳ chọn, ipHash, status MOI|DANG_XU_LY|DA_XU_LY|BAC_BO, resolution ≤ 2000, handledById, timestamps) + chỉ mục
       (status, createdAt) và (targetType, targetSlug); `ContentReportEvent` nhật ký đổi trạng thái (ai, khi nào, ghi chú). `db:generate`
-- [ ] c. content-service `POST /api/reports` (công khai, xác thực tuỳ chọn): Turnstile kiểm ở MÁY CHỦ (dùng chung `turnstile.ts` - chuyển
+- [x] c. content-service `POST /api/reports` (công khai, xác thực tuỳ chọn): Turnstile kiểm ở MÁY CHỦ (dùng chung `turnstile.ts` - chuyển
       vào package nếu cần), `createRateLimit` theo IP + theo đích (vd. 5/giờ/IP, 20/ngày/đích), đích PHẢI tồn tại và công khai, trùng
       (cùng IP băm + đích + lý do trong 24 h) ⇒ 200 không tạo bản ghi mới; chuỗi cắt + kiểm độ dài; trả mã báo cáo ngắn để người gửi tra lại
-- [ ] d. content-service `/api/admin/reports` GET (lọc trạng thái/lý do/loại đích/từ khoá, phân trang) + PATCH trạng thái (bắt buộc ghi
+- [x] d. content-service `/api/admin/reports` GET (lọc trạng thái/lý do/loại đích/từ khoá, phân trang) + PATCH trạng thái (bắt buộc ghi
       chú khi BAC_BO/DA_XU_LY) - `requireModerator` (DB + 2FA), ghi `ContentReportEvent`; thêm tiền tố vào bảng `backend-bundle`
 - [ ] e. BFF `apps/frontend-main/pages/api/<domain>` mở đường `POST reports` (CORS, `clientIp.ts` cho IP); console mở `/api/admin/reports`
 - [ ] f. `components/ReportDialog.tsx` (Modal `@tsumind/ui`): đích (chỉ đọc), lý do (select có mô tả từng mục), mô tả (bắt buộc, đếm ký tự),

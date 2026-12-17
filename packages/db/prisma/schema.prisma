@@ -974,3 +974,74 @@ model SecurityAuditLog {
   @@index([createdAt])
   @@index([type, createdAt])
 }
+
+/// BCND (ADR-0009 của repo): báo cáo nội dung do người đọc gửi.
+enum ReportTarget {
+  POST
+  DOC
+  PROJECT
+  APP
+  PROFILE
+}
+
+enum ReportReason {
+  SPAM
+  SAI_SU_THAT
+  VI_PHAM_BAN_QUYEN
+  NOI_DUNG_DOC_HAI
+  LUA_DAO
+  DU_LIEU_CA_NHAN
+  KHAC
+}
+
+enum ReportStatus {
+  MOI
+  DANG_XU_LY
+  DA_XU_LY
+  BAC_BO
+}
+
+/// Báo cáo nội dung. KHÔNG lưu IP thô: `ipHash` là HMAC có muối theo ngày (chỉ để chống spam/trùng). Email liên hệ TUỲ CHỌN.
+/// Báo cáo đã đóng (DA_XU_LY/BAC_BO) bị xoá sau 180 ngày kể từ `closedAt`.
+model ContentReport {
+  id           String       @id @default(cuid())
+  /// Mã ngắn người gửi dùng để tra lại (vd. BC-7K2M9Q).
+  code         String       @unique
+  targetType   ReportTarget
+  targetSlug   String
+  /// Tiêu đề chụp lúc gửi - đích có thể bị đổi tên/gỡ sau đó.
+  targetTitle  String
+  reason       ReportReason
+  detail       String
+  evidenceUrl  String?
+  contactEmail String?
+  reporterId   String?
+  ipHash       String
+  status       ReportStatus @default(MOI)
+  resolution   String?
+  handledById  String?
+  closedAt     DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  events ContentReportEvent[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetSlug])
+  @@index([closedAt])
+}
+
+/// Nhật ký đổi trạng thái của một báo cáo (ai, khi nào, ghi chú). Xoá theo báo cáo.
+model ContentReportEvent {
+  id         String        @id @default(cuid())
+  reportId   String
+  report     ContentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  fromStatus ReportStatus?
+  toStatus   ReportStatus
+  actorId    String?
+  actorName  String?
+  note       String?
+  createdAt  DateTime      @default(now())
+
+  @@index([reportId, createdAt])
+}

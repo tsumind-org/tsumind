@@ -28,6 +28,7 @@ import {
   contributedRepos,
   ECO_CONTRIBUTOR_GITHUB_IDS,
 } from '@tsumind/auth'
+import { reportsRouter } from './reports'
 import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsumind/ratelimit'
 import type { Doc, Post, Prisma, Project, ProjectRelease, User } from '@prisma/client'
 import { hasAtLeastRole, emailUsable, pageMeta, parsePaging, MAX_PAGE_SIZE } from '@tsumind/types'
@@ -3819,6 +3820,9 @@ app.post(
     return nang(req, res, { id: kq.actor, name: kq.actor }, ghiChu)
   })
 )
+
+// BCND: báo cáo nội dung (POST công khai + /api/admin/reports cho MODERATOR+). Cổng quyền nằm trong từng route.
+app.use(reportsRouter({ requireModerator, internalToken: INTERNAL_TOKEN }))
 
 app.use(errorHandler)
 

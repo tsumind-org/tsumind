@@ -42,6 +42,8 @@ const SERVICES = [
       '/api/docs',
       '/api/projects',
       '/api/people',
+      // BCND: báo cáo nội dung công khai (đường quản lý nằm dưới /api/admin).
+      '/api/reports',
       // Thiếu dòng này từ #109 tới 05/11/2026: khối "Tải app" ở trang chủ hiện
       // "Không tải được danh sách bản phát hành" trên production (404 trần).
       // test/prefixCoverage.test.ts nay đọc route từ router Express để bắt lần sau.
