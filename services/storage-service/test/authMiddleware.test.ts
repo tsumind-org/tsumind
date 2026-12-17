@@ -49,7 +49,7 @@ describe('storage-service: vai trò đọc từ DB, không phải từ claim c�
     const res = await request(app)
       .get('/api/presign')
       .set(await asUser(MEMBER))
-      .query({ fileName: 'foo.txt' })
+      .query({ contentType: 'image/png', size: 1000 })
     expect(res.status).toBe(200)
   })
 
@@ -57,7 +57,7 @@ describe('storage-service: vai trò đọc từ DB, không phải từ claim c�
     const res = await request(app)
       .get('/api/presign')
       .set(await asUser(GUEST))
-      .query({ fileName: 'foo.txt' })
+      .query({ contentType: 'image/png', size: 1000 })
     expect(res.status).toBe(403)
   })
 
@@ -66,19 +66,24 @@ describe('storage-service: vai trò đọc từ DB, không phải từ claim c�
     const res = await request(app)
       .get('/api/presign')
       .set(await asUser(GUEST))
-      .query({ fileName: 'foo.txt' })
+      .query({ contentType: 'image/png', size: 1000 })
     expect(res.status).toBe(403)
   })
 
-  test('người dùng chưa từng thấy được tạo ở mức MEMBER và upload được', async () => {
+  test('người dùng chưa từng thấy được tạo ở mức MEMBER: xin presign được, upload thô (ADMIN+) thì không', async () => {
     const fresh = 'test-fresh-storage'
     try {
+      const ok = await request(app)
+        .post('/api/presign')
+        .set(await asUser(fresh))
+        .send({ contentType: 'image/webp', size: 1000 })
+      expect(ok.status).toBe(200)
       const res = await request(app)
         .post('/api/upload')
         .set('Content-Type', 'application/octet-stream')
         .set(await asUser(fresh))
         .send(Buffer.from('hello'))
-      expect(res.status).toBe(200)
+      expect(res.status).toBe(403)
     } finally {
       await prisma.user.deleteMany({ where: { username: fresh } })
     }

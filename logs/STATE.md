@@ -1,5 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 🔧 UX3-e mã backend xong 17/12 (nhánh `feat/ux3e-presign-anh`, chưa gộp): còn khoá S3 hẹp ở Render, proxy + UI console (ED-07/ED-16). Chi tiết `docs/PLAN.md` UX3-e.
 > ✅ UX3-e hạ tầng (17/12/2026): bucket `tsumind-media` + `media.tsumind.com` + CORS đã tạo bằng token gốc (token con 3 giờ, đã thu hồi). Còn phần mã (SEC-05/ED-07/ED-16): xem `docs/PLAN.md` UX3-e; mở Phase ở ngữ cảnh mới, cần khoá S3 hẹp theo bucket + biến ở Render/Workers. Việc khác: P7-P9.
 
 ## HD-0017 (17/12/2026 tối) - XONG: #726 (đồng bộ `v13.107.0`) + #727 (workflow 5o + cờ tsu-tdd-v2) gộp, làn C, rà opus ĐẠT CÓ GHI CHÚ

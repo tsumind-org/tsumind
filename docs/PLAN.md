@@ -422,7 +422,12 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 (SEC-05/ED-07/ED-16 trong TDD v2 mục 17.3). HẠ TẦNG XONG 17/12/2026: bucket `tsumind-media` +
       miền `media.tsumind.com` (token gốc `cloudflare-tsumind-tao-token` ⇒ token con R2 Write + DNS Write zone, sống 3 giờ, đã thu hồi). Gốc miền trả
       403 là đúng (chưa có object). CORS hiện CHỈ `https://console.tsumind.com`; Studio ở `tsumind.com` cần thêm origin đó khi làm mã.
-      CÒN (Phase riêng, ngữ cảnh mới): Transform Rule `X-Content-Type-Options: nosniff` cho `media.`; khoá S3 hẹp theo bucket (Object R/W) cho
+      MÃ BACKEND XONG 17/12 (nhánh `feat/ux3e-presign-anh`): `storage-service/src/media.ts` + presign chỉ ảnh webp/png/jpeg/gif/avif ≤ 5 MB (ký
+      ContentLength, khoá `posts/<userId>/<yyyy>/<hex>.<đuôi>`), `POST /api/presign/confirm` (magic bytes, sai ⇒ xoá object + 422), `ownerId` được ghi,
+      `/api/files` cần đăng nhập + vùng console + lọc chủ dưới MODERATOR, `/api/upload` ADMIN+ ≤ 10 MB, `render.yaml` thêm `S3_MEDIA_*`.
+      CÒN: (1) khoá S3 hẹp bucket `tsumind-media` đặt `S3_MEDIA_ACCESS_KEY/SECRET_KEY` ở Render TRƯỚC khi gộp; (2) console: proxy storage +
+      `lib/imageUpload.ts` + MarkdownEditor (ED-07) + `pages/studio/media.tsx` (ED-16); (3) các việc dưới đây.
+      (Danh sách gốc) Transform Rule `X-Content-Type-Options: nosniff` cho `media.`; khoá S3 hẹp theo bucket (Object R/W) cho
       storage-service + `S3_MEDIA_BUCKET`/`S3_MEDIA_PUBLIC_URL` ở Render/Workers; presign có điều kiện (loại, ≤ 5 MB, ký ContentLength, khoá
       `posts/<userId>/<yyyy>/<cuid>`, `ownerId`), `POST /api/presign/confirm` kiểm magic bytes, `/studio/media`; `topology.json` + `docs/free-tier.md`
 - [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
