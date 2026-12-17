@@ -18,6 +18,19 @@ import {
 
 const dong = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
 
+// Dựng + kiểm mã tại chỗ. Lỗi (dữ liệu kênh hỏng) ⇒ null: trang lùi về mã tĩnh, không sập cả cây React.
+function dungMa(soTien: number, noiDung: string) {
+  try {
+    return {
+      payload: kiemMaSoTien(taoMaSoTien(soTien, noiDung), soTien, noiDung),
+      soTien,
+      noiDung,
+    };
+  } catch {
+    return null;
+  }
+}
+
 const nutMuc =
   'flex min-h-11 flex-col items-start rounded-md border px-3 py-2 text-left text-sm transition-colors';
 
@@ -66,10 +79,7 @@ export function DongHanhQr({
   const tuyTam = nghin === null ? null : nghin * 1000;
   const soTien = chon === 'tuy' ? tuyTam : chon;
   const hopLe = soTien !== null && soTien >= SO_TIEN_MIN && soTien <= SO_TIEN_MAX;
-  const kq =
-    hopLe && noiDung
-      ? { payload: kiemMaSoTien(taoMaSoTien(soTien, noiDung), soTien, noiDung), soTien, noiDung }
-      : null;
+  const kq = hopLe && noiDung ? dungMa(soTien, noiDung) : null;
   const loiSoTien =
     chon === 'tuy' && soTien !== null && !hopLe
       ? `Nhập số tiền từ ${dong(SO_TIEN_MIN)} đến ${dong(SO_TIEN_MAX)}.`
@@ -205,7 +215,7 @@ export function DongHanhQr({
               </span>
             </div>
             <p id="dong-hanh-goi-y" className="mt-1.5 text-xs text-fg-muted">
-              Gõ phần nghìn, ví dụ 50 là 50.000đ, hoặc kéo thanh bên dưới.
+              Gõ phần nghìn: 50 là 50.000đ, 2.000 là 2.000.000đ. Hoặc kéo thanh bên dưới.
             </p>
             <input
               type="range"
@@ -228,7 +238,7 @@ export function DongHanhQr({
             </div>
           </div>
         )}
-        <p id="dong-hanh-loi" className="mt-2 text-sm text-fg-secondary" role="alert">
+        <p id="dong-hanh-loi" className="mt-2 text-sm text-fg-secondary" role="status">
           {loi}
         </p>
 

@@ -38,12 +38,15 @@ export function tenSanPham(slug: unknown): string | null {
 // Trường 62.08 của EMVCo: tối đa 25 ký tự, chỉ ASCII. Có mã đối soát thì mã luôn còn NGUYÊN ở cuối: tên dài ⇒ rút
 // `DONG HANH` thành `DH`, vẫn dài ⇒ cắt tên.
 export function noiDungChuyenKhoan(ten: string | null, ma?: string): string {
-  const t = (ten ?? 'TsuMIND')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[đĐ]/g, 'd')
-    .replace(/[^A-Za-z0-9 ]/g, '')
-    .toUpperCase();
+  const t =
+    (ten ?? 'TsuMIND')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[đĐ]/g, 'd')
+      .replace(/[^A-Za-z0-9 ]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toUpperCase() || 'TSUMIND';
   if (!ma) return `DONG HANH ${t}`.slice(0, 25).trim();
   const dai = `DONG HANH ${t} ${ma}`;
   if (dai.length <= 25) return dai;
@@ -79,13 +82,16 @@ export function laMaDoiSoat(v: unknown): v is string {
 }
 
 // --- Ô "Tùy tâm": người dùng gõ phần NGHÌN, đuôi `.000đ` có sẵn ---
-// Gõ hay dán cả số đầy đủ (`50000`, `1.500.000đ`) cũng ra đúng: từ 10.000 trở lên mà tròn nghìn thì hiểu là số đồng.
-// Nhờ vậy `50000` thành 50.000đ chứ không thành 50 triệu.
+// Mọi chữ số đều là phần nghìn - KHÔNG đoán "số lớn tròn nghìn là số đồng": đoán thế thì ô hiện `20.000` (20 triệu) sẽ
+// tự rơi về 20.000đ ở lần gõ kế, và các mức 10-50 triệu không gõ được (rà độc lập PR #713). Số tiền luôn hiện bằng chữ
+// ngay dưới mã nên người gửi thấy đúng số trước khi chuyển. Chỉ một trường hợp được nhận ra: dán NGUYÊN số tiền có
+// đuôi `.000đ` hoặc `đ` (`1.500.000đ`) ⇒ bỏ ba số 0 cuối.
 export function docNghin(raw: string): number | null {
-  const so = raw.replace(/\D/g, '').slice(0, 11);
-  if (!so) return null;
-  const n = Number(so);
-  return n >= 10_000 && n % 1000 === 0 ? n / 1000 : n;
+  const dan = /^\s*\d{1,3}(\.\d{3})+\s*(đ|vnd|vnđ)\s*$/i.test(raw);
+  let so = raw.replace(/\D/g, '');
+  if (dan && so.endsWith('000')) so = so.slice(0, -3);
+  so = so.replace(/^0+/, '').slice(0, 8);
+  return so ? Number(so) : null;
 }
 
 // Nấc của thanh kéo (đồng). Vị trí 0 = chưa chọn (PRODUCT_POLICY 3.7 điểm 3: không chọn sẵn mức nào).

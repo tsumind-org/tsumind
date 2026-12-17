@@ -131,20 +131,29 @@ describe('VietQR kèm số tiền', () => {
     }
   });
 
-  it('ô Tùy tâm: gõ phần nghìn; gõ hoặc dán số đầy đủ không thành gấp nghìn lần', () => {
+  it('ô Tùy tâm: mọi chữ số là phần nghìn (gõ được cả 10-50 triệu); dán số tiền có đuôi đ thì bỏ ba số 0', () => {
+    // Gõ từng phím như trên trang: ô hiện lại số đã định dạng rồi người dùng gõ tiếp.
     const go = (phim: string) => {
       let v: number | null = null;
-      for (const c of phim) v = docNghin(`${v ?? ''}${c}`);
+      for (const c of phim) v = docNghin(`${v === null ? '' : v.toLocaleString('vi-VN')}${c}`);
       return v;
     };
     expect(docNghin('')).toBeNull();
     expect(docNghin('abc')).toBeNull();
+    expect(docNghin('000')).toBeNull();
     expect(go('50')).toBe(50);
     expect(go('1500')).toBe(1500);
-    expect(go('50000')).toBe(50);
-    expect(go('150000')).toBe(150);
-    expect(go('1500000')).toBe(1500);
+    expect(go('20000')).toBe(20_000); // 20 triệu, không rơi về 20.000đ
+    expect(go('50000')).toBe(50_000);
     expect(docNghin('1.500.000đ')).toBe(1500);
+    expect(docNghin('50.000 VND')).toBe(50);
+    expect(docNghin('99999999999')).toBe(99_999_999); // cắt độ dài; ngoài khoảng do hopLe chặn
+  });
+
+  it('tên sản phẩm lọc xong rỗng ⇒ dùng TSUMIND, không hai dấu cách liền', () => {
+    const ma = taoMaDoiSoat();
+    expect(noiDungChuyenKhoan('***', ma)).toBe(`DONG HANH TSUMIND ${ma}`);
+    expect(noiDungChuyenKhoan('Tsu   La', ma)).toBe(`DONG HANH TSU LA ${ma}`);
   });
 
   it('thanh kéo: vị trí 0 là chưa chọn; mọi nấc hợp lệ và khớp hai chiều', () => {
