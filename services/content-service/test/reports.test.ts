@@ -213,7 +213,7 @@ describe('Turnstile ở máy chủ', () => {
 })
 
 describe('giới hạn theo đích', () => {
-  it('quá ngưỡng báo cáo/ngày/đích ⇒ 429', async () => {
+  it('quá ngưỡng báo cáo/ngày/đích ⇒ 200 gộp, không tạo thêm bản ghi (không khoá được người báo cáo)', async () => {
     const slug = `${PREFIX}nong`
     await prisma.post.create({ data: { slug, title: 'Bài nóng', contentMd: 'x', published: true } })
     const lim = Number(process.env.REPORTS_PER_TARGET_DAY) || 20
@@ -232,7 +232,9 @@ describe('giới hạn theo đích', () => {
       .post('/api/reports')
       .set('x-forwarded-for', '198.51.100.99')
       .send(body({ targetSlug: slug }))
-    expect(res.status).toBe(429)
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ duplicate: true })
+    expect(await prisma.contentReport.count({ where: { targetSlug: slug } })).toBe(lim)
     await prisma.contentReport.deleteMany({ where: { targetSlug: slug } })
   })
 })

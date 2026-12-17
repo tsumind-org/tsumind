@@ -276,10 +276,9 @@ export function reportsRouter(deps: ReportsDeps): Router {
         },
       })
       if (onTarget >= PER_TARGET_PER_DAY) {
-        res.setHeader('Retry-After', '3600')
-        return res
-          .status(429)
-          .json({ error: 'Nội dung này đã nhận nhiều báo cáo hôm nay - hãy thử lại sau' })
+        // Đích đã có sẵn nhiều báo cáo trong 24 giờ qua (người kiểm duyệt đã thấy). KHÔNG chặn bằng 429: kẻ xấu
+        // lấp ngưỡng sẽ khoá được người khác báo cáo chính nội dung của mình. Nhận như đã gộp, không tạo thêm bản ghi.
+        return res.status(200).json({ duplicate: true })
       }
 
       const reporterId = req.user ? ((await lookupUser(req))?.id ?? null) : null
