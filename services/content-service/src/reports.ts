@@ -155,7 +155,12 @@ export async function resolveTarget(
     case 'PROJECT':
     case 'APP': {
       const p = await prisma.project.findFirst({
-        where: { slug, published: true, ...(type === 'APP' ? { kind: 'APP' as const } : {}) },
+        where: {
+          slug,
+          published: true,
+          deletedAt: null,
+          ...(type === 'APP' ? { kind: 'APP' as const } : {}),
+        },
         select: { name: true },
       })
       return p?.name ?? null
@@ -261,7 +266,7 @@ export function reportsRouter(deps: ReportsDeps): Router {
         },
         select: { code: true },
       })
-      if (dup) return res.status(200).json({ code: dup.code, duplicate: true })
+      if (dup) return res.status(200).json({ duplicate: true })
 
       const onTarget = await prisma.contentReport.count({
         where: {

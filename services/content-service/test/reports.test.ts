@@ -28,6 +28,7 @@ const clean = () =>
     prisma.$executeRawUnsafe(`SET LOCAL tsudev.allow_hard_delete = 'on'`),
     prisma.$executeRawUnsafe(`DELETE FROM "ContentReport" WHERE "targetSlug" LIKE '${PREFIX}%'`),
     prisma.$executeRawUnsafe(`DELETE FROM "Post" WHERE slug LIKE '${PREFIX}%'`),
+    prisma.$executeRawUnsafe(`DELETE FROM "Project" WHERE slug LIKE '${PREFIX}%'`),
   ])
 
 const body = (over: Record<string, unknown> = {}) => ({
@@ -146,7 +147,7 @@ describe('POST /api/reports', () => {
     const second = await send()
     expect(first.status).toBe(201)
     expect(second.status).toBe(200)
-    expect(second.body).toEqual({ code: first.body.code, duplicate: true })
+    expect(second.body).toEqual({ duplicate: true })
   })
 
   it('400 khi dữ liệu sai', async () => {
@@ -154,6 +155,33 @@ describe('POST /api/reports', () => {
       .post('/api/reports')
       .send(body({ detail: 'x' }))
     expect(res.status).toBe(400)
+  })
+})
+
+describe('đích đã xoá mềm và header IP giả', () => {
+  it('dự án xoá mềm ⇒ 404', async () => {
+    const slug = `${PREFIX}du-an-xoa`
+    await prisma.project.create({
+      data: { slug, name: 'Dự án đã gỡ', summary: 'x', published: true, deletedAt: new Date() },
+    })
+    const res = await request(app)
+      .post('/api/reports')
+      .send(body({ targetType: 'PROJECT', targetSlug: slug }))
+    expect(res.status).toBe(404)
+  })
+
+  it('x-tsu-client-ip không kèm internal token bị bỏ qua (không giả được IP)', async () => {
+    const send = (ip: string) =>
+      request(app)
+        .post('/api/reports')
+        .set('x-tsu-client-ip', ip)
+        .send(body({ reason: 'DU_LIEU_CA_NHAN' }))
+    const a = await send('10.9.9.1')
+    const b = await send('10.9.9.2')
+    expect(a.status).toBe(201)
+    // Cùng IP ngang hàng thật ⇒ coi là trùng dù header khác nhau.
+    expect(b.status).toBe(200)
+    expect(b.body.duplicate).toBe(true)
   })
 })
 
