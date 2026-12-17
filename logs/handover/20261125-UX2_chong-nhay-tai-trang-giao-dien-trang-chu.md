@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261125-UX2
 - **Từ**: chủ dự án (yêu cầu 25/11/2026) - **Người làm**: phiên `tsudev-3e`
-- **Trạng thái**: MỞ (UX2-a/b/c/d xong - còn nghiệm thu production sau deploy UX2-b)
+- **Trạng thái**: ĐÓNG 17/12/2026
 
 ## 1. Chẩn đoán "giao diện nhúng khi Ctrl+F5" (đo 25/11/2026)
 
@@ -69,3 +69,4 @@ Phiếu toàn hệ `~/projects/logs/handover/20261125-UI2_ra-soat-giao-dien-web-
 - 25/11/2026 - tsudev-3e: **UX2-b** (PR kế) - sync v6.0.0, gỡ ghi đè `--font-display`, `theme-color` Sáng `#eef1f5` + hash CSP,
   `icon-create` Sáng `#137638` (giữ AA trên nền mới), hoạ tiết tĩnh header/footer, logo màn đầu `eager`. Ghi chú: chú thích
   câu mô tả trong `SiteFooter.tsx` (tệp bảo vệ) còn nói "bản chuẩn vẫn câu cũ" - sửa ở lần chạm tệp đó kế tiếp.
+- 17/12/2026 - đóng phiếu: nghiệm thu thủ công UX2-b được thay bằng cổng tự động `npm run e2e:toc-do` (ECO-f, #703: LCP/CLS bằng Lighthouse + INP trong job E2E, chạy mỗi PR). Trang chủ đã làm lại nhiều lần sau UX2-b (ECO-a, chuẩn hoá header) nên số đo cũ không còn ý nghĩa.

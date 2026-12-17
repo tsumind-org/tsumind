@@ -117,10 +117,14 @@ Nghiệm thu: project ở org TsuMIND; site + cron chạy (không báo động);
 
 ## Phase TM11 - `tsudev.com` ⇒ `tsumind.com` 301 toàn site (chủ dự án uỷ quyền 05/12/2026)
 
-- [ ] Kiểm kê nơi gọi tên cũ: OAuth callback (Google/GitHub), passkey rpID + Related Origin Requests, OIDC issuer/redirect của app
+- [x] Kiểm kê nơi gọi tên cũ: OAuth callback (Google/GitHub), passkey rpID + Related Origin Requests, OIDC issuer/redirect của app
       (sounddb, qulythuchi...), JWKS/bản kê app ghim, `install.*`, Turnstile, Access - chuyển sang tên mới + đo 200 TRƯỚC - [x] 05/12: đo 24h lưu lượng nhóm miễn (Analytics) + quét mã các repo; `tsumind.com` đã phục vụ đủ, khác duy nhất `issuer` OIDC
 - [x] Phiếu `HD-0027` (05/12) cho qulythuchi, sound-db, tsucwico, tsuswico, tsusync, tsutramon - chờ họ phát hành bản gọi tên mới
       (05/12 tối: phiếu con sound-db bị sót ở lần gửi đầu ⇒ đã gửi bù; 6/6 phiếu con còn MỞ, chưa repo nào chuyển xong)
+      17/12 quét `origin/main` 6 repo (trừ `*.md`, `logs/`): qulythuchi, tsuswico 0 chỗ gọi tên cũ; còn 4 - `issuer`
+      `https://tsudev.com/oidc` ở `sound-db` (`services/sync-api/wrangler.jsonc`) và `tsusync` (`worker/wrangler.jsonc`, kèm
+      `/api/rp/entitlements/status`) - chờ TM5 "issuer theo host"; `tsucwico` ghim bản kê `tsudev.com/.well-known/tsudev/versions.json`
+      (`cwico-core/src/integrity/mod.rs`); `tsutramon` chỉ trong `tools/check_urls.py`. Bản ĐÃ CÀI vẫn gọi tên cũ ⇒ giữ miễn trừ
 - [ ] Bỏ `LEGACY_EXEMPT` dần theo nhóm khi bên gọi đã chuyển; cuối cùng 301 giữ đường dẫn cho mọi đường TRỪ
       `/.well-known/webauthn` (05/12: passkey rpID `tsudev.com` chỉ dùng được trên tên mới nhờ Related Origin Requests - trình duyệt tải
       tệp này tại CHÍNH rpID cũ; giữ 200 tới khi mọi passkey cũ đã đăng ký lại, đo bằng truy vấn đếm passkey theo rpID)
@@ -413,7 +417,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 - [x] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1 - XONG ở ECO-f (#703)
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)
 - [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
-- [ ] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đo production sau UX2-b)
+- [x] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đóng 17/12/2026: minimatch hết trong `npm audit`, bỏ Ấm đã sync; UX2-b thay bằng cổng `e2e:toc-do` LCP/CLS của ECO-f)
 
 Nghiệm thu mỗi mục: tiêu chí ở phiếu 65 / TDD 23 + `budget:js` + axe 0 critical/serious hai chế độ + 390 px không cuộn ngang.
 
@@ -487,7 +491,7 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
 
 Thứ tự: ECO-a0 → ECO-a → ECO-g → ECO-h → ECO-b → ECO-c → ECO-d → ECO-e (khi có ADR) → ECO-f. Chen sau VR1 nếu KN-0050 sắp áp toàn hệ.
 
-## Phase CON1 - Làm lại giao diện console: thanh bên trái kiểu bảng điều khiển (chủ dự án chốt 10/12/2026)
+## Phase CON1 - Làm lại giao diện console: thanh bên trái kiểu bảng điều khiển (chủ dự án chốt 10/12/2026) - XONG 11/12/2026
 
 Chủ dự án báo 10/12/2026 (ảnh `/security`): console không có ảnh đại diện (sửa ở #561 - `ConsoleLayout` chưa từng gắn `Avatar`) và giao
 diện "quá đơn giản/thô sơ/thiếu chuyên nghiệp": 9 mục menu nằm ngang, nội dung là danh sách chữ trơn. Chủ dự án chọn bố cục **thanh bên
@@ -505,7 +509,7 @@ trái** (kiểu bảng điều khiển supabase). Chung lớp nền toàn hệ: 
 - [x] CON1-c (xong 10/12/2026: `PageHeader`, `Panel`/`StatCard`, `StatusBadge`, `Toolbar`/`SearchInput`/`FilterSelect`, `DataTable` + `lib/table.ts`, test `consoleUi.test.ts`; chưa khu nào dùng - đo giao diện ở CON1-b/d) thành phần dùng chung trong `apps/console/components/ui/`: tiêu đề trang (h1 + mô tả + nút hành động), thẻ, bảng dữ liệu (cột,
       sắp xếp, lọc, phân trang, hàng rỗng/đang nạp/lỗi có chữ), nhãn trạng thái màu theo `--status-*`, ô tìm, nút phụ. Chỉ console dùng ⇒ ở
       app; nếu `id.` cần ⇒ chuyển `@tsumind/ui` sau
-- [ ] CON1-d áp cho từng khu: Nhật ký bảo mật (bảng: thời điểm, sự kiện có nhãn màu, tài khoản, nhà cung cấp, IP, thiết bị; lọc theo loại/
+- [x] CON1-d áp cho từng khu: Nhật ký bảo mật (bảng: thời điểm, sự kiện có nhãn màu, tài khoản, nhà cung cấp, IP, thiết bị; lọc theo loại/
       tài khoản/khoảng ngày), Tài khoản & phân quyền, Dự án & phát hành, An ninh phát hành, Duyệt bài, Kiểm duyệt, Studio (giữ trình soạn)
   - [x] d1 Nhật ký bảo mật (10/12/2026: `DataTable` + lọc tài khoản/loại/khoảng ngày lưu trên URL, đảo chiều; `useradmin/security`
         thêm `q`/`type`/`createdTo`/`order`; đo dev OWNER: axe 0 ở Sáng/Tối × 1440/1024/390, không cuộn ngang trang)
