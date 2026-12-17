@@ -1,6 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { Logo, WORDMARK_LINE_RATIO } from '@tsumind/ui';
-import { collapse, flight, nextDocked, thresholds, wordTarget } from '../lib/introDock';
+import {
+  collapse,
+  flight,
+  HOLD,
+  holdDone,
+  idleAfter,
+  nextDocked,
+  shouldHold,
+  thresholds,
+  wordTarget,
+} from '../lib/introDock';
 import type { Box } from '../lib/introDock';
 
 /**
@@ -22,6 +32,9 @@ import type { Box } from '../lib/introDock';
  *    Bố cục đo trên "thước" `.tsu-intro-ruler` (luôn cao bằng khối lúc mở) nên khối co giãn không làm đo lại, và
  *    trang tắt neo cuộn (`overflow-anchor`) để trình duyệt không tự bù vị trí cuộn khi khối co - bù là thanh cuộn
  *    tụt về 0, logo phóng ra, khối giãn, rồi lại thu: vòng lặp.
+ *
+ *  - lần ĐẦU thu vào bằng lăn chuột/vuốt thì trang đứng yên tới khi cú lăn dừng (`data-tsu-hold`, trần ở `HOLD`):
+ *    lưới sản phẩm dừng ngay dưới header thay vì trôi tuột theo một cú lăn dài (chủ dự án 17/12/2026).
  *
  * `prefers-reduced-motion: reduce` hoặc không có JavaScript ⇒ khối nằm yên trong luồng trang, không ghim, không bay,
  * logo header hiện bình thường (globals.css). HTML dựng sẵn vẽ đủ ở khung hình đầu (`banSacCong.test.ts`).
@@ -57,6 +70,58 @@ export default function HomeIntro() {
     let docked = false;
     let at = thresholds(0);
     let timer = 0;
+    let holdTimer = 0;
+    let holdUsed = false;
+    let holdY = Infinity;
+    let lastInput = -Infinity;
+    let touchY = 0;
+
+    // Các nấc cuộn đã giao cho luồng cuộn TRƯỚC khi `overflow: hidden` có hiệu lực vẫn cộng thêm vào sau `scrollTo`:
+    // trong lúc giữ, ghim vị trí về mốc đích (chỉ chặn đi xuống quá mốc, kéo lên vẫn nhả ngay ở `onWheel`).
+    const pin = () => {
+      if (window.scrollY > holdY + 2) window.scrollTo({ top: holdY, behavior: 'instant' });
+    };
+
+    const release = () => {
+      holdY = Infinity;
+      window.clearInterval(holdTimer);
+      root.removeAttribute('data-tsu-hold');
+    };
+
+    const hold = (blockHeight: number) => {
+      holdUsed = true;
+      const start = performance.now();
+      // Cú lăn mạnh có thể đã vượt khối trước khi sự kiện cuộn tới: kéo về chỗ phần "Sản phẩm" sát header, tức
+      // `chiều cao khối đã co - REST_PX`. Không thấp hơn ngưỡng nhả (`undock`) kẻo logo phóng ra lại.
+      const y = Math.max(at.undock + 1, blockHeight - REST_PX);
+      holdY = y;
+      root.setAttribute('data-tsu-hold', '');
+      window.scrollTo({ top: y, behavior: 'instant' });
+      let last = start;
+      let idle = 0;
+      holdTimer = window.setInterval(() => {
+        const now = performance.now();
+        idle = idleAfter(idle, now - last, lastInput > last);
+        last = now;
+        pin();
+        if (holdDone(now - start, idle)) release();
+      }, HOLD.tick);
+    };
+
+    // Lăn/vuốt ngược lên thì thả ngay: người đọc đổi ý, không giữ.
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY > 0) lastInput = performance.now();
+      else if (e.deltaY < 0) release();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0]!.clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0]!.clientY;
+      if (y < touchY) lastInput = performance.now();
+      else if (y > touchY) release();
+      touchY = y;
+    };
 
     const apply = () => {
       stage.toggleAttribute('data-docked', docked);
@@ -68,10 +133,10 @@ export default function HomeIntro() {
       stage.removeAttribute('data-flying');
     };
 
-    const shrink = () => {
+    const shrink = (): number => {
       const c = collapse(window.scrollY, ruler.offsetHeight, REST_PX, at.dock);
       block.style.setProperty('--intro-docked', `${c.height}px`);
-      if (!c.shift) return;
+      if (!c.shift) return c.height;
       // Khối đã khuất hẳn: co tức thì và trừ vị trí cuộn trong cùng khung hình - mắt không thấy gì đổi.
       const animated = block.hasAttribute('data-anim');
       block.removeAttribute('data-anim');
@@ -79,13 +144,32 @@ export default function HomeIntro() {
       void block.offsetHeight;
       window.scrollBy({ top: -c.shift, behavior: 'instant' });
       if (animated) window.requestAnimationFrame(() => block.setAttribute('data-anim', ''));
+      return c.height;
+    };
+
+    // Cuộn chạy ở luồng riêng nên sự kiện `scroll` có thể tới TRƯỚC `wheel`/`touchmove` của chính cú lăn đó (đo
+    // 17/12/2026: 1/3 lần cả chùm nấc trôi hết). Quyết định ở khung hình kế, khi đầu vào đã tới.
+    const holdSoon = (height: number) => {
+      let frames = 0;
+      const check = () => {
+        if (!docked) return;
+        if (shouldHold(holdUsed, performance.now() - lastInput)) hold(height);
+        // Máy tải thì `wheel` về trễ vài khung: chờ tối đa ~130 ms. Không thấy đầu vào nào (kéo thanh cuộn, phím End,
+        // tải lại giữa trang) ⇒ bỏ, đừng kéo vị trí người đọc.
+        else if (!holdUsed && ++frames < 8) window.requestAnimationFrame(check);
+      };
+      window.requestAnimationFrame(check);
     };
 
     const onScroll = () => {
+      pin();
       const next = nextDocked(docked, window.scrollY, at);
       if (next === docked) return;
       docked = next;
-      if (docked) shrink();
+      if (docked) {
+        const height = shrink();
+        holdSoon(height);
+      } else release();
       stage.setAttribute('data-flying', '');
       apply();
       window.clearTimeout(timer);
@@ -129,12 +213,19 @@ export default function HomeIntro() {
     const observer = new ResizeObserver(measure);
     observer.observe(ruler);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
     return () => {
       observer.disconnect();
       window.cancelAnimationFrame(raf);
       block.removeAttribute('data-live');
       block.removeAttribute('data-anim');
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      release();
       window.clearTimeout(timer);
       delete root.dataset.tsuIntro;
     };

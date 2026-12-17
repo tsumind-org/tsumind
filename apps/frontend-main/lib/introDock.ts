@@ -56,3 +56,28 @@ export function nextDocked(
 ): boolean {
   return docked ? y > at.undock : y > at.dock;
 }
+
+/**
+ * Giữ trang đứng yên MỘT lần khi phần "Sản phẩm" vừa lên sát header (chủ dự án 17/12/2026: lăn một hơi dài thì cả
+ * lưới thẻ trôi mất). `quiet` = im bao lâu thì coi như đã dừng (nhấc ngón lăn đợt kế mất 200-400 ms); `min` đủ cho
+ * khối co xong (480 ms); `max` là trần: người cố tình lăn tiếp không bị giữ lâu hơn; `tick` = nhịp kiểm.
+ */
+export const HOLD = { quiet: 400, min: 520, max: 1800, tick: 40 };
+
+/**
+ * Quãng im cộng dồn sau một nhịp, mỗi nhịp tối đa 2 `tick`. Máy khựng 500 ms thì các nấc lăn đang xếp hàng, chưa giao
+ * cho trang: tính cả 500 ms là "đã dừng tay" thì thả sớm và cả chùm nấc đó cuộn một lượt (đo 17/12/2026).
+ */
+export function idleAfter(idle: number, elapsed: number, moved: boolean): number {
+  return moved ? 0 : idle + Math.min(elapsed, HOLD.tick * 2);
+}
+
+/** Đã tới lúc thả trang chưa. */
+export function holdDone(held: number, idle: number): boolean {
+  return held >= HOLD.max || (held >= HOLD.min && idle >= HOLD.quiet);
+}
+
+/** Chỉ giữ khi đang lăn/vuốt XUỐNG: bấm neo, kéo thanh cuộn, phím End, khôi phục vị trí thì không. */
+export function shouldHold(used: boolean, sinceInput: number): boolean {
+  return !used && sinceInput < HOLD.quiet;
+}
