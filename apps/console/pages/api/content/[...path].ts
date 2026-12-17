@@ -17,6 +17,8 @@ import {
   readSessionToken,
   upstreamPath,
 } from '../../../lib/server';
+import { PROJECT_HINT_HEADER, pathsForWrite } from '../../../lib/revalidate';
+import { scheduleRevalidate } from '../../../lib/revalidateSend';
 
 // Danh sách trắng, không phải danh sách đen: thêm nhánh mới phải khai ở đây.
 export const CONSOLE_CONTENT_PREFIXES = new Set(['admin', 'author']);
@@ -54,6 +56,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       body: method === 'GET' ? undefined : JSON.stringify(req.body || {}),
     });
     const data = await upstream.json().catch(() => ({}));
+    // Lượt ghi THÀNH CÔNG ⇒ dựng lại trang công khai bị làm cũ (NEON-HM, lib/revalidate.ts) - sau lượt trả lời.
+    if (upstream.ok && method !== 'GET') {
+      scheduleRevalidate(
+        pathsForWrite({
+          method,
+          parts,
+          body: req.body,
+          data,
+          projectHint: req.headers[PROJECT_HINT_HEADER],
+        })
+      );
+    }
     return res.status(upstream.status).json(data);
   } catch (e) {
     console.error('[console] proxy content lỗi:', e instanceof Error ? e.message : e);

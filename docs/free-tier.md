@@ -270,9 +270,16 @@ CSP nonce: bản 404 lưu giữ nguyên nonce tới 7 ngày (lượt trúng cach
 không có điểm chèn nội dung; nonce chỉ phục vụ script Cloudflare.
 
 Mô phỏng trên chính lưu lượng 24 giờ đã đo (khớp thực tế: mô hình ra 139 ở 300 giây, Neon dự báo 142): ~7 giờ thức/ngày ≈ **54 CU-giờ/tháng**.
-Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá: sửa một bài hiện ra sau tối đa 24 giờ,
-bài mới lên danh sách sau tối đa 1 giờ - cho tới khi có dựng lại theo yêu cầu từ trang quản trị (`res.revalidate`,
-chưa đo được trên OpenNext Cloudflare).
+Phần còn lại (~34) là `id.`, `console.`, `/search` - người dùng thật. Cái giá của nhịp dài đã gỡ bằng **dựng lại theo yêu cầu** (17/12/2026):
+mọi lượt ghi nội dung thành công ở console (bài, tài liệu, chuyên mục, dự án, bản phát hành, ẩn hàng loạt) ⇒ BFF console
+suy ra trang công khai bị làm cũ (`apps/console/lib/revalidate.ts`) rồi gọi `POST /api/revalidate` của Worker `tsumind`
+qua service binding `TSUMIND_WEB`, ký HMAC bằng `REVALIDATE_SECRET` (đặt GIỐNG nhau ở cả hai Worker), trong `waitUntil`.
+Endpoint (`apps/frontend-main/pages/api/revalidate.ts`) chỉ nhận đường trong danh sách trắng, gọi `res.revalidate` và xoá
+bản 404 đã cache của slug ở trung tâm Cloudflare đang chạy. Neon đang thức vì chính lượt ghi ⇒ gần như không thêm CU-giờ.
+Thiếu secret ở một bên ⇒ bỏ qua im lặng (console) / 503 (endpoint), trang quay về nhịp ISR - kiểm bằng
+`wrangler secret list` cả hai Worker. Tự lưu nháp và bản kê phiên bản không kích hoạt dựng lại. Chưa phủ (tự dựng theo nhịp ISR, tối đa 1-24 giờ):
+`/blog/chuyen-muc/<slug>` khi bài đổi/gỡ hoặc khi chuyên mục bị xoá/đổi slug (slug cũ); mục bài/tài liệu liên quan
+trên `/apps/<app>`; bài/tài liệu vượt trần 16 đường của một lượt ẩn hàng loạt.
 
 ## Danh sách cấm - làm là mất "0đ"
 
