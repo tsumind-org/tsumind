@@ -6,6 +6,7 @@ import { formatDateTimeVN } from '../../../frontend-main/lib/format';
 import type { PageMeta } from '@tsumind/types';
 
 import { useUrlPaging, useUrlPagingSync } from '../../../frontend-main/lib/useUrlPaging';
+import { AccessDenied } from '../AccessDenied';
 import { EmailAliases } from '../EmailAliases';
 import { MfaRequiredNotice } from '../../../frontend-main/components/MfaRequiredNotice';
 import { isMfaRequired, isStepUpRequired, requestStepUp } from '../../../frontend-main/lib/mfa';
@@ -156,7 +157,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   // URL thắng lựa chọn đã nhớ, và lựa chọn đã nhớ thắng mặc định 10 (mục 5).
   const paging = useUrlPaging('admin-accounts');
   const { page, setPage, pageSize, setPageSize, meta } = paging;
-  const [denied, setDenied] = useState(false);
+  const [denied, setDenied] = useState(0);
   /// 403 MFA_REQUIRED: là OWNER nhưng chưa bật 2FA - KHÁC "không có quyền", và
   /// thay cả trang bằng hướng dẫn bật 2FA, thôi gọi API từ đó.
   const [mfaRequired, setMfaRequired] = useState(false);
@@ -281,7 +282,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
         return;
       }
       if (r.status === 401 || r.status === 403) {
-        setDenied(true);
+        setDenied(r.status);
         return;
       }
       const body = r.data as {
@@ -494,10 +495,10 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
   if (denied)
     return (
       <Frame>
-        <Card className="mx-auto max-w-md p-8 text-center">
-          <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
-          <p className="text-fg-secondary">Trang này chỉ dành cho tài khoản chủ sở hữu (OWNER).</p>
-        </Card>
+        <AccessDenied
+          expired={denied === 401}
+          need="Trang này chỉ dành cho tài khoản chủ sở hữu (OWNER)."
+        />
       </Frame>
     );
 

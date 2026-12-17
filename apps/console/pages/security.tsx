@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { useRouter } from 'next/router';
 import Seo from '../components/Seo';
 import { useSession, signIn } from '../lib/session';
+import { AccessDenied } from '../components/AccessDenied';
 import { Card, Button } from '@tsumind/ui';
 import { Layout } from '../components/Layout';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -113,7 +114,7 @@ export default function AdminSecurity() {
   const { status } = useSession();
   const router = useRouter();
   const [events, setEvents] = useState<SecurityEvent[]>([]);
-  const [denied, setDenied] = useState(false);
+  const [denied, setDenied] = useState(0);
   /// 403 MFA_REQUIRED: là OWNER nhưng chưa bật 2FA - KHÁC "không có quyền".
   const [mfaRequired, setMfaRequired] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -170,7 +171,7 @@ export default function AdminSecurity() {
         return;
       }
       if (r.status === 401 || r.status === 403) {
-        setDenied(true);
+        setDenied(r.status);
         return;
       }
       const body = r.data as { data?: SecurityEvent[]; meta?: PageMeta };
@@ -212,10 +213,10 @@ export default function AdminSecurity() {
 
   if (denied)
     return frame(
-      <Card className="mx-auto max-w-md p-8 text-center">
-        <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
-        <p className="text-fg-secondary">Trang này chỉ dành cho tài khoản chủ sở hữu (OWNER).</p>
-      </Card>
+      <AccessDenied
+        expired={denied === 401}
+        need="Trang này chỉ dành cho tài khoản chủ sở hữu (OWNER)."
+      />
     );
 
   const filtered = isSecurityFiltered(filter);

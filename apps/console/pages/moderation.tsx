@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useRouter } from 'next/router';
+import { AccessDenied } from '../components/AccessDenied';
 import { useSession } from '../lib/session';
 import { Badge, Button, Card, MAIN_URL, Modal, type BadgeTone } from '@tsumind/ui';
 import type { PageMeta } from '@tsumind/types';
@@ -72,7 +73,7 @@ export default function ModerationReports() {
   const [rows, setRows] = useState<Row[]>([]);
   const [counts, setCounts] = useState<Partial<Record<ReportStatus, number>>>({});
   const [filter, setFilter] = useState<ReportFilter>(REPORT_DEFAULT);
-  const [access, setAccess] = useState<'ok' | 'denied' | 'mfa'>('ok');
+  const [access, setAccess] = useState<'ok' | 'denied' | 'expired' | 'mfa'>('ok');
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<{ code?: number } | null>(null);
@@ -115,7 +116,8 @@ export default function ModerationReports() {
       const body = await r.json().catch(() => ({}));
       if (signal?.aborted) return;
       if (isMfaRequired(r.status, body)) return setAccess('mfa');
-      if (r.status === 401 || r.status === 403) return setAccess('denied');
+      if (r.status === 401 || r.status === 403)
+        return setAccess(r.status === 401 ? 'expired' : 'denied');
       if (!r.ok) return setError({ code: r.status });
       setAccess('ok');
       setLoaded(true);
@@ -173,14 +175,12 @@ export default function ModerationReports() {
   );
 
   if (access === 'mfa') return shell(<MfaRequiredNotice />);
-  if (access === 'denied')
+  if (access === 'expired' || access === 'denied')
     return shell(
-      <Card className="mx-auto max-w-md p-8 text-center">
-        <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
-        <p className="text-fg-secondary">
-          Trang này dành cho người kiểm duyệt (MODERATOR trở lên).
-        </p>
-      </Card>
+      <AccessDenied
+        expired={access === 'expired'}
+        need="Trang này dành cho người kiểm duyệt (MODERATOR trở lên)."
+      />
     );
 
   const columns: Column<Row>[] = [

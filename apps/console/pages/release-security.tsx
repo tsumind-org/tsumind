@@ -14,6 +14,7 @@ import type { BadgeTone } from '@tsumind/ui';
 import type { PageMeta } from '@tsumind/types';
 
 import { useUrlPaging, useUrlPagingSync } from '../../frontend-main/lib/useUrlPaging';
+import { AccessDenied } from '../components/AccessDenied';
 import { MfaRequiredNotice } from '../../frontend-main/components/MfaRequiredNotice';
 import { isMfaRequired } from '../../frontend-main/lib/mfa';
 import { formatDateTimeVN, NO_DATE } from '../../frontend-main/lib/format';
@@ -152,7 +153,7 @@ export default function ReleaseSecurity() {
   const [vtConfigured, setVtConfigured] = useState(true);
   const router = useRouter();
   const [filter, setFilter] = useState<ReleaseFilter>({ state: '', platform: '' });
-  const [denied, setDenied] = useState(false);
+  const [denied, setDenied] = useState(0);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
@@ -203,7 +204,7 @@ export default function ReleaseSecurity() {
       if (signal?.aborted) return;
       setLoading(false);
       if (isMfaRequired(r.status, r.data)) return setMfaRequired(true);
-      if (r.status === 401 || r.status === 403) return setDenied(true);
+      if (r.status === 401 || r.status === 403) return setDenied(r.status);
       if (!r.ok) return setError({ code: r.status });
       const body = r.data as {
         items?: Row[];
@@ -322,10 +323,7 @@ export default function ReleaseSecurity() {
   if (mfaRequired) return shell(<MfaRequiredNotice />);
   if (denied)
     return shell(
-      <Card className="mx-auto max-w-md p-8 text-center">
-        <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
-        <p className="text-fg-secondary">Trang này dành cho quản trị viên.</p>
-      </Card>
+      <AccessDenied expired={denied === 401} need="Trang này dành cho quản trị viên." />
     );
 
   const canhBao =
