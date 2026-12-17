@@ -24,6 +24,8 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > Content-Type (Next minimal mode trên OpenNext thiếu `render404`). Sửa: `lib/notFoundPage.ts` bọc trong `worker.js`, TRONG lớp cache
 > 404 ⇒ trả trang `/404` tĩnh có ô tìm, mã 404. Bản 404 trần cũ còn nằm trong Cache API tới 7 ngày ở các trung tâm đã ghi (slug
 > `/blog|docs|projects`) - slug mới đo được ngay. Chưa phủ (ghi lại): lớp cache 404 không gồm `/blog/chuyen-muc/<x>` (mỗi lượt chạm backend).
+> Đã gộp #710 (`9358b035`), deploy `deploy-2026.12.17.5` (Worker `1ec18ae7`): 5 loại slug lạ + `/trang-la` đều 404 `text/html` 28346 byte có
+> ô tìm; `prod:dem-noi-dung` ĐẠT. Cùng phiên: phiếu WEB-0045 (tuyên bố liên tục khoá TsuCwico) - PR riêng, chờ deploy.
 > Kế tiếp: UX3 còn UX3-e (⛔ 👤 bucket media) và P7-P9 (lớn); chạy `gh-ra-quet.sh --sau --cong --ghi-nhat-ky` trước Phase mới.
 >
 > (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau DP-0005) - ✅ Phase DP-0005 XONG trước hạn 18/12: đo production 3 tuyên bố liên tục
