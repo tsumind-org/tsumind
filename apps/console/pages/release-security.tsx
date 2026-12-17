@@ -111,10 +111,19 @@ const fmtSize = (n: number | null) =>
       ? `${(n / 1048576).toFixed(1)} MB`
       : `${Math.ceil(n / 1024)} kB`;
 
-async function api(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>) {
+// `project`: slug dự án của bản phát hành - để console dựng lại `/projects/<slug>` ngay (lib/revalidate.ts).
+async function api(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: Record<string, unknown>,
+  project?: string
+) {
   const r = await fetch(`/api/content/admin/${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(project ? { 'x-tsu-project': project } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await r.json().catch(() => ({}));
@@ -222,7 +231,7 @@ export default function ReleaseSecurity() {
 
   const checkIntegrity = async (row: Row) => {
     setBusy(row.id);
-    const r = await api('POST', `releases/${row.id}/integrity`);
+    const r = await api('POST', `releases/${row.id}/integrity`, undefined, row.project.slug);
     setBusy(null);
     const kq = (r.data as { ketQua?: string; lyDo?: string; error?: string }) ?? {};
     setNotice(
@@ -272,10 +281,12 @@ export default function ReleaseSecurity() {
       setBusy(null);
       return setDialogError('Mã TOTP không đúng hoặc đã hết hạn.');
     }
-    const r = await api('POST', `releases/${dialog.row.id}/${dialog.kind}`, {
-      stepUp: token,
-      ...(needReason ? { reason: reason.trim() } : {}),
-    });
+    const r = await api(
+      'POST',
+      `releases/${dialog.row.id}/${dialog.kind}`,
+      { stepUp: token, ...(needReason ? { reason: reason.trim() } : {}) },
+      dialog.row.project.slug
+    );
     setBusy(null);
     if (!r.ok)
       return setDialogError((r.data as { error?: string }).error || `Lỗi HTTP ${r.status}`);

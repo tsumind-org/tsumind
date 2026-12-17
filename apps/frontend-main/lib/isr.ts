@@ -38,7 +38,10 @@
  * là thêm một nguồn đánh thức theo lịch của crawler. Chi tiết: docs/free-tier.md.
  */
 
-/** Trang danh sách (`/`, `/blog`, `/docs`, `/projects`): bài mới hiện ra sau tối đa 1 giờ. */
+/**
+ * Trang danh sách (`/`, `/blog`, `/docs`, `/projects`): dựng lại tối đa sau 1 giờ. Đăng/sửa qua console thì
+ * hiện NGAY - console gọi dựng lại theo yêu cầu (lib/revalidate.ts); nhịp này chỉ còn là lưới an toàn.
+ */
 export const REVALIDATE_LIST_SECONDS = 60 * 60;
 
 /** Trang một slug: sửa bài hiện ra sau tối đa 24 giờ. */

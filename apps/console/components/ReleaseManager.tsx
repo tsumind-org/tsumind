@@ -191,7 +191,7 @@ export default function ReleaseManager({ slug, onMessage, onMfaRequired }: Relea
   const goiJson = async (url: string, method: string, than?: unknown) => {
     const res = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-tsu-project': slug },
       body: than === undefined ? undefined : JSON.stringify(than),
     });
     const body = await res.json().catch(() => ({}));
@@ -327,7 +327,7 @@ export default function ReleaseManager({ slug, onMessage, onMfaRequired }: Relea
   const doiCongBo = async (r: AdminRelease) => {
     const res = await fetch(`/api/content/admin/releases/${r.id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-tsu-project': slug },
       body: JSON.stringify({ published: !r.publishedAt }),
     });
     const body = await res.json().catch(() => ({}));
@@ -339,7 +339,10 @@ export default function ReleaseManager({ slug, onMessage, onMfaRequired }: Relea
 
   const xoa = async (r: AdminRelease) => {
     setChoXoa(null);
-    const res = await fetch(`/api/content/admin/releases/${r.id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/content/admin/releases/${r.id}`, {
+      method: 'DELETE',
+      headers: { 'x-tsu-project': slug },
+    });
     const body = await res.json().catch(() => ({}));
     if (isMfaRequired(res.status, body)) return baoMfa();
     if (!res.ok) return onMessage('danger', body.error || `Thất bại (HTTP ${res.status})`);

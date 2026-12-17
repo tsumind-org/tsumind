@@ -29,6 +29,8 @@ const EXEMPT: Record<string, string> = {
   'frontend-main/pages/api/oidc-consent.ts': 'kiểm Origin theo danh sách (tsumind.com + id.)',
   'id/pages/api/oidc-consent-legacy.ts': 'kiểm Origin riêng của đường cũ',
   'frontend-main/pages/api/views.ts': 'không dùng cookie phiên, kiểm Sec-Fetch-Site riêng',
+  'frontend-main/pages/api/revalidate.ts':
+    'Worker console gọi qua service binding, chữ ký HMAC REVALIDATE_SECRET, không cookie',
 };
 
 const routes = ['frontend-main', 'id', 'console'].flatMap((app) => {

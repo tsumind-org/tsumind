@@ -371,11 +371,13 @@ Bắt buộc theo service:
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `tsumind-backend` (Render) | `DATABASE_URL`, `INTERNAL_IDENTITY_SECRET`, `TOTP_ENCRYPTION_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_MAIN_URL`, `INTERNAL_API_TOKEN`, `EDGE_SIGNING_KEY`, `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `RELEASE_SIGNING_KEY`, `RELEASE_SIGNING_KEY_ID` |
 | Worker - `vars`            | `*_SERVICE_URL` ×3, `NEXTAUTH_URL`, `NEXTAUTH_COOKIE_DOMAIN` - khai trong `wrangler.jsonc`                                                                                                                                                                                                 |
-| Worker - `wrangler secret` | `NEXTAUTH_SECRET`, `INTERNAL_IDENTITY_SECRET`, `INTERNAL_API_TOKEN`, `EDGE_SIGNING_KEY`, `GITHUB_*`, `GOOGLE_*` - **không** commit                                                                                                                                                         |
+| Worker - `wrangler secret` | `NEXTAUTH_SECRET`, `INTERNAL_IDENTITY_SECRET`, `INTERNAL_API_TOKEN`, `EDGE_SIGNING_KEY`, `REVALIDATE_SECRET`, `GITHUB_*`, `GOOGLE_*` - **không** commit                                                                                                                                    |
 
 Worker `tsumind-console` (trạm điều hành, CP2) và các biến Render của vùng điều hành
 (`INTERNAL_IDENTITY_SECRET_CONSOLE`, `EDGE_SIGNING_KEY_CONSOLE`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD_CONSOLE`,
-`CF_ACCESS_MODE`): xem [`console-access.md`](console-access.md).
+`CF_ACCESS_MODE`): xem [`console-access.md`](console-access.md). Worker console cũng giữ `REVALIDATE_SECRET` - GIỐNG giá trị
+ở Worker `tsumind` (dựng lại theo yêu cầu, `docs/free-tier.md`); xoay: đặt giá trị mới cho Worker `tsumind` TRƯỚC rồi console
+ngay sau (lệch trong khoảng giữa chỉ làm trang chờ nhịp ISR).
 
 Worker cron `tsumind-canh-site-cron` (`infrastructure/canh-site-cron`, tên cũ `tsudev-newsroom-cron` đến 09/12/2026) giữ secret
 tuỳ chọn: `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` (báo động) và
