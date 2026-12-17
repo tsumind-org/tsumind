@@ -306,6 +306,13 @@ const SECTIONS = [
           thời hạn mà pháp luật chuyên ngành yêu cầu. Hết thời hạn, dữ liệu được xóa hoặc ẩn danh
           hóa.
         </p>
+        <p>
+          <strong>Báo cáo nội dung:</strong> khi bạn gửi báo cáo, chúng tôi lưu nội dung báo cáo, lý
+          do và (nếu bạn điền) địa chỉ thư điện tử liên hệ cùng liên kết bằng chứng. Chúng tôi{' '}
+          <strong>không</strong> lưu địa chỉ IP gốc: chỉ lưu một giá trị băm có muối đổi theo ngày,
+          dùng riêng để chống spam và báo cáo trùng. Báo cáo đã xử lý hoặc bác bỏ bị xóa sau 180
+          ngày.
+        </p>
         <p>Các biện pháp bảo vệ đang áp dụng:</p>
         <ul>
           <li>Mã hóa đường truyền bằng TLS cho toàn bộ kết nối tới dịch vụ.</li>

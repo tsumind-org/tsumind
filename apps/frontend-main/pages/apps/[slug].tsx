@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ReportButton from '../../components/ReportButton';
 import {
   Layout,
   Card,
@@ -242,6 +243,16 @@ export default function AppDetail({
               <div className="prose-tsu" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
               <p className="text-fg-secondary">{app.tagline}</p>
+            )}
+            {project && (
+              <p className="mt-6 text-sm text-fg-muted">
+                Thấy nội dung sai hoặc vi phạm?{' '}
+                <ReportButton
+                  targetType={project.kind === 'APP' ? 'APP' : 'PROJECT'}
+                  targetSlug={project.slug}
+                  targetTitle={project.name}
+                />
+              </p>
             )}
             <PlatformRow platforms={platformsOf(app)} other={app.otherPlatforms} />
           </section>
