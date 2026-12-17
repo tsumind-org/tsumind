@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-0045
 - **Từ**: `tsumind-org/tsucwico` (phiên điều phối tsumind-standards làm thay, theo yêu cầu chủ dự án) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 17/12/2026
-- **Trạng thái**: ĐÃ XỬ LÝ (17/12/2026, chờ gộp PR + deploy)
+- **Trạng thái**: ĐÃ XỬ LÝ (17/12/2026, #711 gộp, deploy-2026.12.17.6)
 - **Sự kiện**: công bố tệp liên tục khoá ký (bộ quy ước, phiếu DP-0005)
 
 ## 1. Thông tin
