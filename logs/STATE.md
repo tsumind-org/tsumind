@@ -23,7 +23,11 @@ do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` 
 > khoá (`tsumind`, `linux-packages`, `tsufiles`) 200 + đúng Content-Type ở cả hai tên miền, 9/9 tệp trùng byte repo; phiếu DP-0005 ĐÃ XỬ
 > LÝ, sản phẩm còn lại tới qua phiếu `WEB`. Rà sâu định kỳ 17/12 (`logs/RA_QUET.md`): 1 vi phạm tsuguard `.env.example:77` = chỗ giữ
 > dev `REVALIDATE_SECRET` (dương tính giả, không phải khoá thật) ⇒ allowlist vân tay ở #708; quét lại 0. Máy không có `cosign` nên
-> `--sigstore` chỉ kiểm được ở CI. Kế tiếp: chọn Phase mở khác trong `docs/PLAN.md` (ECO, UX3, TK2b...).
+> `--sigstore` chỉ kiểm được ở CI.
+> Cùng phiên: dọn sổ sách - CON1 đánh XONG (CON1-d thực chất xong 11/12), đóng phiếu `20261110-05` + `20261125-UX2`; TM11 kiểm kê 6 repo
+> HD-0027 (còn 4 chỗ gọi tên cũ, 2 là `issuer` OIDC chờ TM5 - chi tiết PLAN TM11). TK2c "Last used" khoá Neon: khoá chỉ đọc là
+> project-scoped, không liệt kê được khoá org ⇒ 👤 xem ở console Neon. Phase còn lại đều chờ 👤/repo khác, trừ UX3-c và P7-P9 (lớn).
+> Kế tiếp: UX3-c (trang `/changelog`, trang lỗi...) hoặc ECO-f2 khi có lượt ủng hộ.
 >
 > (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau NEON-HM) - ✅ Phase NEON-HM XONG: dựng lại theo yêu cầu (#706,
 > `deploy-2026.12.17.4`, console `d9c2b278`). Console ghi thành công ⇒ `POST /api/revalidate` của Worker `tsumind` qua service binding

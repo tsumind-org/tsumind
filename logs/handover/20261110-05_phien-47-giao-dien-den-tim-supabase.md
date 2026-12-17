@@ -4,7 +4,7 @@
 - **Phiên**: 47 (tsudev-9b) - PR #213 (merge `342bdf9`), frontend deploy Workers version
   `88759036-520b-4358-afe5-aad579cdb719`
 - **Thời điểm**: 10/11/2026
-- **Trạng thái**: MỞ (mã + deploy xong; phiếu các repo đã xử lý - §7; còn deploy các site con và việc minimatch)
+- **Trạng thái**: ĐÓNG 17/12/2026
 
 ## 1. Yêu cầu của chủ dự án (10/11/2026)
 
@@ -136,3 +136,9 @@ này THAY phần "nút ở header" của phiếu `20261110-02/03` phiên 46. T�
 Nút phụ dùng viền `border-control` (đạt 3:1) thay `border-strong` của mẫu tsudev-files - nên sửa lại ở files.
 CHƯA deploy (bộ phân loại chặn agent `npm run deploy`): contact, lotus, trafficmonitor, swico, cwico, compass
 (landing + admin) - lệnh chạy tay ở báo cáo phiên. Việc 4 (minimatch) vẫn chờ tới 08:08 11/11.
+
+## 8. Đóng phiếu (17/12/2026)
+
+- Việc 3 (gỡ Ấm ở bộ quy ước): đã đồng bộ qua nhiều bản (nay v13.10x); chỉ còn Sáng · Tối · Hệ thống.
+- Việc 4 (minimatch): `npm audit` 17/12 không còn minimatch (chỉ `semver` mức vừa, có bản vá). Kiểu URL phiếu `20261109-06` đã thay bởi `docs/url-convention.md`.
+- Deploy site con: thuộc từng repo sản phẩm (§7 đã ghi kết quả), không còn việc ở repo này.
