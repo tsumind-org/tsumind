@@ -157,6 +157,11 @@ const SECTIONS = [
     body: (
       <>
         <p>
+          Ở mỗi bài viết, tài liệu, dự án và ứng dụng có nút <strong>Báo cáo nội dung</strong>: bấm
+          vào, chọn lý do và mô tả vấn đề. Người kiểm duyệt sẽ xem xét và bạn nhận một mã báo cáo để
+          tra cứu. Cách khác, hoặc khi không dùng được nút này, hãy gửi thư.
+        </p>
+        <p>
           Gặp nội dung vi phạm, sai sót trong tài liệu, hoặc một tệp cài đặt mạo danh TsuMIND, hãy
           gửi thư tới <strong>{OPERATOR.abuseEmail}</strong>. Lỗ hổng bảo mật xin báo riêng qua địa
           chỉ này trước khi công khai, để chúng tôi kịp phát hành bản sửa.

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
 import Seo from '../../components/Seo';
+import ReportButton from '../../components/ReportButton';
 import { Layout, EmptyState, Icon } from '@tsumind/ui';
 import DocsLayout from '../../components/DocsLayout';
 import { buildDocTree, docNeighbours } from '../../lib/docTree';
@@ -84,6 +85,10 @@ export default function DocPage({ doc, tree, failed, slug, toc, html }: DocPageP
       <DocsLayout tree={tree} currentSlug={doc.slug} toc={toc}>
         <article>
           <div className="prose-tsu" dangerouslySetInnerHTML={{ __html: html }} />
+          <p className="mt-8 text-sm text-fg-muted">
+            Thấy nội dung sai hoặc vi phạm?{' '}
+            <ReportButton targetType="DOC" targetSlug={doc.slug} targetTitle={doc.title} />
+          </p>
           {(prev || next) && (
             <nav aria-label="Tài liệu kế tiếp" className="mt-12 grid gap-3 sm:grid-cols-2">
               {prev ? (

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
+import ReportButton from '../../components/ReportButton';
 import Seo from '../../components/Seo';
 import { Layout, Badge, Avatar, TableOfContents, EmptyState, Card, Icon } from '@tsumind/ui';
 import PageHeader from '../../components/PageHeader';
@@ -232,16 +233,10 @@ export default function BlogPost({
             )}
           </nav>
         )}
-        {/* Báo cáo nội dung: vỏ trỏ tới quy trình ở /rules cho tới khi P8 có hộp thoại MD-08. */}
+        {/* Báo cáo nội dung (BCND): hộp thoại nạp động; không JavaScript thì là liên kết /rules#bao-cao. */}
         <p className="mt-8 text-sm text-fg-muted">
           Thấy nội dung sai hoặc vi phạm?{' '}
-          <a
-            href="/rules#bao-cao"
-            className="inline-flex items-center gap-1 text-link hover:underline"
-          >
-            <Icon name="flag" size={14} />
-            Báo cáo nội dung
-          </a>
+          <ReportButton targetType="POST" targetSlug={post.slug} targetTitle={post.title} />
         </p>
         {related.length > 0 && (
           <section aria-labelledby="bai-khac" className="mt-14 pt-8 border-t border-line">

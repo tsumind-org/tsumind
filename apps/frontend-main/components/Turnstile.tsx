@@ -43,7 +43,14 @@ function loadScript(): Promise<TurnstileApi> {
   return scriptLoading;
 }
 
-export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
+export function Turnstile({
+  onToken,
+  keyUrl = '/api/turnstile-site-key',
+}: {
+  onToken: (token: string) => void;
+  // Route trả site key. Site công khai dùng `/api/report-site-key`: route của cổng `id.` bị cổng bundle cấm ở đây.
+  keyUrl?: string;
+}) {
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   // Giữ hàm mới nhất mà không phải vẽ lại widget mỗi lần trang dựng lại.
@@ -52,13 +59,16 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
     tokenCb.current = onToken;
   }, [onToken]);
 
-  const loadKey = useCallback(async (signal?: AbortSignal) => {
-    const r = await fetch('/api/turnstile-site-key', { signal }).catch(() => null);
-    if (signal?.aborted || !r?.ok) return;
-    const data = (await r.json().catch(() => ({}))) as { siteKey?: string | null };
-    if (signal?.aborted) return;
-    setSiteKey(data.siteKey || null);
-  }, []);
+  const loadKey = useCallback(
+    async (signal?: AbortSignal) => {
+      const r = await fetch(keyUrl, { signal }).catch(() => null);
+      if (signal?.aborted || !r?.ok) return;
+      const data = (await r.json().catch(() => ({}))) as { siteKey?: string | null };
+      if (signal?.aborted) return;
+      setSiteKey(data.siteKey || null);
+    },
+    [keyUrl]
+  );
   useLoader(loadKey, true);
 
   useEffect(() => {

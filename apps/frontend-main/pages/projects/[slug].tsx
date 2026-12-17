@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { isStoppedRelease } from '../../lib/releasePlatform';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
 import Seo from '../../components/Seo';
+import ReportButton from '../../components/ReportButton';
 import PageHeader from '../../components/PageHeader';
 import { Layout, Card, Badge, Button, EmptyState, Icon, isEcosystemGithubUrl } from '@tsumind/ui';
 import DownloadModal from '../../components/DownloadModal';
@@ -151,6 +152,14 @@ export default function ProjectDetail({
             ) : (
               <p className="text-fg-muted">Chưa có mô tả chi tiết.</p>
             )}
+            <p className="mt-8 text-sm text-fg-muted">
+              Thấy nội dung sai hoặc vi phạm?{' '}
+              <ReportButton
+                targetType={project.kind === 'APP' ? 'APP' : 'PROJECT'}
+                targetSlug={project.slug}
+                targetTitle={project.name}
+              />
+            </p>
           </div>
 
           <aside className="space-y-4">

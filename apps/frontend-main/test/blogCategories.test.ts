@@ -141,7 +141,9 @@ describe('trang (quét nguồn)', () => {
     expect(s).toMatch(/Cập nhật lần cuối/);
     expect(s).toMatch(/rel="prev"/);
     expect(s).toMatch(/rel="next"/);
-    expect(s).toMatch(/href="\/rules#bao-cao"/);
+    expect(s).toMatch(/<ReportButton targetType="POST"/);
+    // Đường dự phòng không JavaScript nằm trong chính nút.
+    expect(src('components/ReportButton.tsx')).toMatch(/href="\/rules#bao-cao"/);
     // Không JS theo dõi cuộn cho thanh tiến độ.
     expect(s).not.toMatch(/addEventListener\(['"]scroll/);
     const css = src('styles/globals.css');
