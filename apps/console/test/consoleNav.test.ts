@@ -20,7 +20,7 @@ describe('thanh bên console', () => {
 
   test('nhóm theo đúng bảng đã chốt', () => {
     const by = (g: string) => AREAS.filter((a) => a.group === g).map((a) => a.href);
-    expect(by('Nội dung')).toEqual(['/studio', '/review', '/content']);
+    expect(by('Nội dung')).toEqual(['/studio', '/review', '/moderation', '/content']);
     expect(by('Phát hành')).toEqual(['/projects', '/release-security']);
     expect(by('Tài khoản')).toContain('/accounts');
     expect(by('An ninh')).toEqual(['/security']);
