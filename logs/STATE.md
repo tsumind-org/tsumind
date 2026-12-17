@@ -1,5 +1,24 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+## Phase HOME-HOLD (17/12/2026) - XONG: trang chủ giữ lưới sản phẩm sau cú lăn dài, `deploy-2026.12.17.10`
+
+#723 gộp `e0f62532` (làn thường), deploy `tsumind.com` `deploy-2026.12.17.10`. Lần đầu logo thu vào header bằng lăn/vuốt xuống thì trang
+đứng yên (`data-tsu-hold` trên `<html>`: im 400 ms, tối thiểu 520 ms, trần 1,8 giây) và ghim vị trí về sát header, rồi nhả; chỉ một lần mỗi
+lần mở trang. Đo production: lăn 10 và 20 nấc dừng ở `sec 81` (trước: -879, -2199). Bẫy đã gặp, đều ghi ở `HomeIntro.tsx`/`introDock.ts`:
+`scroll` có thể tới TRƯỚC `wheel` (chờ tối đa 8 khung); nấc cuộn đã giao luồng cuộn vẫn cộng sau `scrollTo` (nên `pin()`); mốc kéo về tính
+theo chiều cao khối đã co, không theo `scrollY`; test cũ cấm `requestAnimationFrame` trong `onScroll` (dùng `holdSoon`). Chưa đo: ca 3 nấc ở
+lần tải đầu (trang chưa hydrate), bàn phím/touch thật ngoài giả lập. 4 test `layout-390` đỏ khi chạy trên bản build production (CSP chặn axe
+nội tuyến) là việc có sẵn, CI chạy chúng trên `next dev`.
+Thẻ `deploy-2026.12.17.10` đẩy bằng `SKIP_TEST_CHAM=1` (hook chỉ kiểm được nhánh, không kiểm được thẻ; commit đã qua CI xanh).
+👤 Còn: lăn thử trên máy thật (chuột, bàn di, điện thoại) ở tsumind.com, báo nếu thấy giữ lâu hoặc giật.
+
+> 🔔 PHIÊN KẾ TIẾP (17/12/2026 tối): chạy `.standards/scripts/gh-ra-quet.sh --sau --cong --ghi-nhat-ky` rồi chọn việc. Phiếu MỚI:
+> `logs/handover/20261217_HD-0017.tsudev_cuong-che-khong-dau-vet-ai.md` (hạn 16/01/2027, chưa làm): (1) đồng bộ `.standards` >= 13.107.0
+> PR riêng; (2) workflow chạy `check-standards.sh` thêm `fetch-depth: 0` + `GH_TOKEN` (chạm workflow ⇒ làn C, rà độc lập opus); (3) sửa
+> `docs/thiet-ke/tsu-tdd-v2.md:1558` (thêm cờ `<!-- dau-vet-ai: tinh-nang-that -->` hoặc đổi câu chữ), chạy `check-dau-vet-ai.sh --toan-bo`.
+> Đề xuất đã hỏi chủ dự án, chưa trả lời: thông báo "Không có quyền" ở console hiện cả khi phiên cũ/401 (`apps/console/pages/moderation.tsx:118`)
+> ⇒ tách 401 ("Phiên hết hiệu lực, đăng nhập lại") khỏi 403. Còn lại: UX3-e (👤 bucket media), P7-P9 (lớn, mở ở ngữ cảnh mới).
+
 ## Phase BCND (17/12/2026) - XONG: đã gộp + deploy `deploy-2026.12.17.9`, chủ dự án nghiệm thu 17/12 (hộp thoại + /moderation tốt)
 
 Gộp #716 (migration + service, đã áp Neon trước), #717 (BFF + hộp thoại + 4 trang), #718 (console `/moderation` + E2E), #719 (khai
