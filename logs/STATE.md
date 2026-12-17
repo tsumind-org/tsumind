@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> ⛔ UX3-e (17/12/2026): chặn ở quyền. Máy chỉ có bó `cloudflare-tsumind-chi-doc` (đọc, hạn 02/03/2027) và chưa có token gốc/nhóm ghi R2 + DNS cho zone `tsumind.com`. 👤 Cần: token Cloudflare nhóm ghi (R2 bucket `tsumind-media` + miền tuỳ chỉnh `media.tsumind.com` + CORS) cất vào `tsu-kv`, hoặc token gốc theo ADR-0031. Có token ⇒ agent làm tiếp UX3-e. Việc khác không bị chặn: P7-P9 (mở ở ngữ cảnh mới, P7 có migration Neon trước merge).
+
 ## HD-0017 (17/12/2026 tối) - XONG: #726 (đồng bộ `v13.107.0`) + #727 (workflow 5o + cờ tsu-tdd-v2) gộp, làn C, rà opus ĐẠT CÓ GHI CHÚ
 
 Phiếu `20261217_HD-0017...` đã điền kết quả. Còn tuỳ chọn: sửa mô tả PR cũ có dòng "Generated with". Rà quét RQ1 17/12: không vi phạm. Kế tiếp: UX3-e (👤), P7-P9.
