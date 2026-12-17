@@ -7,8 +7,13 @@ const spec = (key: StatKey) => STATS.find((s) => s.key === key)!;
 describe('số liệu Tổng quan', () => {
   test('theo vai trò', () => {
     expect(statsFor('AUTHOR')).toEqual([]);
-    expect(statsFor('MODERATOR').map((s) => s.key)).toEqual(['pending']);
-    expect(statsFor('ADMIN').map((s) => s.key)).toEqual(['pending', 'unsafe', 'unsealed']);
+    expect(statsFor('MODERATOR').map((s) => s.key)).toEqual(['pending', 'reports']);
+    expect(statsFor('ADMIN').map((s) => s.key)).toEqual([
+      'pending',
+      'reports',
+      'unsafe',
+      'unsealed',
+    ]);
     expect(statsFor('OWNER').map((s) => s.key)).toEqual(STATS.map((s) => s.key));
   });
 
@@ -38,10 +43,16 @@ describe('số liệu Tổng quan', () => {
 
   test('việc cần làm: chỉ mục > 0; đọc lỗi thì đánh dấu failed', () => {
     const specs = statsFor('OWNER');
-    expect(todosFor(specs, { pending: 2, unsafe: 0, unsealed: 0, events: 9 })).toEqual({
+    expect(todosFor(specs, { pending: 2, reports: 0, unsafe: 0, unsealed: 0, events: 9 })).toEqual({
       items: [{ key: 'pending', href: '/review', text: 'Duyệt 2 bài đang chờ' }],
       failed: false,
     });
-    expect(todosFor(specs, { pending: null, unsafe: 0, unsealed: 0 }).failed).toBe(true);
+    expect(todosFor(specs, { pending: null, reports: 0, unsafe: 0, unsealed: 0 }).failed).toBe(
+      true
+    );
+    // Báo cáo nội dung mở (BCND): số > 0 là việc cần làm, dẫn tới /moderation.
+    expect(
+      todosFor(specs, { pending: 0, reports: 3, unsafe: 0, unsealed: 0, events: 0 }).items
+    ).toEqual([{ key: 'reports', href: '/moderation', text: 'Xem 3 báo cáo mới' }]);
   });
 });

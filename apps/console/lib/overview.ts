@@ -5,7 +5,7 @@
 import type { IconName } from '@tsumind/ui';
 import { hasAtLeastRole, type Role } from '@tsumind/types';
 
-export type StatKey = 'pending' | 'unsealed' | 'unsafe' | 'events' | 'newAccounts';
+export type StatKey = 'pending' | 'reports' | 'unsealed' | 'unsafe' | 'events' | 'newAccounts';
 
 type Request = { url: string; init?: { method: 'POST'; body: Record<string, unknown> } };
 
@@ -69,6 +69,20 @@ export const STATS: StatSpec[] = [
     read: (body) => {
       const counts = obj(obj(body)?.counts);
       return counts ? num(counts.PENDING ?? 0) : null;
+    },
+  },
+  {
+    key: 'reports',
+    label: 'Báo cáo nội dung mở',
+    hint: 'Người đọc gửi, chưa xử lý',
+    icon: 'flag',
+    href: '/moderation',
+    min: 'MODERATOR',
+    todo: 'Xem {n} báo cáo mới',
+    request: () => ({ url: '/api/content/admin/reports?status=MOI&page_size=10' }),
+    read: (body) => {
+      const counts = obj(obj(body)?.counts);
+      return counts ? num(counts.MOI ?? 0) : null;
     },
   },
   {

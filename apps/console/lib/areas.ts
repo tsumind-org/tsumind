@@ -36,6 +36,14 @@ export const AREAS: Area[] = [
     icon: 'check-circle',
   },
   {
+    href: '/moderation',
+    label: 'Báo cáo nội dung',
+    desc: 'Báo cáo của người đọc: xem, lọc, xử lý và theo dõi lịch sử.',
+    min: 'MODERATOR',
+    group: 'Nội dung',
+    icon: 'flag',
+  },
+  {
     href: '/content',
     label: 'Kiểm duyệt nội dung',
     desc: 'Ẩn hoặc khôi phục hàng loạt bài viết, tài liệu.',
