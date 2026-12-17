@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import { clientIp } from '../../lib/clientIp';
+import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../lib/sameOrigin';
 import { CONTENT, internalHeaders } from '../../lib/services';
 
 // POST /api/reports - BFF của "Báo cáo nội dung" (Phase BCND, ADR-0009).
@@ -26,6 +27,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Chỉ hỗ trợ POST' });
   }
+  if (!isSameOrigin(req.headers)) return res.status(403).json({ error: CROSS_ORIGIN_ERROR });
   const src = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
   // Chỉ chuyển đúng các trường đã biết: không để client nhét trường lạ xuống service.
   const body: Record<string, unknown> = {};

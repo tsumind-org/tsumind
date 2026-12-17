@@ -12,6 +12,9 @@ describe('BFF /api/reports', () => {
     expect(s).not.toMatch(/req\.headers\[['"]x-tsu-client-ip['"]\]/);
     expect(s).not.toMatch(/x-forwarded-for/i);
   });
+  test('chặn gọi chéo origin', () => {
+    expect(s).toMatch(/!isSameOrigin\(req\.headers\)/);
+  });
   test('mang internal token, chỉ POST, chỉ chuyển trường đã biết', () => {
     expect(s).toMatch(/internalHeaders\('POST'/);
     expect(s).toMatch(/Allow', 'POST'/);
