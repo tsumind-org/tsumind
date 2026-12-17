@@ -19,7 +19,14 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau DP-0005) - ✅ Phase DP-0005 XONG trước hạn 18/12: đo production 3 tuyên bố liên tục
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau UX3-c) - ✅ Phase UX3-c XONG (c1-c7). Rà nghiệm thu production bắt lỗi PG-13:
+> slug lạ của MỌI trang ISR (`/apps|blog|docs|projects/<x>`, `/blog/chuyen-muc/<x>`) trả 28 byte "This page could not be found" không
+> Content-Type (Next minimal mode trên OpenNext thiếu `render404`). Sửa: `lib/notFoundPage.ts` bọc trong `worker.js`, TRONG lớp cache
+> 404 ⇒ trả trang `/404` tĩnh có ô tìm, mã 404. Bản 404 trần cũ còn nằm trong Cache API tới 7 ngày ở các trung tâm đã ghi (slug
+> `/blog|docs|projects`) - slug mới đo được ngay. Chưa phủ (ghi lại): lớp cache 404 không gồm `/blog/chuyen-muc/<x>` (mỗi lượt chạm backend).
+> Kế tiếp: UX3 còn UX3-e (⛔ 👤 bucket media) và P7-P9 (lớn); chạy `gh-ra-quet.sh --sau --cong --ghi-nhat-ky` trước Phase mới.
+>
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau DP-0005) - ✅ Phase DP-0005 XONG trước hạn 18/12: đo production 3 tuyên bố liên tục
 > khoá (`tsumind`, `linux-packages`, `tsufiles`) 200 + đúng Content-Type ở cả hai tên miền, 9/9 tệp trùng byte repo; phiếu DP-0005 ĐÃ XỬ
 > LÝ, sản phẩm còn lại tới qua phiếu `WEB`. Rà sâu định kỳ 17/12 (`logs/RA_QUET.md`): 1 vi phạm tsuguard `.env.example:77` = chỗ giữ
 > dev `REVALIDATE_SECRET` (dương tính giả, không phải khoá thật) ⇒ allowlist vân tay ở #708; quét lại 0. Máy không có `cosign` nên
