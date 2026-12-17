@@ -6,6 +6,8 @@ process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
 delete process.env.INTERNAL_API_TOKEN
 process.env.RATE_LIMIT_REPORTS_MAX = '1000'
 
+export {}
+
 const request = require('supertest')
 const { prisma } = require('@tsumind/db')
 const { signIdentity } = require('@tsumind/identity-token')

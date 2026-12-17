@@ -4,7 +4,5 @@ export {
   assertTurnstileConfig,
   LOGIN_TURNSTILE_AFTER,
   turnstileBlocks,
-  turnstileSecret,
   verifyTurnstile,
 } from '@tsumind/auth'
-export type { SiteVerifyFetcher, TurnstileResult } from '@tsumind/auth'
