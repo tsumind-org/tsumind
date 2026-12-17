@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read   # mục 5o đọc mô tả PR (chỉ đọc)
 
 concurrency:
   group: standards-${{ github.workflow }}-${{ github.ref }}
@@ -27,6 +28,8 @@ jobs:
           persist-credentials: false
 
       - name: Cổng kiểm quy ước cục bộ
+        env:
+          GH_TOKEN: ${{ github.token }}   # chỉ đọc: mục 5o đọc mô tả PR, mục 5c đọc codeowners/errors
         run: ./scripts/check-standards.sh
 
       - name: Đối chiếu với bộ quy ước trung tâm
