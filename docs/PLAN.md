@@ -587,16 +587,16 @@ mới + migration) ⇒ rà độc lập opus. Migration: `db:migrate` lên Neon 
       (cùng IP băm + đích + lý do trong 24 h) ⇒ 200 không tạo bản ghi mới; chuỗi cắt + kiểm độ dài; trả mã báo cáo ngắn để người gửi tra lại
 - [x] d. content-service `/api/admin/reports` GET (lọc trạng thái/lý do/loại đích/từ khoá, phân trang) + PATCH trạng thái (bắt buộc ghi
       chú khi BAC_BO/DA_XU_LY) - `requireModerator` (DB + 2FA), ghi `ContentReportEvent`; thêm tiền tố vào bảng `backend-bundle`
-- [ ] e. BFF `apps/frontend-main/pages/api/<domain>` mở đường `POST reports` (CORS, `clientIp.ts` cho IP); console mở `/api/admin/reports`
-- [ ] f. `components/ReportDialog.tsx` (Modal `@tsumind/ui`): đích (chỉ đọc), lý do (select có mô tả từng mục), mô tả (bắt buộc, đếm ký tự),
+- [x] e. BFF `apps/frontend-main/pages/api/<domain>` mở đường `POST reports` (CORS, `clientIp.ts` cho IP); console mở `/api/admin/reports`
+- [x] f. `components/ReportDialog.tsx` (Modal `@tsumind/ui`): đích (chỉ đọc), lý do (select có mô tả từng mục), mô tả (bắt buộc, đếm ký tự),
       liên kết bằng chứng, email liên hệ tuỳ chọn, ô đồng ý "thông tin trung thực", Turnstile, trạng thái gửi/thành công (hiện mã báo cáo)/lỗi;
       focus trap + Esc; gắn ở `/blog/[slug]`, `/docs/[slug]`, `/projects/[slug]`, `/apps/[slug]`; giữ `/rules#bao-cao` làm đường dự phòng không JS
-- [ ] g. Console `pages/moderation.tsx` (MODERATOR+): bảng DataTable lọc/tìm trên URL, đếm theo trạng thái, ngăn chi tiết (nội dung báo cáo,
+- [x] g. Console `pages/moderation.tsx` (MODERATOR+): bảng DataTable lọc/tìm trên URL, đếm theo trạng thái, ngăn chi tiết (nội dung báo cáo,
       liên kết tới đích, lịch sử sự kiện), nút chuyển trạng thái có ghi chú, liên kết "Gỡ/lưu trữ bài" sang `review`; thẻ "Báo cáo mở" ở tổng quan
-- [ ] h. Test: service (Turnstile sai/thiếu, rate limit, đích không tồn tại, trùng, quyền admin 403/200, ghi sự kiện), BFF, `reportDialog`,
+- [x] h. Test: service (Turnstile sai/thiếu, rate limit, đích không tồn tại, trùng, quyền admin 403/200, ghi sự kiện), BFF, `reportDialog`,
       console; E2E: mở modal, gửi (Turnstile chế độ thử), thấy ở console
-- [ ] i. Nghiệm thu: axe 0 serious/critical hai chế độ (modal mở), 390 px không cuộn ngang, `budget:js` +≤ 2 KB trang đọc (modal nạp động),
-      production: gửi một báo cáo thử ⇒ hiện ở console ⇒ đóng; `/privacy` + `/rules#bao-cao` cập nhật
+- [~] i. (17/12: CÒN 👤 gửi một báo cáo thật qua giao diện ở tsumind.com, thấy ở console.tsumind.com/moderation rồi đóng; widget Turnstile nạp được, headless không qua thử thách; đã đạt: providers chỉ github+google, `prod:dem-noi-dung`, axe+390px ở E2E CI) Nghiệm thu: axe 0 serious/critical hai chế độ (modal mở), 390 px không cuộn ngang, `budget:js` +≤ 2 KB trang đọc (modal nạp động),
+  production: gửi một báo cáo thử ⇒ hiện ở console ⇒ đóng; `/privacy` + `/rules#bao-cao` cập nhật
 
 ## Phase TEAM - Trang Đội ngũ + hồ sơ công khai người đóng góp (chủ dự án yêu cầu 05/12/2026; sau P7)
 
