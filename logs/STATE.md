@@ -16,8 +16,9 @@ Thẻ `deploy-2026.12.17.10` đẩy bằng `SKIP_TEST_CHAM=1` (hook chỉ kiểm
 > `logs/handover/20261217_HD-0017.tsudev_cuong-che-khong-dau-vet-ai.md` (hạn 16/01/2027, chưa làm): (1) đồng bộ `.standards` >= 13.107.0
 > PR riêng; (2) workflow chạy `check-standards.sh` thêm `fetch-depth: 0` + `GH_TOKEN` (chạm workflow ⇒ làn C, rà độc lập opus); (3) sửa
 > `docs/thiet-ke/tsu-tdd-v2.md:1558` (thêm cờ `<!-- dau-vet-ai: tinh-nang-that -->` hoặc đổi câu chữ), chạy `check-dau-vet-ai.sh --toan-bo`.
-> Đề xuất đã hỏi chủ dự án, chưa trả lời: thông báo "Không có quyền" ở console hiện cả khi phiên cũ/401 (`apps/console/pages/moderation.tsx:118`)
-> ⇒ tách 401 ("Phiên hết hiệu lực, đăng nhập lại") khỏi 403. Còn lại: UX3-e (👤 bucket media), P7-P9 (lớn, mở ở ngữ cảnh mới).
+> ✅ Đã làm (chủ dự án uỷ quyền tự chọn, #725): thẻ `apps/console/components/AccessDenied.tsx` tách 401 ("Phiên đăng nhập đã hết hiệu lực" + nút đăng nhập lại)
+> khỏi 403 ("Không có quyền") ở 6 chỗ; test quét nguồn `accessDenied.test.ts`. Nguyên nhân gốc: phiên cũ mang tên `tsudev` bị chặn ⇒ 401.
+> Bắt đầu HD-0017 bằng bước (1) đồng bộ `v13.107.0` (thẻ có sẵn; ghi đè `check-standards.sh` ⇒ làn C, rà opus), PR riêng, rồi (2) + (3). Còn lại: UX3-e (👤 bucket media), P7-P9 (lớn, mở ở ngữ cảnh mới).
 
 ## Phase BCND (17/12/2026) - XONG: đã gộp + deploy `deploy-2026.12.17.9`, chủ dự án nghiệm thu 17/12 (hộp thoại + /moderation tốt)
 

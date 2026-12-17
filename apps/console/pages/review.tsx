@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useSession } from '../lib/session';
+import { AccessDenied } from '../components/AccessDenied';
 import { Badge, Button, Card, Modal, type BadgeTone } from '@tsumind/ui';
 import type { PageMeta } from '@tsumind/types';
 import { Layout } from '../components/Layout';
@@ -52,7 +53,7 @@ export default function ReviewQueue() {
   const [rows, setRows] = useState<Row[]>([]);
   const [counts, setCounts] = useState<Partial<Record<PostStatus, number>>>({});
   const [filter, setFilter] = useState<ReviewFilter>(REVIEW_DEFAULT);
-  const [access, setAccess] = useState<'ok' | 'denied' | 'mfa'>('ok');
+  const [access, setAccess] = useState<'ok' | 'denied' | 'expired' | 'mfa'>('ok');
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   // Lỗi tải hàng chờ - KHÁC "không có bài nào" (DATA_TABLE.md mục 9).
@@ -95,7 +96,8 @@ export default function ReviewQueue() {
       const body = await r.json().catch(() => ({}));
       if (signal?.aborted) return;
       if (isMfaRequired(r.status, body)) return setAccess('mfa');
-      if (r.status === 401 || r.status === 403) return setAccess('denied');
+      if (r.status === 401 || r.status === 403)
+        return setAccess(r.status === 401 ? 'expired' : 'denied');
       if (!r.ok) return setError({ code: r.status });
       setAccess('ok');
       setLoaded(true);
@@ -163,14 +165,12 @@ export default function ReviewQueue() {
   );
 
   if (access === 'mfa') return shell(<MfaRequiredNotice />);
-  if (access === 'denied')
+  if (access === 'expired' || access === 'denied')
     return shell(
-      <Card className="mx-auto max-w-md p-8 text-center">
-        <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
-        <p className="text-fg-secondary">
-          Trang này dành cho người kiểm duyệt (MODERATOR trở lên).
-        </p>
-      </Card>
+      <AccessDenied
+        expired={access === 'expired'}
+        need="Trang này dành cho người kiểm duyệt (MODERATOR trở lên)."
+      />
     );
 
   const actions = (r: Row, inDialog = false) => (

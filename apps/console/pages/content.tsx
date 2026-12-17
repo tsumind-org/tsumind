@@ -19,6 +19,7 @@ import {
 import { useUrlPaging, useUrlPagingSync } from '../../frontend-main/lib/useUrlPaging';
 import { formatDateTimeVN } from '../../frontend-main/lib/format';
 import { isMfaRequired } from '../../frontend-main/lib/mfa';
+import { AccessDenied } from '../components/AccessDenied';
 import { MfaRequiredNotice } from '../../frontend-main/components/MfaRequiredNotice';
 import { useLoader } from '../../frontend-main/lib/useLoader';
 
@@ -57,7 +58,7 @@ export default function AdminContent() {
   const [loaded, setLoaded] = useState(false);
   // Lỗi tải danh sách - KHÁC "không có mục nào" (DATA_TABLE.md mục 9).
   const [error, setError] = useState<{ code?: number } | null>(null);
-  const [denied, setDenied] = useState(false);
+  const [denied, setDenied] = useState(0);
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [notice, setNotice] = useState<{ tone: BadgeTone; text: string } | null>(null);
@@ -99,7 +100,7 @@ export default function AdminContent() {
       const body = await res.json().catch(() => null);
       if (signal?.aborted) return;
       if (isMfaRequired(res.status, body)) return setMfaRequired(true);
-      if (res.status === 401 || res.status === 403) return setDenied(true);
+      if (res.status === 401 || res.status === 403) return setDenied(res.status);
       if (!res.ok) return setError({ code: res.status });
       const data = body as { data?: Row[]; meta?: PageMeta } | null;
       setLoaded(true);
@@ -160,10 +161,7 @@ export default function AdminContent() {
   if (mfaRequired) return shell(<MfaRequiredNotice />);
   if (denied)
     return shell(
-      <Card className="mx-auto max-w-md p-8 text-center">
-        <h1 className="mb-2 text-lg font-semibold text-fg">Không có quyền</h1>
-        <p className="text-fg-secondary">Trang này dành cho quản trị viên.</p>
-      </Card>
+      <AccessDenied expired={denied === 401} need="Trang này dành cho quản trị viên." />
     );
 
   const columns: Column<Row>[] = [
