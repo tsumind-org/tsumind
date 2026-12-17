@@ -15,6 +15,8 @@ type LogoProps = {
    */
   variant?: 'lockup' | 'mark' | 'wordmark' | 'emblem' | 'wordmark-line';
   className?: string;
+  /** Logo là ảnh lớn nhất màn đầu (LCP): tải với ưu tiên cao. Mỗi trang tối đa một logo; chỉ áp cho `mark`/`emblem`. */
+  priority?: boolean;
 };
 
 // Bậc do packages/brand/build-assets.js sinh ra. Đổi ở đây thì đổi cùng vòng `for` trong script đó.
@@ -54,7 +56,7 @@ const wordmarkSet = (name: string, ext: 'avif' | 'webp') =>
 // `.tsu-logo-light` ở globals.css của từng app ẩn bản không dùng. Không vẽ thêm chữ HTML cạnh
 // logo ngang (lặp chữ); tên đọc màn hình do `aria-label` của thẻ <a> bao ngoài hoặc `alt`.
 // <picture>: AVIF trước, WebP sau, PNG cuối cùng.
-export const Logo = ({ size, variant = 'lockup', className = '' }: LogoProps) => {
+export const Logo = ({ size, variant = 'lockup', className = '', priority }: LogoProps) => {
   if (variant === 'mark' || variant === 'emblem') {
     const s = size ?? 48;
     const set = variant === 'emblem' ? emblemSet : markSet;
@@ -67,6 +69,7 @@ export const Logo = ({ size, variant = 'lockup', className = '' }: LogoProps) =>
           alt="TsuMIND"
           width={s}
           height={s}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           className="object-contain"
           style={{ width: s, height: s }}

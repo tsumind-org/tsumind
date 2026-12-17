@@ -98,19 +98,34 @@ const backend = (id) => ({
   timeout: 60 * 1000,
 });
 
-const servers = [
-  backend('content'),
-  backend('identity'),
-  server('main'),
-  server('console'),
-  server('id'),
-];
+// Cổng tốc độ (project `toc-do`) đo bản DỰNG PRODUCTION: `next dev` gửi mã chưa nén nên số đo vô nghĩa. Chỉ cần main.
+// NEXT_PUBLIC_* nội suy lúc dựng, biến shell thắng `.env.production` - thiếu thì ảnh tải từ site thật.
+const TOC_DO = process.env.E2E_TOC_DO === '1';
+const mainProduction = () => {
+  const ws = node(topo, 'main').workspace;
+  const dev = server('main');
+  return {
+    ...dev,
+    command: `npm --workspace ${ws} run build && npm --workspace ${ws} run start`,
+    env: {
+      ...dev.env,
+      NEXT_PUBLIC_MAIN_URL: publicUrl(topo, 'main'),
+      NEXT_PUBLIC_ID_URL: publicUrl(topo, 'id'),
+      NEXT_PUBLIC_CONSOLE_URL: publicUrl(topo, 'console'),
+    },
+    timeout: 10 * 60 * 1000,
+  };
+};
+
+const servers = TOC_DO
+  ? [backend('content'), backend('identity'), mainProduction()]
+  : [backend('content'), backend('identity'), server('main'), server('console'), server('id')];
 if (useProxy) servers.push(proxyServer());
 
 module.exports = defineConfig({
   testDir: './tests',
   // Làm ấm `next dev` để test đầu không trả giá biên dịch nguội - xem tệp.
-  globalSetup: require.resolve('./global-setup.js'),
+  globalSetup: TOC_DO ? undefined : require.resolve('./global-setup.js'),
   timeout: 60 * 1000,
   expect: { timeout: 5000 },
   reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list']],
@@ -129,6 +144,12 @@ module.exports = defineConfig({
       name: 'app',
       testMatch:
         /(smoke|invite|release-security|react-hooks-7|cms|vi-ime|qr-login|studio|eco-cards|id-nav|layout-390|team-profile|totp-setup|home-intro)\.spec\.js/,
+    },
+    {
+      // `npm run e2e:toc-do`. Một worker: hai trang đo cùng lúc thì tranh CPU của nhau.
+      name: 'toc-do',
+      testMatch: /toc-do\.spec\.js/,
+      workers: 1,
     },
     {
       // Cần MinIO + storage-service ⇒ chỉ chạy khi có full stack

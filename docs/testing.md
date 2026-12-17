@@ -147,6 +147,16 @@ duy nhất là số test không tăng.
 
 Chạy `full-stack` bằng tay trước khi đụng vào luồng upload.
 
+### Cổng tốc độ - `npm run e2e:toc-do` (ECO-f, 17/12/2026)
+
+Bước cuối của job E2E, trên bản `next build` + `next start`: `/`, `/apps`, `/ung-ho` phải đạt **LCP ≤ 2,5 s, CLS ≤ 0,1**
+(Lighthouse, điện thoại + 4G mô phỏng) và **INP ≤ 200 ms** (chạm thật vào nút, hãm CPU theo `benchmarkIndex` của máy). Lấy trung vị
+3 lượt. Nhật ký CI có dòng `[toc-do]` cho từng trang, kèm phần tử LCP và số đo từng nút.
+
+- Đo trang thật: `E2E_NO_WEBSERVER=1 E2E_TOC_DO=1 E2E_MAIN_URL=https://tsumind.com npx playwright test --config=e2e/playwright.config.js --project=toc-do`
+- Máy dev đang tải nặng thì INP/TBT sai gấp vài lần. So trước/sau bằng thời gian CPU (`tdur` trong trace), đừng so đồng hồ.
+- Đổi nhãn nút trên ba trang thì sửa `TRANG` trong `e2e/tests/toc-do.spec.js`.
+
 ### Clean Codebase - `npm run knip`
 
 Bước cuối của job **Lint & format** (`.standards` `PROJECT_STRUCTURE.md` mục 3.1): tệp

@@ -19,11 +19,16 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau HD-0227) - ✅ trang Đồng hành "Mời tác giả ly cà phê" (#700, bộ quy ước v13.102.0,
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau ECO-f) - ✅ ECO-f (#703): cổng tốc độ `npm run e2e:toc-do` trong job E2E (LCP/CLS bằng
+> Lighthouse, INP bằng cú chạm thật); đổi Sáng/Tối không chạy transition; thẻ ngoài màn hình `content-visibility: auto`. Số đo CI ở
+> `docs/PLAN.md` dòng ECO-f. XD-0076 ĐÓNG (tsutmylink PR #102). Bẫy máy: `/tmp` (tmpfs 4,4 GB) đầy 96-97% làm `npm i` ghi tệp cụt, đặt
+> `TMPDIR` sang ổ `/home`. Kế tiếp: Phase NEON-HM mục `res.revalidate` (đăng/sửa bài thì dựng lại ngay).
+>
+> (cũ) (17/12/2026, sau HD-0227) - ✅ trang Đồng hành "Mời tác giả ly cà phê" (#700, bộ quy ước v13.102.0,
 > `deploy-2026.12.17.2`): đo production đạt (bấm mức thì mã đổi, `DONG HANH <TÊN>`, không lỗi console). WEB-0043, WEB-0044 đóng.
 > 👤: quét QR bằng hai app ngân hàng (xong thì đóng HD-0227); thu hồi token gốc cũ
 > `tsumind-agent-tao-token`. XD-0076 ĐÃ DỰNG 17/12 (D1 x2, Access x2, Service Token x2; token CI `tsutmylink-ci-quantri`, id
-> `b649193baaa64aa33c662db7a78a65d3`, hạn 15/01/2027, secret `CLOUDFLARE_ADMIN_API_TOKEN`), phần deploy do phiên tsutmylink làm. Kế tiếp: ECO-f (Lighthouse).
+> `b649193baaa64aa33c662db7a78a65d3`, hạn 15/01/2027, secret `CLOUDFLARE_ADMIN_API_TOKEN`), phần deploy do phiên tsutmylink làm.
 >
 > (cũ) (17/12/2026) - ✅ ECO-a + chuẩn hoá header/trang chủ: gộp #698, lên production `deploy-2026.12.17.1` (`/`, `/apps`, `/blog` 200; providers đúng):
 > khối giới thiệu co/giãn theo cuộn (hết khoảng trống), "Tải ứng dụng" hiện mọi bề rộng, menu tài khoản "Tên hiển thị" + `@username`

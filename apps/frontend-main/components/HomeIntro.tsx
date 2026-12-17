@@ -146,7 +146,7 @@ export default function HomeIntro() {
       <h1 className="sr-only">TsuMIND - hệ sinh thái phần mềm cho người Việt</h1>
       <div ref={stageRef} className="tsu-intro-stage" aria-hidden="true">
         <div ref={owlRef} className="tsu-intro-piece">
-          <Logo variant="mark" size={240} className="tsu-intro-owl" />
+          <Logo variant="mark" size={240} className="tsu-intro-owl" priority />
         </div>
         <div ref={wordRef} className="tsu-intro-piece mt-5">
           <Logo variant="wordmark-line" size={56} />
