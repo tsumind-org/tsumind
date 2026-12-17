@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+## HD-0017 (17/12/2026 tối) - XONG: #726 (đồng bộ `v13.107.0`) + #727 (workflow 5o + cờ tsu-tdd-v2) gộp, làn C, rà opus ĐẠT CÓ GHI CHÚ
+
+Phiếu `20261217_HD-0017...` đã điền kết quả. Còn tuỳ chọn: sửa mô tả PR cũ có dòng "Generated with". Rà quét RQ1 17/12: không vi phạm. Kế tiếp: UX3-e (👤), P7-P9.
+
 ## Phase HOME-HOLD (17/12/2026) - XONG: trang chủ giữ lưới sản phẩm sau cú lăn dài, `deploy-2026.12.17.10`
 
 #723 gộp `e0f62532` (làn thường), deploy `tsumind.com` `deploy-2026.12.17.10`. Lần đầu logo thu vào header bằng lăn/vuốt xuống thì trang
