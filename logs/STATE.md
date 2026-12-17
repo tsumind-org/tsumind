@@ -1,5 +1,13 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+## Phase BCND (17/12/2026) - đã gộp + deploy `deploy-2026.12.17.9`, còn 1 việc 👤
+
+Gộp #716 (migration + service, đã áp Neon trước), #717 (BFF + hộp thoại + 4 trang), #718 (console `/moderation` + E2E), #719 (khai
+`TURNSTILE_SITE_KEY` công khai cho Worker chính: thiếu nó thì backend bắt buộc Turnstile nhưng widget không vẽ, không ai gửi được báo cáo).
+👤 Còn: mở một bài ở tsumind.com, bấm "Báo cáo nội dung", gửi một báo cáo thử, vào `console.tsumind.com/moderation` thấy rồi đóng kèm
+ghi chú (headless không qua được Turnstile). Việc sau (rà độc lập #716, mục nhỏ): ipHash giữ 180 ngày dù chỉ cần 24-48 giờ; khoá HMAC dùng lại
+`INTERNAL_IDENTITY_SECRET`; PATCH có TOCTOU; lọc ký tự bidi/C1; dọn quá hạn chỉ chạy lười khi có lưu lượng.
+
 ## Chờ chủ dự án
 
 ADR-0024 (bộ quy ước `v13.46.0`, repo sync `v13.47.0` ở #512): agent toàn quyền duyệt + gộp mọi PR của máy qua `duyet-pr.py` (làn C cho

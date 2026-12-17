@@ -92,6 +92,6 @@ này PHẢI cùng nội dung nhưng không gì chứng minh. Không so được 
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm** (Việc 1, Phase BCND): #716-#719 gộp, migration lên Neon, deploy `deploy-2026.12.17.8/.9`; nghiệm thu production còn 👤 gửi một báo cáo thật. Việc 2-3 chưa làm (chưa có thẻ `.standards` v13.104.0 chưa kiểm; test `jsqr` chưa làm).
+- **Ngày**: 17/12/2026
+- **Ghi chú cho phiên gửi**: bẫy mới - backend bắt buộc Turnstile nhưng Worker chính không có site key ⇒ mọi báo cáo 400; cổng `check-public-bundle` cấm route tên `api/turnstile-site-key` ở site chính (dùng `/api/report-site-key`); CodeQL không nhận bộ giới hạn tự viết (đã đóng #197 false positive theo uỷ quyền).
