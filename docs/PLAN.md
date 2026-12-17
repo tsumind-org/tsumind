@@ -371,7 +371,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         thái 11 dòng ⇒ HÀNG biểu tượng `EcoMark` 44 px (tên sản phẩm ở `sr-only` + `title`, tab mới) + "Trò chơi" + "Xem tất cả →"; lưới cột
         4 thay 5. `link-in-text-block` không còn đối tượng (đoạn mô tả không có liên kết). Test `packages/ui/test/siteFooter.test.ts`.
         Đo dev `/privacy` 1280 Tối + 390 Sáng: axe chân trang 0 vi phạm, không cuộn ngang, 12 biểu tượng, 0 ảnh hỏng. CI-05 (workflow) để P9
-- [ ] UX3-c = UX1-f/P6: `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
+- [x] UX3-c = UX1-f/P6 (XONG 17/12/2026): `/apps/[slug]`, `/install`, docs 3 cột + mục lục, blog theo chuyên mục/thẻ, `/changelog`, `/security` + `security.txt`, trang lỗi
   - [x] c1 (14/12): PG-13 trang lỗi (`404`, `_error`) có ô tìm GET `/search?q=` + liên kết về (`components/ErrorHelp.tsx`), giữ 503;
         PG-14 bỏ `aria-label` trên `div` của Turnstile (`/ung-ho` `dl` đã hợp lệ - `div` bọc `dt`/`dd` đúng HTML); PG-12 `/security` +
         `security.txt` ĐÃ CÓ từ SEC2-e (Expires 24/11/2027 ⇒ nhắc gia hạn trong STATE). Test `test/errorPages.test.ts`; axe 404 0 nghiêm trọng
@@ -383,7 +383,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         `/apps#cai-bang-lenh` giữ id + bản rút gọn + liên kết `/install`; `EcosystemMenu` "Cài bằng một lệnh" → `/install` (sửa test
         `ecosystemMenu.test.ts`); thêm `/install` vào sitemap. Nơi đang trỏ `#cai-bang-lenh`: `index.tsx`, `CategoryTiles.tsx`,
         `EcosystemMenu.tsx`, `e2e/tests/cms.spec.js`
-  - [ ] c3 (14/12, #641 - phần lớn xong, CÒN THIẾU bên dưới): PG-07 `/apps/[slug]` (ISR dựng trước từ `ECOSYSTEM_APPS`, slug lạ `notFoundResult`, mục neo Tổng quan ·
+  - [x] c3 (14/12, #641; phần thiếu xong ở c3b): PG-07 `/apps/[slug]` (ISR dựng trước từ `ECOSYSTEM_APPS`, slug lạ `notFoundResult`, mục neo Tổng quan ·
         Cài đặt · Phát hành · Tài liệu, JSON-LD `SoftwareApplication` qua prop `jsonLd` của `Seo` + `lib/appJsonLd.ts`, sitemap
         `/apps/<id>`, tên app trên `EcoAppCard` dẫn tới trang) + PG-05 `/apps` ghi `?q=`/`?nhom=`/`?nen-tang=` bằng `router.replace`
         nông. Test `appDetail.test.ts`, `isrPages.test.ts`; E2E smoke thêm `/apps/disk` + `/install`. Đo production: `/apps/disk` 200
@@ -414,6 +414,10 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
         `?app=` sống trong URL, chip chỉ app có mục), `feed.xml?type=release` (guid `release:<slug>@<bản>`, `type` lạ ⇒ 404, lỗi ⇒
         NÉM), sitemap, chân trang "Nhật ký phát hành". Test `changelog.test.ts`, `isrPages.test.ts`. Đo dev 1280 Tối + 390 Sáng:
         axe 0 serious/critical, 0 cuộn ngang, một h1
+  - [x] c7 (17/12): rà nghiệm thu production bắt lỗi PG-13: slug lạ của MỌI trang ISR (`/apps|blog|docs|projects/<x>`,
+        `/blog/chuyen-muc/<x>`) trả 28 byte "This page could not be found" không Content-Type - Next minimal mode (OpenNext) thiếu
+        `render404` nên `notFound` rơi về chữ trần. `lib/notFoundPage.ts` bọc trong `worker.js` (TRONG lớp cache 404): 404 không
+        HTML ⇒ trả trang `/404` tĩnh (có ô tìm), mã 404. Test `notFoundPage.test.ts`
 - [x] UX3-d = UX1-g: Lighthouse CI LCP ≤ 2,5 s / CLS ≤ 0,1 - XONG ở ECO-f (#703)
 - [ ] UX3-e = UX1-c/PR 4.3: tải ảnh WebP lên R2 - ⛔ 👤 tạo bucket media + miền (nay `media.tsumind.com`, không `media.tsudev.com`)
 - [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
