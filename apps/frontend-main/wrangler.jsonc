@@ -77,5 +77,8 @@
     "AUTH_SERVICE_URL": "https://tsudev-backend.onrender.com",
     "NEXTAUTH_URL": "https://tsumind.com",
     "NEXTAUTH_COOKIE_DOMAIN": ".tsumind.com",
+    // Site key Turnstile CÔNG KHAI (cùng giá trị cổng id. đang phát ra): hộp thoại Báo cáo nội dung (BCND) vẽ widget từ đây.
+    // Backend production đã bắt buộc Turnstile (TURNSTILE_SECRET_KEY) - thiếu khoá này thì không ai gửi được báo cáo.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGB474aeSp22wilF",
   },
 }
