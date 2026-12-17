@@ -1,7 +1,7 @@
 # Cấu hình Tsu Guard (`tsuguard scan --history --all`, phiếu RQ1 03/12/2026).
 #
 # Mỗi mục ghim CẢ luật LẪN đường dẫn LẪN vân tay của đúng giá trị đã kiểm bằng mắt - không bỏ qua cả thư mục hay cả luật
-# (cùng nguyên tắc `.gitleaks.toml`). Cả 24 mục là dương tính giả; không mục nào là bí mật thật.
+# (cùng nguyên tắc `.gitleaks.toml`). Cả 25 mục là dương tính giả; không mục nào là bí mật thật.
 # Vân tay là HMAC với khoá cục bộ của máy (`tsuguard --help`): chỉ khớp trên máy đã sinh - máy khác quét sẽ thấy lại các
 # phát hiện này và phải kiểm lại bằng mắt trước khi thêm vân tay của mình. Secret THẬT thì KHÔNG thêm vào đây: xoay khoá trước.
 
@@ -149,3 +149,9 @@ rule = 'generic-api-key'
 path = '''^services/content\-service/test/versionsManifest\.test\.ts$'''
 fingerprint = 'bf0b5af35bb33ede0f7e6237a3c6f770'
 reason = 'fixture test VR1 (SECRET_KHAC: chuỗi giả nhiều từ có chữ test, chỉ để kiểm 401 sản phẩm khác) - kiểm 14/12/2026'
+
+[[allow]]
+rule = 'tsuguard-env-password'
+path = '''^\.env\.example$'''
+fingerprint = '75ce1d98c2d8e86fa9bb348621874163'
+reason = 'REVALIDATE_SECRET: chuỗi giữ chỗ dev (từ tiếng Anh nối gạch, NEON-HM #706); giá trị production ngẫu nhiên chỉ nằm ở secret Worker'
