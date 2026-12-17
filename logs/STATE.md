@@ -19,7 +19,7 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau ECO-f) - ✅ ECO-f (#703): cổng tốc độ `npm run e2e:toc-do` trong job E2E (LCP/CLS bằng
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau ECO-f) - ✅ ECO-f (#703, `deploy-2026.12.17.3`; đo production: đổi Sáng/Tối 704-736 ms còn 200-208 ms trên máy dev đang tải): cổng tốc độ `npm run e2e:toc-do` trong job E2E (LCP/CLS bằng
 > Lighthouse, INP bằng cú chạm thật); đổi Sáng/Tối không chạy transition; thẻ ngoài màn hình `content-visibility: auto`. Số đo CI ở
 > `docs/PLAN.md` dòng ECO-f. XD-0076 ĐÓNG (tsutmylink PR #102). Bẫy máy: `/tmp` (tmpfs 4,4 GB) đầy 96-97% làm `npm i` ghi tệp cụt, đặt
 > `TMPDIR` sang ổ `/home`. Kế tiếp: Phase NEON-HM mục `res.revalidate` (đăng/sửa bài thì dựng lại ngay).
