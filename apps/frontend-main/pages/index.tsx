@@ -79,15 +79,18 @@ export default function Home({
         {/* Lưới 6 thẻ danh mục đã dời sang /apps (chủ dự án 25/11/2026) - trang chủ gọn: hero
             rồi tới thẳng sản phẩm. */}
         <section className="scroll-mt-16 pt-4 pb-6" id="he-sinh-thai">
-          <SectionHeading
-            className="reveal"
-            title="Sản phẩm của TsuMIND"
-            action={
-              <Button as="a" href="/apps" variant="ghost" size="sm">
-                Xem tất cả →
-              </Button>
-            }
-          />
+          {/* Ghim dưới header khi cuộn qua lưới thẻ (globals.css .tsu-sticky-heading). */}
+          <div className="tsu-sticky-heading" data-sticky-heading>
+            <SectionHeading
+              className="reveal"
+              title="Sản phẩm của TsuMIND"
+              action={
+                <Button as="a" href="/apps" variant="ghost" size="sm">
+                  Xem tất cả →
+                </Button>
+              }
+            />
+          </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {/* 6 thẻ đầu ló ra ở cuối màn đầu ⇒ logo tải ngay, không lazy. */}
             {ECOSYSTEM_APPS.map((a, i) => (

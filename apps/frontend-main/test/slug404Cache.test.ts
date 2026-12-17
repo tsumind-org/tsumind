@@ -24,6 +24,8 @@ describe('cacheable', () => {
     ['https://tsumind.com/blog/bai-da-go', true],
     ['https://tsumind.com/docs/x/', true],
     ['https://tsumind.com/projects/y', true],
+    ['https://tsumind.com/blog/chuyen-muc/khong-co', true],
+    ['https://tsumind.com/blog/chuyen-muc/a/b', false],
     ['https://tsumind.com/blog', false],
     ['https://tsumind.com/blog/a/b', false],
     ['https://tsumind.com/blog/a?x=1', false],

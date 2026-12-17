@@ -20,10 +20,38 @@ function duongQr(value: string) {
   return { d: path, n: count + 8 };
 }
 
-// Văn bản SVG của mã QR (để tải về máy); cùng thuật toán với <QrSvg>.
-export function qrSvgText(value: string, size = 512): string {
+// Ảnh JPG để tải về (chủ dự án 17/12/2026: thư viện ảnh của nhiều điện thoại không mở SVG). Vẽ bằng canvas ngay trong
+// trình duyệt, không gửi mã đi đâu. Mỗi ô QR là số nguyên điểm ảnh nên nén JPEG không nhoè mép. `dong` là các dòng chữ
+// in dưới mã để người nhận ảnh đối chiếu tài khoản.
+export async function qrJpg(value: string, dong: string[] = []): Promise<Blob> {
   const { d, n } = duongQr(value);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${size}" height="${size}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#FFFFFF"/><path d="${d}" fill="#000000"/></svg>`;
+  const o = Math.floor(1024 / n);
+  const canh = o * n;
+  const caoDong = 44;
+  const canvas = document.createElement('canvas');
+  canvas.width = canh;
+  canvas.height = canh + (dong.length ? dong.length * caoDong + 32 : 0);
+  const g = canvas.getContext('2d');
+  if (!g) throw new Error('Trình duyệt không hỗ trợ canvas');
+  // JPG không có nền trong suốt: thiếu bước này nền thành đen.
+  g.fillStyle = '#FFFFFF';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#000000';
+  g.save();
+  g.scale(o, o);
+  g.fill(new Path2D(d));
+  g.restore();
+  g.font = '600 28px "Be Vietnam Pro", system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  dong.forEach((chu, i) => g.fillText(chu, canh / 2, canh + caoDong * (i + 0.5), canh - 48));
+  return new Promise((ok, hong) =>
+    canvas.toBlob(
+      (b) => (b ? ok(b) : hong(new Error('Không tạo được ảnh JPG'))),
+      'image/jpeg',
+      0.95
+    )
+  );
 }
 
 export function QrSvg({

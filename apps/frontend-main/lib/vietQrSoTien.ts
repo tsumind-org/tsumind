@@ -35,15 +35,68 @@ export function tenSanPham(slug: unknown): string | null {
   return app?.name ?? null;
 }
 
-// Trường 62.08 của EMVCo: tối đa 25 ký tự, chỉ ASCII.
-export function noiDungChuyenKhoan(ten: string | null): string {
+// Trường 62.08 của EMVCo: tối đa 25 ký tự, chỉ ASCII. Có mã đối soát thì mã luôn còn NGUYÊN ở cuối: tên dài ⇒ rút
+// `DONG HANH` thành `DH`, vẫn dài ⇒ cắt tên.
+export function noiDungChuyenKhoan(ten: string | null, ma?: string): string {
   const t = (ten ?? 'TsuMIND')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[đĐ]/g, 'd')
     .replace(/[^A-Za-z0-9 ]/g, '')
     .toUpperCase();
-  return `DONG HANH ${t}`.slice(0, 25).trim();
+  if (!ma) return `DONG HANH ${t}`.slice(0, 25).trim();
+  const dai = `DONG HANH ${t} ${ma}`;
+  if (dai.length <= 25) return dai;
+  return `${`DH ${t}`.slice(0, 25 - ma.length - 1).trim()} ${ma}`;
+}
+
+// --- Mã đối soát (chủ dự án 17/12/2026) ---
+// 5 ký tự ngẫu nhiên + 1 ký tự kiểm, bảng chữ bỏ 0/O/1/I để đọc và gõ lại không nhầm. Máy chủ cấp, KHÔNG lưu ở đâu
+// và không gắn với người dùng: nó chỉ giúp tìm đúng một dòng sao kê khi người gửi báo mã in trên trang hay ảnh QR.
+const BANG_MA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const DAI_MA = 6;
+
+// Trọng số lẻ nên khả nghịch theo mod 32 ⇒ bắt MỌI lỗi sai một ký tự.
+const kyTuKiem = (than: string): string => {
+  let t = 0;
+  for (let i = 0; i < than.length; i++) t += BANG_MA.indexOf(than[i]!) * (2 * i + 1);
+  return BANG_MA[t % 32]!;
+};
+
+export function taoMaDoiSoat(
+  ngauNhien: Uint8Array = crypto.getRandomValues(new Uint8Array(DAI_MA - 1))
+): string {
+  const than = Array.from(ngauNhien.slice(0, DAI_MA - 1), (b) => BANG_MA[b % 32]!).join('');
+  return than + kyTuKiem(than);
+}
+
+export function laMaDoiSoat(v: unknown): v is string {
+  return (
+    typeof v === 'string' &&
+    /^[2-9A-HJ-NP-Z]{6}$/.test(v) &&
+    kyTuKiem(v.slice(0, -1)) === v.slice(-1)
+  );
+}
+
+// --- Ô "Tùy tâm": người dùng gõ phần NGHÌN, đuôi `.000đ` có sẵn ---
+// Gõ hay dán cả số đầy đủ (`50000`, `1.500.000đ`) cũng ra đúng: từ 10.000 trở lên mà tròn nghìn thì hiểu là số đồng.
+// Nhờ vậy `50000` thành 50.000đ chứ không thành 50 triệu.
+export function docNghin(raw: string): number | null {
+  const so = raw.replace(/\D/g, '').slice(0, 11);
+  if (!so) return null;
+  const n = Number(so);
+  return n >= 10_000 && n % 1000 === 0 ? n / 1000 : n;
+}
+
+// Nấc của thanh kéo (đồng). Vị trí 0 = chưa chọn (PRODUCT_POLICY 3.7 điểm 3: không chọn sẵn mức nào).
+export const NAC_KEO = [
+  10_000, 20_000, 30_000, 50_000, 70_000, 100_000, 150_000, 200_000, 300_000, 500_000, 1_000_000,
+  2_000_000, 5_000_000,
+] as const;
+
+// Vị trí thanh kéo ứng với số tiền đang gõ: nấc cao nhất không vượt số tiền; chưa có số ⇒ 0.
+export function viTriNac(soTien: number | null): number {
+  return soTien === null ? 0 : NAC_KEO.filter((n) => n <= soTien).length;
 }
 
 // Chuỗi người dùng gõ (`50.000`, `50 000`, `50000`) -> số đồng hợp lệ, hoặc null.
