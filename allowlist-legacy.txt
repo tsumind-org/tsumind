@@ -79,3 +79,5 @@ scripts/tm5b/
 # --- TẠM tới TM10: hộp thư @tsudev.com (Email Routing) còn là địa chỉ nhận thật; đổi khi @tsumind.com nhận được thư ---
 [^:]*:[0-9]*:.*[a-z*-]@tsudev\.com
 [^:]*:[0-9]*:.*INTERNAL_MAIL_DOMAIN
+# --- Tuyên bố liên tục khoá ký của Tsu Cwico (WEB-0045): tệp đã KÝ, giữ nguyên byte; câu `statement` nhắc tên cũ cố ý ---
+apps/frontend-main/public/\.well-known/tsumind/key-continuity/tsucwico\.json:[0-9]*:

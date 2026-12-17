@@ -89,6 +89,13 @@ describe('Danh sách trên /security khớp tệp đã ký (không gõ vân tay 
       expect(k.verify).toContain(`${k.product}.json.${k.keyId}.sig`);
       expect(k.verify).toContain(`'${key.public_key}'`);
     }
+    // Khoá minisign: `public_key` là base64 của tệp .pub (dòng 2 = khoá); lệnh kiểm phải nhắc đúng tệp chữ ký + CHÍNH khoá đó.
+    if (key.alg === 'minisign') {
+      const pubLine = Buffer.from(key.public_key, 'base64').toString('utf8').trim().split('\n')[1];
+      expect(pubLine).toMatch(/^[A-Za-z0-9+/=]{40,}$/);
+      expect(k.verify).toContain(`${k.product}.json.${k.keyId}.sig`);
+      expect(k.verify).toContain(`-P ${pubLine}`);
+    }
   });
 
   test('mọi tuyên bố đã công bố đều được liệt kê trên trang', () => {

@@ -50,4 +50,15 @@ export const KEY_CONTINUITY: readonly KeyContinuityEntry[] = [
     verify:
       "$b=[Convert]::FromBase64String('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd6wff/VGVI01nwgKA80+DWbDGj9hj3sw2n6nBnj6UggzGd99dK7IMLX78y0T3bJHNaapYIw9n0BLcItu4DIKZQ=='); $q=New-Object Security.Cryptography.ECPoint; $q.X=[byte[]]$b[27..58]; $q.Y=[byte[]]$b[59..90]; $p=New-Object Security.Cryptography.ECParameters; $p.Curve=[Security.Cryptography.ECCurve]::CreateFromFriendlyName('nistP256'); $p.Q=$q; $k=[Security.Cryptography.ECDsa]::Create($p); $k.VerifyData([IO.File]::ReadAllBytes((Resolve-Path tsufiles.json).ProviderPath),[Convert]::FromBase64String((Get-Content tsufiles.json.tsufiles-updater.sig -Raw).Trim()),[Security.Cryptography.HashAlgorithmName]::SHA256)",
   },
+  {
+    // Phiếu WEB-0045 (tsucwico, 17/12/2026): khoá updater Tauri (minisign), GIỮ NGUYÊN từ bản tsudev-cwico-v26.8.19. Chữ ký là
+    // base64 của tệp minisign (kiểu Tauri) nên giải mã ra `.minisig` trước; khoá công khai gõ thẳng trong lệnh (đã thử: đạt với
+    // tệp gốc, "Signature verification failed" khi sửa một byte) - test đối chiếu với `public_key` của tệp.
+    product: 'tsucwico',
+    name: 'TsuCwico - khoá ký bản cập nhật (minisign, id khoá 3A05978E868BE7CE)',
+    keyId: 'tsucwico-updater',
+    fingerprint: 'sha256:092445811607d920d0de6b8cd6e800074f1a70e659665c89bb9d9685a25c61e0',
+    verify:
+      'base64 -d tsucwico.json.tsucwico-updater.sig > tsucwico.json.minisig && minisign -Vm tsucwico.json -x tsucwico.json.minisig -P RWTO54uGjpcFOowQSuCo3mhc5wj/j74C58tBZUHBGMZ6DecDGV9KMQJQ',
+  },
 ];
