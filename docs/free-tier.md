@@ -277,7 +277,8 @@ qua service binding `TSUMIND_WEB`, ký HMAC bằng `REVALIDATE_SECRET` (đặt G
 Endpoint (`apps/frontend-main/pages/api/revalidate.ts`) chỉ nhận đường trong danh sách trắng, gọi `res.revalidate` và xoá
 bản 404 đã cache của slug ở trung tâm Cloudflare đang chạy. Neon đang thức vì chính lượt ghi ⇒ gần như không thêm CU-giờ.
 Thiếu secret ở một bên ⇒ bỏ qua im lặng (console) / 503 (endpoint), trang quay về nhịp ISR - kiểm bằng
-`wrangler secret list` cả hai Worker. Tự lưu nháp và bản kê phiên bản không kích hoạt dựng lại. Chưa phủ (tự dựng theo nhịp ISR, tối đa 1-24 giờ):
+`wrangler secret list` cả hai Worker. Tự lưu nháp và bản kê phiên bản không kích hoạt dựng lại. Đo 17/12/2026: `res.revalidate` chạy trên OpenNext
+Cloudflare (`/blog` `STALE` ⇒ `HIT s-maxage=3599` trong 224 ms). Chưa phủ (tự dựng theo nhịp ISR, tối đa 1-24 giờ):
 `/blog/chuyen-muc/<slug>` khi bài đổi/gỡ hoặc khi chuyên mục bị xoá/đổi slug (slug cũ); mục bài/tài liệu liên quan
 trên `/apps/<app>`; bài/tài liệu vượt trần 16 đường của một lượt ẩn hàng loạt.
 

@@ -32,7 +32,7 @@ Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/b�
 - [x] Nhóm C Telegram (07/12): token bot báo động xoay (Revoke + `tsu-nhan-bi-mat`), đặt vào Worker cron qua API, tin thử tới đích
 - [x] Phase sau (XK-0001 còn lại): nhóm C (OAuth GitHub/Google), `VERSIONS_RAISE_TOKEN` (CI app dùng chung) - XONG 08/12/2026, XK-0001 ĐÓNG
 
-## Phase NEON-HM - Hạn mức compute Neon: dự báo 142/100 CU-giờ (báo động Telegram từ 06/12/2026)
+## Phase NEON-HM - Hạn mức compute Neon: dự báo 142/100 CU-giờ (báo động Telegram từ 06/12/2026) - XONG 17/12/2026
 
 Nguyên nhân (đo 07-08/12, chi tiết `docs/free-tier.md` "Nguồn đánh thức thứ tư"): crawler × ISR `revalidate: 300`; 172/180 đường ISR bị
 gọi là slug đã gỡ; `lib/api.ts` coi mọi 404 là lỗi (503 không cache); OpenNext KHÔNG cache `notFound`.
@@ -50,7 +50,11 @@ gọi là slug đã gỡ; `lib/api.ts` coi mọi 404 là lỗi (503 không cache
       đúng công thức cron (`hanMuc.ts`) ⇒ ĐẠT. E57P01 KHÔNG giảm (117 cụm / 29,6 giờ ≈ 95/ngày): số lần đánh thức giữ nguyên nhưng mỗi lần
       ngắn (slug lạ không chạm DB) - chính `active` mới là thứ tính tiền. Site: `/`, `/blog`, `/docs`, `/apps` 200 đủ nội dung.
       Lưu ý đo: số liệu `GET /projects` của Neon cập nhật trễ (không tăng trong 5,5 giờ) - so mốc cách nhau ≥ 24 giờ.
-- [ ] Dựng lại theo yêu cầu khi đăng/sửa bài (`res.revalidate` trên OpenNext Cloudflare - chưa đo) để kéo dài nhịp mà bài mới vẫn hiện ngay
+- [x] #706 dựng lại theo yêu cầu: console ghi thành công ⇒ `POST /api/revalidate` của Worker `tsumind` qua service binding
+      `TSUMIND_WEB`, ký HMAC `REVALIDATE_SECRET` (đặt 17/12 cho cả hai Worker). Deploy `deploy-2026.12.17.4` + console
+      `d9c2b278`. Đo production: `res.revalidate` CHẠY trên OpenNext Cloudflare - `/blog` `STALE` ⇒ `HIT s-maxage=3599`
+      trong 224 ms; không ký 401, đường lạ 400. Rà độc lập opus ĐẠT CÓ ĐIỀU KIỆN (đã sửa lỗi im lặng thiếu secret/binding).
+      👤 còn đo ở lần ghi thật đầu tiên: chặng console ⇒ binding (`/blog` hiện ngay) và xoá cache 404 qua binding
 
 Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site không trống.
 

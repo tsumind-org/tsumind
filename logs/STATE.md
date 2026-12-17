@@ -19,7 +19,15 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau ECO-f) - ✅ ECO-f (#703, `deploy-2026.12.17.3`; đo production: đổi Sáng/Tối 704-736 ms còn 200-208 ms trên máy dev đang tải): cổng tốc độ `npm run e2e:toc-do` trong job E2E (LCP/CLS bằng
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau NEON-HM) - ✅ Phase NEON-HM XONG: dựng lại theo yêu cầu (#706,
+> `deploy-2026.12.17.4`, console `d9c2b278`). Console ghi thành công ⇒ `POST /api/revalidate` của Worker `tsumind` qua service binding
+> `TSUMIND_WEB`, HMAC `REVALIDATE_SECRET` (giá trị ngẫu nhiên 64 ký tự đặt 17/12 cho CẢ HAI Worker, không lưu ở máy - xoay = tạo mới
+> rồi `wrangler secret put` cả hai). Đo: `/blog` `STALE` ⇒ `HIT s-maxage=3599` trong 224 ms. 👤 lần đăng/sửa bài kế tiếp: xem bài hiện
+> ngay trên `/blog`; nếu không ⇒ log Worker console (`[console] ... dựng lại`). Chưa phủ: trang chuyên mục, mục liên quan `/apps/<app>`
+> (`docs/free-tier.md`). Bẫy: thẻ deploy bị pre-push chặn (ISS-20261216-0808) ⇒ `SKIP_TEST_CHAM=1 git push origin <thẻ>`.
+> Kế tiếp: chọn Phase mở khác trong `docs/PLAN.md` (chạy `gh-ra-quet.sh --sau --cong --ghi-nhat-ky` trước khi mở Phase mới).
+>
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau ECO-f) - ✅ ECO-f (#703, `deploy-2026.12.17.3`; đo production: đổi Sáng/Tối 704-736 ms còn 200-208 ms trên máy dev đang tải): cổng tốc độ `npm run e2e:toc-do` trong job E2E (LCP/CLS bằng
 > Lighthouse, INP bằng cú chạm thật); đổi Sáng/Tối không chạy transition; thẻ ngoài màn hình `content-visibility: auto`. Số đo CI ở
 > `docs/PLAN.md` dòng ECO-f. XD-0076 ĐÓNG (tsutmylink PR #102). Bẫy máy: `/tmp` (tmpfs 4,4 GB) đầy 96-97% làm `npm i` ghi tệp cụt, đặt
 > `TMPDIR` sang ổ `/home`. Kế tiếp: Phase NEON-HM mục `res.revalidate` (đăng/sửa bài thì dựng lại ngay).
