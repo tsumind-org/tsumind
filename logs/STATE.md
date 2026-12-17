@@ -19,7 +19,19 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau UX3-c) - ✅ Phase UX3-c XONG (c1-c7). Rà nghiệm thu production bắt lỗi PG-13:
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026 chiều, sau ghim trang chủ + /ung-ho) - ✅ #713 gộp `91582496`, deploy
+> `deploy-2026.12.17.7` (Worker `f30cb880`), làn C, rà độc lập opus ĐẠT CÓ GHI CHÚ (3 ghi chú đã sửa trước gộp). Đo production:
+> (1) trang chủ: thanh "Sản phẩm của TsuMIND" + "Xem tất cả" ghim ở top 65 px từ scrollY 400 trở đi (trước: mất ở scrollY 300);
+> (2) `/ung-ho`: không mức nào chọn sẵn, không còn nút "Cập nhật mã", gõ 75 ⇒ 75.000đ, kéo nấc 6 ⇒ 100.000đ, mã đối soát 6 ký tự ở
+> cuối nội dung chuyển khoản, tải về `tsumind-dong-hanh-<số tiền>.jpg` (ảnh dev đối chiếu ma trận QR gốc 57x57 ô, sai 0);
+> (3) cache 404 `/blog/chuyen-muc/<lạ>`: lần 2 `cf-cache-status: HIT`. Slug cũ `/blog|docs|projects/<đã gỡ>` đã HIT ra trang 404 đầy đủ.
+> ⚠️ Chưa quét thử bằng app ngân hàng thật (máy không có bộ giải mã QR): 👤 quét thử một mã có số tiền + nội dung có mã đối soát,
+> xác nhận app ngân hàng hiện đúng số tiền/nội dung rồi mới coi nội dung chuyển khoản mới là ổn.
+> Phiếu HD-0236 (tsumind-standards, MỞ; phiên BG-0016 nhận): ADR-0038 mục 2.2 lệch chữ (nội dung mặc định + nút tải tệp tĩnh).
+> Kế tiếp: **Phase BCND** (Báo cáo nội dung: modal + trang kiểm duyệt; ĐÃ lập trong PLAN, CÓ migration ⇒ Neon TRƯỚC merge, làn C).
+> Bắt đầu ở mục a (ADR) và b (migration). Chưa mở vì ngữ cảnh phiên này đã nặng.
+>
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau UX3-c) - ✅ Phase UX3-c XONG (c1-c7). Rà nghiệm thu production bắt lỗi PG-13:
 > slug lạ của MỌI trang ISR (`/apps|blog|docs|projects/<x>`, `/blog/chuyen-muc/<x>`) trả 28 byte "This page could not be found" không
 > Content-Type (Next minimal mode trên OpenNext thiếu `render404`). Sửa: `lib/notFoundPage.ts` bọc trong `worker.js`, TRONG lớp cache
 > 404 ⇒ trả trang `/404` tĩnh có ô tìm, mã 404. Bản 404 trần cũ còn nằm trong Cache API tới 7 ngày ở các trung tâm đã ghi (slug
