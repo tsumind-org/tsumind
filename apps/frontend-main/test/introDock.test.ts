@@ -1,6 +1,16 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { collapse, flight, nextDocked, thresholds, wordTarget } from '../lib/introDock';
+import {
+  collapse,
+  flight,
+  HOLD,
+  holdDone,
+  idleAfter,
+  nextDocked,
+  shouldHold,
+  thresholds,
+  wordTarget,
+} from '../lib/introDock';
 
 // Khối giới thiệu trang chủ: logo tự thu vào header khi cuộn, tự phóng ra khi về đầu trang (16/12/2026).
 
@@ -58,6 +68,27 @@ describe('introDock', () => {
       false,
       false,
     ]);
+  });
+});
+
+describe('giữ trang một lần để lưới sản phẩm không trôi theo cú lăn dài (17/12/2026)', () => {
+  test('chỉ giữ khi đang lăn/vuốt, và chỉ một lần', () => {
+    expect(shouldHold(false, 20)).toBe(true);
+    expect(shouldHold(true, 20)).toBe(false);
+    expect(shouldHold(false, Infinity)).toBe(false); // bấm neo, phím End, khôi phục vị trí cuộn
+  });
+
+  test('thả khi đã dừng tay; còn lăn thì giữ tới trần rồi thả', () => {
+    expect(holdDone(HOLD.min - 1, HOLD.quiet)).toBe(false);
+    expect(holdDone(HOLD.min, HOLD.quiet)).toBe(true);
+    expect(holdDone(HOLD.max - 1, 0)).toBe(false);
+    expect(holdDone(HOLD.max, 0)).toBe(true);
+    expect(HOLD.max).toBeLessThanOrEqual(2000);
+  });
+
+  test('máy khựng không bị tính là đã dừng tay', () => {
+    expect(idleAfter(0, 500, false)).toBeLessThan(HOLD.quiet);
+    expect(idleAfter(280, 40, true)).toBe(0);
   });
 });
 

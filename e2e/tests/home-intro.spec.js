@@ -57,6 +57,32 @@ for (const width of [390, 1280]) {
   });
 }
 
+test('cú lăn dài đầu tiên dừng ở lưới sản phẩm, lăn tiếp thì đi bình thường', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto('/');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-tsu-intro', 'top');
+  const gridTop = () =>
+    page.evaluate(() => document.querySelector('#he-sinh-thai .grid').getBoundingClientRect().top);
+
+  await page.mouse.move(640, 400);
+  // Không chờ từng nấc: cả chùm 8 nấc (960 px) tới gần như cùng lúc, như một cú lăn mạnh.
+  await Promise.all(Array.from({ length: 8 }, () => page.mouse.wheel(0, 120)));
+  await expect(html).toHaveAttribute('data-tsu-intro', 'docked');
+  // Đang giữ: lưới đứng ngay dưới header dù cả chùm nấc đã tới (đo lúc ĐANG giữ, không chờ một khoảng cố định -
+  // máy tải thì các nấc về cách quãng).
+  await expect(html).toHaveAttribute('data-tsu-hold');
+  // Khối co mất 480 ms: chờ nó co xong rồi mới đo (hold tối thiểu 520 ms nên vẫn còn trong lúc giữ).
+  await expect.poll(gridTop, { timeout: 1500 }).toBeLessThan(260);
+  const held = await gridTop();
+  expect(held).toBeGreaterThan(64); // không chui dưới header
+  // Hết cú lăn thì thả; trần giữ là 1,8 giây.
+  await expect(html).not.toHaveAttribute('data-tsu-hold', { timeout: 4000 });
+
+  await page.mouse.wheel(0, 600);
+  await expect.poll(gridTop).toBeLessThan(held - 300);
+});
+
 test('giảm chuyển động: khối đứng yên trong trang, logo header luôn hiện', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

@@ -1652,6 +1652,12 @@ html:has(.tsu-intro),
 html:has(.tsu-intro) body {
   overflow-anchor: none;
 }
+/* Giữ trang một nhịp khi phần "Sản phẩm" vừa lên sát header (HomeIntro `hold`). `scrollbar-gutter` giữ chỗ thanh
+   cuộn để nội dung không nhảy ngang. */
+:root[data-tsu-hold] {
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
 .tsu-intro-stage {
   position: absolute;
   inset: 0;
