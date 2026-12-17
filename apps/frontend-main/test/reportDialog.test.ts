@@ -55,6 +55,6 @@ describe('ReportButton / ReportDialog', () => {
     expect(src(file)).toMatch(/<ReportButton/);
   });
   test('site key Turnstile có route ở app này', () => {
-    expect(src('pages/api/turnstile-site-key.ts')).toMatch(/TURNSTILE_SITE_KEY/);
+    expect(src('pages/api/report-site-key.ts')).toMatch(/TURNSTILE_SITE_KEY/);
   });
 });

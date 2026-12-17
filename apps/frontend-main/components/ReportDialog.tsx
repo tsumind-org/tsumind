@@ -193,7 +193,7 @@ export default function ReportDialog({
           />
           <span>Tôi xác nhận thông tin báo cáo này là trung thực.</span>
         </label>
-        <Turnstile onToken={setToken} />
+        <Turnstile onToken={setToken} keyUrl="/api/report-site-key" />
         {error && (
           <p className="text-sm text-danger-ink" role="alert">
             {error}
