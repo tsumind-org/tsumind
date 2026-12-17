@@ -595,8 +595,8 @@ mới + migration) ⇒ rà độc lập opus. Migration: `db:migrate` lên Neon 
       liên kết tới đích, lịch sử sự kiện), nút chuyển trạng thái có ghi chú, liên kết "Gỡ/lưu trữ bài" sang `review`; thẻ "Báo cáo mở" ở tổng quan
 - [x] h. Test: service (Turnstile sai/thiếu, rate limit, đích không tồn tại, trùng, quyền admin 403/200, ghi sự kiện), BFF, `reportDialog`,
       console; E2E: mở modal, gửi (Turnstile chế độ thử), thấy ở console
-- [~] i. (17/12: CÒN 👤 gửi một báo cáo thật qua giao diện ở tsumind.com, thấy ở console.tsumind.com/moderation rồi đóng; widget Turnstile nạp được, headless không qua thử thách; đã đạt: providers chỉ github+google, `prod:dem-noi-dung`, axe+390px ở E2E CI) Nghiệm thu: axe 0 serious/critical hai chế độ (modal mở), 390 px không cuộn ngang, `budget:js` +≤ 2 KB trang đọc (modal nạp động),
-  production: gửi một báo cáo thử ⇒ hiện ở console ⇒ đóng; `/privacy` + `/rules#bao-cao` cập nhật
+- [x] i. (XONG 17/12: chủ dự án xác nhận BCND + /moderation hoạt động tốt; trước đó CÒN 👤 gửi một báo cáo thật qua giao diện ở tsumind.com, thấy ở console.tsumind.com/moderation rồi đóng; widget Turnstile nạp được, headless không qua thử thách; đã đạt: providers chỉ github+google, `prod:dem-noi-dung`, axe+390px ở E2E CI) Nghiệm thu: axe 0 serious/critical hai chế độ (modal mở), 390 px không cuộn ngang, `budget:js` +≤ 2 KB trang đọc (modal nạp động),
+      production: gửi một báo cáo thử ⇒ hiện ở console ⇒ đóng; `/privacy` + `/rules#bao-cao` cập nhật
 
 ## Phase TEAM - Trang Đội ngũ + hồ sơ công khai người đóng góp (chủ dự án yêu cầu 05/12/2026; sau P7)
 
