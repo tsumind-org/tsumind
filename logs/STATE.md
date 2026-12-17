@@ -19,7 +19,13 @@ Hậu kiểm 03/12: #468 (làn A: bộ lọc log-injection `edge.ts`); #469 (là
 sha256 khớp); #470 (làn B: `deploy-frontend.js` chọn token tầng 0/1/OAuth, không in token, `--kiem` chỉ đọc). Ba PR gộp; Approve #469/#470
 do chủ dự án chạy lệnh `!`. Deploy `tsumind.com` `deploy-2026.12.03.2` (Worker `cf0dd490`, chủ dự án chạy): `/apps` có TsuDisk.
 
-> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau NEON-HM) - ✅ Phase NEON-HM XONG: dựng lại theo yêu cầu (#706,
+> 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau DP-0005) - ✅ Phase DP-0005 XONG trước hạn 18/12: đo production 3 tuyên bố liên tục
+> khoá (`tsumind`, `linux-packages`, `tsufiles`) 200 + đúng Content-Type ở cả hai tên miền, 9/9 tệp trùng byte repo; phiếu DP-0005 ĐÃ XỬ
+> LÝ, sản phẩm còn lại tới qua phiếu `WEB`. Rà sâu định kỳ 17/12 (`logs/RA_QUET.md`): 1 vi phạm tsuguard `.env.example:77` = chỗ giữ
+> dev `REVALIDATE_SECRET` (dương tính giả, không phải khoá thật) ⇒ allowlist vân tay ở #708; quét lại 0. Máy không có `cosign` nên
+> `--sigstore` chỉ kiểm được ở CI. Kế tiếp: chọn Phase mở khác trong `docs/PLAN.md` (ECO, UX3, TK2b...).
+>
+> (cũ) 🔔 PHIÊN KẾ TIẾP BẮT ĐẦU Ở ĐÂY (17/12/2026, sau NEON-HM) - ✅ Phase NEON-HM XONG: dựng lại theo yêu cầu (#706,
 > `deploy-2026.12.17.4`, console `d9c2b278`). Console ghi thành công ⇒ `POST /api/revalidate` của Worker `tsumind` qua service binding
 > `TSUMIND_WEB`, HMAC `REVALIDATE_SECRET` (giá trị ngẫu nhiên 64 ký tự đặt 17/12 cho CẢ HAI Worker, không lưu ở máy - xoay = tạo mới
 > rồi `wrangler secret put` cả hai). Đo: `/blog` `STALE` ⇒ `HIT s-maxage=3599` trong 224 ms. 👤 lần đăng/sửa bài kế tiếp: xem bài hiện

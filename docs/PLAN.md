@@ -128,14 +128,14 @@ Nghiệm thu: project ở org TsuMIND; site + cron chạy (không báo động);
 - [ ] KHÔNG chuyển hướng `pkg.tsudev.com` (apt/dnf đã cài - WEB-0005); giữ đăng ký tên miền `tsudev.com` vĩnh viễn
 - [ ] Hết `TMNC-EXCEPTION` tạm tới TM11 ⇒ `check-naming` full giảm tương ứng (TM7 B7)
 
-## Phase DP-0005 - Tuyên bố liên tục khoá ký: nơi công bố + cổng CI (phiếu `20261204_DP-0005.tsudev`, hạn 18/12/2026)
+## Phase DP-0005 - Tuyên bố liên tục khoá ký: nơi công bố + cổng CI (phiếu `20261204_DP-0005.tsudev`, hạn 18/12/2026) - XONG 17/12/2026
 
 - [x] Sync bộ quy ước `13.37.0` (05/12)
 - [x] Thư mục tĩnh `/.well-known/tsumind/key-continuity/` (`_headers`, `.prettierignore` giữ nguyên byte)
 - [x] Cổng: `apps/frontend-main/test/keyContinuity.test.ts` chạy `kiem-lien-tuc-khoa.py` cho mọi tệp + đối chiếu `/security`
 - [x] `/security`: mục tuyên bố theo sản phẩm; kho gói Linux (WEB-0006) lên đầu tiên
 - [x] `tsumind.json` - đã xoay (XK1), ký + công bố (deploy 07/12/2026) theo mục "Ký `docs/key-continuity/tsumind.json`" của Phase XK1
-- [ ] Nhận phiếu `WEB` của các sản phẩm còn lại
+- [x] Phần có hạn 18/12 nghiệm thu 17/12 (3 tuyên bố, cả hai tên miền, trùng byte repo); sản phẩm còn lại tới qua phiếu `WEB` riêng (việc thường trực, không giữ Phase mở)
 
 Nghiệm thu: sau deploy, `curl -I` cả hai tên miền trả 200 + đúng Content-Type; `kiem-lien-tuc-khoa.py` thoát 0 trên tệp tải về.
 
