@@ -75,7 +75,7 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
       `/eco/`, `/avatars/` trong bộ lọc đường dẫn; Núi Cấm 3D sang `nuicam3d.tsumind.com`
 - [x] Deploy `tsumind.com` `deploy-2026.12.15.7` + `id.` (Worker `7e2839aa`) + `console.` (Worker `8aa92560`), đo 15/12: id./login 16 logo
       `/eco/` 200, không còn ô glyph, email `contact@tsumind.com`; providers main github+google, id credentials+passkey+qr
-- [ ] Màn Cloudflare Access của `console.` còn "Log in to TsuDEV console" (tên ứng dụng Access tạo 26/11, script đổi tên ở #433 mà
+- [x] (đo 17/12: màn Access hiện "Log in to TsuMIND console") Màn Cloudflare Access của `console.` từng là "Log in to TsuDEV console" (tên ứng dụng Access tạo 26/11, script đổi tên ở #433 mà
       chưa chạy lại) ⇒ phiếu XD-0069 gửi phiên điều phối (chủ dự án chốt 15/12); repo này sửa `cloudflare-access-console.sh`
       (giữ `destinations`, `DOMAIN` mặc định tên mới) - KHÔNG chạy lại script nguyên trạng
 - [x] Email: Cloudflare Email Routing `tsumind.com` đo bằng token chỉ đọc - contact/security/abuse/privacy (chủ dự án thêm privacy
