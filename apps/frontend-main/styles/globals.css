@@ -1813,3 +1813,53 @@ html:has(.tsu-intro) body {
     opacity: 0.6;
   }
 }
+
+/* ============================================================
+   THANH TIÊU ĐỀ GHIM CỦA KHỐI TRÊN TRANG CHỦ (chủ dự án 17/12/2026)
+   ============================================================
+   "Sản phẩm của TsuMIND" + "Xem tất cả" trước đây cuộn trôi cùng nội dung: ở scrollY 200 chui dưới header, ở 300 mất
+   hẳn dù lưới thẻ còn trên màn hình. Nay thanh này ghim ngay dưới header (cao 64 + 1 px viền) suốt lúc còn cuộn qua
+   khối của nó, thẻ trượt dưới nền mờ, tới hết khối thì tự nhả (sticky chỉ trong phần tử cha). Thuần CSS - không JS,
+   không đo; z-30 thấp hơn header (z-40). Vệt `::after` mờ dần xuống để thẻ không bị cắt cứng ở mép thanh. */
+.tsu-sticky-heading {
+  position: sticky;
+  top: 4.0625rem;
+  z-index: 30;
+  margin: 0 -1rem 1rem;
+  padding: 0.75rem 1rem 0.5rem;
+  background: color-mix(in srgb, var(--bg-base) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.tsu-sticky-heading > div {
+  margin-bottom: 0;
+}
+@media (max-width: 639px) {
+  /* Màn hẹp: tiêu đề gãy hai dòng làm thanh ghim chiếm 82 px - thu chữ về một dòng. */
+  .tsu-sticky-heading h2 {
+    font-size: 1.25rem;
+  }
+}
+.tsu-sticky-heading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 0.75rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg-base) 90%, transparent),
+    transparent
+  );
+}
+
+/* Ô "Tùy tâm" trang /ung-ho: vòng focus bao CẢ khung (ô nhập + đuôi `.000đ`), không cắt ngang đuôi chữ. */
+.tsu-o-so-tien input:focus-visible {
+  outline: none;
+}
+.tsu-o-so-tien:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

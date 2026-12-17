@@ -570,6 +570,34 @@ Nghiệm thu: `contrast.test.ts` (chữ trên nền hoạ tiết đạt AA hai c
 tăng `--pt-a` mạch in lên 0,4 ⇒ 3 test đỏ); axe 0 critical/serious (`/`, `/apps` × 390/1366 × Sáng/Tối); 390 px không cuộn ngang;
 `budget:js` `/` 157,7 KB, `/apps` 154,4 KB = đúng `main` (byte gzip chênh +10/+11 B do tên lớp).
 
+## Phase BCND - "Báo cáo nội dung": modal + trang kiểm duyệt (chủ dự án yêu cầu + uỷ quyền 17/12/2026; = P8 phần MD-08/AD-06)
+
+Hiện trạng (đo 17/12/2026): nút "Báo cáo nội dung" ở `/blog/[slug]` chỉ là liên kết `/rules#bao-cao` (vỏ từ UX3-c5); không bảng, không
+route, không trang quản lý. Đích: người đọc bấm ⇒ MODAL nổi đủ trường; MODERATOR+ xem, lọc, xử lý ở console. Làn C (route ghi công khai
+mới + migration) ⇒ rà độc lập opus. Migration: `db:migrate` lên Neon TRƯỚC khi gộp, `pg_dump` 18 mã hoá age trước (bộ nhớ "Cách migrate Neon").
+
+- [ ] a. ADR của repo `docs/adr/0009-bao-cao-noi-dung.md` (ngắn): mô hình dữ liệu, ai thấy gì, lưu bao lâu, không thu thập gì thêm. Dữ liệu cá nhân: email liên hệ TUỲ CHỌN,
+      không lưu IP thô (chỉ băm có muối theo ngày để chống spam), xoá báo cáo đã đóng sau 180 ngày (ghi ở `/privacy`)
+- [ ] b. Migration mới `ContentReport` (id, targetType POST|DOC|PROJECT|APP|PROFILE, targetSlug, targetTitle chụp lúc gửi, reason enum
+      SPAM|SAI_SU_THAT|VI_PHAM_BAN_QUYEN|NOI_DUNG_DOC_HAI|LUA_DAO|DU_LIEU_CA_NHAN|KHAC, detail ≤ 2000, evidenceUrl tuỳ chọn, contactEmail
+      tuỳ chọn, reporterId tuỳ chọn, ipHash, status MOI|DANG_XU_LY|DA_XU_LY|BAC_BO, resolution ≤ 2000, handledById, timestamps) + chỉ mục
+      (status, createdAt) và (targetType, targetSlug); `ContentReportEvent` nhật ký đổi trạng thái (ai, khi nào, ghi chú). `db:generate`
+- [ ] c. content-service `POST /api/reports` (công khai, xác thực tuỳ chọn): Turnstile kiểm ở MÁY CHỦ (dùng chung `turnstile.ts` - chuyển
+      vào package nếu cần), `createRateLimit` theo IP + theo đích (vd. 5/giờ/IP, 20/ngày/đích), đích PHẢI tồn tại và công khai, trùng
+      (cùng IP băm + đích + lý do trong 24 h) ⇒ 200 không tạo bản ghi mới; chuỗi cắt + kiểm độ dài; trả mã báo cáo ngắn để người gửi tra lại
+- [ ] d. content-service `/api/admin/reports` GET (lọc trạng thái/lý do/loại đích/từ khoá, phân trang) + PATCH trạng thái (bắt buộc ghi
+      chú khi BAC_BO/DA_XU_LY) - `requireModerator` (DB + 2FA), ghi `ContentReportEvent`; thêm tiền tố vào bảng `backend-bundle`
+- [ ] e. BFF `apps/frontend-main/pages/api/<domain>` mở đường `POST reports` (CORS, `clientIp.ts` cho IP); console mở `/api/admin/reports`
+- [ ] f. `components/ReportDialog.tsx` (Modal `@tsumind/ui`): đích (chỉ đọc), lý do (select có mô tả từng mục), mô tả (bắt buộc, đếm ký tự),
+      liên kết bằng chứng, email liên hệ tuỳ chọn, ô đồng ý "thông tin trung thực", Turnstile, trạng thái gửi/thành công (hiện mã báo cáo)/lỗi;
+      focus trap + Esc; gắn ở `/blog/[slug]`, `/docs/[slug]`, `/projects/[slug]`, `/apps/[slug]`; giữ `/rules#bao-cao` làm đường dự phòng không JS
+- [ ] g. Console `pages/moderation.tsx` (MODERATOR+): bảng DataTable lọc/tìm trên URL, đếm theo trạng thái, ngăn chi tiết (nội dung báo cáo,
+      liên kết tới đích, lịch sử sự kiện), nút chuyển trạng thái có ghi chú, liên kết "Gỡ/lưu trữ bài" sang `review`; thẻ "Báo cáo mở" ở tổng quan
+- [ ] h. Test: service (Turnstile sai/thiếu, rate limit, đích không tồn tại, trùng, quyền admin 403/200, ghi sự kiện), BFF, `reportDialog`,
+      console; E2E: mở modal, gửi (Turnstile chế độ thử), thấy ở console
+- [ ] i. Nghiệm thu: axe 0 serious/critical hai chế độ (modal mở), 390 px không cuộn ngang, `budget:js` +≤ 2 KB trang đọc (modal nạp động),
+      production: gửi một báo cáo thử ⇒ hiện ở console ⇒ đóng; `/privacy` + `/rules#bao-cao` cập nhật
+
 ## Phase TEAM - Trang Đội ngũ + hồ sơ công khai người đóng góp (chủ dự án yêu cầu 05/12/2026; sau P7)
 
 Quyết định agent (uỷ quyền 05/12; bảo mật/riêng tư đặt trước): hồ sơ công khai **chỉ tự bật (opt-in, mặc định tắt)** và chỉ cho

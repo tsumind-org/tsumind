@@ -8,7 +8,7 @@
  * lượng thật: không cache 404 ≈ 123 CU-giờ/tháng (vượt 100), cache 7 ngày ≈ 54.
  *
  * Chỉ giữ phản hồi 404 - trang thật không bao giờ đi qua cache này. Bỏ qua khi:
- * - không phải GET, có query, không phải `/blog|docs|projects/<slug>`;
+ * - không phải GET, có query, không phải trang slug của blog, docs, projects hay chuyên mục blog;
  * - lượt dựng lại nội bộ (`x-prerender-revalidate`, gọi qua WORKER_SELF_REFERENCE);
  * - có cookie phiên (tác giả/quản trị xem thử) - bot không có cookie.
  * Bài hẹn giờ trả 503 (không 404) nên không bị kẹt ở đây (`lib/isr.ts` notFoundResult).
@@ -19,7 +19,7 @@
 
 export const SLUG_404_TTL_SECONDS = 7 * 24 * 60 * 60;
 
-const SLUG_PATH = /^\/(blog|docs|projects)\/[^/]+\/?$/;
+const SLUG_PATH = /^\/(blog|docs|projects|blog\/chuyen-muc)\/[^/]+\/?$/;
 
 export type WaitUntil = { waitUntil(p: Promise<unknown>): void };
 export type CacheLike = {

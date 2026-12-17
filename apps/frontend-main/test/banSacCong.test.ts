@@ -47,6 +47,22 @@ describe('bản sắc tsudev - bố cục cong + hoạ tiết quang-sang', () =>
     expect(home.slice(hero, home.indexOf('</section>', hero))).not.toMatch(/animate-fade|reveal/);
   });
 
+  // 17/12/2026: tiêu đề "Sản phẩm của TsuMIND" + "Xem tất cả" cuộn mất ở scrollY 300 dù lưới thẻ còn trên màn hình.
+  it('thanh tiêu đề khối Sản phẩm ghim dưới header (sticky, thấp hơn header z-40), chỉ trong khối của nó', () => {
+    const at = home.indexOf('data-sticky-heading');
+    expect(at).toBeGreaterThan(home.indexOf('id="he-sinh-thai"'));
+    expect(home.slice(at, at + 400)).toMatch(/Sản phẩm của TsuMIND/);
+    // Cha là <section id="he-sinh-thai"> (đóng sau lưới thẻ) ⇒ sticky tự nhả ở hết khối.
+    const css = read('styles/globals.css');
+    const rule = css.slice(
+      css.indexOf('.tsu-sticky-heading {'),
+      css.indexOf('.tsu-sticky-heading > div')
+    );
+    expect(rule).toMatch(/position:\s*sticky/);
+    expect(rule).toMatch(/top:\s*4\.0625rem/); // 64 px header + 1 px viền
+    expect(rule).toMatch(/z-index:\s*30/); // dưới header z-40
+  });
+
   it('lưới danh mục nằm ở đầu /apps, nhiều cột ở màn rộng, thẻ nhóm là nút lọc', () => {
     const apps = read('pages/apps.tsx');
     expect(apps.indexOf('<CategoryTiles')).toBeGreaterThan(0);

@@ -1,12 +1,20 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { ECOSYSTEM_APPS } from '../../../packages/ui/src/lib/ecosystem';
 import handler from '../pages/api/ung-ho/vietqr';
 import {
+  NAC_KEO,
   SO_TIEN_MAX,
   SO_TIEN_MIN,
+  docNghin,
   docSoTien,
   kiemMaSoTien,
+  laMaDoiSoat,
   noiDungChuyenKhoan,
+  taoMaDoiSoat,
   taoMaSoTien,
   tenSanPham,
+  viTriNac,
 } from '../lib/vietQrSoTien';
 import { crc16, kiemVietQr } from '../lib/ungHo';
 
@@ -88,13 +96,79 @@ describe('VietQR kèm số tiền', () => {
   it('API: nội dung do máy chủ sinh, bỏ qua mọi tham số tài khoản/nội dung từ client', () => {
     const r = goi({ soTien: '20000', app: 'files', noiDung: 'X', soTaiKhoan: '1' });
     expect(r.status).toBe(200);
+    const { maDoiSoat } = r.body as { maDoiSoat: string };
+    expect(laMaDoiSoat(maDoiSoat)).toBe(true);
+    const noiDung = `DONG HANH TSUFILES ${maDoiSoat}`;
     expect(r.body).toEqual({
       soTien: 20_000,
-      noiDung: 'DONG HANH TSUFILES',
-      payload: taoMaSoTien(20_000, 'DONG HANH TSUFILES'),
+      noiDung,
+      maDoiSoat,
+      payload: taoMaSoTien(20_000, noiDung),
     });
     expect(r.headers['Cache-Control']).toBe('no-store');
     expect(goi({ soTien: '1' }).status).toBe(400);
     expect(goi({}, 'POST').status).toBe(405);
+  });
+
+  it('mã đối soát: ký tự kiểm bắt mọi lỗi sai một ký tự; bảng chữ không có 0/O/1/I', () => {
+    for (let i = 0; i < 200; i++) expect(laMaDoiSoat(taoMaDoiSoat())).toBe(true);
+    const ma = taoMaDoiSoat(new Uint8Array([3, 14, 15, 9, 26]));
+    for (let i = 0; i < ma.length; i++)
+      for (const c of '23456789ABCDEFGHJKLMNPQRSTUVWXYZ')
+        if (c !== ma[i]) expect(laMaDoiSoat(ma.slice(0, i) + c + ma.slice(i + 1))).toBe(false);
+    for (const x of ['', 'K7M2P', 'O0I1AB', null, 1]) expect(laMaDoiSoat(x)).toBe(false);
+  });
+
+  it('nội dung có mã: luôn tối đa 25 ký tự ASCII, mã còn nguyên ở cuối với MỌI sản phẩm', () => {
+    const ma = taoMaDoiSoat();
+    expect(noiDungChuyenKhoan(null, ma)).toBe(`DONG HANH TSUMIND ${ma}`);
+    const ten = ECOSYSTEM_APPS.map((a) => a.name).concat('Một tên sản phẩm rất là dài đằng đẵng');
+    for (const t of ten) {
+      const nd = noiDungChuyenKhoan(t, ma);
+      expect(nd).toMatch(/^(DONG HANH|DH) [A-Z0-9 ]+$/);
+      expect(nd.length).toBeLessThanOrEqual(25);
+      expect(nd.endsWith(` ${ma}`)).toBe(true);
+    }
+  });
+
+  it('ô Tùy tâm: mọi chữ số là phần nghìn (gõ được cả 10-50 triệu); dán số tiền có đuôi đ thì bỏ ba số 0', () => {
+    // Gõ từng phím như trên trang: ô hiện lại số đã định dạng rồi người dùng gõ tiếp.
+    const go = (phim: string) => {
+      let v: number | null = null;
+      for (const c of phim) v = docNghin(`${v === null ? '' : v.toLocaleString('vi-VN')}${c}`);
+      return v;
+    };
+    expect(docNghin('')).toBeNull();
+    expect(docNghin('abc')).toBeNull();
+    expect(docNghin('000')).toBeNull();
+    expect(go('50')).toBe(50);
+    expect(go('1500')).toBe(1500);
+    expect(go('20000')).toBe(20_000); // 20 triệu, không rơi về 20.000đ
+    expect(go('50000')).toBe(50_000);
+    expect(docNghin('1.500.000đ')).toBe(1500);
+    expect(docNghin('50.000 VND')).toBe(50);
+    expect(docNghin('99999999999')).toBe(99_999_999); // cắt độ dài; ngoài khoảng do hopLe chặn
+  });
+
+  it('tên sản phẩm lọc xong rỗng ⇒ dùng TSUMIND, không hai dấu cách liền', () => {
+    const ma = taoMaDoiSoat();
+    expect(noiDungChuyenKhoan('***', ma)).toBe(`DONG HANH TSUMIND ${ma}`);
+    expect(noiDungChuyenKhoan('Tsu   La', ma)).toBe(`DONG HANH TSU LA ${ma}`);
+  });
+
+  it('thanh kéo: vị trí 0 là chưa chọn; mọi nấc hợp lệ và khớp hai chiều', () => {
+    expect(viTriNac(null)).toBe(0);
+    NAC_KEO.forEach((n, i) => {
+      expect(docSoTien(String(n))).toBe(n);
+      expect(viTriNac(n)).toBe(i + 1);
+    });
+    expect(viTriNac(75_000)).toBe(NAC_KEO.indexOf(70_000) + 1);
+  });
+
+  it('trang: không còn nút "Cập nhật mã", tải về là JPG, không mức nào chọn sẵn', () => {
+    const src = readFileSync(join(__dirname, '..', 'components', 'DongHanhQr.tsx'), 'utf8');
+    expect(src).not.toMatch(/Cập nhật mã|\.svg/);
+    expect(src).toContain('tsumind-dong-hanh-vietqr.jpg');
+    expect(src).toContain("useState<number | 'tuy' | null>(null)");
   });
 });

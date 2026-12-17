@@ -1,27 +1,43 @@
 import React, { useRef, useState } from 'react';
 import { Icon } from '@tsumind/ui';
-import { QrSvg, qrSvgText } from './QrSvg';
+import { QrSvg, qrJpg } from './QrSvg';
 import type { KenhUngHo } from '../lib/ungHo';
 import {
   MUC_GOI_Y,
   MUC_NHAN,
+  NAC_KEO,
   SO_TIEN_MAX,
   SO_TIEN_MIN,
-  docSoTien,
+  docNghin,
   kiemMaSoTien,
+  laMaDoiSoat,
   noiDungChuyenKhoan,
+  taoMaSoTien,
+  viTriNac,
 } from '../lib/vietQrSoTien';
 
 const dong = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
 
-type KetQua = { payload: string; soTien: number; noiDung: string };
+// Dựng + kiểm mã tại chỗ. Lỗi (dữ liệu kênh hỏng) ⇒ null: trang lùi về mã tĩnh, không sập cả cây React.
+function dungMa(soTien: number, noiDung: string) {
+  try {
+    return {
+      payload: kiemMaSoTien(taoMaSoTien(soTien, noiDung), soTien, noiDung),
+      soTien,
+      noiDung,
+    };
+  } catch {
+    return null;
+  }
+}
 
 const nutMuc =
   'flex min-h-11 flex-col items-start rounded-md border px-3 py-2 text-left text-sm transition-colors';
 
-// Vùng VietQR trang Đồng hành (ADR-0038 mục 2.2): QR cạnh mức chọn nhanh. Chưa chọn mức ⇒ hiện mã
-// tĩnh đã ghim SHA-256; bấm mức ⇒ mã kèm số tiền do máy chủ sinh, trình duyệt kiểm lại rồi mới vẽ.
-// Không mức nào chọn sẵn (PRODUCT_POLICY 3.7 điểm 3); bấm nhanh liên tiếp chỉ vẽ lần bấm cuối.
+// Vùng VietQR trang Đồng hành (ADR-0038 mục 2.2): QR cạnh mức chọn nhanh. Chưa chọn mức ⇒ mã tĩnh đã ghim SHA-256.
+// Nội dung chuyển khoản (kèm mã đối soát) do máy chủ cấp MỘT lần ở lượt chọn đầu; sau đó đổi số tiền chỉ dựng lại mã
+// ngay trong trình duyệt từ tài khoản ghim trong bản dựng, nên gõ hay kéo tới đâu mã đổi tới đó, không gọi mạng.
+// Không mức nào chọn sẵn (PRODUCT_POLICY 3.7 điểm 3).
 export function DongHanhQr({
   kenh,
   app,
@@ -32,62 +48,71 @@ export function DongHanhQr({
   ten: string | null;
 }) {
   const [chon, setChon] = useState<number | 'tuy' | null>(null);
-  const [raw, setRaw] = useState('');
-  const [kq, setKq] = useState<KetQua | null>(null);
-  const [loi, setLoi] = useState('');
-  const lan = useRef(0);
+  const [nghin, setNghin] = useState<number | null>(null);
+  const [noiDung, setNoiDung] = useState<string | null>(null);
+  const [loiMa, setLoiMa] = useState('');
+  const [loiTai, setLoiTai] = useState('');
+  const dangXin = useRef(false);
 
-  const tao = async (v: string) => {
-    const id = ++lan.current;
-    const soTien = docSoTien(v);
-    if (soTien === null) {
-      setKq(null);
-      setLoi(`Nhập số tiền từ ${dong(SO_TIEN_MIN)} đến ${dong(SO_TIEN_MAX)}.`);
-      return;
-    }
-    setLoi('');
+  // Phản hồi phải trùng từng ký tự với mã dựng tại chỗ, lệch thì không dùng.
+  const xinNoiDung = async () => {
+    if (noiDung || dangXin.current) return;
+    dangXin.current = true;
+    setLoiMa('');
     try {
-      const q = new URLSearchParams({ soTien: String(soTien), ...(app ? { app } : {}) });
+      const q = new URLSearchParams({ soTien: String(SO_TIEN_MIN) });
+      if (app) q.set('app', app);
       const res = await fetch(`/api/ung-ho/vietqr?${q}`);
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { payload?: unknown };
-      const noiDung = noiDungChuyenKhoan(ten);
-      const payload = kiemMaSoTien(data.payload, soTien, noiDung);
-      if (id === lan.current) setKq({ payload, soTien, noiDung });
+      const data = (await res.json()) as { payload?: unknown; maDoiSoat?: unknown };
+      if (!laMaDoiSoat(data.maDoiSoat)) throw new Error('Mã đối soát không hợp lệ');
+      const nd = noiDungChuyenKhoan(ten, data.maDoiSoat);
+      kiemMaSoTien(data.payload, SO_TIEN_MIN, nd);
+      setNoiDung(nd);
     } catch {
-      if (id === lan.current) {
-        setKq(null);
-        setLoi('Chưa tạo được mã kèm số tiền. Bạn vẫn quét được mã không kèm số tiền.');
-      }
+      setLoiMa('Chưa tạo được mã kèm số tiền. Bạn vẫn quét được mã không kèm số tiền.');
+    } finally {
+      dangXin.current = false;
     }
   };
 
-  const bamMuc = (m: number) => {
-    lan.current++;
+  const tuyTam = nghin === null ? null : nghin * 1000;
+  const soTien = chon === 'tuy' ? tuyTam : chon;
+  const hopLe = soTien !== null && soTien >= SO_TIEN_MIN && soTien <= SO_TIEN_MAX;
+  const kq = hopLe && noiDung ? dungMa(soTien, noiDung) : null;
+  const loiSoTien =
+    chon === 'tuy' && soTien !== null && !hopLe
+      ? `Nhập số tiền từ ${dong(SO_TIEN_MIN)} đến ${dong(SO_TIEN_MAX)}.`
+      : '';
+  const loi = loiSoTien || loiMa || loiTai;
+
+  const bam = (m: number | 'tuy') => {
     setChon(m);
-    setRaw('');
-    setKq(null);
-    setLoi('');
-    void tao(String(m));
+    setLoiTai('');
+    void xinNoiDung();
   };
 
-  const bamTuyTam = () => {
-    lan.current++;
-    setChon('tuy');
-    setKq(null);
-    setLoi('');
-    if (raw) void tao(raw);
+  const doiNghin = (n: number | null) => {
+    setNghin(n);
+    setLoiTai('');
+    void xinNoiDung();
   };
 
-  const taiVe = () => {
-    const blob = kq ? new Blob([qrSvgText(kq.payload)], { type: 'image/svg+xml' }) : null;
-    if (!blob || !kq) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `tsumind-dong-hanh-${kq.soTien}.svg`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const taiVe = async () => {
+    setLoiTai('');
+    const chu = [`${kenh.nganHang.split(' ')[0]} - ${kenh.soTaiKhoan}`, kenh.chuTaiKhoan];
+    if (kq) chu.push(`Số tiền: ${dong(kq.soTien)}`, `Nội dung: ${kq.noiDung}`);
+    try {
+      const blob = await qrJpg(kq?.payload ?? kenh.vietqr.payload, chu);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = kq ? `tsumind-dong-hanh-${kq.soTien}.jpg` : 'tsumind-dong-hanh-vietqr.jpg';
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setLoiTai('Chưa tạo được ảnh để tải. Bạn có thể chụp màn hình mã QR.');
+    }
   };
 
   const rows = [
@@ -95,8 +120,6 @@ export function DongHanhQr({
     { label: 'Số tài khoản', value: kenh.soTaiKhoan, mono: true },
     { label: 'Chủ tài khoản', value: kenh.chuTaiKhoan, mono: true },
   ];
-  const nutPhu =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-control px-3 text-sm font-semibold text-fg transition-colors hover:bg-hovered';
 
   return (
     <section
@@ -119,21 +142,19 @@ export function DongHanhQr({
           )}
         </div>
         <p className="mt-2 text-center text-xs text-fg-muted">VietQR · NAPAS 247</p>
-        {kq ? (
-          <button type="button" onClick={taiVe} className={`mt-3 ${nutPhu}`}>
-            <Icon name="download" size={16} />
-            Tải QR về máy
-          </button>
-        ) : (
-          <a href={kenh.anhQr} download="tsumind-dong-hanh-vietqr.svg" className={`mt-3 ${nutPhu}`}>
-            <Icon name="download" size={16} />
-            Tải QR về máy
-          </a>
-        )}
+        <button
+          type="button"
+          onClick={() => void taiVe()}
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-control px-3 text-sm font-semibold text-fg transition-colors hover:bg-hovered"
+        >
+          <Icon name="download" size={16} />
+          Tải QR về máy
+        </button>
         {kq && (
           <p className="mt-2 text-sm text-fg-secondary" aria-live="polite">
             Số tiền <strong className="font-semibold text-fg">{dong(kq.soTien)}</strong>, nội dung{' '}
-            <span className="font-mono text-fg">{kq.noiDung}</span>.
+            <span className="font-mono text-fg">{kq.noiDung}</span>. Sáu ký tự cuối là mã đối soát:
+            giữ nguyên để tác giả tìm đúng giao dịch khi bạn cần hỏi lại.
           </p>
         )}
       </div>
@@ -153,7 +174,7 @@ export function DongHanhQr({
               key={m}
               type="button"
               aria-pressed={chon === m}
-              onClick={() => bamMuc(m)}
+              onClick={() => bam(m)}
               className={`${nutMuc} ${chon === m ? 'border-primary bg-subtle text-fg' : 'border-line text-fg-secondary hover:bg-hovered hover:text-fg'}`}
             >
               <span className="font-semibold">{MUC_NHAN[m]}</span>
@@ -163,53 +184,61 @@ export function DongHanhQr({
           <button
             type="button"
             aria-pressed={chon === 'tuy'}
-            onClick={bamTuyTam}
+            onClick={() => bam('tuy')}
             className={`${nutMuc} ${chon === 'tuy' ? 'border-primary bg-subtle text-fg' : 'border-line text-fg-secondary hover:bg-hovered hover:text-fg'}`}
           >
             <span className="font-semibold">Tùy tâm</span>
-            <span>Nhập số tiền bạn muốn</span>
+            <span>{tuyTam === null ? 'Nhập hoặc kéo số tiền bạn muốn' : dong(tuyTam)}</span>
           </button>
         </div>
 
         {chon === 'tuy' && (
-          <form
-            className="mt-3"
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void tao(raw);
-            }}
-          >
+          <div className="mt-3">
             <label htmlFor="dong-hanh-so-tien" className="block text-sm text-fg-secondary">
-              Số tiền (₫)
+              Số tiền bạn muốn gửi
             </label>
-            <div className="mt-1.5 flex flex-wrap gap-2">
+            <div className="tsu-o-so-tien mt-1.5 flex min-h-11 max-w-64 items-center rounded-md border border-control bg-surface px-3 font-mono text-base">
               <input
                 id="dong-hanh-so-tien"
                 inputMode="numeric"
                 autoComplete="off"
                 maxLength={20}
-                value={raw}
-                onChange={(e) => {
-                  lan.current++;
-                  setRaw(e.target.value);
-                  setKq(null);
-                  setLoi('');
-                }}
-                aria-invalid={loi ? true : undefined}
-                aria-describedby="dong-hanh-loi"
-                className="min-h-11 w-full max-w-56 rounded-md border border-control bg-surface px-3 font-mono text-base text-fg"
+                placeholder="50"
+                value={nghin === null ? '' : nghin.toLocaleString('vi-VN')}
+                onChange={(e) => doiNghin(docNghin(e.target.value))}
+                aria-invalid={loiSoTien ? true : undefined}
+                aria-describedby="dong-hanh-goi-y dong-hanh-loi"
+                className="min-h-11 w-full min-w-0 bg-transparent text-right text-fg"
               />
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center rounded-md border border-control px-4 text-sm font-semibold text-fg hover:bg-hovered"
-              >
-                Cập nhật mã
-              </button>
+              <span aria-hidden="true" className="shrink-0 text-fg-secondary">
+                .000đ
+              </span>
             </div>
-          </form>
+            <p id="dong-hanh-goi-y" className="mt-1.5 text-xs text-fg-muted">
+              Gõ phần nghìn: 50 là 50.000đ, 2.000 là 2.000.000đ. Hoặc kéo thanh bên dưới.
+            </p>
+            <input
+              type="range"
+              min={0}
+              max={NAC_KEO.length}
+              step={1}
+              value={viTriNac(soTien)}
+              onChange={(e) => {
+                const n = NAC_KEO[Number(e.target.value) - 1];
+                doiNghin(n === undefined ? null : n / 1000);
+              }}
+              aria-label="Kéo để chọn số tiền"
+              aria-valuetext={soTien === null ? 'Chưa chọn' : dong(soTien)}
+              className="mt-1 block h-11 w-full cursor-pointer"
+              style={{ accentColor: 'var(--primary)' }}
+            />
+            <div aria-hidden="true" className="flex justify-between text-xs text-fg-muted">
+              <span>Chưa chọn</span>
+              <span>{dong(NAC_KEO[NAC_KEO.length - 1]!)}</span>
+            </div>
+          </div>
         )}
-        <p id="dong-hanh-loi" className="mt-2 text-sm text-fg-secondary" role="alert">
+        <p id="dong-hanh-loi" className="mt-2 text-sm text-fg-secondary" role="status">
           {loi}
         </p>
 
