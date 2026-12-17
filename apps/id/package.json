@@ -12,7 +12,7 @@
     "test": "NODE_ENV=test jest --runInBand"
   },
   "dependencies": {
-    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/browser": "14.2.0",
     "@tsumind/types": "*",
     "@tsumind/ui": "*",
     "dompurify": "3.5.1",

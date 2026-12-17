@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
-    "@simplewebauthn/server": "14.1.0",
+    "@simplewebauthn/server": "14.2.0",
     "@tsumind/auth": "*",
     "@tsumind/db": "*",
     "@tsumind/ratelimit": "*",
