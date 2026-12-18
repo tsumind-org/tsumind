@@ -413,7 +413,8 @@ async function issueMediaPresign(req: Request, res: Response, contentType: unkno
   })
   const url = isTest
     ? `http://localhost/fake-presign/${Date.now()}`
-    : await getSignedUrl(s3MediaSigner, cmd, { expiresIn: 900 })
+    : // 120 s (rà opus 18/12): URL PUT hết hạn ngay sau confirm, không PUT đè được nội dung khác sau khi đã kiểm byte.
+      await getSignedUrl(s3MediaSigner, cmd, { expiresIn: 120 })
   // KHÔNG log URL presign: nó MANG CHỮ KÝ. Chỉ log khoá.
   console.log('[storage] generated media presign %s', oneLine(objectKey))
   return res.json({
