@@ -23,7 +23,7 @@ export { catchAllSegments, queryStringOf, upstreamPath } from '../../frontend-ma
 export { CONTENT } from '../../frontend-main/lib/services';
 
 /** storage-service (ảnh bài viết, UX3-e). Chỉ console gọi nó. */
-export const STORAGE = process.env.STORAGE_SERVICE_URL || 'http://localhost:4002';
+export const STORAGE = process.env.STORAGE_SERVICE_URL || '';
 export { isSameOrigin } from '../../frontend-main/lib/sameOrigin';
 
 export async function consoleIdentityHeaders(token: JWT): Promise<Record<string, string>> {
