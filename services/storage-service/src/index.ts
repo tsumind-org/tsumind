@@ -95,6 +95,9 @@ const {
   PutObjectCommand,
   HeadBucketCommand,
   PutBucketCorsCommand,
+  HeadObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
 } = require('@aws-sdk/client-s3')
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { prisma } from '@tsumind/db'
@@ -104,8 +107,18 @@ import {
   internalTokenMatches,
   requireConsole,
   requireRole,
+  resolveUser,
 } from '@tsumind/auth'
-import { pageMeta, parsePaging } from '@tsumind/types'
+import { hasAtLeastRole, pageMeta, parsePaging } from '@tsumind/types'
+import {
+  MEDIA_MAX_BYTES,
+  SNIFF_BYTES,
+  checkPresignInput,
+  isOwnMediaKey,
+  mediaKey,
+  sniffImage,
+  typeOfKey,
+} from './media'
 import { createRateLimit, identityKey, largePageRateLimit, peerIp } from '@tsumind/ratelimit'
 
 const app = express()
@@ -193,23 +206,61 @@ const s3 = new S3Client({
   forcePathStyle: true,
 })
 
-// Client used to generate presigned URLs. If a public endpoint is provided
-// use it so the signed URL will be valid for browsers hitting the public host.
-const s3Signer = S3_PUBLIC_ENDPOINT
+// Ảnh bài viết (UX3-e) ở bucket RIÊNG (`tsumind-media`, miền công khai `media.tsumind.com`), khoá S3 hẹp theo bucket đó.
+// Không đặt `S3_MEDIA_*` thì dùng chung bucket/khoá với phần còn lại (dev, CI).
+const S3_MEDIA_BUCKET = process.env.S3_MEDIA_BUCKET || S3_BUCKET
+const MEDIA_ACCESS_KEY = process.env.S3_MEDIA_ACCESS_KEY || S3_ACCESS_KEY
+const MEDIA_SECRET_KEY = process.env.S3_MEDIA_SECRET_KEY || S3_SECRET_KEY
+const mediaCreds = { accessKeyId: MEDIA_ACCESS_KEY, secretAccessKey: MEDIA_SECRET_KEY }
+const s3Media = new S3Client({
+  endpoint: S3_ENDPOINT,
+  region: 'us-east-1',
+  credentials: mediaCreds,
+  forcePathStyle: true,
+})
+const s3MediaSigner = S3_PUBLIC_ENDPOINT
   ? new S3Client({
       endpoint: S3_PUBLIC_ENDPOINT,
       region: 'us-east-1',
-      credentials: { accessKeyId: S3_ACCESS_KEY, secretAccessKey: S3_SECRET_KEY },
+      credentials: mediaCreds,
       forcePathStyle: true,
     })
-  : s3
+  : s3Media
+// URL đọc công khai của ảnh: miền `media.` khi đã cấu hình, không thì đường dẫn bucket như `publicUrlOf`.
+const mediaPublicUrlOf = (key: string): string => {
+  const enc = key.split('/').map(encodeURIComponent).join('/')
+  const base = process.env.S3_MEDIA_PUBLIC_URL
+  if (base) return `${base.replace(/\/+$/, '')}/${enc}`
+  return `${(S3_PUBLIC_ENDPOINT || S3_ENDPOINT).replace(/\/+$/, '')}/${S3_MEDIA_BUCKET}/${enc}`
+}
+
+// Thao tác trên object ảnh đã tải lên - tách ra để test thay bằng bản giả (không gọi mạng).
+const mediaStore = {
+  async head(key: string): Promise<{ size: number; contentType: string } | null> {
+    try {
+      const r = await s3Media.send(new HeadObjectCommand({ Bucket: S3_MEDIA_BUCKET, Key: key }))
+      return { size: Number(r.ContentLength ?? 0), contentType: String(r.ContentType ?? '') }
+    } catch {
+      return null
+    }
+  },
+  async readHead(key: string): Promise<Uint8Array> {
+    const r = await s3Media.send(
+      new GetObjectCommand({
+        Bucket: S3_MEDIA_BUCKET,
+        Key: key,
+        Range: `bytes=0-${SNIFF_BYTES - 1}`,
+      })
+    )
+    return new Uint8Array(await r.Body.transformToByteArray())
+  },
+  async remove(key: string): Promise<void> {
+    await s3Media.send(new DeleteObjectCommand({ Bucket: S3_MEDIA_BUCKET, Key: key }))
+  },
+}
 
 // In test mode, avoid external network/S3 dependency by stubbing presign and upload operations.
 const isTest = process.env.NODE_ENV === 'test'
-async function generatePresign(cmd: Parameters<typeof getSignedUrl>[1]) {
-  if (isTest) return `http://localhost/fake-presign/${Date.now()}`
-  return await getSignedUrl(s3Signer, cmd, { expiresIn: 900 })
-}
 
 // Xác thực dùng chung. Trước đây mỗi service giữ một bản authMiddleware gần
 // trùng nhau, và CLAUDE.md phải cảnh báo "đổi hành vi xác thực phải sửa cả ba".
@@ -306,16 +357,24 @@ app.use('/api', accountLimit)
 
 app.get(
   '/api/files',
+  consoleRateLimit,
+  auth,
+  consoleOnly,
+  requireRole('MEMBER'),
   largePageRateLimit({
     name: 'files page_size lớn',
     identify: (req) => req.user?.preferred_username || req.user?.sub,
   }),
   asyncHandler(async (req, res) => {
-    // Prefer the DB catalog (works even when object storage is offline in local dev).
+    // API-07: dưới MODERATOR chỉ thấy tệp CỦA MÌNH (tệp không có chủ cũng ẩn). Trước đây đường này không cần đăng nhập.
+    const me = await resolveUser(req)
+    if (!me) return res.status(401).json({ error: 'Bạn cần đăng nhập' })
+    const where = hasAtLeastRole(me.role, 'MODERATOR') ? {} : { ownerId: me.id }
     const paging = parsePaging(req.query)
     const [total, rows] = await Promise.all([
-      prisma.fileObject.count(),
+      prisma.fileObject.count({ where }),
       prisma.fileObject.findMany({
+        where,
         orderBy: { createdAt: 'desc' },
         skip: paging.skip,
         take: paging.take,
@@ -328,34 +387,55 @@ app.get(
         size: r.size,
         contentType: r.contentType,
         createdAt: r.createdAt,
+        ownerId: r.ownerId,
+        publicUrl: mediaPublicUrlOf(r.key),
       })),
       meta: pageMeta(total, paging),
     })
   })
 )
 
-// Convenience GET presign for quick testing (query params) to avoid
-// PowerShell/curl quoting issues when sending JSON bodies.
+// Xin URL PUT ảnh (SEC-05). Máy chủ quyết MỌI thứ ngoài loại và kích thước: khoá `posts/<userId>/<năm>/<ngẫu nhiên>.<đuôi>`
+// (đuôi lấy từ bảng loại, không từ client), `ContentLength` + `ContentType` nằm trong chữ ký nên R2 từ chối tệp khác khai báo.
+// Chưa ghi DB ở đây: `FileObject` chỉ có sau `POST /api/presign/confirm` đã kiểm byte thật.
+async function issueMediaPresign(req: Request, res: Response, contentType: unknown, size: unknown) {
+  const checked = checkPresignInput(contentType, size)
+  if (!checked.ok)
+    return res.status(checked.status).json({ error: checked.error, code: checked.code })
+  const me = await resolveUser(req)
+  if (!me) return res.status(401).json({ error: 'Bạn cần đăng nhập' })
+  const objectKey = mediaKey(me.id, checked.ext)
+  const cmd = new PutObjectCommand({
+    Bucket: S3_MEDIA_BUCKET,
+    Key: objectKey,
+    ContentType: checked.contentType,
+    ContentLength: checked.size,
+  })
+  const url = isTest
+    ? `http://localhost/fake-presign/${Date.now()}`
+    : // 120 s (rà opus 18/12): URL PUT hết hạn ngay sau confirm, không PUT đè được nội dung khác sau khi đã kiểm byte.
+      await getSignedUrl(s3MediaSigner, cmd, { expiresIn: 120 })
+  // KHÔNG log URL presign: nó MANG CHỮ KÝ. Chỉ log khoá.
+  console.log('[storage] generated media presign %s', oneLine(objectKey))
+  return res.json({
+    url,
+    key: objectKey,
+    publicUrl: mediaPublicUrlOf(objectKey),
+    headers: { 'Content-Type': checked.contentType },
+    maxBytes: MEDIA_MAX_BYTES,
+  })
+}
+
+// Dạng GET chỉ để thử nhanh (tránh rắc rối trích dẫn JSON ở shell); cùng chính sách với POST.
 app.get(
   '/api/presign',
   consoleRateLimit,
   auth,
   consoleOnly,
   requireRole('MEMBER'),
-  asyncHandler(async (req, res) => {
-    const contentType = qStr(req.query.contentType) || 'application/octet-stream'
-    const objectKey = safeObjectKey(qStr(req.query.fileName) || qStr(req.query.key))
-    const cmd = new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: objectKey,
-      ContentType: contentType,
-    })
-    const url = await generatePresign(cmd)
-    // KHÔNG log URL presign: nó MANG CHỮ KÝ, sống 30 phút, ai đọc được log là
-    // tải được tệp. Trước 06/11/2026 dòng này ghi nguyên URL ra log Render.
-    console.log('[storage] generated presign (GET) %s', oneLine(objectKey))
-    res.json({ url, key: objectKey, publicUrl: publicUrlOf(objectKey) })
-  })
+  asyncHandler(async (req, res) =>
+    issueMediaPresign(req, res, qStr(req.query.contentType), Number(qStr(req.query.size)))
+  )
 )
 
 app.post(
@@ -365,19 +445,60 @@ app.post(
   consoleOnly,
   requireRole('MEMBER'),
   asyncHandler(async (req, res) => {
-    const { fileName, contentType } = req.body || {}
-    // `key` do client gửi bị BỎ QUA có chủ đích: khoá là do service cấp. Nhận
-    // khoá của client ở đây chính là lỗ ghi đè nói trong safeObjectKey().
-    const objectKey = safeObjectKey(fileName)
-    const cmd = new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: objectKey,
-      ContentType: contentType || 'application/octet-stream',
+    // `key`/`fileName` của client bị BỎ QUA có chủ đích: khoá do service cấp (lỗ ghi đè nói ở safeObjectKey).
+    const { contentType, size } = req.body || {}
+    return issueMediaPresign(req, res, contentType, size)
+  })
+)
+
+// Xác nhận ảnh đã tải lên: kiểm khoá là của người gọi, kích thước thật, loại thật theo magic bytes. Đạt thì ghi
+// `FileObject` (có `ownerId`); không đạt thì XOÁ object khỏi bucket - ảnh sai không nằm lại ở miền công khai.
+app.post(
+  '/api/presign/confirm',
+  consoleRateLimit,
+  auth,
+  consoleOnly,
+  requireRole('MEMBER'),
+  asyncHandler(async (req, res) => {
+    const me = await resolveUser(req)
+    if (!me) return res.status(401).json({ error: 'Bạn cần đăng nhập' })
+    const key = (req.body || {}).key
+    if (!isOwnMediaKey(key, me.id)) {
+      return res.status(400).json({ error: 'Khoá ảnh không hợp lệ', code: 'bad_key' })
+    }
+    const reject = async (status: number, code: string, error: string) => {
+      await mediaStore
+        .remove(key)
+        .catch((e: unknown) => console.warn('[storage] xoá ảnh lỗi:', errMsg(e)))
+      return res.status(status).json({ error, code })
+    }
+    const meta = await mediaStore.head(key)
+    if (!meta)
+      return res.status(404).json({ error: 'Chưa thấy ảnh đã tải lên', code: 'not_uploaded' })
+    if (meta.size < 1 || meta.size > MEDIA_MAX_BYTES)
+      return reject(413, 'too_large', 'Ảnh vượt trần kích thước')
+    const real = sniffImage(await mediaStore.readHead(key))
+    // Loại thật phải khớp đuôi do máy chủ cấp: client khai webp mà gửi HTML/SVG/png-giả đều bị xoá.
+    if (!real || real !== typeOfKey(key)) {
+      return reject(422, 'content_mismatch', 'Nội dung không phải ảnh đúng loại đã khai')
+    }
+    const row = await prisma.fileObject.upsert({
+      where: { key },
+      update: { size: meta.size, contentType: real, ownerId: me.id },
+      create: {
+        key,
+        fileName: key.split('/').pop() as string,
+        contentType: real,
+        size: meta.size,
+        ownerId: me.id,
+      },
     })
-    const url = await generatePresign(cmd)
-    // Không log URL - xem nhánh GET ở trên.
-    console.log('[storage] generated presign (PUT) %s', oneLine(objectKey))
-    res.json({ url, key: objectKey })
+    return res.json({
+      key,
+      size: row.size,
+      contentType: row.contentType,
+      publicUrl: mediaPublicUrlOf(key),
+    })
   })
 )
 
@@ -387,8 +508,8 @@ app.post(
   consoleRateLimit,
   auth,
   consoleOnly,
-  requireRole('MEMBER'),
-  express.raw({ type: '*/*', limit: '100mb' }),
+  requireRole('ADMIN'),
+  express.raw({ type: '*/*', limit: '10mb' }),
   asyncHandler(async (req, res) => {
     // `fileName` trở thành KHOÁ OBJECT trên S3, và nó nhận từ hai nguồn do người
     // gọi điều khiển: header `x-filename` (có thể là mảng khi gửi trùng tên) và
@@ -544,4 +665,4 @@ if (process.env.NODE_ENV !== 'test' && !process.env.EMBEDDED) {
   })
 }
 
-export { app, startServer, init }
+export { app, startServer, init, mediaStore }

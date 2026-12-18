@@ -39,38 +39,27 @@ const presign = async (body: Record<string, unknown>) =>
     .send(body)
 
 describe('storage-service: khoá object không do client quyết định', () => {
-  test('bỏ qua `key` client gửi - không ghi đè được object có sẵn', async () => {
-    const res = await presign({ key: 'anh-dai-dien-cua-nguoi-khac.png', fileName: 'cua-toi.png' })
+  test('bỏ qua `key`/`fileName` client gửi - không ghi đè được object có sẵn', async () => {
+    const res = await presign({
+      key: 'anh-dai-dien-cua-nguoi-khac.png',
+      fileName: '../../etc/passwd',
+      contentType: 'image/png',
+      size: 10,
+    })
     expect(res.status).toBe(200)
-    expect(res.body.key).not.toBe('anh-dai-dien-cua-nguoi-khac.png')
-    expect(res.body.key).toMatch(/^\d{10,}-cua-toi\.png$/)
-  })
-
-  test('bỏ thành phần đường dẫn - khoá luôn phẳng', async () => {
-    const res = await presign({ fileName: '../../../etc/passwd' })
-    expect(res.status).toBe(200)
-    expect(res.body.key).not.toContain('/')
+    expect(res.body.key).toMatch(/^posts\/[^/]+\/\d{4}\/[0-9a-f]{24}\.png$/)
     expect(res.body.key).not.toContain('..')
-    expect(res.body.key).toMatch(/^\d{10,}-passwd$/)
   })
 
-  test('hai lần ký cùng một tên cho hai khoá khác nhau', async () => {
-    const a = await presign({ fileName: 'trung-ten.txt' })
-    await new Promise((r) => setTimeout(r, 2))
-    const b = await presign({ fileName: 'trung-ten.txt' })
+  test('hai lần ký cho hai khoá khác nhau', async () => {
+    const a = await presign({ contentType: 'image/webp', size: 10 })
+    const b = await presign({ contentType: 'image/webp', size: 10 })
     expect(a.body.key).not.toBe(b.body.key)
   })
 
-  test('tên rỗng vẫn cho khoá dùng được', async () => {
-    const res = await presign({ fileName: '' })
-    expect(res.status).toBe(200)
-    expect(res.body.key).toMatch(/^\d{10,}-upload$/)
-  })
-
-  test('ký tự điều khiển và khoảng trắng bị thay, không lọt vào khoá', async () => {
-    const res = await presign({ fileName: 'a b\tc\nd.png' })
-    expect(res.status).toBe(200)
-    expect(res.body.key).toMatch(/^\d{10,}-[A-Za-z0-9._-]+$/)
+  test('đuôi lấy từ loại đã duyệt, không từ client', async () => {
+    const res = await presign({ contentType: 'image/jpeg', fileName: 'x.html', size: 10 })
+    expect(res.body.key.endsWith('.jpg')).toBe(true)
   })
 })
 

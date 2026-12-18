@@ -9,6 +9,7 @@ import { contentExtensions } from './editor/extensions';
 import { BLOCKS, CODE_LANGS, filterBlocks, type Block } from './editor/blocks';
 import { CALLOUT_KINDS, type CalloutKind } from './editor/callout';
 import { readingMinutes } from '../lib/readingTime';
+import { ACCEPT as IMAGE_ACCEPT, uploadImage } from '../lib/imageUpload';
 
 /**
  * Trình soạn bài (P2.3 + UX1-b/PR 4.6, quyết định D3 - docs/adr/0001-tiptap-markdown.md):
@@ -530,12 +531,27 @@ function LinkImageDialog({
   editor: Editor | null;
 }) {
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const close = () => {
     setError('');
     setState(null);
   };
   if (!state || !editor) return null;
   const c = () => editor.chain().focus();
+  // ED-07: chọn tệp ⇒ nén WebP + tải lên kho ảnh, điền địa chỉ trả về; người dùng vẫn phải nhập mô tả rồi bấm Chèn.
+  const pickFile = async (file: File | undefined) => {
+    if (!file || state.kind !== 'image') return;
+    setError('');
+    setBusy(true);
+    try {
+      const src = await uploadImage(file);
+      setState({ ...state, src });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Không tải được ảnh');
+    } finally {
+      setBusy(false);
+    }
+  };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (state.kind === 'link') {
@@ -581,6 +597,26 @@ function LinkImageDialog({
           />
         ) : (
           <>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="ed-img-file" className="text-sm font-medium">
+                Tải ảnh lên (WebP, PNG, JPEG, GIF, AVIF; tối đa 5 MB)
+              </label>
+              <input
+                id="ed-img-file"
+                type="file"
+                accept={IMAGE_ACCEPT}
+                disabled={busy}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                  void pickFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              {busy && (
+                <p role="status" className="text-sm text-muted">
+                  Đang nén và tải ảnh…
+                </p>
+              )}
+            </div>
             <Input
               id="ed-img-src"
               label="Địa chỉ ảnh"
@@ -619,7 +655,9 @@ function LinkImageDialog({
           <Button type="button" variant="ghost" onClick={close}>
             Huỷ
           </Button>
-          <Button type="submit">{state.kind === 'link' ? 'Lưu' : 'Chèn ảnh'}</Button>
+          <Button type="submit" disabled={busy}>
+            {state.kind === 'link' ? 'Lưu' : 'Chèn ảnh'}
+          </Button>
         </div>
       </form>
     </Modal>
