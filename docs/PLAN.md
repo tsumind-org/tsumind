@@ -425,8 +425,10 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
       MÃ BACKEND XONG 17/12 (nhánh `feat/ux3e-presign-anh`): `storage-service/src/media.ts` + presign chỉ ảnh webp/png/jpeg/gif/avif ≤ 5 MB (ký
       ContentLength, khoá `posts/<userId>/<yyyy>/<hex>.<đuôi>`), `POST /api/presign/confirm` (magic bytes, sai ⇒ xoá object + 422), `ownerId` được ghi,
       `/api/files` cần đăng nhập + vùng console + lọc chủ dưới MODERATOR, `/api/upload` ADMIN+ ≤ 10 MB, `render.yaml` thêm `S3_MEDIA_*`.
-      CÒN: (1) khoá S3 hẹp bucket `tsumind-media` đặt `S3_MEDIA_ACCESS_KEY/SECRET_KEY` ở Render TRƯỚC khi gộp; (2) console: proxy storage +
-      `lib/imageUpload.ts` + MarkdownEditor (ED-07) + `pages/studio/media.tsx` (ED-16); (3) các việc dưới đây.
+      MÃ CONSOLE XONG 18/12 (cùng PR #731): proxy `/api/storage` (danh sách trắng 3 đường), `lib/imageUpload.ts` (nén WebP), chọn tệp trong hộp
+      thoại ảnh của MarkdownEditor (ED-07), `/studio/media` (ED-16), CSP img-src thêm `media.tsumind.com`.
+      CÒN (👤 phiếu XD-0078): bó token gốc Cloudflare không còn trong `tsu-kv` ⇒ chưa tạo/đặt khoá S3 hẹp `S3_MEDIA_*` ở Render; sau đó đặt khoá, thử
+      thật, gộp #731, Transform Rule `nosniff` cho `media.`, cập nhật `topology.json` + `docs/free-tier.md`.
       (Danh sách gốc) Transform Rule `X-Content-Type-Options: nosniff` cho `media.`; khoá S3 hẹp theo bucket (Object R/W) cho
       storage-service + `S3_MEDIA_BUCKET`/`S3_MEDIA_PUBLIC_URL` ở Render/Workers; presign có điều kiện (loại, ≤ 5 MB, ký ContentLength, khoá
       `posts/<userId>/<yyyy>/<cuid>`, `ownerId`), `POST /api/presign/confirm` kiểm magic bytes, `/studio/media`; `topology.json` + `docs/free-tier.md`
