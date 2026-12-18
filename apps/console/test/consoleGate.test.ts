@@ -26,7 +26,7 @@ describe('CSP', () => {
     const external = new Set(csp.match(/https?:[^ ;]*/g));
     for (const u of external) {
       expect(u).toMatch(
-        /^https:\/\/((\*\.)?[0-9a-f]{32}\.r2\.cloudflarestorage\.com|cdn\.tsumind\.com|www\.youtube-nocookie\.com|player\.vimeo\.com)$/
+        /^https:\/\/((\*\.)?[0-9a-f]{32}\.r2\.cloudflarestorage\.com|cdn\.tsumind\.com|media\.tsumind\.com|www\.youtube-nocookie\.com|player\.vimeo\.com)$/
       );
     }
   });
@@ -104,6 +104,14 @@ describe('proxy điều hành (CP3)', () => {
     expect(s).toContain("new Set(['admin', 'author'])");
     expect(s).toContain('upstreamPath(parts)');
   });
+  test('proxy storage (UX3-e): chỉ presign, presign/confirm, files; không mở /api/upload thô', () => {
+    const s = read('pages/api/storage/[...path].ts');
+    expect(s).toContain("'POST presign'");
+    expect(s).toContain("'POST presign/confirm'");
+    expect(s).toContain("'GET files'");
+    expect(s).not.toContain("'POST upload'");
+    expect(s).toContain('upstreamPath(parts)');
+  });
   test('isSameOrigin: Sec-Fetch-Site thắng, thiếu cả hai thì từ chối', () => {
     const host = 'console.tsudev.com';
     expect(isSameOrigin({ host, 'sec-fetch-site': 'same-origin' })).toBe(true);
@@ -120,7 +128,7 @@ describe('proxy điều hành (CP3)', () => {
         .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
         .matchAll(/['`]\/api\/([a-z]+)\//g))
         used.add(m[1] as string);
-    expect([...used].sort()).toEqual(['account', 'content']);
+    expect([...used].sort()).toEqual(['account', 'content', 'storage']);
     expect(read('pages/studio/posts/[slug]/history.tsx')).not.toContain('/api/content/studio/');
   });
 });

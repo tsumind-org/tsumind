@@ -21,6 +21,9 @@ export { IDENTITY, internalHeaders } from '../../frontend-main/lib/services';
 export { readSessionToken } from '../../frontend-main/lib/sessionCookie';
 export { catchAllSegments, queryStringOf, upstreamPath } from '../../frontend-main/lib/identity';
 export { CONTENT } from '../../frontend-main/lib/services';
+
+/** storage-service (ảnh bài viết, UX3-e). Chỉ console gọi nó. */
+export const STORAGE = process.env.STORAGE_SERVICE_URL || 'http://localhost:4002';
 export { isSameOrigin } from '../../frontend-main/lib/sameOrigin';
 
 export async function consoleIdentityHeaders(token: JWT): Promise<Record<string, string>> {

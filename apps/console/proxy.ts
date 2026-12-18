@@ -41,7 +41,7 @@ const UPLOAD_SRC = `https://${R2_HOST} https://*.${R2_HOST}`;
 // Ảnh trong bản xem trước bài viết; và hai nguồn nhúng video mà `lib/md.ts` sinh ra.
 // Tên D-18 (`*.tsudev.com` → `*.tsumind.com`). Đo 03/12/2026: cả `cdn.tsudev.com` lẫn `cdn.tsumind.com` CHƯA có DNS
 // (miền R2 tuỳ chỉnh chưa gắn - xem UX3-e `media.tsumind.com`); đổi tên ở đây để khỏi treo tên cũ (phiếu LO1).
-const CDN_SRC = 'https://cdn.tsumind.com';
+const CDN_SRC = 'https://cdn.tsumind.com https://media.tsumind.com';
 const VIDEO_FRAMES = 'https://www.youtube-nocookie.com https://player.vimeo.com';
 
 export function buildConsoleCsp(nonce: string, dev = DEV): string {

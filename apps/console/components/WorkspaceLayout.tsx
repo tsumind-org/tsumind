@@ -35,8 +35,7 @@ const NAV: NavItem[] = [
   { key: 'overview', href: '/studio', label: 'Tổng quan', icon: 'grid' },
   { key: 'posts', href: '/studio/posts', label: 'Bài viết', icon: 'edit' },
   { key: 'docs', href: '/studio/docs', label: 'Tài liệu', icon: 'book' },
-  // Ảnh cần bucket công khai `tsudev-media` (TDD 22.1, SEC-05) - phase UX1-c.
-  { key: 'media', href: '/studio/media', label: 'Ảnh', icon: 'image', soon: 'Sắp có' },
+  { key: 'media', href: '/studio/media', label: 'Ảnh', icon: 'image' },
   // Hàng chờ chuyển sang /studio/review ở P7 (IA-03); tới lúc đó trỏ trang duyệt bài của console.
   {
     key: 'review',
