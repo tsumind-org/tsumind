@@ -1,6 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> ✅ UX3-e xong 18/12/2026 (PR #731): presign ảnh + confirm magic bytes + `/studio/media`; khoá S3 hẹp đã đặt ở Render, `media.tsumind.com` có `nosniff`. Khoá media hết hạn 17/03/2027 (xoay trước). Việc khác: P7-P9.
+> ✅ UX3-e xong 18/12/2026 (#731 gộp, backend Render live, console deploy): ảnh WebP lên `tsumind-media`, `/studio/media`; khoá S3 hẹp ở Render (hết hạn 17/03/2027, trong sổ hạn, xoay trước), `media.tsumind.com` có `nosniff`, XD-0078 xong. Việc nhỏ còn lại từ rà opus: (a) dọn object đã PUT mà không confirm (lifecycle/cron), (b) đo R2 có ép ContentLength đã ký không. Việc khác: P7-P9.
 > ✅ UX3-e hạ tầng (17/12/2026): bucket `tsumind-media` + `media.tsumind.com` + CORS đã tạo bằng token gốc (token con 3 giờ, đã thu hồi). Còn phần mã (SEC-05/ED-07/ED-16): xem `docs/PLAN.md` UX3-e; mở Phase ở ngữ cảnh mới, cần khoá S3 hẹp theo bucket + biến ở Render/Workers. Việc khác: P7-P9.
 
 ## HD-0017 (17/12/2026 tối) - XONG: #726 (đồng bộ `v13.107.0`) + #727 (workflow 5o + cờ tsu-tdd-v2) gộp, làn C, rà opus ĐẠT CÓ GHI CHÚ

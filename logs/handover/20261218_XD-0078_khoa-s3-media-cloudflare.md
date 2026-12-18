@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0078
 - **Từ**: tsumind (phiên UX3-e) - **Đến**: chủ dự án (kho `tsu-kv`) + repo tsumind
 - **Thời điểm**: 18/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH (18/12/2026: khoá S3 hẹp đã tạo và đặt ở Render, #731 gộp, nosniff thêm, token gốc tạm đã thu hồi)
 - **Ưu tiên / hạn**: cao - chặn gộp PR #731 và chặn tải ảnh ở production
 - **AKB**: không
 
