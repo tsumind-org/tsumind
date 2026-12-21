@@ -1,45 +1,45 @@
 {
-  "total": 85,
+  "total": 93,
   "people": [
     {
       "id": "13937016",
       "login": "KnifeLemon",
-      "contributions": 3349
+      "contributions": 3549
     },
     {
       "id": "153299123",
       "login": "adnan-bhaldar",
-      "contributions": 466
+      "contributions": 482
     },
     {
       "id": "168519979",
       "login": "cre8ive-marketing",
-      "contributions": 274
+      "contributions": 306
     },
     {
       "id": "180237232",
       "login": "SeoJCalive",
-      "contributions": 230
+      "contributions": 231
     },
     {
       "id": "234531296",
       "login": "lightscape-jm",
-      "contributions": 145
+      "contributions": 153
+    },
+    {
+      "id": "128176424",
+      "login": "YusufMntm",
+      "contributions": 150
     },
     {
       "id": "228027721",
       "login": "Marouane-elfadli",
-      "contributions": 135
+      "contributions": 137
     },
     {
       "id": "11444904",
       "login": "Blackspirits",
       "contributions": 118
-    },
-    {
-      "id": "128176424",
-      "login": "YusufMntm",
-      "contributions": 100
     },
     {
       "id": "61928763",
@@ -62,6 +62,11 @@
       "contributions": 52
     },
     {
+      "id": "41564379",
+      "login": "Ugoyo",
+      "contributions": 44
+    },
+    {
       "id": "42956795",
       "login": "arielsrossi",
       "contributions": 42
@@ -74,7 +79,7 @@
     {
       "id": "222025665",
       "login": "Feraris20",
-      "contributions": 30
+      "contributions": 35
     },
     {
       "id": "16633480",
@@ -84,11 +89,6 @@
     {
       "id": "195990789",
       "login": "Stamina9",
-      "contributions": 28
-    },
-    {
-      "id": "41564379",
-      "login": "Ugoyo",
       "contributions": 28
     },
     {
@@ -102,6 +102,11 @@
       "contributions": 22
     },
     {
+      "id": "111563519",
+      "login": "RionHwang0",
+      "contributions": 21
+    },
+    {
       "id": "190297702",
       "login": "yavuzmeteafsar",
       "contributions": 19
@@ -110,11 +115,6 @@
       "id": "182499274",
       "login": "Alenbosh",
       "contributions": 17
-    },
-    {
-      "id": "111563519",
-      "login": "RionHwang0",
-      "contributions": 16
     },
     {
       "id": "48661966",
@@ -132,6 +132,11 @@
       "contributions": 14
     },
     {
+      "id": "177948574",
+      "login": "HarryHeYu",
+      "contributions": 14
+    },
+    {
       "id": "57872034",
       "login": "mahaveergurjar",
       "contributions": 12
@@ -139,6 +144,11 @@
     {
       "id": "96926757",
       "login": "nimazerobit",
+      "contributions": 12
+    },
+    {
+      "id": "167604506",
+      "login": "sharaj-shreyas",
       "contributions": 12
     },
     {
@@ -262,6 +272,11 @@
       "contributions": 4
     },
     {
+      "id": "133395782",
+      "login": "thegr8dooma",
+      "contributions": 4
+    },
+    {
       "id": "9565322",
       "login": "wavever",
       "contributions": 4
@@ -269,6 +284,16 @@
     {
       "id": "41006577",
       "login": "adgjmptw2",
+      "contributions": 3
+    },
+    {
+      "id": "69761797",
+      "login": "diegoorta4",
+      "contributions": 3
+    },
+    {
+      "id": "183516038",
+      "login": "Harsha754-ml",
       "contributions": 3
     },
     {
@@ -327,6 +352,11 @@
       "contributions": 2
     },
     {
+      "id": "131962743",
+      "login": "itzsaad09",
+      "contributions": 2
+    },
+    {
       "id": "191225580",
       "login": "leishifu666",
       "contributions": 2
@@ -347,6 +377,11 @@
       "contributions": 2
     },
     {
+      "id": "33375656",
+      "login": "StatTark",
+      "contributions": 2
+    },
+    {
       "id": "71001425",
       "login": "SunGang-pine",
       "contributions": 2
@@ -362,6 +397,11 @@
       "contributions": 1
     },
     {
+      "id": "191352878",
+      "login": "BravoSignal",
+      "contributions": 1
+    },
+    {
       "id": "338274588",
       "login": "collodev21",
       "contributions": 1
@@ -369,6 +409,11 @@
     {
       "id": "91363952",
       "login": "dal1wg",
+      "contributions": 1
+    },
+    {
+      "id": "94656866",
+      "login": "EntoncesRMFC",
       "contributions": 1
     },
     {
@@ -404,11 +449,6 @@
     {
       "id": "363503290",
       "login": "RubberDuck-OpenSourceTeam",
-      "contributions": 1
-    },
-    {
-      "id": "33375656",
-      "login": "StatTark",
       "contributions": 1
     },
     {
