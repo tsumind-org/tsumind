@@ -24,8 +24,8 @@
     "@tsumind/types": "*",
     "@tsumind/ui": "*",
     "dompurify": "3.5.1",
-    "marked": "18.4.1",
-    "next": "16.5.1",
+    "marked": "18.4.2",
+    "next": "16.5.3",
     "next-auth": "^4.24.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
