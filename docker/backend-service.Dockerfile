@@ -5,7 +5,8 @@
 # 404. Image dùng CHUNG cho cả 4 service - Render blueprint chọn service
 # bằng cách override dockerCommand mỗi service, không dùng build arg (Render
 # không hỗ trợ build-arg riêng theo từng service trong render.yaml).
-# Node 22 (LTS bảo trì tới 04/2027) trên Debian 12 bookworm.
+# Node 26 trên Debian 12 bookworm, ghim đúng bản CI chạy (`node-version` ở ci.yml, mức
+# chuẩn ở .standards/docs/toolchains.json - ADR-0041). Nâng thì nâng cả hai cùng lúc.
 #
 # Không phải nâng cho vui - cả hai thứ cũ đều đã HẾT HẠN: Node 20 hết vòng đời
 # 30/04/2026, và `node:*-bullseye-slim` ngừng được dựng lại từ 25/08/2026 (Debian
@@ -16,7 +17,7 @@
 # tự nhận phiên bản; thiếu nó `prisma generate` chọn sai engine hoặc client chết
 # lúc nạp. Job "Image backend" của ci.yml dựng CHÍNH tệp này rồi khởi động nó
 # với Postgres thật - đổi base image mà job đó đỏ thì đừng merge.
-FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
