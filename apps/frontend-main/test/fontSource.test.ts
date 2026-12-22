@@ -246,6 +246,27 @@ describe('font tự host - cổng canh nguồn', () => {
   });
 
   /**
+   * 4b. Mỗi họ font tự host phải có bản OFL cạnh nó: SIL OFL 1.1 điều 2 đòi kèm thông báo
+   * bản quyền + giấy phép khi phân phối lại (LO-0063). Danh sách họ lấy từ `fonts.css`, nên
+   * thêm họ mới mà quên giấy phép là đỏ.
+   */
+  test('mọi họ font tự host đều kèm giấy phép OFL', () => {
+    const fontsCss = readFileSync(join(APP, 'styles/fonts.css'), 'utf8');
+    const ho = new Set(
+      [...fontsCss.matchAll(/@font-face\s*\{([^}]+)\}/g)]
+        .map((m) => m[1] ?? '')
+        .filter((than) => than.includes('/fonts/'))
+        .map((than) => than.match(/font-family:\s*'([^']+)'/)?.[1] ?? '')
+    );
+    expect(ho.size).toBeGreaterThan(0);
+    for (const h of ho) {
+      const ofl = readFileSync(join(FONT_DIR, `OFL-${h.replace(/ /g, '')}.txt`), 'utf8');
+      expect(ofl).toMatch(/^Copyright .+/);
+      expect(ofl).toContain('SIL OPEN FONT LICENSE Version 1.1');
+    }
+  });
+
+  /**
    * 5. Nét 300 KHÔNG được nạp. `.standards/docs/DESIGN_SYSTEM.md` §4 cấm dùng nó
    * vì nét mảnh làm dấu tiếng Việt khó đọc - và nạp một nét đã bị cấm thì chỉ tổ
    * mời người ta dùng, đồng thời tốn băng thông cho thứ không được phép xuất

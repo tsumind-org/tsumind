@@ -39,10 +39,15 @@
  *   npm run fonts:check         chỉ kiểm, không ghi (dùng trong CI)
  *
  * GIẤY PHÉP: cả hai họ font đều SIL Open Font License 1.1, cho phép tự host và
- * nhúng. Bản sao giấy phép nằm cạnh file font. Thêm họ font mới thì PHẢI kiểm
- * giấy phép trước - repo này có cả một hệ con dấu về bản quyền, tự vi phạm giấy
- * phép font thì không còn gì để nói.
+ * nhúng, NHƯNG đòi kèm thông báo bản quyền + nguyên văn giấy phép khi phân phối lại
+ * (điều 2). `OFL-<Ho>.txt` cạnh woff2 là bản nguyên văn của kho `google/fonts`
+ * (`ofl/<ho>/OFL.txt`), chép tay và ghim SHA-256 ở `HO_FONT`; `fonts:sync` lẫn
+ * `fonts:check` đỏ khi thiếu hoặc lệch (LO-0063: chú thích này từng hứa bản sao mà
+ * thư mục không có tệp nào). Thêm họ font mới thì PHẢI kiểm giấy phép trước - repo
+ * này có cả một hệ con dấu về bản quyền, tự vi phạm giấy phép font thì không còn gì
+ * để nói.
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -84,6 +89,7 @@ const HO_FONT = [
     google: 'Be Vietnam Pro',
     css: 'Be Vietnam Pro',
     slug: 'be-vietnam-pro',
+    oflSha256: '6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85',
     nets: [400, 500, 600, 700],
   },
   // Inter (font tiêu đề của bản sắc v5.0.0) ĐÃ GỠ 25/11/2026: chủ dự án yêu cầu font tiêu đề
@@ -94,6 +100,7 @@ const HO_FONT = [
     google: 'Chivo Mono',
     css: 'Chivo Mono',
     slug: 'chivo-mono',
+    oflSha256: 'c9b69fa18c372df2b187b49efc57b1ea643b86a938e5af32f6b5a7af1017c891',
     nets: [400, 500, 600, 700],
   },
 ];
@@ -161,6 +168,22 @@ function khoiTuCss(css) {
 
 function tenTep(ho, net, subset) {
   return `${ho.slug}-${net}-${subset}.woff2`;
+}
+
+function tenOfl(ho) {
+  return `OFL-${ho.css.replace(/ /g, '')}.txt`;
+}
+
+/** Giấy phép thiếu hoặc lệch bản đã ghim. KHÔNG tải từ mạng: giấy phép chỉ đổi khi có người rà. */
+function loiOfl() {
+  const loi = [];
+  for (const ho of HO_FONT) {
+    const p = path.join(FONT_DIR, tenOfl(ho));
+    if (!fs.existsSync(p)) loi.push(`thiếu giấy phép public/fonts/${tenOfl(ho)}`);
+    else if (crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') !== ho.oflSha256)
+      loi.push(`public/fonts/${tenOfl(ho)} lệch SHA-256 ghim ở HO_FONT`);
+  }
+  return loi;
 }
 
 /** Tải CSS của Google một lần và bóc đủ khối cần giữ; thiếu khối nào thì NÉM. */
@@ -321,15 +344,22 @@ async function main() {
       else if (fs.statSync(p).size < 1000)
         loi.push(`public/fonts/${k.tep} quá nhỏ (${fs.statSync(p).size}B)`);
     }
+    loi.push(...loiOfl());
     if (loi.length) {
       console.error('\n✗ fonts:check - ' + loi.length + ' vấn đề\n');
       loi.forEach((l) => console.error('  • ' + l));
       console.error('');
       process.exit(1);
     }
-    console.log(`✓ fonts:check - ${canLay.length} tệp woff2 + fonts.css khớp nguồn`);
+    console.log(
+      `✓ fonts:check - ${canLay.length} tệp woff2 + ${HO_FONT.length} giấy phép OFL + fonts.css khớp nguồn`
+    );
     return;
   }
+
+  // Thiếu giấy phép thì dừng TRƯỚC khi tải phông: không để woff2 vào repo mà không kèm OFL.
+  const thieuOfl = loiOfl();
+  if (thieuOfl.length) throw new Error(thieuOfl.join('; '));
 
   // --- Tải về ----------------------------------------------------------------
   fs.mkdirSync(FONT_DIR, { recursive: true });
@@ -373,8 +403,9 @@ async function main() {
         '| Be Vietnam Pro | SIL OFL 1.1 | thiết kế GỐC cho tiếng Việt; tổ hợp hai dấu đúng vị trí |',
         '| Chivo Mono | SIL OFL 1.1 | font mono có subset `vietnamese` thật, số 0 trơn (không chấm, không gạch) |',
         '',
-        'Cả ba giấy phép CHO PHÉP tự host và nhúng. Thêm họ font mới thì kiểm giấy',
-        'phép TRƯỚC khi tải.',
+        'Giấy phép CHO PHÉP tự host và nhúng, với điều kiện phân phối kèm thông báo bản',
+        'quyền: `OFL-<Ho>.txt` cạnh woff2 là bản nguyên văn, đừng xoá. Thêm họ font mới',
+        'thì kiểm giấy phép TRƯỚC khi tải.',
         '',
         'Chỉ giữ subset `latin`, `latin-ext`, `vietnamese`. `cyrillic`/`greek` bị bỏ có',
         'chủ đích - xem lý do trong `scripts/sync-fonts.js`.',

@@ -8,8 +8,9 @@ xoá hay đổi tên tệp bằng tay - sửa bảng `HO_FONT` trong script rồ
 | Be Vietnam Pro | SIL OFL 1.1 | thiết kế GỐC cho tiếng Việt; tổ hợp hai dấu đúng vị trí                   |
 | Chivo Mono     | SIL OFL 1.1 | font mono có subset `vietnamese` thật, số 0 trơn (không chấm, không gạch) |
 
-Cả ba giấy phép CHO PHÉP tự host và nhúng. Thêm họ font mới thì kiểm giấy
-phép TRƯỚC khi tải.
+Giấy phép CHO PHÉP tự host và nhúng, với điều kiện phân phối kèm thông báo bản
+quyền: `OFL-<Ho>.txt` cạnh woff2 là bản nguyên văn, đừng xoá. Thêm họ font mới
+thì kiểm giấy phép TRƯỚC khi tải.
 
 Chỉ giữ subset `latin`, `latin-ext`, `vietnamese`. `cyrillic`/`greek` bị bỏ có
 chủ đích - xem lý do trong `scripts/sync-fonts.js`.
