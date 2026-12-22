@@ -39,8 +39,10 @@
  *   npm run fonts:check         chỉ kiểm, không ghi (dùng trong CI)
  *
  * GIẤY PHÉP: cả hai họ font đều SIL Open Font License 1.1, cho phép tự host và
- * nhúng. Bản sao giấy phép nằm cạnh file font. Thêm họ font mới thì PHẢI kiểm
- * giấy phép trước - repo này có cả một hệ con dấu về bản quyền, tự vi phạm giấy
+ * nhúng, NHƯNG đòi kèm thông báo bản quyền + nguyên văn giấy phép khi phân phối lại
+ * (điều 2). `fonts:sync` tải `OFL-<Ho>.txt` đặt cạnh woff2, `fonts:check` canh nó có
+ * thật (LO-0063: chú thích này từng hứa bản sao mà thư mục không có tệp nào).
+ * Thêm họ font mới thì PHẢI kiểm giấy phép trước - repo này có cả một hệ con dấu về bản quyền, tự vi phạm giấy
  * phép font thì không còn gì để nói.
  */
 const fs = require('fs');
@@ -84,6 +86,7 @@ const HO_FONT = [
     google: 'Be Vietnam Pro',
     css: 'Be Vietnam Pro',
     slug: 'be-vietnam-pro',
+    ofl: 'bevietnampro', // thư mục của họ font trong kho `google/fonts`, nơi lấy OFL.txt
     nets: [400, 500, 600, 700],
   },
   // Inter (font tiêu đề của bản sắc v5.0.0) ĐÃ GỠ 25/11/2026: chủ dự án yêu cầu font tiêu đề
@@ -94,6 +97,7 @@ const HO_FONT = [
     google: 'Chivo Mono',
     css: 'Chivo Mono',
     slug: 'chivo-mono',
+    ofl: 'chivomono',
     nets: [400, 500, 600, 700],
   },
 ];
@@ -161,6 +165,19 @@ function khoiTuCss(css) {
 
 function tenTep(ho, net, subset) {
   return `${ho.slug}-${net}-${subset}.woff2`;
+}
+
+function tenOfl(ho) {
+  return `OFL-${ho.css.replace(/ /g, '')}.txt`;
+}
+
+/** Đúng là OFL 1.1 trọn vẹn kèm dòng bản quyền thượng nguồn, không phải trang lỗi hay tệp cụt. */
+function laOfl(noiDung) {
+  return (
+    /^Copyright .+/.test(noiDung) &&
+    noiDung.includes('SIL OPEN FONT LICENSE Version 1.1') &&
+    noiDung.includes('OTHER DEALINGS IN THE FONT SOFTWARE')
+  );
 }
 
 /** Tải CSS của Google một lần và bóc đủ khối cần giữ; thiếu khối nào thì NÉM. */
@@ -321,13 +338,21 @@ async function main() {
       else if (fs.statSync(p).size < 1000)
         loi.push(`public/fonts/${k.tep} quá nhỏ (${fs.statSync(p).size}B)`);
     }
+    for (const ho of HO_FONT) {
+      const p = path.join(FONT_DIR, tenOfl(ho));
+      if (!fs.existsSync(p)) loi.push(`thiếu giấy phép public/fonts/${tenOfl(ho)}`);
+      else if (!laOfl(fs.readFileSync(p, 'utf8')))
+        loi.push(`public/fonts/${tenOfl(ho)} không phải OFL 1.1 trọn vẹn`);
+    }
     if (loi.length) {
       console.error('\n✗ fonts:check - ' + loi.length + ' vấn đề\n');
       loi.forEach((l) => console.error('  • ' + l));
       console.error('');
       process.exit(1);
     }
-    console.log(`✓ fonts:check - ${canLay.length} tệp woff2 + fonts.css khớp nguồn`);
+    console.log(
+      `✓ fonts:check - ${canLay.length} tệp woff2 + ${HO_FONT.length} giấy phép OFL + fonts.css khớp nguồn`
+    );
     return;
   }
 
@@ -357,6 +382,16 @@ async function main() {
     moi += 1;
   }
 
+  for (const ho of HO_FONT) {
+    const res = await fetch(
+      `https://raw.githubusercontent.com/google/fonts/main/ofl/${ho.ofl}/OFL.txt`
+    );
+    if (!res.ok) throw new Error(`tải ${tenOfl(ho)} trả ${res.status}`);
+    const noiDung = await res.text();
+    if (!laOfl(noiDung)) throw new Error(`${tenOfl(ho)}: phản hồi không phải OFL 1.1 trọn vẹn`);
+    fs.writeFileSync(path.join(FONT_DIR, tenOfl(ho)), noiDung);
+  }
+
   fs.writeFileSync(CSS_OUT, cssRa);
   const README = path.join(FONT_DIR, 'README.md');
   fs.writeFileSync(
@@ -373,8 +408,9 @@ async function main() {
         '| Be Vietnam Pro | SIL OFL 1.1 | thiết kế GỐC cho tiếng Việt; tổ hợp hai dấu đúng vị trí |',
         '| Chivo Mono | SIL OFL 1.1 | font mono có subset `vietnamese` thật, số 0 trơn (không chấm, không gạch) |',
         '',
-        'Cả ba giấy phép CHO PHÉP tự host và nhúng. Thêm họ font mới thì kiểm giấy',
-        'phép TRƯỚC khi tải.',
+        'Giấy phép CHO PHÉP tự host và nhúng, với điều kiện phân phối kèm thông báo bản',
+        'quyền: `OFL-<Ho>.txt` cạnh woff2 là bản nguyên văn, đừng xoá. Thêm họ font mới',
+        'thì kiểm giấy phép TRƯỚC khi tải.',
         '',
         'Chỉ giữ subset `latin`, `latin-ext`, `vietnamese`. `cyrillic`/`greek` bị bỏ có',
         'chủ đích - xem lý do trong `scripts/sync-fonts.js`.',
