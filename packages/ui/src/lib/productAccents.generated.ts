@@ -16,5 +16,6 @@ export const PRODUCT_PRIMARY: Readonly<Record<string, { light: string; dark: str
   tmylink: { light: '#0148CB', dark: '#4785FF' },
   trafficmonitor: { light: '#716A04', dark: '#B3A90F' },
   tsudev: { light: '#0868C4', dark: '#38BDF8' },
+  tsulich: { light: '#BF3160', dark: '#FF7C9D' },
   tsumind: { light: '#046CB6', dark: '#4DAAFF' },
 };
