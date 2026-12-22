@@ -40,11 +40,14 @@
  *
  * GIẤY PHÉP: cả hai họ font đều SIL Open Font License 1.1, cho phép tự host và
  * nhúng, NHƯNG đòi kèm thông báo bản quyền + nguyên văn giấy phép khi phân phối lại
- * (điều 2). `fonts:sync` tải `OFL-<Ho>.txt` đặt cạnh woff2, `fonts:check` canh nó có
- * thật (LO-0063: chú thích này từng hứa bản sao mà thư mục không có tệp nào).
- * Thêm họ font mới thì PHẢI kiểm giấy phép trước - repo này có cả một hệ con dấu về bản quyền, tự vi phạm giấy
- * phép font thì không còn gì để nói.
+ * (điều 2). `OFL-<Ho>.txt` cạnh woff2 là bản nguyên văn của kho `google/fonts`
+ * (`ofl/<ho>/OFL.txt`), chép tay và ghim SHA-256 ở `HO_FONT`; `fonts:sync` lẫn
+ * `fonts:check` đỏ khi thiếu hoặc lệch (LO-0063: chú thích này từng hứa bản sao mà
+ * thư mục không có tệp nào). Thêm họ font mới thì PHẢI kiểm giấy phép trước - repo
+ * này có cả một hệ con dấu về bản quyền, tự vi phạm giấy phép font thì không còn gì
+ * để nói.
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -86,7 +89,7 @@ const HO_FONT = [
     google: 'Be Vietnam Pro',
     css: 'Be Vietnam Pro',
     slug: 'be-vietnam-pro',
-    ofl: 'bevietnampro', // thư mục của họ font trong kho `google/fonts`, nơi lấy OFL.txt
+    oflSha256: '6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85',
     nets: [400, 500, 600, 700],
   },
   // Inter (font tiêu đề của bản sắc v5.0.0) ĐÃ GỠ 25/11/2026: chủ dự án yêu cầu font tiêu đề
@@ -97,7 +100,7 @@ const HO_FONT = [
     google: 'Chivo Mono',
     css: 'Chivo Mono',
     slug: 'chivo-mono',
-    ofl: 'chivomono',
+    oflSha256: 'c9b69fa18c372df2b187b49efc57b1ea643b86a938e5af32f6b5a7af1017c891',
     nets: [400, 500, 600, 700],
   },
 ];
@@ -171,13 +174,16 @@ function tenOfl(ho) {
   return `OFL-${ho.css.replace(/ /g, '')}.txt`;
 }
 
-/** Đúng là OFL 1.1 trọn vẹn kèm dòng bản quyền thượng nguồn, không phải trang lỗi hay tệp cụt. */
-function laOfl(noiDung) {
-  return (
-    /^Copyright .+/.test(noiDung) &&
-    noiDung.includes('SIL OPEN FONT LICENSE Version 1.1') &&
-    noiDung.includes('OTHER DEALINGS IN THE FONT SOFTWARE')
-  );
+/** Giấy phép thiếu hoặc lệch bản đã ghim. KHÔNG tải từ mạng: giấy phép chỉ đổi khi có người rà. */
+function loiOfl() {
+  const loi = [];
+  for (const ho of HO_FONT) {
+    const p = path.join(FONT_DIR, tenOfl(ho));
+    if (!fs.existsSync(p)) loi.push(`thiếu giấy phép public/fonts/${tenOfl(ho)}`);
+    else if (crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') !== ho.oflSha256)
+      loi.push(`public/fonts/${tenOfl(ho)} lệch SHA-256 ghim ở HO_FONT`);
+  }
+  return loi;
 }
 
 /** Tải CSS của Google một lần và bóc đủ khối cần giữ; thiếu khối nào thì NÉM. */
@@ -338,12 +344,7 @@ async function main() {
       else if (fs.statSync(p).size < 1000)
         loi.push(`public/fonts/${k.tep} quá nhỏ (${fs.statSync(p).size}B)`);
     }
-    for (const ho of HO_FONT) {
-      const p = path.join(FONT_DIR, tenOfl(ho));
-      if (!fs.existsSync(p)) loi.push(`thiếu giấy phép public/fonts/${tenOfl(ho)}`);
-      else if (!laOfl(fs.readFileSync(p, 'utf8')))
-        loi.push(`public/fonts/${tenOfl(ho)} không phải OFL 1.1 trọn vẹn`);
-    }
+    loi.push(...loiOfl());
     if (loi.length) {
       console.error('\n✗ fonts:check - ' + loi.length + ' vấn đề\n');
       loi.forEach((l) => console.error('  • ' + l));
@@ -355,6 +356,10 @@ async function main() {
     );
     return;
   }
+
+  // Thiếu giấy phép thì dừng TRƯỚC khi tải phông: không để woff2 vào repo mà không kèm OFL.
+  const thieuOfl = loiOfl();
+  if (thieuOfl.length) throw new Error(thieuOfl.join('; '));
 
   // --- Tải về ----------------------------------------------------------------
   fs.mkdirSync(FONT_DIR, { recursive: true });
@@ -380,16 +385,6 @@ async function main() {
       fs.closeSync(fd);
     }
     moi += 1;
-  }
-
-  for (const ho of HO_FONT) {
-    const res = await fetch(
-      `https://raw.githubusercontent.com/google/fonts/main/ofl/${ho.ofl}/OFL.txt`
-    );
-    if (!res.ok) throw new Error(`tải ${tenOfl(ho)} trả ${res.status}`);
-    const noiDung = await res.text();
-    if (!laOfl(noiDung)) throw new Error(`${tenOfl(ho)}: phản hồi không phải OFL 1.1 trọn vẹn`);
-    fs.writeFileSync(path.join(FONT_DIR, tenOfl(ho)), noiDung);
   }
 
   fs.writeFileSync(CSS_OUT, cssRa);

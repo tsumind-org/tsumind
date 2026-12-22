@@ -1,8 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 22/12/2026 - LO-0063 (nhánh `fix/LO-0063-giay-phep-ofl-phong`): phông tự host nay kèm `OFL-BeVietnamPro.txt`, `OFL-ChivoMono.txt`; `fonts:sync` tải,
-> `fonts:check` + `fontSource.test.ts` canh. Phiếu LO-0063 nằm ở PR #735 (chưa gộp, đỏ `format:check` vì 7 phiếu chưa qua prettier): #735 vào `main` rồi
-> mới điền kết quả và đóng phiếu. Kế tiếp: HD-0241 (hạn 17/01/2027, ghim Node chính xác ở 5 workflow, đồng bộ `.standards` >= 13.114.0), 4 phiếu WEB TsuLich trong #735.
+> 22/12/2026 - LO-0063 (nhánh `fix/LO-0063-giay-phep-ofl-phong`): phông tự host nay kèm `OFL-BeVietnamPro.txt`, `OFL-ChivoMono.txt`; SHA-256 ghim ở
+> `sync-fonts.js`, `fonts:check` + `fontSource.test.ts` canh. Phiếu LO-0063 nằm ở PR #735 (chưa gộp, đỏ `format:check` vì 7 phiếu chưa qua prettier): #735 vào
+> `main` rồi mới điền kết quả; mục 3 của phiếu (đối chiếu `tokens.css`) chờ đồng bộ 13.114.0. Kế tiếp: HD-0241 (hạn 17/01/2027, ghim Node chính xác ở 5 workflow, đồng bộ `.standards` >= 13.114.0), 4 phiếu WEB TsuLich trong #735.
 > ✅ UX3-e xong 18/12/2026 (#731 gộp, backend Render live, console deploy): ảnh WebP lên `tsumind-media`, `/studio/media`; khoá S3 hẹp ở Render (hết hạn 17/03/2027, trong sổ hạn, xoay trước), `media.tsumind.com` có `nosniff`, XD-0078 xong. Việc nhỏ còn lại từ rà opus: (a) dọn object đã PUT mà không confirm (lifecycle/cron), (b) đo R2 có ép ContentLength đã ký không. Việc khác: P7-P9.
 > ✅ UX3-e hạ tầng (17/12/2026): bucket `tsumind-media` + `media.tsumind.com` + CORS đã tạo bằng token gốc (token con 3 giờ, đã thu hồi). Còn phần mã (SEC-05/ED-07/ED-16): xem `docs/PLAN.md` UX3-e; mở Phase ở ngữ cảnh mới, cần khoá S3 hẹp theo bucket + biến ở Render/Workers. Việc khác: P7-P9.
 
