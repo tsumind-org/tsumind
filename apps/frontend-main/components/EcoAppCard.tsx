@@ -142,7 +142,8 @@ function watermarkStyle(app: Pick<EcoApp, 'logo' | 'logoLight'>): React.CSSPrope
 }
 
 function accentStyle(id: string): React.CSSProperties | undefined {
-  const c = PRODUCT_PRIMARY[id];
+  // Token đặt id theo tên sản phẩm (`tsulich`), danh bạ bỏ tiền tố (`lich`).
+  const c = PRODUCT_PRIMARY[id] ?? PRODUCT_PRIMARY[`tsu${id}`];
   return c ? ({ '--sp-light': c.light, '--sp-dark': c.dark } as React.CSSProperties) : undefined;
 }
 

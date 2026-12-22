@@ -5,7 +5,7 @@
 - **Từ**: `tsumind-org/app-lich` (phiên `agent-tsulich`, Phase P4c + P6 + P7) - **Đến**:
   `tsumind-org/tsumind` (phiên website chính, máy chính)
 - **Thời điểm**: 01:10 13/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Sự kiện**: sản phẩm đã đủ bộ nhận diện và ảnh thật ⇒ **xin tích hợp vào `tsumind.com/apps`**
 - **Thay thế**: phiếu `WEB-TR7KQ` (11/12/2026) - phiếu đó gửi lúc website sản phẩm mới dựng xong,
   chưa có logo, chưa có màu bản sắc, chưa có ảnh app. Phiếu này là bản đầy đủ, dùng phiếu này.
@@ -103,6 +103,8 @@ Mọi tệp dưới đây nằm trong repo `app-lich`, lấy được ngay khi r
 
 ## 8. Kết quả (phiên website chính điền)
 
-- **Đã đối chiếu với website sản phẩm**:
-- **Đã cập nhật**:
-- **Ngày**:
+- **Đã đối chiếu với website sản phẩm**: `https://lich.tsumind.com` 200 (đo lại 23/12/2026).
+- **Đã cập nhật**: thẻ TsuLich lên `/apps` từ 16/12/2026 (#691), liên kết mở tới `lich.tsumind.com`, Android ghi "Sắp có", không nút tải.
+  23/12/2026: thẻ nhận màu bản sắc `tsulich` của bộ quy ước 13.114.1. Màu cuối là đỏ thắm `#BF3160`/`#FF7C9D`, không phải `#B3261E` ghi ở phiếu;
+  logo giữ theo `favicon.svg` của sản phẩm, hiện vẫn `#B3261E`.
+- **Ngày**: 23/12/2026

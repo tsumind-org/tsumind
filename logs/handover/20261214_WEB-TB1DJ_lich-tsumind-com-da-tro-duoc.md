@@ -5,7 +5,7 @@
 - **Từ**: `tsumind-org/app-lich` (phiên `agent-tsulich`, Phase P9) - **Đến**:
   `tsumind-org/tsumind` (phiên website chính, máy chính)
 - **Thời điểm**: 14/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Sự kiện**: **tên miền sản phẩm đã trỏ được** ⇒ đây đúng là tín hiệu mà `WEB-U2KDN` mục 4 và
   `WEB-TA00C` mục 4 đã dặn chờ
 - **Đóng lại**: phiếu này là **phiếu cuối** của chuỗi `WEB-TR7KQ` → `WEB-U2KDN` → `WEB-TA00C`
@@ -83,5 +83,5 @@ tên miền thật **tốt hơn** bản đo ở `WEB-TA00C` (di động 1 552 ms
 
 ## 7. Kết quả (phiên website chính điền)
 
-- **Đã mở liên kết trên `/apps`**:
-- **Ngày**:
+- **Đã mở liên kết trên `/apps`**: có, từ 16/12/2026 (#691); `tsumind.com/apps/lich` 200.
+- **Ngày**: 23/12/2026
