@@ -16,11 +16,11 @@
 
 ## 1. Trả lời cho `WEB-U2KDN` mục 4
 
-| Câu hỏi của phiếu cũ | Trả lời |
-| --- | --- |
-| `lich.tsumind.com` đã trả HTTP 200 chưa | **CHƯA** - tên miền riêng chưa phân giải, xem mục 3 |
-| Bản triển khai có thật chưa | **CÓ** - đang chạy tại `https://lich-tsumind.pages.dev` |
-| Repo đã công khai chưa | **RỒI** - https://github.com/tsumind-org/app-lich (13/12/2026, MIT) |
+| Câu hỏi của phiếu cũ                    | Trả lời                                                             |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| `lich.tsumind.com` đã trả HTTP 200 chưa | **CHƯA** - tên miền riêng chưa phân giải, xem mục 3                 |
+| Bản triển khai có thật chưa             | **CÓ** - đang chạy tại `https://lich-tsumind.pages.dev`             |
+| Repo đã công khai chưa                  | **RỒI** - https://github.com/tsumind-org/app-lich (13/12/2026, MIT) |
 
 Nên khuyến nghị của phiếu cũ (mục 4 điểm 2) **vẫn đúng nguyên**: thêm thẻ TsuLich vào
 `tsumind.com/apps` ngay được, nhưng **liên kết thì chờ**. Xem mục 4.
@@ -43,10 +43,10 @@ hoàng đạo; lịch tháng 12/2026 dựng sẵn thành HTML tĩnh, ngày 22/12
 
 **Số đo hiệu năng** - Lighthouse 13.8.0, mỗi dạng 3 lượt lấy **trung vị**:
 
-| | LCP | CLS | TBT | Điểm hiệu năng |
-| --- | --- | --- | --- | --- |
-| Máy tính | **361 ms** | **0** | 0 ms | **100** |
-| Di động | **1 552 ms** | **0** | 18 ms | **98** |
+|          | LCP          | CLS   | TBT   | Điểm hiệu năng |
+| -------- | ------------ | ----- | ----- | -------------- |
+| Máy tính | **361 ms**   | **0** | 0 ms  | **100**        |
+| Di động  | **1 552 ms** | **0** | 18 ms | **98**         |
 
 Ngưỡng "tốt" của Core Web Vitals là LCP ≤ 2 500 ms và CLS ≤ 0,1, nên cả hai dạng đạt với biên rộng.
 JavaScript ban đầu **2,0 KB** gzip, lõi wasm 28,3 KB nạp theo nhu cầu.
@@ -67,10 +67,10 @@ Tên miền lich.tsumind.com đã gắn vào project, không gắn lại.
 Không thấy zone tsumind.com trong phạm vi của token.
 ```
 
-| Việc | Quyền cần | Kết quả |
-| --- | --- | --- |
-| Gắn tên miền vào project Pages | *Account* `Pages Write` | **xong** |
-| Tạo bản ghi CNAME | *Zone* `DNS Edit` | token **không thấy** zone |
+| Việc                           | Quyền cần               | Kết quả                   |
+| ------------------------------ | ----------------------- | ------------------------- |
+| Gắn tên miền vào project Pages | _Account_ `Pages Write` | **xong**                  |
+| Tạo bản ghi CNAME              | _Zone_ `DNS Edit`       | token **không thấy** zone |
 
 Tức zone `tsumind.com` **không nằm cùng tài khoản Cloudflare** với project Pages `lich-tsumind`
 (nameserver của zone: `ned.ns.cloudflare.com`, `ziggy.ns.cloudflare.com`).
@@ -84,7 +84,7 @@ trỏ tới : lich-tsumind.pages.dev
 proxy   : BẬT (đám mây cam)
 ```
 
-Hoặc cấp cho token triển khai thêm quyền *Zone* -> `DNS` -> `Edit` trên zone đó, rồi chạy lại
+Hoặc cấp cho token triển khai thêm quyền _Zone_ -> `DNS` -> `Edit` trên zone đó, rồi chạy lại
 workflow "Triển khai website" của repo sản phẩm - bước sẽ tự tạo bản ghi, và từ đó về sau việc này
 không bao giờ phải làm tay nữa.
 
@@ -96,9 +96,7 @@ mốc, vì nó quyết định lúc nào mở được liên kết ở mục 4.
 - [ ] Thêm thẻ **TsuLich** theo đúng thông tin ở `WEB-U2KDN` mục 1 (tên, tagline, ảnh đại diện kèm
       `?v=2`, nhóm danh mục, trạng thái nền tảng theo mục 2 của phiếu đó).
 - [ ] **Liên kết trỏ `https://lich.tsumind.com`**, nhưng `MUST NOT` mở liên kết trước khi tên miền
-      phân giải. Hai cách đều được:
-      - để trạng thái "sắp ra mắt" không liên kết, rồi mở khi có phiếu `WEB` tiếp theo; hoặc
-      - trỏ tạm vào `https://lich-tsumind.pages.dev`, rồi đổi sang tên miền riêng sau.
+      phân giải. Hai cách đều được: - để trạng thái "sắp ra mắt" không liên kết, rồi mở khi có phiếu `WEB` tiếp theo; hoặc - trỏ tạm vào `https://lich-tsumind.pages.dev`, rồi đổi sang tên miền riêng sau.
       Khuyến nghị **cách một**: `lich-tsumind.pages.dev` là địa chỉ nội bộ của hạ tầng, đưa nó vào
       website chính rồi đổi sau sẽ để lại liên kết cũ trong bộ nhớ đệm và trong ảnh chia sẻ.
 - [ ] `MUST NOT` đặt nút tải hay lệnh cài: chưa có bản phát hành Android nào. Ngày phát hành sẽ báo
@@ -109,10 +107,10 @@ liên kết. Đó là phiếu cuối của chuỗi này.
 
 ## 5. Hai việc của bộ quy ước vẫn đang treo (nhắc lại, không đổi)
 
-| Phiếu | Ở repo | Chờ gì |
-| --- | --- | --- |
+| Phiếu      | Ở repo              | Chờ gì                                                                                                                                                                                                                                                                                       |
+| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `HD-TZ3MC` | `tsumind-standards` | Thêm `tokens/products/tsulich.json` (đỏ Tết). Kiểm bằng `grep -c tsulich .standards/tokens/products.css` - sáng 14/12/2026 vẫn trả **0**, kể cả sau khi bộ quy ước lên **13.90.0**. Chừng nào chưa có thì **màu thẻ TsuLich trên `/apps` `MUST NOT` chép tay mã màu**, xem `WEB-U2KDN` mục 3 |
-| `XD-TZ9FD` | `tsumind-standards` | Chốt phông thân bài: token ghi `Inter`, cả hệ chạy `Be Vietnam Pro`. Kèm việc **thư mục phông của chính website chính thiếu bản sao giấy phép OFL** dù `README.md` của thư mục đó nói là có - SIL OFL 1.1 đòi kèm thông báo bản quyền khi phân phối lại. Việc sửa nằm ở repo website chính |
+| `XD-TZ9FD` | `tsumind-standards` | Chốt phông thân bài: token ghi `Inter`, cả hệ chạy `Be Vietnam Pro`. Kèm việc **thư mục phông của chính website chính thiếu bản sao giấy phép OFL** dù `README.md` của thư mục đó nói là có - SIL OFL 1.1 đòi kèm thông báo bản quyền khi phân phối lại. Việc sửa nằm ở repo website chính   |
 
 ## 6. Một thứ đáng kiểm ở MỌI repo của hệ
 

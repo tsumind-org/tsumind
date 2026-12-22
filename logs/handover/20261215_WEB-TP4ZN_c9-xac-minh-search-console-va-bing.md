@@ -23,10 +23,10 @@ sitemap**.
 
 Hai lý do, và lý do thứ hai mới là lý do thật:
 
-1. `CERTIFICATION.md` mục 2.2 điểm 1 nói rõ: thuộc tính kiểu *Domain*
+1. `CERTIFICATION.md` mục 2.2 điểm 1 nói rõ: thuộc tính kiểu _Domain_
    `tsumind.com` xác minh **một lần cho cả hệ**, và **repo sản phẩm KHÔNG thêm
    bản ghi DNS hay thẻ xác minh riêng**.
-2. Quan trọng hơn: bản ghi TXT xác minh cần quyền *Zone* -> `DNS` -> `Edit`
+2. Quan trọng hơn: bản ghi TXT xác minh cần quyền _Zone_ -> `DNS` -> `Edit`
    trên zone `tsumind.com`, mà **máy agent không có khoá Cloudflare nào ghi
    được DNS**. Đã quét sáu nơi, ghi ở `logs/STATE.md` mục 👤 điểm 8 của
    `app-lich` kèm dòng `MUST NOT` dò lại.
@@ -36,7 +36,7 @@ Nên đây không phải chuyện phân công cho đẹp quy trình: agent thậ
 
 ## 3. Việc xin bên nhận làm
 
-1. **Xác minh thuộc tính *Domain* `tsumind.com`** bằng bản ghi TXT, ở **cả
+1. **Xác minh thuộc tính _Domain_ `tsumind.com`** bằng bản ghi TXT, ở **cả
    hai**: Google Search Console và Bing Webmaster Tools. Thuộc tính Domain phủ
    mọi `<sp>.tsumind.com`, nên làm một lần là xong cho mọi sản phẩm sau này.
 2. **Nộp sitemap của TsuLich**: `https://lich.tsumind.com/sitemap.xml`
@@ -52,15 +52,15 @@ sitemap hôm nay thì báo cáo lập chỉ mục vẫn trống vài ngày tới
 
 Đối chiếu từng dòng `CERTIFICATION.md` mục 2.2 điểm 2:
 
-| Yêu cầu | Đạt | Bằng chứng |
-| --- | --- | --- |
-| `sitemap.xml` | ✅ | trả **200**, đủ 6 trang |
-| `robots.txt` có dòng `Sitemap:` URL tuyệt đối | ✅ | `Sitemap: https://lich.tsumind.com/sitemap.xml` |
-| `<title>` đúng tên sản phẩm | ✅ | sáu trang sáu tiêu đề riêng, đều mang `TsuLich` |
-| `meta description` | ✅ | sáu mô tả riêng, không trùng |
-| `og:title` / `og:description` / `og:image` | ✅ | `og-image.png?v=2`, khai kèm `width` 1200 và `height` 630 |
-| `canonical` | ✅ | mỗi trang trỏ đúng chính nó |
-| JSON-LD `SoftwareApplication` đủ `name`, `operatingSystem`, `applicationCategory`, `offers` giá `0`, `downloadUrl` | ✅ | `"price":"0"`, `"downloadUrl":"https://lich.tsumind.com"` |
+| Yêu cầu                                                                                                            | Đạt | Bằng chứng                                                |
+| ------------------------------------------------------------------------------------------------------------------ | --- | --------------------------------------------------------- |
+| `sitemap.xml`                                                                                                      | ✅  | trả **200**, đủ 6 trang                                   |
+| `robots.txt` có dòng `Sitemap:` URL tuyệt đối                                                                      | ✅  | `Sitemap: https://lich.tsumind.com/sitemap.xml`           |
+| `<title>` đúng tên sản phẩm                                                                                        | ✅  | sáu trang sáu tiêu đề riêng, đều mang `TsuLich`           |
+| `meta description`                                                                                                 | ✅  | sáu mô tả riêng, không trùng                              |
+| `og:title` / `og:description` / `og:image`                                                                         | ✅  | `og-image.png?v=2`, khai kèm `width` 1200 và `height` 630 |
+| `canonical`                                                                                                        | ✅  | mỗi trang trỏ đúng chính nó                               |
+| JSON-LD `SoftwareApplication` đủ `name`, `operatingSystem`, `applicationCategory`, `offers` giá `0`, `downloadUrl` | ✅  | `"price":"0"`, `"downloadUrl":"https://lich.tsumind.com"` |
 
 Lệnh đo lại, để bên nhận không phải tin bảng này:
 

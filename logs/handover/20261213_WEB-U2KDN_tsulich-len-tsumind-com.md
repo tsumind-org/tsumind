@@ -12,30 +12,30 @@
 
 ## 1. Thông tin sản phẩm (bản chốt)
 
-| Trường | Giá trị |
-| --- | --- |
-| Tên hiển thị | **TsuLich** |
-| Tên đầy đủ tiếng Việt | Lịch Việt âm dương |
-| Câu mô tả ngắn (tagline) | Lịch âm dương Việt Nam, tính ngay trong máy bạn. |
-| Câu mô tả dài | Xem lịch tháng âm dương, đổi ngày âm dương 1900-2100, can chi, tiết khí, ngày lễ Việt Nam và giờ hoàng đạo. Không tài khoản, không quảng cáo, không thu thập dữ liệu. |
-| Repo | `tsumind-org/app-lich` - **chưa đẩy lên GitHub** (xem mục 5) |
-| Website sản phẩm | `https://lich.tsumind.com` - **đã dựng xong, chưa triển khai** (xem mục 5) |
-| Ảnh đại diện | `https://lich.tsumind.com/og-image.png?v=2` (1200x630) |
-| Dấu hiệu nhận diện | "ô lịch khuyết trăng" - tờ lịch hai gáy + vầng trăng khuyết. Bản gốc vector: `assets/brand/dau-hieu-tsulich.svg` của repo sản phẩm |
-| Màu bản sắc | **đỏ Tết `#B3261E`** (nền tối `#FF8A7E`) |
-| Lớp token | `tokens/products/tsulich` - **chưa có** trong bộ quy ước, phiếu `HD-TZ3MC` đã gửi `tsumind-standards` |
-| Nhóm danh mục trên `/apps` | công cụ hằng ngày (lịch) |
-| Giấy phép | MIT |
+| Trường                     | Giá trị                                                                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tên hiển thị               | **TsuLich**                                                                                                                                                           |
+| Tên đầy đủ tiếng Việt      | Lịch Việt âm dương                                                                                                                                                    |
+| Câu mô tả ngắn (tagline)   | Lịch âm dương Việt Nam, tính ngay trong máy bạn.                                                                                                                      |
+| Câu mô tả dài              | Xem lịch tháng âm dương, đổi ngày âm dương 1900-2100, can chi, tiết khí, ngày lễ Việt Nam và giờ hoàng đạo. Không tài khoản, không quảng cáo, không thu thập dữ liệu. |
+| Repo                       | `tsumind-org/app-lich` - **chưa đẩy lên GitHub** (xem mục 5)                                                                                                          |
+| Website sản phẩm           | `https://lich.tsumind.com` - **đã dựng xong, chưa triển khai** (xem mục 5)                                                                                            |
+| Ảnh đại diện               | `https://lich.tsumind.com/og-image.png?v=2` (1200x630)                                                                                                                |
+| Dấu hiệu nhận diện         | "ô lịch khuyết trăng" - tờ lịch hai gáy + vầng trăng khuyết. Bản gốc vector: `assets/brand/dau-hieu-tsulich.svg` của repo sản phẩm                                    |
+| Màu bản sắc                | **đỏ Tết `#B3261E`** (nền tối `#FF8A7E`)                                                                                                                              |
+| Lớp token                  | `tokens/products/tsulich` - **chưa có** trong bộ quy ước, phiếu `HD-TZ3MC` đã gửi `tsumind-standards`                                                                 |
+| Nhóm danh mục trên `/apps` | công cụ hằng ngày (lịch)                                                                                                                                              |
+| Giấy phép                  | MIT                                                                                                                                                                   |
 
 Ba lựa chọn giao diện trên do **chủ dự án chốt ngày 12/12/2026** qua tệp HTML mẫu
 (`AGENT_PROTOCOL.md` mục 6.5 điểm 4a): bố cục mẫu C, màu mẫu M1, dấu hiệu mẫu D2.
 
 ## 2. Nền tảng và tải về (ADR-0009)
 
-| Nền tảng | Trạng thái hiển thị | Phiên bản + ngày | Kênh tải |
-| --- | --- | --- | --- |
-| Web | Dùng được ngay trên trang sản phẩm | - | không cần tải |
-| Android | Đang phát triển | chưa phát hành bản nào | Google Play (dự kiến, P10) |
+| Nền tảng | Trạng thái hiển thị                | Phiên bản + ngày       | Kênh tải                   |
+| -------- | ---------------------------------- | ---------------------- | -------------------------- |
+| Web      | Dùng được ngay trên trang sản phẩm | -                      | không cần tải              |
+| Android  | Đang phát triển                    | chưa phát hành bản nào | Google Play (dự kiến, P10) |
 
 - Định hướng sản phẩm là **Chỉ Android** (ADR-0009 mục 2.1) ⇒ `MUST NOT` hiện thẻ Windows,
   Linux, macOS hay iOS cho sản phẩm này, kể cả dòng "sắp có" (`PRODUCT_POLICY.md` mục 5.1 điểm 4a).
@@ -68,24 +68,24 @@ Phiên sản phẩm sẽ gửi một phiếu `WEB` ngắn báo thời điểm tr
 
 ## 5. Hai việc đang chặn ở phía sản phẩm (để phiên website chính biết, không phải việc của bạn)
 
-| Việc | Chặn vì | Phiếu |
-| --- | --- | --- |
-| Đẩy repo lên GitHub `tsumind-org/app-lich` | chủ dự án chưa chạy khối lệnh tạo repo; điểm chặn ADR-0011 (máy chỉ có một tài khoản hoạt động nên PR không gộp được) | `BG-TM4VX` mục 2.1 |
-| Triển khai `lich.tsumind.com` lên Cloudflare | cần repo GitHub ở trên + secret `CLOUDFLARE_API_TOKEN` trong Environment `production`. Deploy `MUST` chạy từ CI chứ không từ máy: bản dựng cần Rust mà Cloudflare Pages không có | `BG-TV2HC` mục 3 |
+| Việc                                         | Chặn vì                                                                                                                                                                          | Phiếu              |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Đẩy repo lên GitHub `tsumind-org/app-lich`   | chủ dự án chưa chạy khối lệnh tạo repo; điểm chặn ADR-0011 (máy chỉ có một tài khoản hoạt động nên PR không gộp được)                                                            | `BG-TM4VX` mục 2.1 |
+| Triển khai `lich.tsumind.com` lên Cloudflare | cần repo GitHub ở trên + secret `CLOUDFLARE_API_TOKEN` trong Environment `production`. Deploy `MUST` chạy từ CI chứ không từ máy: bản dựng cần Rust mà Cloudflare Pages không có | `BG-TV2HC` mục 3   |
 
 ## 6. Tài sản sẵn có cho phiên website chính
 
 Mọi tệp dưới đây nằm trong repo `app-lich`, lấy được ngay khi repo lên GitHub:
 
-| Thứ | Đường dẫn |
-| --- | --- |
-| Dấu hiệu vector | `assets/brand/dau-hieu-tsulich.svg` |
-| Dấu hiệu raster 1024 | `assets/brand/dau-hieu-tsulich-1024.png` |
-| Ảnh đại diện 1200x630 | `apps/web/public/og-image.png` |
-| 10 ảnh chụp app thật (5 màn x sáng/tối, 1080x2144) | `assets/store/android/` |
-| Ảnh nổi bật Google Play 1024x500 | `assets/store/play/anh-noi-bat-1024x500.png` |
-| Icon hồ sơ 512x512 | `assets/store/play/icon-512.png` |
-| Script sinh lại toàn bộ | `scripts/sinh-tai-san-nhan-dien.py`, `scripts/sinh-anh-cua-hang.py` |
+| Thứ                                                | Đường dẫn                                                           |
+| -------------------------------------------------- | ------------------------------------------------------------------- |
+| Dấu hiệu vector                                    | `assets/brand/dau-hieu-tsulich.svg`                                 |
+| Dấu hiệu raster 1024                               | `assets/brand/dau-hieu-tsulich-1024.png`                            |
+| Ảnh đại diện 1200x630                              | `apps/web/public/og-image.png`                                      |
+| 10 ảnh chụp app thật (5 màn x sáng/tối, 1080x2144) | `assets/store/android/`                                             |
+| Ảnh nổi bật Google Play 1024x500                   | `assets/store/play/anh-noi-bat-1024x500.png`                        |
+| Icon hồ sơ 512x512                                 | `assets/store/play/icon-512.png`                                    |
+| Script sinh lại toàn bộ                            | `scripts/sinh-tai-san-nhan-dien.py`, `scripts/sinh-anh-cua-hang.py` |
 
 `MUST NOT` sửa tay bất kỳ tệp sinh ra nào ở trên: chúng sinh từ một bản gốc duy nhất
 (`BRAND_ASSETS.md` mục 7), sửa tay là lần chạy lại script ghi đè mất.

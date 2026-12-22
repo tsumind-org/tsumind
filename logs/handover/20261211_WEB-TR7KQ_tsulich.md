@@ -10,23 +10,23 @@
 
 ## 1. Thông tin sản phẩm
 
-| Trường | Giá trị |
-| --- | --- |
-| Tên hiển thị | **TsuLich** |
-| Tên đầy đủ tiếng Việt | Lịch Việt âm dương |
-| Câu mô tả ngắn | Lịch Việt âm dương xem được khi không có mạng, dữ liệu chỉ ở thiết bị. |
-| Repo | `tsumind-org/app-lich` (chưa đẩy lên GitHub, xem mục 5) |
-| Website sản phẩm | `https://lich.tsumind.com` - trạng thái: **đã dựng xong ở máy, chưa triển khai** |
-| Ảnh đại diện | `https://lich.tsumind.com/og-image.png` (1200x630) - **đã có** trong repo, bản chữ, bản có logo chờ Phase P7 |
-| Biểu tượng + màu bản sắc | `tokens/products/tsulich` - **chưa có**, xem mục 5 |
-| Nhóm danh mục trên `/apps` | công cụ hằng ngày (lịch) |
+| Trường                     | Giá trị                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Tên hiển thị               | **TsuLich**                                                                                                  |
+| Tên đầy đủ tiếng Việt      | Lịch Việt âm dương                                                                                           |
+| Câu mô tả ngắn             | Lịch Việt âm dương xem được khi không có mạng, dữ liệu chỉ ở thiết bị.                                       |
+| Repo                       | `tsumind-org/app-lich` (chưa đẩy lên GitHub, xem mục 5)                                                      |
+| Website sản phẩm           | `https://lich.tsumind.com` - trạng thái: **đã dựng xong ở máy, chưa triển khai**                             |
+| Ảnh đại diện               | `https://lich.tsumind.com/og-image.png` (1200x630) - **đã có** trong repo, bản chữ, bản có logo chờ Phase P7 |
+| Biểu tượng + màu bản sắc   | `tokens/products/tsulich` - **chưa có**, xem mục 5                                                           |
+| Nhóm danh mục trên `/apps` | công cụ hằng ngày (lịch)                                                                                     |
 
 ## 2. Nền tảng và tải về (ADR-0009)
 
-| Nền tảng | Trạng thái hiển thị | Phiên bản + ngày | Kênh tải |
-| --- | --- | --- | --- |
-| Web | Dùng được ngay trên trang sản phẩm | - | không cần tải |
-| Android | Sắp có | chưa có bản nào | Google Play (dự kiến) |
+| Nền tảng | Trạng thái hiển thị                | Phiên bản + ngày | Kênh tải              |
+| -------- | ---------------------------------- | ---------------- | --------------------- |
+| Web      | Dùng được ngay trên trang sản phẩm | -                | không cần tải         |
+| Android  | Sắp có                             | chưa có bản nào  | Google Play (dự kiến) |
 
 Định hướng sản phẩm là **Chỉ Android** (ADR-0009 mục 2.1), nên không có bản Windows và `MUST NOT`
 hiện thẻ Windows cho sản phẩm này.
@@ -54,14 +54,14 @@ Chưa phát hành bản nào cho người dùng.
    đã đặt `data-product="tsulich"` nên sẽ nhận lớp riêng ngay khi có. Đề xuất để phiên điều phối
    đối chiếu trùng lặp toàn hệ (`DESIGN_SYSTEM.md` mục 1.2, ADR-0033):
 
-   | Trường | Đề xuất | Lý do |
-   | --- | --- | --- |
-   | `hue` | 28 (đỏ cam, "đỏ Tết") | Dải trống: láng giềng gần nhất là `compass` 47 và `contact` 350 |
-   | `chroma` | 0,19 | Đủ đậm để khác lớp nền, vẫn đạt tương phản WCAG AA ở cả Sáng và Tối |
-   | `layout` | `trinh-dien` | Sản phẩm tự là hình minh hoạ: lịch thật nằm ngay hero |
-   | `motif` | `vong-dong-tam` | Vòng đồng tâm nhắc chu kỳ tuần trăng |
-   | `shape` | `mem` | Lịch là thứ dùng hằng ngày, bo mềm đọc thân thiện hơn |
-   | `fontDisplay` | `Be Vietnam Pro` | Phông do người Việt thiết kế, dấu phụ chuẩn |
+   | Trường        | Đề xuất               | Lý do                                                               |
+   | ------------- | --------------------- | ------------------------------------------------------------------- |
+   | `hue`         | 28 (đỏ cam, "đỏ Tết") | Dải trống: láng giềng gần nhất là `compass` 47 và `contact` 350     |
+   | `chroma`      | 0,19                  | Đủ đậm để khác lớp nền, vẫn đạt tương phản WCAG AA ở cả Sáng và Tối |
+   | `layout`      | `trinh-dien`          | Sản phẩm tự là hình minh hoạ: lịch thật nằm ngay hero               |
+   | `motif`       | `vong-dong-tam`       | Vòng đồng tâm nhắc chu kỳ tuần trăng                                |
+   | `shape`       | `mem`                 | Lịch là thứ dùng hằng ngày, bo mềm đọc thân thiện hơn               |
+   | `fontDisplay` | `Be Vietnam Pro`      | Phông do người Việt thiết kế, dấu phụ chuẩn                         |
 
    Cặp `trinh-dien` + `vong-dong-tam` **chưa sản phẩm nào dùng** (đã đối chiếu 15 tệp
    `tokens/products/`: `compass` dùng `do-luong` + `vong-dong-tam`; `cwico`, `lotus`,
@@ -99,11 +99,11 @@ Chưa phát hành bản nào cho người dùng.
 
 Phiên `app-lich` Phase P4c. Ba thứ ở mục 1 **đổi**, phiên website chính lấy theo bản này:
 
-| Trường | Giá trị mới |
-| --- | --- |
-| Ảnh đại diện | `https://lich.tsumind.com/og-image.png?v=2` - **đã có dấu hiệu sản phẩm**, nền tối, màu đỏ Tết. Thêm `?v=2` vì Zalo và Messenger giữ bộ nhớ đệm ảnh theo URL rất lâu (`BRAND_ASSETS.md` mục 12.1) |
-| Biểu tượng | **đã có**: dấu hiệu "ô lịch khuyết trăng", chủ dự án chọn mẫu D2 ngày 12/12/2026. Bản gốc ở `assets/brand/dau-hieu-tsulich.svg` của repo sản phẩm |
-| Màu bản sắc | **đỏ Tết `#B3261E`** (nền tối `#FF8A7E`), chủ dự án chọn mẫu M1 cùng ngày. Lớp `tokens/products/tsulich` chưa có trong bộ quy ước - phiếu `HD-TZ3MC` đã gửi repo `tsumind-standards`; `tsumind.com/apps` `SHOULD` lấy màu từ đó khi có, đừng chép tay |
+| Trường       | Giá trị mới                                                                                                                                                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ảnh đại diện | `https://lich.tsumind.com/og-image.png?v=2` - **đã có dấu hiệu sản phẩm**, nền tối, màu đỏ Tết. Thêm `?v=2` vì Zalo và Messenger giữ bộ nhớ đệm ảnh theo URL rất lâu (`BRAND_ASSETS.md` mục 12.1)                                                     |
+| Biểu tượng   | **đã có**: dấu hiệu "ô lịch khuyết trăng", chủ dự án chọn mẫu D2 ngày 12/12/2026. Bản gốc ở `assets/brand/dau-hieu-tsulich.svg` của repo sản phẩm                                                                                                     |
+| Màu bản sắc  | **đỏ Tết `#B3261E`** (nền tối `#FF8A7E`), chủ dự án chọn mẫu M1 cùng ngày. Lớp `tokens/products/tsulich` chưa có trong bộ quy ước - phiếu `HD-TZ3MC` đã gửi repo `tsumind-standards`; `tsumind.com/apps` `SHOULD` lấy màu từ đó khi có, đừng chép tay |
 
 Thay đổi khác của website sản phẩm (không chặn việc của website chính):
 

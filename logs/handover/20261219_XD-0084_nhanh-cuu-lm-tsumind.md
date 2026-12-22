@@ -27,4 +27,3 @@ LM dọn dự án cũ (LM-073) đã đẩy nhánh `lm/cuu-20261218` (`c93a5cd`, 
 - 5 phiếu WEB đã commit trên `main`; nhánh `lm/cuu-20261218` không còn trên remote.
 
 ## 7. Kết quả (phiên nhận điền)
-
