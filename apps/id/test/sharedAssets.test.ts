@@ -47,6 +47,12 @@ describe('tài nguyên tĩnh dùng chung của @tsumind/ui có ở mọi app', (
         const missing = want.filter((f) => !fs.existsSync(path.join(appDir, 'public', f)));
         expect({ app, dir: d, missing }).toEqual({ app, dir: d, missing: [] });
       }
+      // Host nào phát phông thì phát luôn giấy phép OFL cạnh nó (LO-0063) - script từng chỉ lọc `.woff2`.
+      const ofl = fs.readdirSync(path.join(MAIN_PUBLIC, 'fonts')).filter((f) => /^OFL-/.test(f));
+      expect(ofl.length).toBeGreaterThan(0);
+      expect(fs.readdirSync(path.join(appDir, 'public/fonts'))).toEqual(
+        expect.arrayContaining(ofl)
+      );
     }
   );
 });

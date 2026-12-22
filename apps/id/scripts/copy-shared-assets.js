@@ -10,7 +10,8 @@ const DST = path.resolve(__dirname, '../public');
 fs.mkdirSync(path.join(DST, 'fonts'), { recursive: true });
 let n = 0;
 for (const f of fs.readdirSync(path.join(SRC, 'fonts'))) {
-  if (!f.endsWith('.woff2')) continue;
+  // Kèm OFL-<Ho>.txt: mỗi host phát phông đều phải phát giấy phép cạnh nó (LO-0063).
+  if (!/\.woff2$|^OFL-.*\.txt$/.test(f)) continue;
   fs.copyFileSync(path.join(SRC, 'fonts', f), path.join(DST, 'fonts', f));
   n++;
 }
