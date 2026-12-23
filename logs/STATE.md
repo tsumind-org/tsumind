@@ -10,7 +10,8 @@
 > Bản thử 0% (`wrangler versions deploy <mới>@0%` + header `Cloudflare-Workers-Version-Overrides`) KHÔNG làm mới được ISR: `WORKER_SELF_REFERENCE` gọi
 > về bản đang chạy, nên trang danh sách kẹt ở bản giữ chỗ (`failed:true`). Đó không phải lỗi của bản mới; đo ISR sau deploy thật.
 > ⏰ Node 26.15.1 nâng TRƯỚC mức chuẩn (`toolchains.json` còn 26.15.0): 6 chỗ ở `ci.yml`, `eco-contributors.yml`, `security-scan.yml` TRƯỢT 5p từ
-> 17/01/2027 nếu `tsumind-standards` chưa nâng chuẩn. Đã nhắn phiên đó 23/12; tới 10/01/2027 chưa có thì hạ về 26.15.0 (cả hai Dockerfile).
+> 17/01/2027 nếu `tsumind-standards` chưa nâng chuẩn. Phiên đó đã xếp hàng đợi (ADR-0041 chờ 7 ngày, sớm nhất
+> 24/12); tới 10/01/2027 chưa nâng thì nhắn lại, hoặc hạ về 26.15.0 (cả hai Dockerfile). Lần sau: chờ mức chuẩn nâng RỒI mới gộp Dependabot của Node.
 > ✅ Nhánh `luu/20261222-may` đã xoá (8 phiếu đều có bản mới hơn trên `main`).
 > ✅ `/blog` 0 bài là CÓ CHỦ Ý, không phải sự cố: bài công khai cuối (`tsumind-com-giao-dien-moi-va-danh-ba-ung-dung`) được lưu trữ từ console
 > 12:19 17/12/2026 (đọc DB 23/12). Trang `/toa-soan-ai` lên sóng (#745, `deploy-2026.12.23.3`). Blog trống ⇒ `noindex`, không khai sitemap, cổng đếm
