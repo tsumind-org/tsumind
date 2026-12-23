@@ -76,11 +76,8 @@ describe('CommandPalette', () => {
     expect(palette({ open: false })).toBe('');
   });
 
-  it('chỉ gọi /api/search khi cùng origin (CSP connect-src self ở cổng id./console.)', () => {
-    const s = src('components/CommandPalette.tsx');
-    expect(s).toMatch(/const searchApi = base === ''/);
-    expect(s).toMatch(/if \(!open \|\| !searchApi/);
-    expect(s).toContain('AbortController');
+  it('lọc cục bộ, không gọi mạng (tìm bài viết gỡ cùng Blog 24/12/2026)', () => {
+    expect(src('components/CommandPalette.tsx')).not.toMatch(/\bfetch\(|\/api\/|\/search/);
   });
 });
 
@@ -99,10 +96,10 @@ describe('nạp lười (PF-02 - JS tải ban đầu không tăng)', () => {
 describe('SiteHeader 5.2b', () => {
   const html = renderToStaticMarkup(React.createElement(SiteHeader, {}));
 
-  it('bỏ ô gõ thẳng chỉ-xl; nút tìm là liên kết thật tới /search (chạy khi chưa có JS)', () => {
+  it('bỏ ô gõ thẳng chỉ-xl; nút tìm là liên kết thật tới /apps (chạy khi chưa có JS)', () => {
     expect(html).not.toContain('xl:flex');
     expect(html).not.toContain('role="search"');
-    expect(html).toMatch(/href="\/search"[^>]*aria-keyshortcuts="Control\+K Meta\+K \/"/);
+    expect(html).toMatch(/href="\/apps"[^>]*aria-keyshortcuts="Control\+K Meta\+K \/"/);
   });
 
   it('nút Menu di động có aria-expanded + aria-controls; Drawer đóng thì không vẽ', () => {

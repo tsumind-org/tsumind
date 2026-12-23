@@ -2,24 +2,23 @@ import React from 'react';
 import { Button, Input } from '@tsumind/ui';
 
 // Lối thoát dưới trang lỗi (PG-13, UX3-c): ô tìm + vài đích phổ biến, thay cho câu "thử tìm kiếm" mà không có ô nào.
-// Ô tìm là biểu mẫu GET thuần tới `/search?q=` - chạy cả khi JavaScript chưa nạp, không gửi dữ liệu đi đâu khác.
+// Ô tìm là biểu mẫu GET thuần tới `/apps?q=` - chạy cả khi JavaScript chưa nạp, không gửi dữ liệu đi đâu khác.
 // Dùng chung cho `404.tsx` và `_error.tsx`; không chạm mã trạng thái (503 + `Retry-After` vẫn do `_error` quyết).
 const LINKS: Array<[label: string, href: string]> = [
   ['Ứng dụng', '/apps'],
-  ['Blog', '/blog'],
-  ['Tài liệu', '/docs'],
+  ['Hướng dẫn cài đặt', '/install'],
   ['Trang chủ', '/'],
 ];
 
 export default function ErrorHelp() {
   return (
     <div className="mx-auto mb-16 max-w-md">
-      <form action="/search" method="get" role="search" className="flex items-end gap-2">
+      <form action="/apps" method="get" role="search" className="flex items-end gap-2">
         <Input
           name="q"
           type="search"
-          label="Tìm trên TsuMIND"
-          placeholder="Tên ứng dụng, bài viết, tài liệu..."
+          label="Tìm ứng dụng"
+          placeholder="Tên ứng dụng..."
           className="flex-1"
           autoComplete="off"
         />

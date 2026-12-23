@@ -1,7 +1,6 @@
 import React from 'react';
-import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { Layout, Badge, EmptyState, Icon, MAIN_URL } from '@tsumind/ui';
+import { Layout, Badge, EmptyState, Icon } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
 import { useRecoverBuildPlaceholder } from '../lib/useRecoverBuildPlaceholder';
@@ -49,7 +48,6 @@ export default function Changelog({ entries, apps, failed }: Props) {
     });
   };
   const shown = app ? entries.filter((e) => e.projectSlug === app) : entries;
-  const feed = `${MAIN_URL}/feed.xml?type=release`;
 
   return (
     <Layout active="/changelog" bare>
@@ -59,14 +57,6 @@ export default function Changelog({ entries, apps, failed }: Props) {
         description="Mọi bản phát hành đã công bố của các ứng dụng TsuMIND: phiên bản, ngày, nền tảng và ghi chú thay đổi. Tệp có SHA-256 và chữ ký Ed25519 do máy chủ tạo."
         noindex={entries.length === 0}
       />
-      <Head>
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="Bản phát hành TsuMIND"
-          href={feed}
-        />
-      </Head>
       <PageHeader
         width="narrow"
         eyebrow="Phát hành"

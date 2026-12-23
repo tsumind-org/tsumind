@@ -67,7 +67,7 @@ const link = 'text-link underline';
 
 export default function ToaSoanAiPage() {
   return (
-    <Layout active="/blog" bare>
+    <Layout active="/gioi-thieu" bare>
       <Seo
         title="Toà soạn AI"
         path="/toa-soan-ai"
@@ -86,7 +86,7 @@ export default function ToaSoanAiPage() {
         description="Tính năng thử nghiệm để AI tự tìm tin, viết và duyệt bài cho website."
         crumbs={[
           { label: 'Trang chủ', href: '/' },
-          { label: 'Blog', href: '/blog' },
+          { label: 'Giới thiệu', href: '/gioi-thieu' },
           { label: 'Toà soạn AI' },
         ]}
       />
@@ -162,15 +162,11 @@ export default function ToaSoanAiPage() {
             Nội dung hiện nay
           </h2>
           <p className="mt-3 text-fg-secondary">
-            Website không còn đăng bài tự động. Bài mới do tác giả đăng thủ công ở{' '}
-            <a className={link} href="/blog">
-              Blog
+            Website không còn đăng bài và đã gỡ mục Blog. Cách cài và tự kiểm tệp nằm ở{' '}
+            <a className={link} href="/install">
+              Hướng dẫn cài đặt
             </a>
-            , hướng dẫn sử dụng nằm ở{' '}
-            <a className={link} href="/docs">
-              Tài liệu
-            </a>
-            , còn các dự án đang phát triển có ở{' '}
+            , còn các ứng dụng đang phát triển có ở{' '}
             <a className={link} href="/apps">
               danh sách ứng dụng
             </a>

@@ -60,11 +60,13 @@ triệu chứng là _thành công giả_ - đăng nhập trả 200 mà phiên kh
 
 ## 3. Hình dạng đường dẫn
 
-- **Chữ thường, gạch nối, không đuôi mở rộng**: `/blog/mot-bai-viet`.
+- **Chữ thường, gạch nối, không đuôi mở rộng**: `/projects/mot-du-an`.
 - **Không dấu `/` ở cuối** (Next mặc định `trailingSlash: false` và tự trả 308
   cho biến thể có dấu).
 - **Danh từ số nhiều cho khu vực, slug cho từng mục**: `/projects/<slug>`,
-  `/blog/<slug>`, `/docs/<slug>`.
+  `/apps/<slug>`.
+- **Địa chỉ đã gỡ thì chuyển hướng vô thời hạn**: `/blog/*` về `/`, `/docs/*` về `/install`, `/search` về `/apps`
+  (gỡ 24/12/2026; ứng dụng đã cài và website sản phẩm còn trỏ tới). Luật ở `apps/frontend-main/next.config.js`.
 - **Điều hướng trong site dùng href TƯƠNG ĐỐI.** TsuMIND chỉ còn một origin;
   `MAIN_URL` của `@tsumind/ui` chỉ dành cho URL tuyệt đối thật sự cần: thẻ
   canonical, ảnh OG, `sitemap.xml`, `robots.txt`.

@@ -61,18 +61,8 @@ const nextConfig = {
   // quy ước; nội dung do content-service sinh từ khoá ký bản phát hành nên không
   // thể là file tĩnh. (JWKS cũ của Con dấu, tsudev-trust-jwks.json, đã gỡ cùng
   // Con dấu 04/11/2026 - chưa cấp chứng chỉ nào nên không ai còn trỏ tới nó.)
-  // `/blog?tag=x` → `/search?tag=x`. Trước đây nằm trong getServerSideProps của
-  // /blog; trang đó nay là ISR (không đọc được query) nên chuyển lên đây. Query
-  // được Next tự chuyển tiếp sang đích. Liên kết cũ trong bookmark và trong bài
-  // đã đăng không được biến thành trang "không lọc gì cả".
   async redirects() {
     return [
-      {
-        source: '/blog',
-        has: [{ type: 'query', key: 'tag', value: '(?<tag>.+)' }],
-        destination: '/search',
-        permanent: false,
-      },
       // Đường dẫn tiếng Việt mà hồ sơ Bộ Công Thương / Tín nhiệm mạng và tài liệu hệ sinh
       // thái dẫn tới (phiếu DK2). Trang gốc giữ tên cũ vì link ngoài đã trỏ vào đó.
       // Trang đăng ký đã đóng 24/12/2026; URL cũ về thẳng trang đăng nhập.
@@ -81,17 +71,26 @@ const nextConfig = {
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },
       // 15/12/2026: tài khoản chủ dự án đổi tên đăng nhập; tên cũ bị chặn đăng ký lại (`isRetiredUsername`). GIỮ VÔ THỜI HẠN.
-      // 15/12/2026: chuẩn hoá tên TsuMIND - slug nội dung có `tsudev` (scripts/noi-dung-he-sinh-thai.js DOI_SLUG). GIỮ VÔ THỜI HẠN.
+      // 24/12/2026 (chủ dự án): gỡ Blog, gộp Tài liệu vào /install, gỡ trang tìm bài. GIỮ VÔ THỜI HẠN - app đã cài, README
+      // và website sản phẩm còn trỏ tới. Đích có neo thì Next giữ nguyên neo; luật cụ thể đứng TRƯỚC luật chung.
       {
-        source: '/docs/gioi-thieu-he-sinh-thai-tsudev',
-        destination: '/docs/gioi-thieu-he-sinh-thai-tsumind',
+        source: '/docs/:slug(gioi-thieu-he-sinh-thai-tsudev|gioi-thieu-he-sinh-thai-tsumind)',
+        destination: '/gioi-thieu',
         permanent: true,
       },
       {
-        source: '/blog/tsudev-com-giao-dien-moi-va-danh-ba-ung-dung',
-        destination: '/blog/tsumind-com-giao-dien-moi-va-danh-ba-ung-dung',
+        source: '/docs/:slug(windows-smartscreen|canh-bao-smartscreen-android-khi-cai)',
+        destination: '/install#windows-canh-bao',
         permanent: true,
       },
+      {
+        source: '/docs/kiem-tra-tep-tai-ve-sha256-ed25519',
+        destination: '/install#tu-kiem',
+        permanent: true,
+      },
+      { source: '/docs/:path*', destination: '/install', permanent: true },
+      { source: '/blog/:path*', destination: '/', permanent: true },
+      { source: '/search', destination: '/apps', permanent: true },
       // HD-0248: lệnh cài dùng địa chỉ của tsumind.com thay vì GitHub. `git` theo chuyển hướng ở lượt gọi ĐẦU (`info/refs`)
       // rồi tự gọi tiếp tới đích. Phải đủ hai đoạn `/git/<kho>`: Scoop từ chối URL một đoạn. GIỮ VÔ THỜI HẠN - máy đã thêm
       // nguồn gọi lại mỗi lần cập nhật. 307 chứ không 308 để đổi nơi chứa kho được. Mở bằng trình duyệt thì về /apps.

@@ -15,7 +15,7 @@ Dựng cả stack: `npm run dev:local` ở gốc - xem [../../docs/development.m
 | ------------------------------- | ----------------------------------------------- |
 | `/`                             | trang chủ                                       |
 | `/projects`, `/projects/<slug>` | dự án, giấy phép, trạng thái bản quyền          |
-| `/blog`, `/docs`                | bài viết và tài liệu (content-service)          |
+| `/install`                      | hướng dẫn cài đặt, tự kiểm tệp (trang tĩnh)     |
 | `/trust`                        | con dấu tín nhiệm - công khai + cổng khách hàng |
 | `/trust/org/<id>`               | hồ sơ uy tín tổ chức - công khai                |
 | `/admin`                        | cổng vào: `/admin/trust`, `/admin/projects`     |

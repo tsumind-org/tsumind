@@ -124,8 +124,8 @@ export default function SecurityPage() {
               /.well-known/tsudev-release-jwks.json
             </a>
             . Hướng dẫn chi tiết ở{' '}
-            <a className={inText} href="/docs">
-              Tài liệu
+            <a className={inText} href="/install#tu-kiem">
+              Hướng dẫn cài đặt
             </a>
             .
           </p>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL } from '../lib/ecosystem';
 import { foldVi } from '../lib/foldVi';
@@ -11,11 +11,8 @@ import { CONSOLE_URL, ID_URL } from '../lib/siteUrls';
  * Bảng lệnh Ctrl/⌘+K (TDD v2 mục 6.3, UI-03, MD-01). Nạp LƯỜI từ `SiteHeader` bằng `React.lazy` - không nằm trong JS
  * tải ban đầu của trang nào (PF-02, `budget:js`). KHÔNG xuất qua `src/index.tsx`: barrel kéo nó vào chunk chung.
  *
- * Ba nhóm:
+ * Hai nhóm, đều lọc CỤC BỘ, không gọi mạng (tìm bài viết/tài liệu gỡ 24/12/2026 cùng Blog):
  *   - Ứng dụng: lọc CỤC BỘ `ECOSYSTEM_APPS` (không cần mạng), bỏ dấu bằng `foldVi`.
- *   - Bài viết & Tài liệu: `GET /api/search?q=&page_size=5`, debounce 200 ms, huỷ bằng `AbortController`. Chỉ gọi
- *     khi cùng origin với site chính (`searchApi`) - ở cổng `id.`/`console.` CSP `connect-src 'self'` và CORS chặn,
- *     nên ở đó chỉ còn mục "Tìm … trên trang tìm kiếm".
  *   - Lệnh nhanh theo vai trò. Lọc vai trò ở đây chỉ dọn giao diện; cổng thật ở máy chủ.
  */
 
@@ -30,7 +27,7 @@ export type CommandPaletteProps = {
   onLogout: () => void;
 };
 
-type Group = 'apps' | 'content' | 'commands';
+type Group = 'apps' | 'commands';
 type Item = {
   key: string;
   group: Group;
@@ -39,14 +36,11 @@ type Item = {
   href?: string;
   run?: () => void;
 };
-type Hit = { id: string | number; kind: 'post' | 'doc'; slug: string; title: string };
 
 const GROUP_LABEL: Record<Group, string> = {
   apps: 'Ứng dụng',
-  content: 'Bài viết & Tài liệu',
   commands: 'Lệnh nhanh',
 };
-const MIN_QUERY = 2;
 const MAX_APPS = 6;
 const LIST_ID = 'tsu-cmdk-list';
 
@@ -60,39 +54,12 @@ export const CommandPalette = ({
   onLogout,
 }: CommandPaletteProps) => {
   const to = (path: string) => withBase(base, path);
-  const searchApi = base === '';
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   useFocusTrap(open, panel, onClose, input);
 
   const [q, setQ] = useState('');
-  const query = q.trim();
-  const fq = foldVi(query);
-  // Kết quả máy chủ gắn với truy vấn sinh ra nó: chỉ hiện khi còn khớp ô nhập (không đặt state đồng bộ trong effect).
-  const [found, setFound] = useState<{ q: string; hits: Hit[]; error: boolean } | null>(null);
-
-  useEffect(() => {
-    if (!open || !searchApi || query.length < MIN_QUERY) return undefined;
-    const ac = new AbortController();
-    const t = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&page_size=5`, {
-          signal: ac.signal,
-        });
-        const body = (await res.json().catch(() => ({}))) as { data?: Hit[] };
-        if (ac.signal.aborted) return;
-        // `lib/api.ts` từng nuốt lỗi thành `[]` - ở đây lỗi phải NÓI ra, không thành "không có kết quả".
-        setFound({ q: query, hits: res.ok ? body.data || [] : [], error: !res.ok });
-      } catch {
-        if (!ac.signal.aborted) setFound({ q: query, hits: [], error: true });
-      }
-    }, 200);
-    return () => {
-      clearTimeout(t);
-      ac.abort();
-    };
-  }, [open, searchApi, query]);
-
+  const fq = foldVi(q.trim());
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     const apps = ECOSYSTEM_APPS.filter(
@@ -105,25 +72,6 @@ export const CommandPalette = ({
         label: a.name,
         hint: ECO_CATEGORY_LABEL[a.category],
         href: a.website || to('/apps'),
-      });
-    }
-    if (query.length >= MIN_QUERY) {
-      if (found && found.q === query) {
-        for (const h of found.hits) {
-          out.push({
-            key: `${h.kind}-${h.id}`,
-            group: 'content',
-            label: h.title,
-            hint: h.kind === 'doc' ? 'Tài liệu' : 'Bài viết',
-            href: to(h.kind === 'doc' ? `/docs/${h.slug}` : `/blog/${h.slug}`),
-          });
-        }
-      }
-      out.push({
-        key: 'search-all',
-        group: 'content',
-        label: `Tìm “${query}” trên trang tìm kiếm`,
-        href: to(`/search?q=${encodeURIComponent(query)}`),
       });
     }
     const cmds: Item[] = [];
@@ -158,7 +106,7 @@ export const CommandPalette = ({
     return out;
     // `to` chỉ phụ thuộc `base`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fq, query, found, base, signedIn, canAuthor, canConsole, onLogout]);
+  }, [fq, base, signedIn, canAuthor, canConsole, onLogout]);
 
   const pick = (i: number, newTab: boolean) => {
     const it = items[i];
@@ -186,9 +134,7 @@ export const CommandPalette = ({
 
   if (!open) return null;
 
-  const loading = searchApi && query.length >= MIN_QUERY && (!found || found.q !== query);
-  const failed = !!found && found.q === query && found.error;
-  const groups: Group[] = ['apps', 'content', 'commands'];
+  const groups: Group[] = ['apps', 'commands'];
 
   // CỔNG ra `document.body` (sửa 15/12/2026): bảng lệnh vẽ trong `<header>`, mà header có `backdrop-filter`
   // (kính mờ) ⇒ header thành KHỐI CHỨA của mọi phần tử `fixed` con. Nền "toàn màn hình" khi đó chỉ phủ đúng
@@ -230,8 +176,8 @@ export const CommandPalette = ({
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            aria-label="Tìm ứng dụng, bài viết, tài liệu hoặc lệnh"
-            placeholder="Tìm ứng dụng, bài viết, lệnh…"
+            aria-label="Tìm ứng dụng hoặc lệnh"
+            placeholder="Tìm ứng dụng, lệnh…"
             autoComplete="off"
             spellCheck={false}
             className="h-14 min-w-0 flex-1 bg-transparent text-base text-fg outline-hidden placeholder:text-fg-muted"
@@ -284,13 +230,11 @@ export const CommandPalette = ({
               );
             })}
           </div>
-          <p className="px-3 py-2 text-xs text-fg-muted" aria-live="polite">
-            {loading
-              ? 'Đang tìm bài viết và tài liệu…'
-              : failed
-                ? 'Không tìm được bài viết lúc này - thử lại sau.'
-                : ''}
-          </p>
+          {items.length === 0 && (
+            <p className="px-3 py-2 text-sm text-fg-muted" role="status">
+              Không có ứng dụng hay lệnh nào khớp.
+            </p>
+          )}
         </div>
 
         <div className="hidden items-center gap-4 border-t border-line px-4 py-2 text-xs text-fg-muted sm:flex">
