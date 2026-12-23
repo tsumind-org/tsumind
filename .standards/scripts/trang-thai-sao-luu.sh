@@ -6,10 +6,15 @@
 #
 # Mã thoát: 0 = ĐẠT gần đây | 1 = CẦN XEM (quá 26 giờ) | 2 = KHẨN (quá 72 giờ, hoặc chưa từng đạt).
 # Đọc: <thư mục trạng thái>/dat-cuoi (epoch lần ĐẠT gần nhất), so-truot (số lượt trượt liên tiếp), nong-cuoi (tầng nóng, nếu có).
+# Địa chỉ LM: TSU_SAOLUU_LM_IP, không có thì lấy HostName của `Host tsumind-lm` trong ~/.ssh/config. Repo công khai nên không ghi cứng địa chỉ.
 # Biến thử nghiệm: TSU_SAOLUU_DIR, TSU_SAOLUU_BAY (epoch "bây giờ"), TSU_SAOLUU_LM_IP, TSU_SAOLUU_KHONG_PING=1.
 set -u
 DIR="${TSU_SAOLUU_DIR:-$HOME/tsumind-lien-may/trang-thai-hang-ngay}"
-LM_IP="${TSU_SAOLUU_LM_IP:-192.168.77.2}"
+LM_IP="${TSU_SAOLUU_LM_IP:-}"
+if [ -z "$LM_IP" ]; then
+  LM_IP=$(ssh -G tsumind-lm 2>/dev/null </dev/null | awk '$1 == "hostname" { print $2; exit }')
+  [ "$LM_IP" = tsumind-lm ] && LM_IP=""   # ssh trả lại chính alias = chưa khai trong ~/.ssh/config
+fi
 BAY="${TSU_SAOLUU_BAY:-$(date +%s)}"
 CANH_BAO_GIO=26; KHAN_GIO=72; NONG_GIO=6
 NGAN=0; [ "${1:-}" = "--ngan" ] && NGAN=1
@@ -22,7 +27,8 @@ dat=$(doc_so "$DIR/dat-cuoi"); truot=$(doc_so "$DIR/so-truot"); nong=$(doc_so "$
 
 lm="không đo"
 if [ "${TSU_SAOLUU_KHONG_PING:-0}" != 1 ]; then
-  if timeout 3 ping -c1 -W2 "$LM_IP" >/dev/null 2>&1; then lm="thấy"; else lm="KHÔNG thấy"; fi
+  if [ -z "$LM_IP" ]; then lm="chưa khai địa chỉ (Host tsumind-lm)"
+  elif timeout 3 ping -c1 -W2 -- "$LM_IP" >/dev/null 2>&1; then lm="thấy"; else lm="KHÔNG thấy"; fi
 fi
 
 if [ "$dat" -le 0 ]; then
@@ -53,12 +59,12 @@ echo "== Sao lưu máy agent sang laptop LM: $nhan"
 echo "Lần ĐẠT gần nhất : $tt"
 [ -n "$nong_ghi" ] && echo "Tầng nóng        : $nong_ghi"
 echo "Lượt trượt liên tiếp: $truot"
-echo "Laptop LM ($LM_IP) : $lm"
+echo "Laptop LM        : $lm"
 if [ "$muc" -ge 1 ]; then
   echo
   echo "CẦN CHỦ DỰ ÁN LÀM (không cần gõ lệnh):"
   echo "  1. Bật laptop LM, cắm sạc, đừng để ngủ."
-  echo "  2. Nối cáp LAN giữa hai máy (mạng 192.168.77.x), hoặc để cả hai cùng mạng/Tailscale."
+  echo "  2. Nối cáp LAN giữa hai máy, hoặc để cả hai cùng mạng/Tailscale."
   echo "  3. Chờ tối đa 10 phút: sao lưu tự chạy lại mỗi 5 phút khi thấy LM."
   echo "  4. Hỏi lại agent hoặc chạy lại lệnh này; mong đợi dòng \"ĐẠT\"."
   [ "$muc" -ge 2 ] && echo "  KHẨN: mã nguồn chưa đẩy lên GitHub và bí mật cục bộ đang KHÔNG có bản dự phòng. Trước đó hãy git push các nhánh đang làm."
