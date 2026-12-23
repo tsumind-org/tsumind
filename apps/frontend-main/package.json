@@ -18,20 +18,20 @@
     "@tsumind/search": "*",
     "@tsumind/types": "*",
     "dotenv": "^18.0.10",
-    "marked": "18.4.1",
-    "next": "16.5.1",
+    "marked": "18.4.2",
+    "next": "16.5.3",
     "next-auth": "^4.24.15",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.3.5",
     "fast-check": "^4.11.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "wrangler": "^4.172.1"
+    "wrangler": "^4.176.0"
   },
   "jest": {
     "preset": "ts-jest",
