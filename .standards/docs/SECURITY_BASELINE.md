@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.35.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.36.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -541,7 +541,7 @@ yêu cầu gói trả phí.
 | --- | --- | --- |
 | Quét secret | **gitleaks** | Mã nguồn mở, chạy cục bộ và trên CI |
 | Chặn secret khi push | **GitHub Push Protection** | Miễn phí với repo Public |
-| Phân tích tĩnh (SAST) | **CodeQL** (Public) hoặc **Semgrep OSS** | Semgrep OSS chạy được cả với repo Private |
+| Phân tích tĩnh (SAST) | **CodeQL** (Public) hoặc **Semgrep OSS** | Semgrep OSS chạy được cả với repo Private; CodeQL thì không (giấy phép, ADR-0046 mục 2.4) |
 | Lỗ hổng phụ thuộc | **Dependabot**, **OSV-Scanner**, `npm audit`, `pip-audit` | Đều 0 đồng |
 | Kiểm tra header | **securityheaders.com**, **Mozilla Observatory** | Miễn phí, không cần tài khoản |
 | Kiểm tra TLS | **SSL Labs Server Test** | Miễn phí |
@@ -562,7 +562,7 @@ cho bảo mật; đề xuất bảo mật chỉ dùng tính năng/công cụ mi�
 | Secret scanning mẫu không theo nhà cung cấp (`non_provider_patterns`) | `gitleaks` (binary ghim sha256) trên CI mọi PR + push `main`, toàn lịch sử; pre-commit (mục 4.1); `tsuguard scan --staged`/`--history` |
 | Kiểm tra hiệu lực bí mật (`validity_checks`) | Coi MỌI phát hiện là đã lộ (12.1 điểm 4(c)) ⇒ thu hồi/xoay, không cần kiểm hiệu lực |
 | Secret scanning / push protection cho repo Private | Repo Private theo lớp bù ADR-0006 (gitleaks CI + pre-commit, `tsuguard`) |
-| Code scanning cho repo Private | Semgrep CE / CodeQL CLI trong CI (ADR-0006) |
+| Code scanning cho repo Private | Semgrep CE trong CI. `MUST NOT` dùng CodeQL CLI: giấy phép không cho với repo Private (ADR-0046 mục 2.4) |
 | Dependency review (Private) | `npm audit`/`cargo audit`/`dotnet list package --vulnerable`/OSV-Scanner trong CI; Dependabot alerts (miễn phí) |
 | Security overview toàn org | `scripts/gh-ra-quet.sh --tom-tat` cho mọi repo + `logs/RQ1_TRACKER.md` |
 
@@ -775,11 +775,11 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
 2. **Chủ dự án tự cấp** qua `/permissions` (hoặc tự sửa tệp), lấy từ mẫu hẹp nhất
    [`templates/claude-permissions.json`](../templates/claude-permissions.json): `allow` CHỈ đúng
    `GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review <n> --approve [--body ...]` và
-   `GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh pr merge <n> --merge [--match-head-commit <sha>]`; `deny` luôn thắng `allow`:
+   `GH_TOKEN=$(gh auth token --user tsumind-dev) gh pr merge <n> --merge [--match-head-commit <sha>]`; `deny` luôn thắng `allow`:
    mọi dạng `--admin`, nhãn người duyệt dùng để gộp, `--request-changes`, nhãn `cam` (`tsudev-tsudev`), `gh auth switch`, xoá/đổi tên repo,
    tạo repo trong org tên cũ, `claude config`/`mcp add|remove`, `--dangerously-skip-permissions`, xoá tag, sửa tệp cấu hình quyền.
    **Vòng đời PR** (v3.11.0, phiếu KN10): `allow` thêm `git push` / `-u origin <nhánh>` / `--force-with-lease origin <nhánh>`,
-   `gh pr create|update-branch`, `gh run rerun`, `gh pr merge <n> --merge --delete-branch` (nhãn `tsumind-tsudev`), deploy
+   `gh pr create|update-branch`, `gh run rerun`, `gh pr merge <n> --merge --delete-branch` (nhãn `tsumind-dev`), deploy
    `npm --workspace apps/<x> run deploy [-- --kiem]` (script tự `--kiem` trước khi ghi); `deny` đẩy thẳng `main` và ép đẩy trần
    (`--force`, `-f`, refspec `+`) - `--force-with-lease` chỉ cho nhánh PR chưa gộp. Quy tắc `allow` KHÔNG tắt bộ phân loại với đẩy đè
    (đo 04/12/2026, KN-0008) ⇒ quy trình KHÔNG dựa vào nó: cập nhật nhánh PR theo `main` bằng `gh pr update-branch <n>` hoặc
@@ -880,7 +880,7 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    khoá khôi phục BitLocker, mã khôi phục 2FA, khoá ký `MUST NOT` chỉ có trên máy đó; chủ dự án xác nhận từng dòng nằm ngoài máy.
 3. **Sổ kiểm kê dữ liệu toàn máy**: mọi nơi có dữ liệu (repo, VHDX, cơ sở dữ liệu cục bộ, `.env`, khoá ký, cấu hình công cụ) có một dòng ghi mức phân loại
    (mục 2), tầng sao lưu và cách khôi phục; dòng không thuộc tầng nào là lỗi chặn. Sổ chỉ ghi đường dẫn và siêu dữ liệu.
-4. **Khôi phục nguyên máy**: RPO 30 phút với mã nguồn, 2 giờ với tầng nóng ADR-0040; RTO <= 4 giờ theo sổ tay dựng lại máy (ADR-0042 mục 2.8).
+4. **Khôi phục nguyên máy**: RPO 30 phút với mã nguồn (đẩy nhánh), 24 giờ với phần chỉ có trên máy (ADR-0040); RTO <= 4 giờ theo sổ tay dựng lại máy (ADR-0042 mục 2.8).
 5. **Thải bỏ ổ**: ổ hỏng hoặc ngừng dùng phá vật lý hoặc xoá an toàn trước khi rời tay; `MUST NOT` bán hay gửi bảo hành khi chưa xoá.
 
 ---

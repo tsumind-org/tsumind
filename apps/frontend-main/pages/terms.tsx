@@ -154,8 +154,8 @@ const SECTIONS = [
           </li>
         </ul>
         <p>
-          Chuẩn mực với nội dung đăng trên TsuMIND được quy định chi tiết tại{' '}
-          <a href="/rules">Nội quy</a>.
+          Chuẩn mực khi dùng tài khoản, gửi thông tin và phân phối lại phần mềm được quy định chi
+          tiết tại <a href="/rules">Nội quy</a>.
         </p>
       </>
     ),
@@ -186,9 +186,9 @@ const SECTIONS = [
         <h3>Báo cáo xâm phạm quyền</h3>
         <p>
           Nếu cho rằng nội dung trên TsuMIND xâm phạm quyền của bạn, hãy gửi thông báo tới{' '}
-          <strong>{OPERATOR.abuseEmail}</strong>, nêu rõ: nội dung bị khiếu nại và đường dẫn; căn cứ
-          xác lập quyền; thông tin liên hệ; và cam kết về tính trung thực của thông báo. Chúng tôi
-          sẽ xem xét và xử lý trong thời hạn pháp luật quy định.
+          <strong>{OPERATOR.email}</strong>, nêu rõ: nội dung bị khiếu nại và đường dẫn; căn cứ xác
+          lập quyền; thông tin liên hệ; và cam kết về tính trung thực của thông báo. Chúng tôi sẽ
+          xem xét và xử lý trong thời hạn pháp luật quy định.
         </p>
       </>
     ),
@@ -241,7 +241,7 @@ const SECTIONS = [
         <p>
           Khi phân phối lại bản đã sửa đổi, bạn không được trình bày nó như bản phát hành chính thức
           của TsuMIND. Phát hiện lỗ hổng bảo mật trong phần mềm hoặc website, vui lòng báo riêng tới{' '}
-          <strong>{OPERATOR.abuseEmail}</strong> trước khi công khai để chúng tôi kịp khắc phục.
+          <strong>{OPERATOR.securityEmail}</strong> trước khi công khai để chúng tôi kịp khắc phục.
         </p>
       </>
     ),

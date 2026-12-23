@@ -52,8 +52,9 @@ const SECTIONS = [
             <a href="#lien-he-hop-tac">biểu mẫu liên hệ hợp tác</a>.
           </li>
           <li>
-            <strong>Nội dung bạn tạo ra:</strong> với tài khoản tác giả - bài viết, tài liệu và tệp
-            đính kèm bạn tải lên.
+            <strong>Nội dung bạn gửi:</strong> báo cáo nội dung. Bài viết, tài liệu và tệp đính kèm
+            mà tài khoản tác giả đã đăng trước ngày 24/12/2026 không còn hiển thị công khai nhưng
+            vẫn được lưu.
           </li>
           <li>
             <strong>Dữ liệu bảo mật tài khoản:</strong> thiết lập xác thực hai lớp, khoá truy cập
@@ -182,8 +183,8 @@ const SECTIONS = [
         </p>
         <ul>
           <li>
-            <strong>Cung cấp dịch vụ:</strong> tạo và quản lý tài khoản, đăng nhập, xuất bản bài
-            viết và tài liệu, phân phối tệp cài đặt và đếm lượt tải.
+            <strong>Cung cấp dịch vụ:</strong> tạo và quản lý tài khoản, đăng nhập, xử lý báo cáo
+            nội dung, phân phối tệp cài đặt và đếm lượt tải.
           </li>
           <li>
             <strong>Bảo đảm an toàn:</strong> phát hiện và ngăn chặn truy cập trái phép, gian lận,
@@ -271,8 +272,9 @@ const SECTIONS = [
           luật quy định khác. Nếu từ chối, chúng tôi sẽ nêu rõ lý do bằng văn bản.
         </p>
         <p>
-          Xin lưu ý: với tài khoản tác giả, việc xóa tài khoản không đương nhiên xóa các bài viết
-          công khai đã đăng. Bạn có thể yêu cầu gỡ riêng từng bài trước khi xóa tài khoản.
+          Xin lưu ý: với tài khoản tác giả, việc xóa tài khoản không đương nhiên xóa bài viết, tài
+          liệu và tệp đã tải lên. Muốn xóa cả những nội dung đó, hãy gửi yêu cầu tới địa chỉ trên
+          trước khi xóa tài khoản.
         </p>
       </>
     ),
@@ -294,8 +296,9 @@ const SECTIONS = [
             đồng có điều khoản bảo vệ dữ liệu.
           </li>
           <li>
-            <strong>Nội dung bạn chủ động công khai:</strong> tên hiển thị, ảnh đại diện và bài viết
-            của tác giả hiển thị công khai với mọi người truy cập, kể cả người chưa đăng nhập.
+            <strong>Nội dung bạn chủ động công khai:</strong> tên hiển thị, ảnh đại diện và phần
+            giới thiệu trên hồ sơ công khai mà bạn tự bật; mọi người truy cập đều xem được, kể cả
+            người chưa đăng nhập.
           </li>
           <li>
             <strong>Cơ quan nhà nước có thẩm quyền:</strong> khi có yêu cầu hợp pháp bằng văn bản.

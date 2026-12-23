@@ -9,14 +9,9 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          TsuMIND là website cá nhân để phát hành các ứng dụng tự phát triển, kèm tài liệu và bài
-          viết kỹ thuật. Nội quy này giữ cho nội dung trên TsuMIND chính xác, hữu ích và đáng tin
-          cậy - với người đọc bài viết cũng như người tải phần mềm về dùng.
-        </p>
-        <p>
-          Bài viết và tài liệu chỉ được đăng bởi tài khoản <strong>tác giả</strong> do chủ dự án cấp
-          quyền. Các mục dưới đây áp dụng cho tác giả khi đăng nội dung, và cho mọi người dùng khi
-          sử dụng tài khoản, tải và phân phối phần mềm.
+          TsuMIND là website phát hành các ứng dụng do TsuMIND tự phát triển. Nội quy này áp dụng
+          cho mọi người khi dùng tài khoản, gửi báo cáo hoặc đề nghị hợp tác, tải và phân phối lại
+          phần mềm TsuMIND.
         </p>
         <p>
           Nội quy này bổ sung cho <a href="/terms">Điều khoản sử dụng</a>. Các hành vi vi phạm pháp
@@ -28,30 +23,23 @@ const SECTIONS = [
   },
   {
     id: 'nen-lam',
-    heading: 'Chuẩn mực khi đăng bài viết và tài liệu',
+    heading: 'Nên làm',
     body: (
       <ul>
         <li>
-          <strong>Chính xác và kiểm chứng được.</strong> Nêu rõ phiên bản, hệ điều hành và môi
-          trường mà hướng dẫn đã được thử.
+          <strong>Tải đúng nguồn và tự kiểm tệp.</strong> Chỉ tải từ tsumind.com hoặc website của
+          chính ứng dụng, rồi so mã SHA-256 theo <a href="/install#tu-kiem">Hướng dẫn cài đặt</a>.
         </li>
         <li>
-          <strong>Đặt tiêu đề cụ thể.</strong> “Cài bản Windows khi SmartScreen chặn” hữu ích hơn
-          nhiều so với “Hướng dẫn cài đặt”.
+          <strong>Bảo vệ tài khoản.</strong> Bật xác thực hai lớp hoặc khoá truy cập (passkey),
+          không dùng chung tài khoản.
         </li>
         <li>
-          <strong>Định dạng mã bằng khối code.</strong> Ảnh chụp màn hình mã nguồn khiến người đọc
-          không thể sao chép và tìm kiếm.
+          <strong>Gửi thông tin chính xác.</strong> Khi báo cáo hoặc đề nghị hợp tác, nêu rõ sản
+          phẩm, phiên bản, đường dẫn và cách liên hệ lại.
         </li>
         <li>
-          <strong>Dùng thẻ phù hợp</strong> để bài viết dễ tìm.
-        </li>
-        <li>
-          <strong>Dẫn nguồn</strong> khi trích dẫn tài liệu, bài viết hoặc mã nguồn của người khác.
-        </li>
-        <li>
-          <strong>Cập nhật khi lỗi thời.</strong> Hướng dẫn cài đặt phải khớp bản phát hành hiện
-          hành; bài đã lỗi thời cần được sửa hoặc ghi chú rõ.
+          <strong>Báo riêng lỗ hổng bảo mật</strong> cho chúng tôi trước khi công khai.
         </li>
       </ul>
     ),
@@ -62,63 +50,32 @@ const SECTIONS = [
     body: (
       <ul>
         <li>
-          <strong>Công kích cá nhân,</strong> mỉa mai, xúc phạm hoặc phân biệt đối xử theo giới
-          tính, dân tộc, tôn giáo, vùng miền, tuổi tác hay trình độ.
-        </li>
-        <li>
-          <strong>Công khai thông tin cá nhân</strong> của người khác khi chưa được họ đồng ý.
-        </li>
-        <li>
-          <strong>Spam:</strong> quảng cáo trá hình, chèn liên kết tiếp thị liên kết mà không khai
-          báo.
-        </li>
-        <li>
-          <strong>Đăng lại nội dung của người khác</strong> như của mình, hoặc chia sẻ phần mềm bẻ
-          khóa, tài liệu vi phạm bản quyền.
-        </li>
-        <li>
-          <strong>Chia sẻ mã độc,</strong> công cụ tấn công, hoặc hướng dẫn khai thác nhắm vào hệ
-          thống mà bạn không có quyền kiểm thử.
-        </li>
-        <li>
           <strong>Mạo danh bản phát hành chính thức:</strong> phân phối lại tệp cài đặt đã sửa đổi
           dưới tên TsuMIND, hoặc chỉnh sửa checksum, chữ ký đi kèm.
+        </li>
+        <li>
+          <strong>Phát tán mã độc, phần mềm bẻ khóa</strong> hoặc tấn công, dò quét hệ thống mà bạn
+          không có quyền kiểm thử.
         </li>
         <li>
           <strong>Lạm dụng tài khoản:</strong> chia sẻ, mua bán tài khoản, hoặc dùng tài khoản của
           người khác.
         </li>
         <li>
-          <strong>Đưa nội dung không liên quan</strong> về chính trị gây chia rẽ, tôn giáo hoặc nội
-          dung người lớn.
+          <strong>Dùng tên, ảnh hoặc phần giới thiệu trên hồ sơ</strong> để mạo danh, xúc phạm,
+          quảng cáo trá hình hoặc phân biệt đối xử.
+        </li>
+        <li>
+          <strong>Công khai thông tin cá nhân</strong> của người khác khi chưa được họ đồng ý.
+        </li>
+        <li>
+          <strong>Dùng AI để giả mạo</strong> hình ảnh, giọng nói hoặc video của người khác. Đây còn
+          là hành vi bị cấm theo Luật An ninh mạng số 116/2025/QH15.
+        </li>
+        <li>
+          <strong>Gửi thư rác</strong> qua biểu mẫu báo cáo hoặc hợp tác.
         </li>
       </ul>
-    ),
-  },
-  {
-    id: 'ai',
-    heading: 'Nội dung tạo bởi trí tuệ nhân tạo',
-    body: (
-      <>
-        <p>
-          Bạn được phép dùng công cụ AI để hỗ trợ soạn nội dung, nhưng phải tuân thủ hai điều kiện:
-        </p>
-        <ul>
-          <li>
-            <strong>Khai báo rõ</strong> khi phần lớn nội dung do AI tạo ra, nhất là với bài hướng
-            dẫn kỹ thuật.
-          </li>
-          <li>
-            <strong>Tự kiểm chứng trước khi đăng.</strong> Bạn chịu trách nhiệm về nội dung mình
-            đăng, kể cả khi do AI viết. Thông tin sai do AI bịa ra sẽ bị xử lý như thông tin sai
-            lệch thông thường.
-          </li>
-        </ul>
-        <p>
-          Nghiêm cấm dùng AI để giả mạo hình ảnh, giọng nói hoặc video của người khác - đây là hành
-          vi bị cấm theo Luật An ninh mạng số 116/2025/QH15, không chỉ là vi phạm nội quy.
-        </p>
-      </>
     ),
   },
   {
@@ -129,15 +86,13 @@ const SECTIONS = [
         <p>Chúng tôi xử lý theo mức độ tăng dần, tùy tính chất và mức độ lặp lại:</p>
         <ul>
           <li>
-            <strong>Nhắc nhở và yêu cầu chỉnh sửa</strong> - với lỗi hình thức như thiếu định dạng
-            mã, thông tin lỗi thời.
+            <strong>Nhắc nhở và yêu cầu chỉnh sửa</strong> - với vi phạm nhẹ, lần đầu.
           </li>
           <li>
-            <strong>Ẩn hoặc gỡ nội dung</strong> - với nội dung vi phạm, kèm lý do gửi tới người
-            đăng.
+            <strong>Ẩn hoặc gỡ nội dung</strong> trên hồ sơ, kèm lý do.
           </li>
           <li>
-            <strong>Thu hồi quyền tác giả</strong> - tạm thời hoặc vĩnh viễn khi tái phạm.
+            <strong>Tạm khóa tài khoản</strong> - khi tái phạm.
           </li>
           <li>
             <strong>Khóa tài khoản vĩnh viễn</strong> - với vi phạm nghiêm trọng: lừa đảo, phát tán
@@ -162,9 +117,10 @@ const SECTIONS = [
           khác, hoặc khi không dùng được nút này, hãy gửi thư.
         </p>
         <p>
-          Gặp nội dung vi phạm, sai sót trong tài liệu, hoặc một tệp cài đặt mạo danh TsuMIND, hãy
-          gửi thư tới <strong>{OPERATOR.abuseEmail}</strong>. Lỗ hổng bảo mật xin báo riêng qua địa
-          chỉ này trước khi công khai, để chúng tôi kịp phát hành bản sửa.
+          Gặp nội dung vi phạm hoặc một tệp cài đặt mạo danh TsuMIND, hãy gửi thư tới{' '}
+          <strong>{OPERATOR.email}</strong>. Lỗ hổng bảo mật xin báo riêng tới{' '}
+          <strong>{OPERATOR.securityEmail}</strong> trước khi công khai, để chúng tôi kịp phát hành
+          bản sửa.
         </p>
         <p>
           Khi báo cáo, hãy nêu đường dẫn và mô tả ngắn gọn vấn đề. Báo cáo sai sự thật với mục đích
@@ -186,7 +142,7 @@ export default function RulesPage() {
       active="/rules"
       eyebrow="Pháp lý"
       title="Nội quy TsuMIND"
-      lead="Chuẩn mực khi đăng nội dung, sử dụng tài khoản, tải và phân phối phần mềm của TsuMIND, cùng cách chúng tôi xử lý vi phạm."
+      lead="Chuẩn mực khi sử dụng tài khoản, gửi thông tin, tải và phân phối phần mềm TsuMIND, cùng cách chúng tôi xử lý vi phạm."
       effective={DOC_DATES.effective}
       updated={DOC_DATES.updated}
       sections={SECTIONS}

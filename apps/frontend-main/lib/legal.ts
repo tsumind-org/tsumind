@@ -22,11 +22,11 @@ export const OPERATOR = {
   // Ba địa chỉ này chỉ nhận được thư khi Cloudflare Email Routing của zone
   // tương ứng đã bật và có route chuyển tiếp. Công bố địa chỉ chưa định tuyến
   // còn tệ hơn để trống: người dùng gửi khiếu nại và thư dội ngược trong im lặng.
-  // 15/12/2026: contact@ (chủ dự án xác nhận nhận thư), abuse@, security@ có route Email Routing ở tsumind.com tới cùng hộp
-  // thư đã xác minh (đo bằng token chỉ đọc). privacy@ thêm route cùng ngày (chủ dự án), đo lại đã BẬT.
+  // CHỈ công bố contact@, security@, privacy@ (chủ dự án 24/12/2026, `.standards/docs/EMAIL.md` 3.1). abuse@ vẫn nhận thư
+  // nhưng không công bố; info@, support@, hello@ không dùng. Cả ba địa chỉ dưới đã đo có route BẬT (15/12/2026).
   email: 'contact@tsumind.com',
   privacyEmail: 'privacy@tsumind.com',
-  abuseEmail: 'abuse@tsumind.com',
+  securityEmail: 'security@tsumind.com',
   phone: '0329577500',
 };
 
@@ -34,20 +34,20 @@ export const OPERATOR = {
 // ngày hiệu lực của luật. Dùng cho /privacy, /rules.
 export const DOC_DATES = {
   effective: '05/11/2026',
-  updated: '15/12/2026',
+  updated: '24/12/2026',
 };
 
 /** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e); 15/12/2026: đổi email liên hệ. */
 export const TERMS_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '23/12/2026',
+  updated: '24/12/2026',
 };
 
 // /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7
 // (phiếu SYN1, 26/11/2026) - tách khỏi DOC_DATES để /rules không đổi ngày theo.
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '23/12/2026',
+  updated: '24/12/2026',
 };
 
 // Cơ sở pháp lý được viện dẫn trong cả ba văn bản. Rà lại mỗi khi luật thay đổi:

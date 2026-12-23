@@ -17,9 +17,9 @@
   đã ký (E1-E5); không tài khoản, telemetry, báo lỗi qua mạng; cổng `scripts/check-network-egress.sh` + `templates/network-egress.json`.
 - [ADR-0009](adr/0009-thu-tu-nen-tang-website-windows-android.md) - **thứ tự nền tảng tuyệt đối** Website → Windows → Android;
   Linux/macOS/iOS dừng, chủ dự án ấn định thời gian (Lotus Share: Linux song song).
-- [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) - **bố cục `~/projects/<org>/<kind>-<slug>`**, tên chuẩn duy nhất,
+- [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) - bố cục `~/projects` (**mục 3.1-3.4 do ADR-0049 thay**),
   `.tsu/project.json`, 5 tầng điều hướng agent (L0 máy → L1 workspace → L1b org → L2 repo → L3 module). Chuẩn
-  [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md), kế hoạch chuyển [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) (Phase CT0-CT7).
+  [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md), kế hoạch chuyển [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md).
 - [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md) - **bắt buộc 1 người duyệt trên nhánh mặc định MỌI repo** (0 bypass,
   bỏ duyệt cũ khi push mới, người duyệt khác người push cuối); Dependabot gom vào PR của máy; bảo mật chi phí 0 (không mua Secret Protection).
   Dọn sạch cảnh báo: [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 4.5, `scripts/gh-ra-quet.sh`.
@@ -50,8 +50,8 @@
   (thay TS-4), không đăng nhập khách, riêng tư tối đa, repo ngoài org vì Vercel Hobby, `v13.54.0`
 - [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) - **đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*`**: tên hiển thị đổi ngay;
   Worker đổi theo sổ tay (secret đặt lại từ nguồn hoặc xoay, cron gỡ cũ trước); Pages tạo mới, **không bao giờ xoá dự án cũ**; R2/D1/KV giữ tên, `v13.65.0`
-- [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) - **gỡ hẳn TsuMIND Pro, chỉ còn Ủng hộ tự nguyện**: không bán gì,
-  không quyền lợi/huy hiệu; nút Ủng hộ (nay "Đồng hành", ADR-0038) mở modal tới `tsumind.com/ung-ho` (không có ở bản Play/App Store); mọi lối ra ngoài app qua modal
+- [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) - (phần "Ủng hộ" đã bãi bỏ, ADR-0047) **gỡ hẳn TsuMIND Pro**: không bán gì,
+  không quyền lợi/huy hiệu; mọi lối ra ngoài app qua modal
   xác nhận + danh sách trắng URL (`PRODUCT_POLICY.md` 3.9).
 - [ADR-0031](adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md) - **token gốc trong kho**: chủ dự án tạo một token gốc mỗi nền
   tảng; agent tự tạo/sửa/xoay/thu hồi token con và tài nguyên; token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án (`API_ACCESS.md` mục 8,
@@ -69,15 +69,19 @@
   thấy**; giữ URL lớp máy (updater, winget, Scoop) và lệnh cài sao chép được; cổng `check-lien-ket-github.py`, `v13.99.0`
 - [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) - **ngoại lệ "dữ liệu dùng chung phát từ trang quản trị riêng"**: TsuTmyLINK
   tải danh bạ công khai có chữ ký, người dùng không đăng nhập; trang quản trị riêng sau Cloudflare Access; khối `signed_feed`, `v13.101.0`
-- [ADR-0038](adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md) - **chữ "Đồng hành" thay "Ủng hộ"** trên bề mặt người dùng thấy (đường dẫn `/ung-ho` giữ nguyên);
-  trang `tsumind.com/ung-ho` thành "Mời tác giả ly cà phê" (mức chọn nhanh, VietQR tự điền số tiền); ngoại lệ GitHub Sponsors, `v13.102.0`
+- [ADR-0038](adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md) (đã bãi bỏ, ADR-0047) - **chữ "Đồng hành" thay "Ủng hộ"** trên bề mặt người dùng thấy (đường dẫn `/ung-ho` giữ nguyên);
+  trang `tsumind.com/ung-ho` thành "Mời tác giả ly cà phê" (mức chọn nhanh, VietQR tự điền số tiền); ngoại lệ GitHub Sponsors đã bỏ (ADR-0046), `v13.102.0`
 - [ADR-0039](adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md) - **sparse VHD vẫn cấm**, chỉ xét lại khi có bản sao đầy đủ đã kiểm chứng; nén VHDX theo chu kỳ (đề xuất).
-- [ADR-0040](adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md) - **sao lưu sang LM: một chiều bất biến, ba tầng, nhắc chủ dự án khi LM vắng**.
+- [ADR-0040](adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md) - **sao lưu sang LM: một chiều bất biến, một lượt mỗi ngày lúc 21 giờ, nhắc chủ dự án khi LM vắng**.
 - [ADR-0041](adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md) - **mức chuẩn công cụ chung** (`toolchains.json`): ghim chính xác, N/N-1, hạn 30 ngày, mức tối thiểu bảo mật; UBND nhận khuyến nghị.
 - [ADR-0042](adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md) - **an toàn dữ liệu toàn máy** (LM-078): SMART hằng ngày, đẩy việc dở <= 30 phút, tối đa 2 phiên cục bộ, RPO/RTO, sổ kiểm kê, BitLocker.
 - [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md) - **danh tính chủ sở hữu**: tên commit `TsuMIND`, dòng bản quyền chỉ ghi `TsuMIND`, email liên hệ (HD-0243).
 - [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) - **ngoại lệ "hệ thống làm việc nhóm của tổ chức"**: TsuTmyLINK có tài khoản đơn vị cấp, máy chủ API riêng, FCM chỉ đánh thức; khối `org_workspace`, `v13.123.0`.
 - [ADR-0045](adr/0045-duong-dan-url-tieng-anh-va-thuat-ngu-giao-dien.md) - **đường dẫn URL tiếng Anh, bảng thuật ngữ giao diện**; chi tiết [`URL_AND_UI_TERMS.md`](URL_AND_UI_TERMS.md), cổng `check-url-terms.py`
+- [ADR-0046](adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md) - **hạn chế tối đa tiếp cận mã nguồn**: gỡ hết GitHub khỏi bề mặt người dùng, kiểm trang đang chạy, giấy phép AGPL-3.0, repo Private không dùng CodeQL.
+- [ADR-0047](adr/0047-khong-nhan-tien-ung-ho.md) - **không nhận tiền ủng hộ**: gỡ mọi donate, ủng hộ, đồng hành khỏi sản phẩm, bãi bỏ ADR-0038; cổng `check-ung-ho.py`, `v13.128.0`
+- [ADR-0048](adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md) - làm việc trên nhiều máy không xung đột (tiền tố nhánh theo máy, PR nháp làm khoá mềm), kênh phiếu máy chính - LM gần thời gian thực
+- [ADR-0049](adr/0049-bo-cuc-owner-repo-cho-moi-may.md) - **bố cục `~/projects/<owner>/<repo>` cho mọi máy**, trùng remote GitHub; dời bằng `projects-move.py`, chủ dự án duyệt bảng trước
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò
@@ -85,7 +89,7 @@
 **Bạn vừa vào dự án, chưa biết gì:**
 1. [`../AGENTS.md`](../AGENTS.md) - điểm vào, nguyên tắc chung
 2. [`ONBOARDING.md`](ONBOARDING.md) - đưa quy ước vào repo, bộ câu lệnh cho agent
-3. [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) - file mới đặt ở đâu (trong repo); [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) - repo đặt ở đâu trên máy, tên chuẩn
+3. [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) - file mới đặt ở đâu (trong repo); [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) - repo đặt ở đâu trên máy
 
 **Bạn sắp khởi tạo một project mới:**
 1. [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) - chọn ngôn ngữ và framework; ngôn ngữ mạnh + kiến trúc bảo mật (5.2); thứ tự nền tảng Website → Windows → Android, Linux/macOS/iOS dừng (5.3, ADR-0009)
@@ -125,7 +129,7 @@
 3. [`VERSIONING.md`](VERSIONING.md) - đặt tên bản phát hành
 4. [`PACKAGING.md`](PACKAGING.md) - cài bằng lệnh: winget, Scoop, apt/rpm, Homebrew
 5. [`DISTRIBUTION_TRUST.md`](DISTRIBUTION_TRUST.md) - cửa hàng, ký mã, chống báo nhầm antivirus, hồ sơ nền tảng
-6. [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) - chỉ tiếng Việt (ADR-0021), giao diện theo hệ thống, không quảng cáo, không bán gì - chỉ Đồng hành (3.7, ADR-0030, ADR-0038), modal trước khi ra ngoài app (3.9), không liên kết GitHub của hệ (3.10, ADR-0036), nền tảng theo giai đoạn (iOS GĐ3), website riêng không trùng bố cục (5.1), ảnh/video website, dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (mục 7)
+6. [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) - chỉ tiếng Việt (ADR-0021), giao diện theo hệ thống, không quảng cáo, không bán gì, không donate (3.7, ADR-0030, ADR-0047), modal trước khi ra ngoài app (3.9), không liên kết GitHub của hệ (3.10, ADR-0036), nền tảng theo giai đoạn (iOS GĐ3), website riêng không trùng bố cục (5.1), ảnh/video website, dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (mục 7)
 7. [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) - phiên agent tự điền biểu mẫu nộp duyệt cửa hàng/antivirus
    + [`CERTIFICATION.md`](CERTIFICATION.md) - kế hoạch + hồ sơ huy hiệu/chứng nhận/nhãn hiệu (ADR-0012)
 8. [`EMAIL.md`](EMAIL.md) - địa chỉ `@tsumind.com` công bố trên README, cửa hàng, SECURITY/PRIVACY phải có trong danh mục
@@ -163,7 +167,7 @@
 | [`VERSIONING.md`](VERSIONING.md) | Ba khuôn phiên bản, thẻ git, tên tệp phát hành | Bất khả xâm phạm |
 | [`SYNC.md`](SYNC.md) | Đồng bộ quy ước xuống repo con | Bất khả xâm phạm |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn; mục 2.1 tài nguyên tĩnh package dùng chung có ở mọi host (`v13.83.0`) | Bất khả xâm phạm |
-| [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) | Bố cục `~/projects/<org>/<kind>-<slug>`, tên chuẩn, `.tsu/project.json`, tầng điều hướng agent (ADR-0010) | Bất khả xâm phạm |
+| [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) | Bố cục `~/projects/<owner>/<repo>`, vòng đời dự án (tạo, đổi tên, dời, xoá), `.tsu/project.json`, tầng điều hướng agent (ADR-0049, ADR-0010) | Bất khả xâm phạm |
 | [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) | Kế hoạch chuyển `~/projects` sang bố cục mới, quy trình một dự án, hoàn tác, sẵn sàng bàn giao | Kế hoạch |
 | [`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) | (LỊCH SỬ từ v12.0.0, ADR-0008) Đăng nhập, đăng ký, xác minh tài khoản - chỉ dùng khi gỡ | Lịch sử |
 | [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md) | Đăng nhập chéo thiết bị bằng QR + mã khớp | Bất khả xâm phạm |
@@ -178,7 +182,7 @@
 | [`FREE_TIER_STACK.md`](FREE_TIER_STACK.md) | Hạ tầng 0 đồng | Bất khả xâm phạm |
 | [`PACKAGING.md`](PACKAGING.md) | Phân phối, cài bằng lệnh, ký gói | Bất khả xâm phạm |
 | [`DISTRIBUTION_TRUST.md`](DISTRIBUTION_TRUST.md) | Cài không bị chặn: cửa hàng, ký mã, notarize, chống báo nhầm, hồ sơ nền tảng, tuyên bố liên tục khoá ký (2.1) | Bất khả xâm phạm |
-| [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) | Chính sách sản phẩm: mặc định theo hệ thống, không quảng cáo, chỉ Đồng hành, modal ra ngoài app, iOS, website có hình/video, dữ liệu chỉ ở thiết bị, mục đích đăng nhập | Bất khả xâm phạm |
+| [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) | Chính sách sản phẩm: mặc định theo hệ thống, không quảng cáo, không donate, modal ra ngoài app, iOS, website có hình/video, dữ liệu chỉ ở thiết bị, mục đích đăng nhập | Bất khả xâm phạm |
 | [`APP_INTEGRITY.md`](APP_INTEGRITY.md) | Toàn vẹn ứng dụng: bản kê có chữ ký, bắt buộc cập nhật (modal khoá), huy hiệu bản cũ, cập nhật một chạm, làm rối mã PRIVATE an toàn với antivirus | Bất khả xâm phạm |
 | [`INSTALL_LOCATIONS.md`](INSTALL_LOCATIONS.md) | Vị trí cài đặt và dữ liệu chuẩn: cài theo người dùng (không UAC), thư mục `TsuMIND\<Sp>` theo hệ điều hành, cấm Documents/OneDrive, tắt sao lưu đám mây | Bất khả xâm phạm |
 | [`CONTROL_PLANE.md`](CONTROL_PLANE.md) | Trạm điều hành `console.tsumind.com` (Cloudflare Access + 7 lớp khoá) và cổng xác thực tập trung `id.tsumind.com`; website công khai chỉ đọc; hợp đồng điều hành website sản phẩm | Bất khả xâm phạm |
@@ -192,7 +196,7 @@
 | [`SEARCH_AND_FILTER.md`](SEARCH_AND_FILTER.md) | Tìm kiếm và lọc tiếng Việt | Bất khả xâm phạm |
 | [`templates/RA_SOAT_DANG_NHAP.md`](templates/RA_SOAT_DANG_NHAP.md) | Phiếu rà soát một cổng đăng nhập ở repo sản phẩm | Mẫu |
 | [`ONBOARDING.md`](ONBOARDING.md) | Triển khai và bộ câu lệnh agent | Hướng dẫn |
-| [`templates/UNG_HO_VA_MO_NGOAI_APP.md`](templates/UNG_HO_VA_MO_NGOAI_APP.md) | Nội dung modal "Mời tác giả ly cà phê" (nút Đồng hành), modal xác nhận mở ra ngoài app, danh sách trắng URL, ca test (ADR-0030) | Mẫu |
+| [`templates/MO_NGOAI_APP.md`](templates/MO_NGOAI_APP.md) | Modal xác nhận mở ra ngoài app, danh sách trắng URL, ca test (ADR-0030) | Mẫu |
 | [`templates/HANDOVER.md`](templates/HANDOVER.md) | Mẫu phiếu bàn giao | Mẫu |
 | [`templates/PHAT-TRIEN.md`](templates/PHAT-TRIEN.md) | Mẫu `docs/vi/PHAT-TRIEN.md`: target x64, vòng Debug x64, chạy tay ARM64 (`TESTING_QUALITY.md` 9) | Mẫu |
 | [`templates/PHIEU_TRAO_DOI.md`](templates/PHIEU_TRAO_DOI.md) | Mẫu phiếu trao đổi liên dự án `KN`/`XD`/`HD`/`LO` (`AGENT_PROTOCOL.md` 7.2) | Mẫu |
