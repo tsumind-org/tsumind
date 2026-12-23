@@ -95,9 +95,8 @@ const FooterCol = ({ col }: { col: Col }) => (
 // Khách: lối vào tài khoản. Đã đăng nhập: "Đăng nhập" là lời mời vô nghĩa (chủ dự án
 // báo 13/11/2026) - thay bằng hai trang của chính tài khoản, đứng đầu là Bảo mật.
 const GUEST_LINKS: FooterLink[] = [
-  // Cổng `id.` (CP4) - nơi DUY NHẤT có đăng nhập/đăng ký và trang tài khoản (chuẩn "một cổng đăng nhập").
+  // Cổng `id.` (CP4) - nơi DUY NHẤT có đăng nhập và trang tài khoản (chuẩn "một cổng đăng nhập").
   ['Đăng nhập', `${ID_URL}/login`],
-  ['Tạo tài khoản', `${ID_URL}/signup`],
 ];
 const MEMBER_LINKS: FooterLink[] = [
   ['Bảo mật tài khoản', `${ID_URL}/settings/security`],

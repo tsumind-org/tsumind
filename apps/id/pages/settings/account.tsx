@@ -20,6 +20,7 @@ type Account = {
   email: string;
   role: string;
   emailVerified: boolean;
+  hasPassword: boolean;
   createdAt: string;
 };
 
@@ -134,6 +135,8 @@ export default function AccountPage() {
       let text = 'Không gửi được yêu cầu. Hãy thử lại.';
       if (httpStatus === 401) {
         text = err === 'invalid_credentials' ? 'Mật khẩu không đúng.' : SESSION_EXPIRED;
+      } else if (err === 'totp_not_enabled') {
+        text = 'Hãy bật xác thực hai bước ở trang Bảo mật trước khi đổi email.';
       } else if (err === 'invalid_email') {
         text = 'Địa chỉ email mới không hợp lệ.';
       } else if (err === 'same_email') {
@@ -241,14 +244,27 @@ export default function AccountPage() {
               onChange={(e) => setNewEmail(e.target.value)}
               autoComplete="email"
             />
-            <Input
-              label="Mật khẩu hiện tại"
-              type="password"
-              value={emailPassword}
-              onChange={(e) => setEmailPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-            <Button onClick={changeEmail} disabled={changingEmail || !newEmail || !emailPassword}>
+            {acc?.hasPassword ? (
+              <Input
+                label="Mật khẩu hiện tại"
+                type="password"
+                value={emailPassword}
+                onChange={(e) => setEmailPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            ) : (
+              <p className="text-sm text-fg-muted">
+                Cần bật{' '}
+                <a className="text-link underline" href="/settings/security">
+                  xác thực hai bước
+                </a>{' '}
+                trước; mã xác thực dùng để xác nhận chính chủ.
+              </p>
+            )}
+            <Button
+              onClick={changeEmail}
+              disabled={changingEmail || !newEmail || (!!acc?.hasPassword && !emailPassword)}
+            >
               {changingEmail ? 'Đang gửi…' : 'Gửi thư xác nhận đổi email'}
             </Button>
           </div>

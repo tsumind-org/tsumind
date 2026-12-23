@@ -3,3 +3,6 @@
 // `console_required`, chỉ ở máy dev, CI vẫn xanh. Chuỗi rỗng = "đã đặt" nên dotenv không ghi đè, và `readSecret`
 // coi rỗng là chưa cấu hình (chế độ chuyển tiếp). Test vùng (`consoleZone.test.ts`) tự đặt khoá giả của nó.
 process.env.INTERNAL_IDENTITY_SECRET_CONSOLE = ''
+// Các bài thử khoá tài khoản, TOTP, nhật ký dùng tài khoản thường có mật khẩu. Luật thật (chỉ OWNER) có bài riêng tự gỡ
+// biến này: loginGate.test.ts.
+process.env.DEV_PASSWORD_LOGIN_ALL = '1'

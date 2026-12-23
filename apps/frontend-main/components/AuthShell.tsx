@@ -5,7 +5,7 @@ import type { IconName } from '@tsumind/ui';
 import Seo from './Seo';
 
 /**
- * Khung chung cho năm trang xác thực (/login, /signup, /forgot-password,
+ * Khung chung cho bốn trang xác thực (/login, /forgot-password,
  * /reset-password, /verify-email).
  *
  * Một cột hẹp, căn giữa, không có gì khác trên màn hình. Trang xác thực là nơi
@@ -27,7 +27,11 @@ type AuthShellProps = {
 // không có liên kết nào, đúng nguyên tắc "càng ít thứ bấm được càng ít thứ để
 // giả mạo" ở trên. Ẩn dưới lg: trên điện thoại form phải là thứ đầu tiên.
 const GUARANTEES: [IconName, string, string][] = [
-  ['lock', 'Mật khẩu băm Argon2id', 'Máy chủ không bao giờ lưu mật khẩu dạng rõ.'],
+  [
+    'lock',
+    'Google hoặc GitHub',
+    'Không phải tạo thêm mật khẩu, TsuMIND không giữ mật khẩu của bạn.',
+  ],
   ['shield', 'Xác thực hai lớp', 'Mã TOTP từ ứng dụng xác thực, kèm mã dự phòng.'],
   ['passkey', 'Passkey', 'Đăng nhập bằng vân tay hoặc khoá thiết bị, không cần mật khẩu.'],
 ];

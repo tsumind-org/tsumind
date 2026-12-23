@@ -58,6 +58,7 @@ import {
   PARTNER_TOPICS,
   partnerInquiryHtml,
 } from './partnerInquiry'
+import { passwordUsable, passwordLoginAllowed } from './loginGate'
 import { createHash, randomInt } from 'crypto'
 
 import {
@@ -264,6 +265,53 @@ async function stepUpIfTotp(
   return has ? requireStepUp(req, res, user) : true
 }
 
+type ReauthUser = {
+  id: string
+  username: string
+  role: string
+  passwordHash: string | null
+  sessionVersion: number
+}
+
+/** Đúng mật khẩu hiện tại? Sai ⇒ đã ghi 401. */
+async function checkCurrentPassword(
+  req: Request,
+  res: Response,
+  user: ReauthUser
+): Promise<boolean> {
+  const supplied = str(req.body?.password, 400)
+  if (user.passwordHash && (await verifyPassword(user.passwordHash, supplied))) return true
+  res.status(401).json({ error: 'invalid_credentials' })
+  return false
+}
+
+/**
+ * Xác nhận chính chủ cho việc HOÀN TÁC ĐƯỢC (vô hiệu hoá, hẹn xoá 30 ngày): có mật khẩu thì đòi mật khẩu; không có
+ * (vào bằng Google/GitHub/passkey) thì gõ lại đúng tên đăng nhập, cộng TOTP nếu đã bật. Thiếu nhánh thứ hai thì người
+ * dùng đăng nhập bên thứ ba KHÔNG tự xoá được tài khoản, trái /privacy.
+ */
+async function reauthReversible(req: Request, res: Response, user: ReauthUser): Promise<boolean> {
+  if (passwordUsable(user)) return checkCurrentPassword(req, res, user)
+  if (str(req.body?.confirmUsername, 40).trim().toLowerCase() !== user.username.toLowerCase()) {
+    res.status(400).json({ error: 'confirm_username_required' })
+    return false
+  }
+  return stepUpIfTotp(req, res, user)
+}
+
+/**
+ * Cho việc đổi ĐƯỜNG KHÔI PHỤC hay hạ lớp bảo vệ (đổi email, tắt 2FA): TOTP nếu đã bật, cộng mật khẩu nếu có. Tài khoản
+ * không có cả hai thì từ chối. Giới hạn đã biết: tài khoản chưa bật TOTP thì ai cầm phiên cũng tự bật TOTP rồi đi tiếp
+ * được, như đã thêm được passkey hay liên kết mới từ trước. Thư báo về địa chỉ CŨ là lớp phát hiện cho ca đó.
+ */
+async function reauthStrong(req: Request, res: Response, user: ReauthUser): Promise<boolean> {
+  if (!(await stepUpIfTotp(req, res, user))) return false
+  if (passwordUsable(user)) return checkCurrentPassword(req, res, user)
+  if (await hasConfirmedTotp(user.id)) return true
+  res.status(403).json({ error: 'totp_not_enabled' })
+  return false
+}
+
 /** IP người gọi cho siteverify (BFF đặt X-Forwarded-For từ CF-Connecting-IP). */
 const turnstileIp = (req: Request): string | null =>
   callerIp(req.headers as Record<string, unknown>, req.ip || '') || null
@@ -332,74 +380,12 @@ const USERNAME_RE = /^[a-z0-9](?:[a-z0-9._-]{1,30})[a-z0-9]$/
 const EMAIL_RE = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/
 
 // ---------------------------------------------------------------------------
-// Đăng ký
+// Đăng ký bằng mật khẩu: ĐÃ ĐÓNG (24/12/2026, xem loginGate.ts). Tài khoản mới sinh ra ở `oauth/upsert`. Giữ route để
+// trả lời rõ thay vì 404.
 // ---------------------------------------------------------------------------
-app.post(
-  '/api/identity/register',
-  asyncHandler(async (req, res) => {
-    if (!(await passTurnstile(req, res))) return
-    const username = str(req.body?.username, 40).trim().toLowerCase()
-    const email = str(req.body?.email, 200).trim().toLowerCase()
-    const password = str(req.body?.password, 400)
-    const displayName = str(req.body?.displayName, 80).trim() || username
-
-    if (!USERNAME_RE.test(username)) {
-      return res.status(400).json({ error: 'invalid_username' })
-    }
-    if (!EMAIL_RE.test(email)) {
-      return res.status(400).json({ error: 'invalid_email' })
-    }
-    const pwProblem = checkPasswordPolicy(password)
-    if (pwProblem) return res.status(400).json({ error: 'weak_password', detail: pwProblem })
-    const breach = await checkPasswordBreach(password)
-    if (breach) return res.status(400).json({ error: 'weak_password', detail: 'breached' })
-
-    // Tên đăng nhập bị chiếm thì PHẢI nói thẳng - người dùng cần chọn tên khác,
-    // và tên đăng nhập vốn công khai trên site nên không có gì để giấu.
-    const takenName = await prisma.user.findUnique({ where: { username }, select: { id: true } })
-    if (takenName || isRetiredUsername(username))
-      return res.status(409).json({ error: 'username_taken' })
-
-    // Email trùng thì NGƯỢC LẠI: trả về như thể đã tạo xong. Nói "email này đã
-    // đăng ký" biến form đăng ký thành công cụ dò xem ai có tài khoản ở đây.
-    // Người sở hữu thật vẫn biết chuyện gì xảy ra - họ nhận được thư báo.
-    // ACC1: trùng theo dạng chuẩn hoá Gmail (bỏ dấu chấm/`+nhãn`) cũng là trùng - cùng một
-    // hộp thư. Thư vẫn gửi tới đúng địa chỉ người vừa nhập (chính hộp thư đó).
-    const existing = await findEmailOwnerId(email)
-    if (existing) {
-      const link = `${idUrl()}/login`
-      await sendMail(
-        email,
-        'Có người thử đăng ký bằng email của bạn',
-        `<p>Địa chỉ này đã có tài khoản TsuMIND. Nếu bạn vừa thử đăng ký, hãy <a href="${link}">đăng nhập</a> hoặc dùng chức năng quên mật khẩu.</p>`,
-        'register_duplicate_email'
-      )
-      return res.status(201).json({ ok: true })
-    }
-
-    const user = await prisma.user.create({
-      data: {
-        username,
-        email,
-        displayName,
-        passwordHash: await hashPassword(password),
-        ...breachStamp(breach),
-        role: 'MEMBER',
-      },
-      select: { id: true, displayName: true },
-    })
-
-    const token = await issueToken(user.id, 'EMAIL_VERIFY')
-    await sendMail(
-      email,
-      'Xác minh email cho tài khoản TsuMIND',
-      verifyEmailHtml(user.displayName || username, `${idUrl()}/verify-email?token=${token.raw}`),
-      'verify_email'
-    )
-    logSecurity(user.id, 'account_created', req)
-    return res.status(201).json({ ok: true })
-  })
-)
+app.post('/api/identity/register', (_req, res) => {
+  res.status(410).json({ error: 'signup_closed' })
+})
 
 // ---------------------------------------------------------------------------
 // Kiểm thông tin đăng nhập - do NextAuth authorize() gọi
@@ -443,7 +429,8 @@ app.post(
 
     // Không có tài khoản: vẫn đốt thời gian bằng một lần verify thật. Trả lời
     // trong 1ms ở nhánh này và ~50ms ở nhánh kia là một kênh liệt kê tài khoản.
-    if (!user || !user.passwordHash) {
+    // Tài khoản không được dùng mật khẩu (loginGate.ts) đi CÙNG nhánh: không lộ vai trò của tài khoản nào.
+    if (!user || !user.passwordHash || !passwordUsable(user)) {
       await burnTiming(password)
       await recordAttempt(ip, false)
       return res.status(401).json({ error: 'invalid_credentials' })
@@ -644,6 +631,8 @@ app.post(
         displayName: true,
         role: true,
         sessionVersion: true,
+        passwordHash: true,
+        lastLoginAt: true,
       },
     })
     if (emailOwner) {
@@ -661,11 +650,22 @@ app.post(
       // bật TOTP/passkey. Với các tài khoản đó, "kiểm soát hộp thư" là ít hơn hẳn thứ họ đã
       // dựng để vào (2FA), và một lối vào mới gắn im lặng sẽ đi vòng qua chính lớp đó. Chủ tài
       // khoản liên kết qua /settings/security (đã đăng nhập + step-up). Lỗi DB ⇒ ném, 500.
-      const [hasTotp, passkeys] = await Promise.all([
+      //
+      // Ngoại lệ `unclaimed`: OWNER cấp tài khoản theo email, chưa từng đăng nhập và chưa có lối vào nào. Lần đăng nhập
+      // đầu bằng đúng email đã xác minh CHÍNH LÀ cách nhận tài khoản; chặn ở đây thì không ai vào được. Tài khoản OWNER
+      // không bao giờ được nhận theo đường này.
+      const [hasTotp, passkeys, linkedCount] = await Promise.all([
         hasConfirmedTotp(emailOwner.id),
         prisma.webAuthnCredential.count({ where: { userId: emailOwner.id } }),
+        prisma.oAuthAccount.count({ where: { userId: emailOwner.id } }),
       ])
-      if (hasAtLeastRole(emailOwner.role, 'AUTHOR') || hasTotp || passkeys > 0) {
+      const unclaimed =
+        emailOwner.role !== 'OWNER' &&
+        !emailOwner.passwordHash &&
+        !emailOwner.lastLoginAt &&
+        !hasTotp &&
+        passkeys + linkedCount === 0
+      if (!unclaimed && (hasAtLeastRole(emailOwner.role, 'AUTHOR') || hasTotp || passkeys > 0)) {
         await logSecurity(emailOwner.id, 'oauth_autolink_blocked', req, { note: provider })
         sendAlert(
           {
@@ -791,7 +791,7 @@ app.post(
 
     if (!EMAIL_RE.test(email)) return res.json(generic)
     const user = await prisma.user.findUnique({ where: { email } })
-    if (!user) return res.json(generic)
+    if (!user || !passwordLoginAllowed(user.role)) return res.json(generic)
 
     const token = await issueToken(user.id, 'PASSWORD_RESET')
     await sendMail(
@@ -818,6 +818,10 @@ app.post(
 
     const userId = await consumeToken(str(req.body?.token, 200), 'PASSWORD_RESET')
     if (!userId) return res.status(400).json({ error: 'invalid_token' })
+    // Vai trò có thể đã đổi từ lúc phát token.
+    const holder = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
+    if (!holder || !passwordLoginAllowed(holder.role))
+      return res.status(400).json({ error: 'invalid_token' })
 
     // sessionVersion tăng lên: đặt lại mật khẩu PHẢI đá mọi phiên đang mở ra.
     // Nếu tài khoản bị chiếm thì kẻ chiếm đang giữ một phiên hợp lệ, và đổi mật
@@ -981,10 +985,7 @@ app.post(
   asyncHandler(async (req, res) => {
     const user = await lookupUser(req)
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
-    const password = str(req.body?.password, 400)
-    if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
-      return res.status(401).json({ error: 'invalid_credentials' })
-    }
+    if (!(await reauthReversible(req, res, user))) return
     await prisma.user.update({
       where: { id: user.id },
       data: { deactivatedAt: new Date(), sessionVersion: { increment: 1 } },
@@ -1004,10 +1005,7 @@ app.post(
   asyncHandler(async (req, res) => {
     const user = await lookupUser(req)
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
-    const password = str(req.body?.password, 400)
-    if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
-      return res.status(401).json({ error: 'invalid_credentials' })
-    }
+    if (!(await reauthReversible(req, res, user))) return
     // OWNER không tự xoá được đường này: tài khoản gốc chỉ cấp bằng seed/DB, và
     // để nó tự xoá là tự tay bỏ bậc trần duy nhất. Hạ/xoá OWNER phải qua DB.
     if (user.role === 'OWNER') return res.status(403).json({ error: 'owner_cannot_self_delete' })
@@ -1191,14 +1189,10 @@ app.post(
   asyncHandler(async (req, res) => {
     const user = await lookupUser(req)
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
-    if (!(await stepUpIfTotp(req, res, user))) return
 
     // Đổi email đòi mật khẩu hiện tại: cookie phiên bị đánh cắp không đủ để chiếm
     // đường khôi phục tài khoản. Cùng khuôn với totp/disable.
-    const password = str(req.body?.password, 400)
-    if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
-      return res.status(401).json({ error: 'invalid_credentials' })
-    }
+    if (!(await reauthStrong(req, res, user))) return
 
     const newEmail = str(req.body?.newEmail, 200).trim().toLowerCase()
     if (!EMAIL_RE.test(newEmail)) return res.status(400).json({ error: 'invalid_email' })
@@ -1425,12 +1419,8 @@ app.post(
   asyncHandler(async (req, res) => {
     const user = await lookupUser(req)
     if (!user) return res.status(401).json({ error: 'unauthenticated' })
-    if (!(await stepUpIfTotp(req, res, user))) return
 
-    const password = str(req.body?.password, 400)
-    if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
-      return res.status(401).json({ error: 'invalid_credentials' })
-    }
+    if (!(await reauthStrong(req, res, user))) return
     await prisma.$transaction([
       prisma.totpCredential.deleteMany({ where: { userId: user.id } }),
       prisma.backupCode.deleteMany({ where: { userId: user.id } }),
@@ -1756,7 +1746,7 @@ app.post(
       }),
       prisma.webAuthnCredential.count({ where: { userId: user.id } }),
     ])
-    return res.json({ accounts, hasPassword: !!user.passwordHash, passkeys })
+    return res.json({ accounts, hasPassword: passwordUsable(user), passkeys })
   })
 )
 
@@ -1840,7 +1830,7 @@ app.post(
     // Không được gỡ LỐI VÀO CUỐI CÙNG: thiếu mật khẩu, passkey và liên kết khác thì người
     // dùng tự khoá mình ngoài tài khoản (đặt lại mật khẩu cứu được nhưng là lối vòng).
     const others = mine.filter((a) => a.provider !== provider).length
-    if (!user.passwordHash && passkeys === 0 && others === 0) {
+    if (!passwordUsable(user) && passkeys === 0 && others === 0) {
       return res.status(409).json({ error: 'last_login_method' })
     }
     const gone = await prisma.oAuthAccount.deleteMany({ where: { userId: user.id, provider } })
@@ -1910,7 +1900,7 @@ app.post(
       // chỉ hiển thị theo cờ này, đường ghi vẫn kiểm lại.
       profileEligible: profileEligible(user.role, await githubIdsOf(user.id)),
       role: user.role,
-      hasPassword: Boolean(user.passwordHash),
+      hasPassword: passwordUsable(user),
       emailVerified: Boolean(user.emailVerifiedAt),
       // createdAt để giao diện đếm ngược ân hạn xác minh (emailUsable ở
       // @tsumind/types). Không nhạy cảm - chính chủ đọc hồ sơ của mình.
@@ -2012,7 +2002,7 @@ app.post(
     const current = str(req.body?.currentPassword, 400)
     const next = str(req.body?.newPassword, 400)
 
-    if (!user.passwordHash) {
+    if (!user.passwordHash || !passwordUsable(user)) {
       // Đốt thời gian như nhánh sai mật khẩu: hai nhánh này phải tốn thời gian
       // gần nhau, nếu không thì đo thời lượng là biết tài khoản nào có mật khẩu.
       await burnTiming(current)
@@ -2415,7 +2405,7 @@ app.post(
       passkeys,
       backupCodesRemaining: totpOn ? backupLeft : null,
       password: {
-        set: Boolean(user.passwordHash),
+        set: passwordUsable(user),
         checkedAt: user.passwordCheckedAt ? user.passwordCheckedAt.toISOString() : null,
         breached: user.passwordCheckedAt ? user.passwordBreached : null,
       },
@@ -2591,6 +2581,7 @@ const publicUser = (u: {
   loginMethods:
     u.oauthAccounts && u._count
       ? loginMethodsOf({
+          role: u.role,
           passwordHash: u.passwordHash ?? null,
           oauthAccounts: u.oauthAccounts,
           _count: u._count,
@@ -2636,11 +2627,12 @@ const USER_SELECT = {
  * GitHub nhưng lần cuối vào bằng mật khẩu.
  */
 const loginMethodsOf = (u: {
+  role: string
   passwordHash: string | null
   oauthAccounts: Array<{ provider: string }>
   _count: { passkeys: number }
 }): string[] => [
-  ...(u.passwordHash ? ['password'] : []),
+  ...(passwordUsable(u) ? ['password'] : []),
   ...(u._count.passkeys > 0 ? ['passkey'] : []),
   ...u.oauthAccounts.map((a) => a.provider),
 ]
@@ -2725,7 +2717,11 @@ function buildUserFilter(body: Record<string, unknown>): Prisma.UserWhereInput {
   if (methods.length) {
     and.push({
       OR: methods.map((m): Prisma.UserWhereInput => {
-        if (m === 'password') return { passwordHash: { not: null } }
+        if (m === 'password')
+          return {
+            passwordHash: { not: null },
+            role: { in: ROLES.filter((r) => passwordLoginAllowed(r)) as Role[] },
+          }
         if (m === 'passkey') return { passkeys: { some: {} } }
         return { oauthAccounts: { some: { provider: m } } }
       }),
@@ -2844,7 +2840,8 @@ app.post(
 )
 
 /** OWNER: tạo tài khoản mới. Email đặt sẵn xác minh - đây là tài khoản nội bộ
- *  do owner cấp, không đi qua luồng gửi thư xác minh. */
+ *  do owner cấp, không đi qua luồng gửi thư xác minh. KHÔNG có mật khẩu: người được cấp đăng nhập lần đầu bằng
+ *  Google/GitHub có đúng email này (nhánh `unclaimed` ở oauth/upsert). */
 app.post(
   '/api/identity/useradmin/create',
   asyncHandler(async (req, res) => {
@@ -2854,16 +2851,11 @@ app.post(
     const username = str(req.body?.username, 40).trim().toLowerCase()
     const email = str(req.body?.email, 200).trim().toLowerCase()
     const displayName = str(req.body?.displayName, 80).trim() || username
-    const password = str(req.body?.password, 400)
     const role = str(req.body?.role, 20)
 
     if (!USERNAME_RE.test(username)) return res.status(400).json({ error: 'invalid_username' })
     if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'invalid_email' })
     if (!isAssignableRole(role)) return res.status(400).json({ error: 'invalid_role' })
-    const pwProblem = checkPasswordPolicy(password)
-    if (pwProblem) return res.status(400).json({ error: 'weak_password', detail: pwProblem })
-    const breach = await checkPasswordBreach(password)
-    if (breach) return res.status(400).json({ error: 'weak_password', detail: 'breached' })
 
     // Công cụ quản trị nội bộ: nói thẳng khi trùng. Khác form đăng ký công khai
     // (nơi trùng email bị giấu để không thành máy dò tài khoản) - ở đây chỉ OWNER
@@ -2883,8 +2875,6 @@ app.post(
         username,
         email,
         displayName,
-        passwordHash: await hashPassword(password),
-        ...breachStamp(breach),
         role,
         emailVerifiedAt: new Date(),
       },
