@@ -18,15 +18,9 @@
   `tsumind.com/ung-ho` một lần (chưa có nguồn chính thức xác nhận ZaloPay), báo kết quả cho agent.
 - KHÔNG đăng mã "Nhận tiền" riêng của MoMo/ZaloPay: thường lộ số điện thoại + họ tên đầy đủ, thêm một kênh cho kẻ xấu làm giả.
 
-## 2. GitHub Sponsors (kênh quốc tế chính, ~30 phút + chờ duyệt)
+## 2. (Bỏ 23/12/2026) GitHub Sponsors
 
-1. Đăng nhập GitHub bằng **tài khoản cá nhân của chủ dự án** (`nguyentrangtinhsu`), không dùng tài khoản agent.
-2. Vào `https://github.com/sponsors` → **Get started / Join the waitlist** → chọn tài khoản cá nhân.
-3. Hồ sơ: giới thiệu ngắn (lấy từ `docs/ho-so-tac-gia.md`), liên kết `https://tsumind.com`; tạo 2-3 mức hằng tháng + cho phép ủng hộ một lần.
-4. Thanh toán: tài khoản ngân hàng **đứng tên chủ dự án**; khai mẫu thuế cho người ngoài Mỹ (W-8BEN) theo hướng dẫn trên màn hình. Đọc kỹ
-   phần nhận tiền về Việt Nam (Việt Nam trong danh sách khu vực từ 10/2023; đường chuyển tiền chưa xác nhận được trước).
-5. Bật xác thực hai bước GitHub (nếu chưa).
-6. Được duyệt ⇒ gửi agent URL `https://github.com/sponsors/<tên>`.
+Chủ dự án quyết gỡ khỏi mọi dự án (HD-0248). Kênh quốc tế chỉ còn PayPal.me.
 
 ## 3. PayPal.me (~20 phút)
 
@@ -42,7 +36,7 @@
 2. **Settings → Payments → Connect PayPal** (Stripe cho cá nhân ở Việt Nam chưa xác nhận được - đi qua PayPal).
 3. Bật xác thực hai bước ⇒ gửi agent URL `https://ko-fi.com/<tên>`.
 
-Đủ GitHub Sponsors + PayPal.me là đủ; Ko-fi chỉ thêm giao diện quen thuộc với người nước ngoài.
+PayPal.me là đủ; Ko-fi chỉ thêm giao diện quen thuộc với người nước ngoài.
 
 ## 5. Agent làm sau khi nhận URL
 
@@ -52,8 +46,6 @@
 
 ## Nguồn (tra 10/12/2026)
 
-- GitHub Sponsors - khu vực: <https://docs.github.com/en/sponsors/getting-started-with-github-sponsors/about-github-sponsors>,
-  <https://github.blog/changelog/2023-10-03-github-sponsors-is-now-available-in-35-new-regions>
 - Ko-fi - Stripe theo quốc gia: <https://help.ko-fi.com/hc/en-us/articles/360009265834-Can-I-use-Stripe-in-my-country>
 - PayPal - quốc gia và tính năng: <https://developer.paypal.com/docs/payouts/standard/reference/country-feature/>
 - MoMo quét VietQR: <https://www.momo.vn/tin-tuc/thong-bao/momo-quet-duoc-moi-vietqr-qr-ngan-hang-thanh-toan-8241>
