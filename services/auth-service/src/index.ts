@@ -58,7 +58,6 @@ import {
   PARTNER_TOPICS,
   partnerInquiryHtml,
 } from './partnerInquiry'
-import type { PartnerInquiry } from './partnerInquiry'
 import { createHash, randomInt } from 'crypto'
 
 import {
@@ -277,28 +276,23 @@ async function passTurnstile(req: Request, res: Response): Promise<boolean> {
   return false
 }
 
-/** Kiểm dữ liệu và Turnstile TRƯỚC trần tổng, để lượt gửi sai không ăn vào phần của người gửi thật. */
-const checkPartnerInquiry: RequestHandler = (req, res, next) => {
-  const parsed = parsePartnerInquiry(req.body)
-  if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error })
-    return
-  }
-  verifyTurnstile(req.body?.turnstileToken, turnstileIp(req))
-    .then((outcome) => {
-      if (turnstileBlocks(outcome)) {
-        res.status(400).json({ error: 'Xác minh chống bot không đạt - hãy thử lại' })
-        return
-      }
-      res.locals.inquiry = parsed.value
-      next()
-    })
-    .catch(next)
-}
+const partnerDailyLimit = createRateLimit({
+  name: 'hop-tac-tong',
+  windowMs: 86_400_000,
+  max: Number(process.env.RATE_LIMIT_PARTNER_DAILY_MAX) || 30,
+  keyOf: () => 'tong',
+})
+/** false = đã chạm trần tổng, bộ giới hạn đã tự trả 429. */
+const withinPartnerDailyLimit = (req: Request, res: Response): Promise<boolean> =>
+  new Promise((resolve, reject) => {
+    res.once('close', () => resolve(false))
+    partnerDailyLimit(req, res, (err?: unknown) => (err ? reject(err) : resolve(true)))
+  })
 
 /**
  * Biểu mẫu "Liên hệ hợp tác" (`partnerInquiry.ts`), không cần đăng nhập. Hai trần: theo người gửi, và TỔNG cho cả site
- * đếm SAU khi dữ liệu hợp lệ - thư ở đây dùng chung hạn mức ngày với thư xác minh và đặt lại mật khẩu.
+ * đếm SAU khi dữ liệu và Turnstile hợp lệ, để lượt gửi rác không ăn hết phần của người gửi thật. Có trần tổng vì thư ở
+ * đây dùng chung hạn mức ngày với thư xác minh và đặt lại mật khẩu.
  */
 app.post(
   '/api/identity/partner-inquiry',
@@ -308,15 +302,13 @@ app.post(
     max: Number(process.env.RATE_LIMIT_PARTNER_MAX) || 10,
     keyOf: identityKeyOrIp,
   }),
-  checkPartnerInquiry,
-  createRateLimit({
-    name: 'hop-tac-tong',
-    windowMs: 86_400_000,
-    max: Number(process.env.RATE_LIMIT_PARTNER_DAILY_MAX) || 30,
-    keyOf: () => 'tong',
-  }),
-  asyncHandler(async (_req, res) => {
-    const inquiry = res.locals.inquiry as PartnerInquiry
+  asyncHandler(async (req, res) => {
+    const parsed = parsePartnerInquiry(req.body)
+    if (!parsed.ok) return res.status(400).json({ error: parsed.error })
+    if (turnstileBlocks(await verifyTurnstile(req.body?.turnstileToken, turnstileIp(req))))
+      return res.status(400).json({ error: 'Xác minh chống bot không đạt - hãy thử lại' })
+    if (!(await withinPartnerDailyLimit(req, res))) return undefined
+    const inquiry = parsed.value
     const code = newInquiryCode()
     const sent = await sendMail(
       contactInbox(),

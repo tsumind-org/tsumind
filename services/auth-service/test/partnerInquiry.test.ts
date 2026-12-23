@@ -53,6 +53,8 @@ describe('route', () => {
   const sendMail = jest.fn()
   let app: unknown
   beforeAll(() => {
+    process.env.RATE_LIMIT_PARTNER_DAILY_MAX = '3'
+    process.env.RATE_LIMIT_PARTNER_MAX = '50'
     jest.isolateModules(() => {
       jest.doMock('../src/mailer', () => ({ ...jest.requireActual('../src/mailer'), sendMail }))
       // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -60,6 +62,8 @@ describe('route', () => {
     })
   })
   afterAll(async () => {
+    delete process.env.RATE_LIMIT_PARTNER_DAILY_MAX
+    delete process.env.RATE_LIMIT_PARTNER_MAX
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     await require('@tsumind/db').prisma.$disconnect()
   })
@@ -82,5 +86,15 @@ describe('route', () => {
     const res = await gui(ok)
     expect(res.status).toBe(503)
     expect(JSON.stringify(res.body)).not.toContain('het han muc')
+  })
+
+  test('trần tổng: lượt sai không ăn vào phần, hết phần thì 429 và không gửi thư', async () => {
+    sendMail.mockReset().mockResolvedValue({ ok: true })
+    for (let i = 0; i < 5; i++) expect((await gui({ ...ok, topic: '' })).status).toBe(400)
+    const ma: number[] = []
+    for (let i = 0; i < 4; i++) ma.push((await gui(ok)).status)
+    // Hai bài trên đã dùng 2 trong 3 lượt của trần thử.
+    expect(ma).toEqual([201, 429, 429, 429])
+    expect(sendMail).toHaveBeenCalledTimes(1)
   })
 })
