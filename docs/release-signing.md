@@ -205,7 +205,10 @@ mật, body `{"latest_pre":"26.12.1301-beta.2","url":"https://github.com/<chủ>
 
 - Khuôn `YY.M.DDNN-beta.N` (N 1-999); gửi kèm `latest` ⇒ 400 `ambiguous_version`; không hạ (so gốc rồi `N` theo số) ⇒ 409.
 - Chỉ kênh `github` (kênh khác 400 `pre_channel_unsupported`): máy chủ hỏi GitHub API, Release phải đúng thẻ, đã xuất bản và đánh dấu
-  pre-release; API lỗi hoặc hết lượt ⇒ 409 `download_unverified`, pipeline thử lại.
+  pre-release; API lỗi hoặc hết lượt ⇒ 409 `download_unverified`, pipeline thử lại. `reason` nói rõ hết lượt (kèm giờ mở lại),
+  bị từ chối, hay token hỏng.
+- `GITHUB_READ_TOKEN` ở Render (XD-0089, tuỳ chọn): fine-grained token, `Public repositories (read-only)`, KHÔNG thêm quyền nào. Có
+  token thì trần 5000 lượt/giờ theo tài khoản thay vì 60 lượt/giờ theo IP dùng chung của Render. Token hết hạn ⇒ 409 nêu tên biến.
 - Bản kê: `latest_pre` + `url_pre` nằm cạnh `latest` của kênh, không vào `recent`. Sản phẩm chưa có bản chính thức ⇒ kênh chỉ có hai
   trường này, KHÔNG có `latest` (app coi như "không biết"). Nâng `latest` không xoá `latest_pre` - app tự so.
 - Nhật ký: `versions.raise_pre`.
