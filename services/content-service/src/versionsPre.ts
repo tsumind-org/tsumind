@@ -24,7 +24,11 @@ const TAG_URL_RE =
  * Chốt chặn của `latest_pre`: Release `v<bản>` có thật, ĐÃ xuất bản và đánh dấu pre-release.
  *
  * Phải hỏi GitHub API: trang `releases/tag/<thẻ>` trả 200 cả khi thẻ chưa có Release, và không cho biết cờ
- * pre-release. Gọi ẩn danh nên có thể bị giới hạn lượt ⇒ không đạt (fail closed), pipeline thử lại.
+ * pre-release. Hết lượt gọi ⇒ không đạt (fail closed), pipeline thử lại.
+ *
+ * `GITHUB_READ_TOKEN` (tuỳ chọn, XD-0089): gọi ẩn danh chỉ có 60 lượt/giờ tính theo IP, mà IP ra của Render dùng chung
+ * nên hạn mức có thể cạn vì người khác. Có token thì tính theo tài khoản (5000 lượt/giờ). Chỉ cần quyền đọc dữ liệu CÔNG KHAI.
+ * Token chỉ đi tới host hằng số ở dưới, `redirect: 'error'` chặn việc bị chuyển sang host khác.
  */
 export async function verifyPreRelease(
   url: string,
@@ -39,6 +43,11 @@ export async function verifyPreRelease(
   // mỗi đoạn còn được mã hoá riêng - nới khuôn ở trên cũng không thoát được khỏi đoạn của nó.
   const [chu, repo, the] = [m[1], m[2], `v${m[3]}`].map((x) => encodeURIComponent(x ?? ''))
   const api = `https://api.github.com/repos/${chu}/${repo}/releases/tags/${the}`
+  const token = (process.env.GITHUB_READ_TOKEN || '').trim()
+  // Token dán hỏng (xuống dòng ở giữa...) làm fetch ném lỗi CHÉP NGUYÊN giá trị header, mà lý do trả về nằm trong log CI công khai.
+  if (token && !/^[A-Za-z0-9_]+$/.test(token)) {
+    return { ok: false, reason: 'GITHUB_READ_TOKEN ở máy chủ sai định dạng - dán lại token' }
+  }
   let d: {
     tag_name?: unknown
     draft?: unknown
@@ -47,12 +56,36 @@ export async function verifyPreRelease(
   } | null
   try {
     const res = await fetchImpl(api, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'content-service' },
+      headers: {
+        accept: 'application/vnd.github+json',
+        'user-agent': 'content-service',
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
       redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (res.status === 403 || res.status === 429) {
-      return { ok: false, reason: `GitHub API hết lượt gọi (${res.status}) - thử lại sau 1 giờ` }
+      // Phân biệt HẾT LƯỢT với BỊ CHẶN: 403 mà còn lượt thì chờ bao lâu cũng vậy. Log không mang token.
+      const con = res.headers.get('x-ratelimit-remaining')
+      const tran = res.headers.get('x-ratelimit-limit')
+      const moLai = Number(res.headers.get('x-ratelimit-reset'))
+      const luc = moLai > 0 && moLai < 1e11 ? new Date(moLai * 1000).toISOString() : 'không rõ'
+      console.warn(
+        `[versions] GitHub API ${res.status}: còn ${con ?? '?'}/${tran ?? '?'} lượt, mở lại ${luc}, token ${token ? 'có' : 'không'}`
+      )
+      return {
+        ok: false,
+        reason:
+          con === '0'
+            ? `GitHub API hết lượt gọi (${res.status}, trần ${tran ?? '?'}/giờ) - mở lại lúc ${luc}`
+            : `GitHub API từ chối (${res.status}) dù chưa thấy hết lượt - thử lại sau`,
+      }
+    }
+    if (res.status === 401) {
+      return {
+        ok: false,
+        reason: 'GitHub API từ chối token của máy chủ (401) - GITHUB_READ_TOKEN hết hạn hoặc sai',
+      }
     }
     if (res.status !== 200) return { ok: false, reason: `GitHub API trả ${res.status}` }
     d = (await res.json()) as typeof d

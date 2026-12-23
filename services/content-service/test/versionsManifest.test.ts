@@ -263,7 +263,6 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
     expect(await kiem(release(PRE, { draft: true }))).toBe(false)
     expect(await kiem(release(PRE, { published_at: null }))).toBe(false)
     expect(await kiem(release(PRE, { tag_name: 'v26.12.1301-beta.1' }))).toBe(false)
-    expect(await kiem({ status: 403, json: async () => ({}) })).toBe(false) // hết lượt API
     const loiMang = jest.fn(async () => {
       throw new TypeError('redirect mode is set to error')
     })
@@ -279,6 +278,80 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
     ])
       expect((await pre.verifyPreRelease(url, PRE, f)).ok).toBe(false)
     expect(f).not.toHaveBeenCalled()
+  })
+
+  describe('gọi GitHub API (XD-0089)', () => {
+    const loi = (status: number, h: Record<string, string> = {}) =>
+      jest.fn(async () => ({ status, headers: new Headers(h), json: async () => ({}) }))
+    let warn: jest.SpyInstance
+    beforeEach(() => {
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    })
+    afterEach(() => {
+      warn.mockRestore()
+      delete process.env.GITHUB_READ_TOKEN
+    })
+    const tieuDe = (f: jest.Mock) =>
+      (f.mock.calls[0]?.[1] as { headers: Record<string, string> }).headers
+
+    test('có GITHUB_READ_TOKEN ⇒ gửi kèm và chặn chuyển hướng; không có ⇒ gọi ẩn danh như cũ', async () => {
+      const f1 = gh({ [api(PRE)]: release(PRE) })
+      expect((await pre.verifyPreRelease(tag(PRE), PRE, f1)).ok).toBe(true)
+      expect(tieuDe(f1)).not.toHaveProperty('authorization')
+
+      process.env.GITHUB_READ_TOKEN = ' token_doc_thu \n'
+      const f2 = gh({ [api(PRE)]: release(PRE) })
+      expect((await pre.verifyPreRelease(tag(PRE), PRE, f2)).ok).toBe(true)
+      expect(tieuDe(f2).authorization).toBe('Bearer token_doc_thu')
+      expect((f2.mock.calls[0] as unknown[])[1]).toMatchObject({ redirect: 'error' })
+    })
+
+    test('token dán hỏng ⇒ không gọi mạng, lý do chỉ nêu tên biến', async () => {
+      for (const hong of [
+        'ghx_GIATHU\ndef',
+        'ghx_GIATHU\r\ndef',
+        'ghx_GIATHU def',
+        'ghx_GIATHU\u200bdef',
+      ]) {
+        process.env.GITHUB_READ_TOKEN = hong
+        // Dựng Headers THẬT như fetch: chính bước này ném lỗi kèm nguyên giá trị header.
+        const f = jest.fn(async (_u: string, o: { headers: Record<string, string> }) => {
+          new Headers(o.headers)
+          return release(PRE)
+        })
+        const kq = await pre.verifyPreRelease(tag(PRE), PRE, f)
+        expect(kq.ok).toBe(false)
+        expect(kq.reason).toContain('GITHUB_READ_TOKEN')
+        expect(JSON.stringify([kq, warn.mock.calls])).not.toContain('GIATHU')
+        expect(f).not.toHaveBeenCalled()
+      }
+    })
+
+    test('403/429/401 luôn KHÔNG đạt; phân biệt hết lượt với bị chặn; không lộ token', async () => {
+      process.env.GITHUB_READ_TOKEN = 'token_doc_thu'
+      const het = {
+        'x-ratelimit-remaining': '0',
+        'x-ratelimit-limit': '60',
+        'x-ratelimit-reset': '1798021194',
+      }
+      const kq = []
+      for (const f of [
+        loi(403, het),
+        loi(429, het),
+        loi(403, { 'x-ratelimit-remaining': '58' }),
+        loi(403),
+        loi(401),
+      ])
+        kq.push(await pre.verifyPreRelease(tag(PRE), PRE, f))
+      expect(kq.map((k) => k.ok)).toEqual([false, false, false, false, false])
+      expect(kq[0].reason).toContain('hết lượt gọi (403, trần 60/giờ)')
+      expect(kq[1].reason).toContain('hết lượt gọi (429')
+      expect(kq[2].reason).toContain('từ chối (403)')
+      expect(kq[3].reason).toContain('từ chối (403)')
+      expect(kq[4].reason).toContain('GITHUB_READ_TOKEN')
+      expect(warn).toHaveBeenCalledTimes(4)
+      expect(JSON.stringify([kq, warn.mock.calls])).not.toContain('token_doc_thu')
+    })
   })
 
   test('bản kê: latest_pre cạnh latest, không vào recent; chỉ có bản thử ⇒ không có latest; vẫn tất định', () => {

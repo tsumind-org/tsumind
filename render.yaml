@@ -130,6 +130,10 @@ services:
       # bí mật chung chỉ nhận tới 15/01/2027 (hằng trong versionsRaiseAuth.ts). Sinh/đặt: scripts/bi-mat-nang-ban-ke.sh.
       - key: VERSIONS_RAISE_TOKENS
         sync: false
+      # XD-0089: token GitHub CHỈ ĐỌC dữ liệu công khai, để kiểm pre-release khi nâng `latest_pre`. Thiếu ⇒ gọi ẩn danh
+      # (60 lượt/giờ theo IP dùng chung của Render, dễ cạn ⇒ 409). KHÔNG cấp quyền repo hay quyền ghi nào.
+      - key: GITHUB_READ_TOKEN
+        sync: false
       # INT1-b: `1` = thiếu header X-Tsu-App ở /ent/* và /oidc/me ⇒ 400. CHỈ bật ở INT1-f, khi
       # SecurityAuditLog không còn dòng `app_header_missing` (bản app đã cài chưa gửi header).
       - key: X_TSU_APP_REQUIRED
