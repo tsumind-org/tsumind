@@ -41,8 +41,8 @@ const SECTIONS = [
         <ul>
           <li>
             <strong>Dữ liệu tài khoản:</strong> họ tên hoặc tên hiển thị, tên đăng nhập, địa chỉ thư
-            điện tử, ảnh đại diện, mô tả hồ sơ. Thu thập trực tiếp từ bạn khi đăng ký, hoặc từ nhà
-            cung cấp định danh khi bạn chọn đăng nhập một lần (SSO).
+            điện tử, ảnh đại diện, mô tả hồ sơ. Nhận từ nhà cung cấp bạn chọn (Google hoặc GitHub) ở
+            lần đăng nhập đầu tiên, và từ những gì bạn tự khai trong hồ sơ.
           </li>
           <li>
             <strong>Dữ liệu xác thực:</strong> địa chỉ thư điện tử đã xác minh. Chúng tôi{' '}
@@ -207,9 +207,9 @@ const SECTIONS = [
           </li>
         </ul>
         <p>
-          Phần lớn hoạt động xử lý dựa trên sự đồng ý của bạn khi đăng ký tài khoản và trên việc
-          thực hiện hợp đồng cung cấp dịch vụ. Một số trường hợp được pháp luật cho phép xử lý không
-          cần sự đồng ý, chẳng hạn để bảo vệ tính mạng, sức khỏe của cá nhân, phục vụ quốc phòng, an
+          Phần lớn hoạt động xử lý dựa trên sự đồng ý của bạn khi tạo tài khoản và trên việc thực
+          hiện hợp đồng cung cấp dịch vụ. Một số trường hợp được pháp luật cho phép xử lý không cần
+          sự đồng ý, chẳng hạn để bảo vệ tính mạng, sức khỏe của cá nhân, phục vụ quốc phòng, an
           ninh quốc gia, hoặc theo yêu cầu của cơ quan có thẩm quyền.
         </p>
       </>
@@ -333,9 +333,10 @@ const SECTIONS = [
         <ul>
           <li>Mã hóa đường truyền bằng TLS cho toàn bộ kết nối tới dịch vụ.</li>
           <li>
-            Không lưu mật khẩu dạng rõ: mật khẩu được băm bằng Argon2id; hỗ trợ xác thực hai lớp và
-            passkey; khoá xác thực hai lớp được mã hoá khi lưu; phiên làm việc có thời hạn và thu
-            hồi được.
+            Người dùng không tạo mật khẩu riêng tại TsuMIND: đăng nhập qua Google, GitHub hoặc
+            passkey. Mật khẩu đặt từ trước (nếu có) chỉ được lưu dưới dạng băm Argon2id và không còn
+            dùng để đăng nhập, trừ tài khoản quản trị của chủ sở hữu. Có xác thực hai lớp, khoá của
+            nó được mã hoá khi lưu; phiên làm việc có thời hạn và thu hồi được.
           </li>
           <li>
             Phân quyền theo vai trò, giới hạn nhân sự được tiếp cận dữ liệu theo nguyên tắc tối

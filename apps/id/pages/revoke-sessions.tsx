@@ -39,10 +39,11 @@ export default function RevokeSessionsPage() {
       <AuthShell noindex title="Đã đăng xuất mọi thiết bị">
         <Notice kind="ok">
           Mọi phiên đăng nhập của tài khoản (kể cả phiên lạ vừa rồi) đã mất hiệu lực. Bước tiếp theo
-          BẮT BUỘC: đặt lại mật khẩu - kẻ đã đăng nhập được thì đang biết mật khẩu của bạn.
+          BẮT BUỘC: đổi mật khẩu và kiểm tra bảo mật ở tài khoản Google hoặc GitHub bạn dùng để đăng
+          nhập, rồi vào lại đây xoá passkey và liên kết lạ.
         </Notice>
-        <Button as="a" href="/forgot-password" className="mt-4 w-full">
-          Đặt lại mật khẩu
+        <Button as="a" href="/login?callbackUrl=/settings/security" className="mt-4 w-full">
+          Đăng nhập và kiểm tra bảo mật
         </Button>
       </AuthShell>
     );
@@ -53,10 +54,15 @@ export default function RevokeSessionsPage() {
       <AuthShell noindex title="Liên kết không còn dùng được">
         <Notice kind="error">
           Liên kết đã hết hạn (7 ngày), đã được dùng, hoặc đã có thư cảnh báo mới hơn. Nếu vẫn nghi
-          ngờ, đặt lại mật khẩu - thao tác đó cũng đăng xuất mọi thiết bị.
+          ngờ, hãy đăng nhập rồi đăng xuất mọi thiết bị khác ở trang Phiên đăng nhập.
         </Notice>
-        <Button as="a" href="/forgot-password" variant="secondary" className="mt-4 w-full">
-          Đặt lại mật khẩu
+        <Button
+          as="a"
+          href="/login?callbackUrl=/settings/sessions"
+          variant="secondary"
+          className="mt-4 w-full"
+        >
+          Đăng nhập và xem phiên
         </Button>
       </AuthShell>
     );
@@ -66,7 +72,7 @@ export default function RevokeSessionsPage() {
     <AuthShell noindex title="Không phải bạn đăng nhập?">
       <p className="text-sm text-fg-secondary">
         Bấm nút dưới đây để đăng xuất tài khoản khỏi MỌI thiết bị ngay lập tức, kể cả thiết bị lạ
-        trong thư cảnh báo. Sau đó hãy đặt lại mật khẩu.
+        trong thư cảnh báo. Sau đó hãy kiểm tra bảo mật tài khoản Google hoặc GitHub của bạn.
       </p>
       <Button className="mt-4 w-full" onClick={revoke} disabled={state === 'busy' || !token}>
         {state === 'busy' ? 'Đang xử lý…' : 'Đăng xuất mọi thiết bị'}

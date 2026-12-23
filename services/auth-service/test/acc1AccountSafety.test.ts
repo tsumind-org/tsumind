@@ -46,6 +46,8 @@ beforeAll(async () => {
   const mk = async (username: string, email: string, role: string) =>
     (ids[username] = (await prisma.user.create({ data: { username, email, role } })).id)
   await mk(AUTHOR, `${AUTHOR}@example.com`, 'AUTHOR')
+  // Đã từng đăng nhập: tài khoản OWNER cấp mà CHƯA ai nhận là ngoại lệ riêng (loginGate.test.ts).
+  await prisma.user.update({ where: { id: ids[AUTHOR]! }, data: { lastLoginAt: new Date() } })
   await mk(TOTPU, `${TOTPU}@example.com`, 'MEMBER')
   await mk(MEMBER, `${MEMBER}@example.com`, 'MEMBER')
   await mk(GMAILU, GMAIL, 'MEMBER')
@@ -197,7 +199,7 @@ describe('(5) seed chỉ DB cục bộ', () => {
 describe('rà đường tạo tài khoản', () => {
   // Thêm một `prisma.user.create(` mới ở mã chạy production ⇒ đỏ: chỗ đó phải đi qua bảng ở
   // phiếu ACC1 mục 2 (vai trò cố định, kiểm trùng email chuẩn hoá) rồi mới được thêm vào đây.
-  test('prisma.user.create chỉ ở register, oauth/upsert, useradmin/create', () => {
+  test('prisma.user.create chỉ ở oauth/upsert, useradmin/create', () => {
     const fs = require('fs')
     const path = require('path')
     const src = path.join(__dirname, '../src')
@@ -208,14 +210,13 @@ describe('rà đường tạo tài khoản', () => {
         .length
       if (n) hits.push(`${f}:${n}`)
     }
-    expect(hits).toEqual(['index.ts:3'])
+    expect(hits).toEqual(['index.ts:2'])
     const idx = fs.readFileSync(path.join(src, 'index.ts'), 'utf8') as string
     const before = (marker: string) => {
       const at = idx.indexOf(marker)
       const next = idx.indexOf('prisma.user.create(', at)
       return idx.slice(at, next).includes('findEmailOwnerId')
     }
-    expect(before("'/api/identity/register',\n  asyncHandler")).toBe(true)
     expect(before("'/api/identity/oauth/upsert'")).toBe(true)
     expect(before('useradmin/create')).toBe(true)
   })

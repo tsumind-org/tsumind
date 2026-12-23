@@ -47,6 +47,9 @@ const settle = (page) =>
 // đúng mà thiếu mã thì KHÔNG có phiên.
 const submitPassword = async (page, baseUrl, user) => {
   await page.goto(`${baseUrl}/login`, { waitUntil: 'networkidle' });
+  // Biểu mẫu mật khẩu gập lại từ 24/12/2026: chỉ tài khoản chủ sở hữu dùng (dev/E2E mở cho alice, bob bằng
+  // DEV_PASSWORD_LOGIN_ALL, xem services/auth-service/src/loginGate.ts).
+  await page.getByRole('button', { name: 'Đăng nhập dành cho quản trị viên' }).click();
   await page.fill('input[name="identifier"]', user);
   await page.fill('input[name="password"]', DEV_PASSWORD);
   // AUTH_AND_ACCOUNT 13.4: ô đồng ý Điều khoản không tích sẵn.

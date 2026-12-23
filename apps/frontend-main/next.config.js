@@ -18,7 +18,6 @@ const ID_URL = (
 /** Trang đã dời sang cổng `id.` (CP4). Test `idGatewaySplit.test.ts` canh: không trang nào ở đây còn tồn tại. */
 const ID_PAGES = [
   '/login',
-  '/signup',
   '/forgot-password',
   '/reset-password',
   '/verify-email',
@@ -76,6 +75,8 @@ const nextConfig = {
       },
       // Đường dẫn tiếng Việt mà hồ sơ Bộ Công Thương / Tín nhiệm mạng và tài liệu hệ sinh
       // thái dẫn tới (phiếu DK2). Trang gốc giữ tên cũ vì link ngoài đã trỏ vào đó.
+      // Trang đăng ký đã đóng 24/12/2026; URL cũ về thẳng trang đăng nhập.
+      { source: '/signup', destination: `${ID_URL}/login`, permanent: true },
       { source: '/dieu-khoan', destination: '/terms', permanent: true },
       { source: '/quyen-rieng-tu', destination: '/privacy', permanent: true },
       { source: '/noi-quy', destination: '/rules', permanent: true },

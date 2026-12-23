@@ -76,8 +76,9 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Để sử dụng các tính năng tương tác, bạn cần đăng ký tài khoản. Khi đăng ký, bạn cam kết
-          cung cấp thông tin chính xác, đầy đủ và cập nhật khi có thay đổi.
+          Để sử dụng các tính năng tương tác, bạn đăng nhập bằng tài khoản Google hoặc GitHub của
+          mình; tài khoản TsuMIND được tạo ở lần đăng nhập đầu tiên. TsuMIND không nhận đăng ký bằng
+          mật khẩu riêng. Bạn cam kết thông tin tài khoản là chính xác và cập nhật khi có thay đổi.
         </p>
         <p>
           Tài khoản được xác thực bằng địa chỉ thư điện tử. TsuMIND không cung cấp dịch vụ mạng xã

@@ -1,7 +1,7 @@
 /**
  * Cổng xác thực `id.tsumind.com` (CP4, ADR-0005, `.standards` CONTROL_PLANE.md mục 2 + AUTH_AND_ACCOUNT mục 2.1).
  *
- * Bản dựng RIÊNG, Worker riêng: nơi DUY NHẤT có giao diện đăng nhập, đăng ký, khôi phục, 2FA, passkey, QR, đồng ý
+ * Bản dựng RIÊNG, Worker riêng: nơi DUY NHẤT có giao diện đăng nhập, khôi phục, 2FA, passkey, QR, đồng ý
  * OIDC và bảo mật tài khoản. Issuer OIDC KHÔNG ở đây - vẫn là `https://tsudev.com/oidc`. Trang dùng lại thành phần của
  * `apps/frontend-main` qua `externalDir` (như console); đường không thuộc cổng được `proxy.ts` trả về tsumind.com.
  *
@@ -36,6 +36,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/', destination: '/settings/security', permanent: false },
+      // Đăng ký bằng mật khẩu đã đóng (24/12/2026): tài khoản mới tạo ở lần đăng nhập Google/GitHub đầu tiên.
+      { source: '/signup', destination: '/login', permanent: true },
       // ADR-0008 (repo): hồ sơ công khai ở tsumind.com; URL cũ giữ vô thời hạn.
       { source: '/settings/profile', destination: `${MAIN_URL}/settings/profile`, permanent: true },
     ];
