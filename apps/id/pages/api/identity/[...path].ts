@@ -1,7 +1,7 @@
 // Proxy CÔNG KHAI tới auth-service.
 //
 // Khác ba proxy kia: những endpoint dưới đây phục vụ người CHƯA đăng nhập -
-// đăng ký, quên mật khẩu, xác minh email. Chúng không mang khẳng định danh tính
+// quên mật khẩu (chỉ tài khoản chủ sở hữu), xác minh email. Chúng không mang khẳng định danh tính
 // nào, vì chưa có danh tính nào để mang.
 //
 // Điều đó khiến chúng là mặt tiếp xúc lộ ra ngoài rộng nhất của hệ xác thực,
@@ -21,7 +21,6 @@ import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../../../frontend-main/lib/
  * `verify-credentials` (thứ chỉ NextAuth phía server được gọi).
  */
 const ALLOWED = new Set([
-  'register',
   'verify-email',
   // Xác nhận đổi email: công khai vì người bấm liên kết trong thư có thể chưa
   // đăng nhập (hoặc phiên cũ vừa bị đá ra do sessionVersion tăng). Token trong

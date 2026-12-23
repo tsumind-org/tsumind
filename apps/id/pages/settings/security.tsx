@@ -145,7 +145,7 @@ export default function SecurityPage() {
   const disableTotp = () =>
     ask({
       title: 'Tắt xác thực hai bước?',
-      body: 'Đăng nhập bằng mật khẩu sẽ không cần mã 6 chữ số nữa. Mã dự phòng còn lại hết hiệu lực.',
+      body: 'Các thao tác nhạy cảm sẽ không cần mã 6 chữ số nữa. Mã dự phòng còn lại hết hiệu lực.',
       confirmLabel: 'Tắt 2FA',
       danger: true,
       run: async () => {
@@ -158,7 +158,13 @@ export default function SecurityPage() {
         setMsg(
           r.ok
             ? { kind: 'ok', text: 'Đã tắt xác thực hai bước.' }
-            : { kind: 'error', text: 'Mật khẩu không đúng.' }
+            : {
+                kind: 'error',
+                text:
+                  r.data.error === 'invalid_credentials'
+                    ? 'Mật khẩu không đúng.'
+                    : 'Chưa tắt được. Hãy thử lại.',
+              }
         );
       },
     });
@@ -243,21 +249,13 @@ export default function SecurityPage() {
           onEnableTotp={startTotp}
           onRegenerateBackupCodes={regenerateBackupCodes}
         />
-        <Section
-          title="Đổi mật khẩu"
-          id="mat-khau"
-          hint="Phải nhập mật khẩu hiện tại. Một phiên bị đánh cắp không được phép đủ để đổi mật khẩu."
-        >
-          {posture && !posture.password.set ? (
-            <div>
-              <p className="text-sm text-fg-muted">
-                Tài khoản này đăng nhập bằng passkey và chưa từng đặt mật khẩu.
-              </p>
-              <Button as="a" href="/forgot-password" variant="secondary" className="mt-3">
-                Đặt mật khẩu lần đầu
-              </Button>
-            </div>
-          ) : (
+        {/* Chỉ tài khoản chủ sở hữu còn mật khẩu (auth-service `loginGate.ts`). */}
+        {posture?.password.set && (
+          <Section
+            title="Đổi mật khẩu"
+            id="mat-khau"
+            hint="Phải nhập mật khẩu hiện tại. Một phiên bị đánh cắp không được phép đủ để đổi mật khẩu."
+          >
             <div className="space-y-4">
               <Input
                 label="Mật khẩu hiện tại"
@@ -287,8 +285,8 @@ export default function SecurityPage() {
                 {changing ? 'Đang đổi…' : 'Đổi mật khẩu'}
               </Button>
             </div>
-          )}
-        </Section>
+          </Section>
+        )}
 
         <Section title="Đăng nhập trên điện thoại bằng mã QR" id="qr">
           <QrPush />
@@ -352,8 +350,8 @@ export default function SecurityPage() {
           ) : posture.totp ? (
             <>
               <p className="text-sm text-fg-secondary">
-                <Badge tone="success">Đang bật</Badge> Đăng nhập bằng mật khẩu cần thêm mã 6 chữ số
-                từ ứng dụng xác thực.
+                <Badge tone="success">Đang bật</Badge> Các thao tác nhạy cảm cần thêm mã 6 chữ số từ
+                ứng dụng xác thực.
               </p>
               <div className="mt-6 border-t border-line pt-4">
                 <p className="text-sm text-fg-muted">
@@ -366,15 +364,17 @@ export default function SecurityPage() {
               <div className="mt-6 border-t border-line pt-4">
                 <p className="text-sm text-fg-muted">Tắt xác thực hai bước</p>
                 <div className="mt-2 flex items-end gap-2">
-                  <Input
-                    id="disable-pw"
-                    type="password"
-                    label="Mật khẩu hiện tại"
-                    value={disablePw}
-                    onChange={(e) => setDisablePw(e.target.value)}
-                    autoComplete="current-password"
-                    className="flex-1"
-                  />
+                  {posture.password.set && (
+                    <Input
+                      id="disable-pw"
+                      type="password"
+                      label="Mật khẩu hiện tại"
+                      value={disablePw}
+                      onChange={(e) => setDisablePw(e.target.value)}
+                      autoComplete="current-password"
+                      className="flex-1"
+                    />
+                  )}
                   <Button variant="ghost" onClick={disableTotp}>
                     Tắt 2FA
                   </Button>
@@ -384,7 +384,8 @@ export default function SecurityPage() {
           ) : (
             <>
               <p className="text-sm text-fg-secondary">
-                Thêm một mã dùng một lần từ ứng dụng xác thực khi đăng nhập bằng mật khẩu.
+                Thêm một mã dùng một lần từ ứng dụng xác thực cho các thao tác nhạy cảm, như đổi
+                email hay xoá passkey.
               </p>
               <Button variant="secondary" className="mt-4" onClick={startTotp}>
                 Bật xác thực hai bước

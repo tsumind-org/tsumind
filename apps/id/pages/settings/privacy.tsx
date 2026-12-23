@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { Button, Input } from '@tsumind/ui';
 
@@ -6,18 +6,39 @@ import { Notice } from '../../../frontend-main/components/AuthShell';
 import SettingsLayout, { ComingSoon, Section } from '../../components/SettingsLayout';
 import { post, type Msg } from '../../lib/accountApi';
 import { useConfirm } from '../../lib/useConfirm';
+import { useLoader } from '../../../frontend-main/lib/useLoader';
+import { useStepUp } from '../../../frontend-main/components/StepUpDialog';
 
 /**
  * Quyền riêng tư (TDD v2 mục 10.2, ST-05, MD-10): vô hiệu hoá / xoá tài khoản (chờ 30 ngày - `ACCOUNT_DELETION_GRACE_MS`
  * của auth-service). Xoá bắt gõ lại tên đăng nhập trong `ConfirmDialog`. "Tải dữ liệu của tôi" là P8 ⇒ "Sắp có".
  */
 export default function PrivacyPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const stepUp = useStepUp();
   const username = (session?.user as { name?: string | null } | undefined)?.name || '';
   const { ask, dialog } = useConfirm();
   const [msg, setMsg] = useState<Msg>(null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  // Chỉ tài khoản chủ sở hữu có mật khẩu; tài khoản khác gõ lại tên đăng nhập (kèm mã 2FA nếu đã bật). null = chưa rõ.
+  const [hasPassword, setHasPassword] = useState<boolean | null>(null);
+  const [typedName, setTypedName] = useState('');
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    const { ok, data } = await post('profile/get');
+    if (!ok || signal?.aborted) return;
+    setHasPassword(data.hasPassword === true);
+  }, []);
+  useLoader(load, status === 'authenticated');
+
+  const ready = hasPassword
+    ? !!password
+    : hasPassword === false && !!username && typedName === username;
+  const submit = (label: string, action: 'account/deactivate' | 'account/delete') =>
+    stepUp.run(label, (token) =>
+      post(action, hasPassword ? { password } : { confirmUsername: typedName, stepUp: token })
+    );
 
   const fail = (error: unknown) =>
     setMsg({
@@ -38,9 +59,10 @@ export default function PrivacyPage() {
       danger: true,
       run: async () => {
         setBusy(true);
-        const { ok, data } = await post('account/deactivate', { password });
+        const r = await submit('Vô hiệu hoá tài khoản', 'account/deactivate');
         setBusy(false);
-        if (!ok) return fail(data.error);
+        if (!r) return;
+        if (!r.ok) return fail(r.data.error);
         await signOut({ callbackUrl: '/' });
       },
     });
@@ -59,9 +81,10 @@ export default function PrivacyPage() {
       requireText: username,
       run: async () => {
         setBusy(true);
-        const { ok, data } = await post('account/delete', { password });
+        const r = await submit('Xoá tài khoản', 'account/delete');
         setBusy(false);
-        if (!ok) return fail(data.error);
+        if (!r) return;
+        if (!r.ok) return fail(r.data.error);
         await signOut({ callbackUrl: '/' });
       },
     });
@@ -86,17 +109,31 @@ export default function PrivacyPage() {
           id="xoa-tai-khoan"
           title="Vùng nguy hiểm"
           tone="danger"
-          hint="Cả hai thao tác đòi mật khẩu hiện tại và sẽ đăng xuất bạn ngay."
+          hint={
+            hasPassword
+              ? 'Cả hai thao tác đòi mật khẩu hiện tại và sẽ đăng xuất bạn ngay.'
+              : 'Gõ lại tên đăng nhập để xác nhận. Cả hai thao tác sẽ đăng xuất bạn ngay.'
+          }
         >
           <div className="max-w-sm">
-            <Input
-              id="danger-pw"
-              type="password"
-              label="Mật khẩu hiện tại"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
+            {hasPassword ? (
+              <Input
+                id="danger-pw"
+                type="password"
+                label="Mật khẩu hiện tại"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            ) : (
+              <Input
+                id="danger-name"
+                label={`Gõ "${username}" để xác nhận`}
+                value={typedName}
+                onChange={(e) => setTypedName(e.target.value.trim())}
+                autoComplete="off"
+              />
+            )}
           </div>
           <div className="mt-4 flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
@@ -108,7 +145,7 @@ export default function PrivacyPage() {
                 variant="secondary"
                 className="mt-2"
                 onClick={deactivate}
-                disabled={busy || !password}
+                disabled={busy || !ready}
               >
                 Vô hiệu hoá
               </Button>
@@ -122,7 +159,7 @@ export default function PrivacyPage() {
                 variant="danger"
                 className="mt-2"
                 onClick={deleteAccount}
-                disabled={busy || !password || !username}
+                disabled={busy || !ready || !username}
               >
                 Xoá tài khoản
               </Button>
@@ -131,6 +168,7 @@ export default function PrivacyPage() {
         </Section>
       </div>
       {dialog}
+      {stepUp.dialog}
     </SettingsLayout>
   );
 }

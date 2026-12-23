@@ -141,6 +141,7 @@ export default function LoginPage({ oauth }: LoginProps) {
   const router = useRouter();
   const { status } = useSession();
   const [identifier, setIdentifier] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [totp, setTotp] = useState('');
   // P1.7: hiện widget chống bot khi máy chủ đòi (sau 3 lần sai).
@@ -409,15 +410,7 @@ export default function LoginPage({ oauth }: LoginProps) {
     <AuthShell
       key="form"
       title="Đăng nhập"
-      description="Dùng tài khoản TsuMIND của bạn."
-      footer={
-        <>
-          Chưa có tài khoản?{' '}
-          <a className="text-link underline" href="/signup">
-            Đăng ký
-          </a>
-        </>
-      }
+      description="Dùng tài khoản Google hoặc GitHub sẵn có. Lần đầu đăng nhập, tài khoản TsuMIND được tạo tự động."
     >
       {shown && <Notice kind="error">{shown}</Notice>}
 
@@ -443,73 +436,6 @@ export default function LoginPage({ oauth }: LoginProps) {
           </div>
         </>
       )}
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <Input
-          id="identifier"
-          name="identifier"
-          label="Tên đăng nhập hoặc email"
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          autoComplete="username"
-          required
-        />
-        <div>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            label="Mật khẩu"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-          <div className="mt-1.5 text-right">
-            <a className="text-sm text-fg-muted hover:text-link" href="/forgot-password">
-              Quên mật khẩu?
-            </a>
-          </div>
-        </div>
-        {needTotp && (
-          <Input
-            id="totp"
-            name="totp"
-            label="Mã xác thực hai bước"
-            value={totp}
-            onChange={(e) => setTotp(e.target.value)}
-            // one-time-code để trình duyệt và iOS tự điền mã từ tin nhắn/ứng dụng.
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            placeholder="6 chữ số, hoặc một mã dự phòng"
-            inputRef={totpRef}
-            required
-          />
-        )}
-        {needTurnstile && <Turnstile onToken={setTurnstileToken} />}
-        <Button type="submit" disabled={busy} className="w-full">
-          {busy ? 'Đang kiểm tra…' : needTotp ? 'Xác nhận' : 'Đăng nhập'}
-        </Button>
-      </form>
-
-      <label className="mt-4 flex items-start gap-2 text-sm text-fg-muted">
-        <input
-          type="checkbox"
-          name="consent"
-          className="mt-0.5 h-4 w-4 shrink-0 accent-(--primary)"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-        />
-        <span>
-          Tôi đã đọc và chấp nhận <TermsLinks />.
-        </span>
-      </label>
-
-      <div className="my-5 flex items-center gap-3 text-xs text-fg-muted">
-        <span className="h-px flex-1 bg-line" />
-        Thêm tuỳ chọn đăng nhập
-        <span className="h-px flex-1 bg-line" />
-      </div>
 
       <div className="flex flex-col gap-2">
         <Button
@@ -544,6 +470,83 @@ export default function LoginPage({ oauth }: LoginProps) {
           Đăng nhập bằng mã QR
         </Button>
       </div>
+      <label className="mt-4 flex items-start gap-2 text-sm text-fg-muted">
+        <input
+          type="checkbox"
+          name="consent"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-(--primary)"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+        />
+        <span>
+          Tôi đã đọc và chấp nhận <TermsLinks />.
+        </span>
+      </label>
+
+      {/* Mật khẩu CHỈ còn cho tài khoản chủ sở hữu (auth-service `loginGate.ts` quyết ở máy chủ); ô này gập lại để
+          người dùng thường không gõ vào chỗ không dành cho họ. */}
+      <div className="mt-5 border-t border-line pt-4 text-center">
+        <button
+          type="button"
+          className="text-sm text-fg-muted underline-offset-4 hover:text-link hover:underline"
+          aria-expanded={showPassword}
+          aria-controls="tsu-quan-tri"
+          onClick={() => setShowPassword((v) => !v)}
+        >
+          Đăng nhập dành cho quản trị viên
+        </button>
+      </div>
+      {showPassword && (
+        <div id="tsu-quan-tri" className="mt-4">
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
+            <Input
+              id="identifier"
+              name="identifier"
+              label="Tên đăng nhập hoặc email"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              autoComplete="username"
+              required
+            />
+            <div>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                label="Mật khẩu"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <div className="mt-1.5 text-right">
+                <a className="text-sm text-fg-muted hover:text-link" href="/forgot-password">
+                  Quên mật khẩu?
+                </a>
+              </div>
+            </div>
+            {needTotp && (
+              <Input
+                id="totp"
+                name="totp"
+                label="Mã xác thực hai bước"
+                value={totp}
+                onChange={(e) => setTotp(e.target.value)}
+                // one-time-code để trình duyệt và iOS tự điền mã từ tin nhắn/ứng dụng.
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                placeholder="6 chữ số, hoặc một mã dự phòng"
+                inputRef={totpRef}
+                required
+              />
+            )}
+            {needTurnstile && <Turnstile onToken={setTurnstileToken} />}
+            <Button type="submit" disabled={busy} className="w-full">
+              {busy ? 'Đang kiểm tra…' : needTotp ? 'Xác nhận' : 'Đăng nhập'}
+            </Button>
+          </form>
+        </div>
+      )}
     </AuthShell>
   );
 }

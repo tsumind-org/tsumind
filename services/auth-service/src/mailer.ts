@@ -261,7 +261,7 @@ export function emailChangedNoticeHtml(displayName: string, newEmail: string): s
 <p>Email của tài khoản TsuMIND vừa được đổi sang <strong>${esc(
     newEmail
   )}</strong>. Mọi phiên đăng nhập cũ đã bị đăng xuất.</p>
-<p>Nếu KHÔNG phải bạn thực hiện, hãy dùng chức năng quên mật khẩu để lấy lại quyền kiểm soát ngay và liên hệ quản trị.</p>`
+<p>Nếu KHÔNG phải bạn thực hiện, hãy kiểm tra ngay tài khoản Google hoặc GitHub bạn dùng để đăng nhập và liên hệ quản trị để lấy lại quyền kiểm soát.</p>`
 }
 
 /**
@@ -281,5 +281,5 @@ export function securityAlertHtml(
 <p>${esc(title)} trên tài khoản TsuMIND của bạn.</p>
 ${context ? `<p style="color:#555">${esc(context)}</p>` : ''}
 ${notMeUrl ? `<p><a href="${esc(notMeUrl)}" style="display:inline-block;padding:10px 16px;background:#0868C4;color:#fff;border-radius:6px;text-decoration:none">Không phải tôi - đăng xuất mọi thiết bị</a></p>` : ''}
-<p>Nếu KHÔNG phải bạn thực hiện, tài khoản của bạn có thể đã bị xâm nhập: hãy <a href="${esc(idUrl() || 'https://id.tsumind.com')}/forgot-password">đặt lại mật khẩu</a> ngay (thao tác này đăng xuất mọi thiết bị) và kiểm tra mục Bảo mật.</p>`
+<p>Nếu KHÔNG phải bạn thực hiện, tài khoản của bạn có thể đã bị xâm nhập: hãy đổi mật khẩu của tài khoản Google hoặc GitHub bạn dùng để đăng nhập, rồi mở <a href="${esc(idUrl() || 'https://id.tsumind.com')}/settings/security">mục Bảo mật</a> để xoá passkey và liên kết lạ.</p>`
 }

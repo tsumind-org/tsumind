@@ -104,7 +104,6 @@ const ERR: Record<string, string> = {
   invalid_email: 'Email không hợp lệ.',
   invalid_role: 'Vai trò không hợp lệ.',
   invalid_displayName: 'Tên hiển thị không được trống.',
-  weak_password: 'Mật khẩu chưa đủ mạnh.',
   username_taken: 'Tên đăng nhập đã có người dùng.',
   email_taken: 'Email đã được đăng ký.',
   cannot_change_self: 'Không thể tự đổi vai trò của chính mình.',
@@ -227,7 +226,6 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
     username: '',
     email: '',
     displayName: '',
-    password: '',
     role: 'AUTHOR',
   });
   const [creating, setCreating] = useState(false);
@@ -322,7 +320,7 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
     }
     setCreateOpen(false);
     flash('success', `Đã tạo tài khoản "${form.username}".`);
-    setForm({ username: '', email: '', displayName: '', password: '', role: 'AUTHOR' });
+    setForm({ username: '', email: '', displayName: '', role: 'AUTHOR' });
     load();
   }
 
@@ -888,17 +886,9 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
               ))}
             </select>
           </label>
-          <label className="block sm:col-span-2">
-            <span className={labelCls}>Mật khẩu ban đầu</span>
-            <input
-              className={inputCls}
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="Người dùng có thể tự đổi sau khi đăng nhập"
-              autoComplete="new-password"
-            />
-          </label>
+          <p className="text-sm text-fg-muted sm:col-span-2">
+            Người được cấp đăng nhập lần đầu bằng Google hoặc GitHub có đúng email này.
+          </p>
           {createError && (
             <p className="text-sm text-danger-ink sm:col-span-2" role="alert">
               {createError}

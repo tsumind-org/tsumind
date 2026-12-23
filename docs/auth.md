@@ -12,7 +12,7 @@ có origin `auth.*`, không có biến issuer/client-id/client-secret nào cần
 ## 0. Cổng xác thực `id.tsudev.com` (CP4a, 27/11/2026)
 
 Chuẩn tsudev-standards v9 `AUTH_AND_ACCOUNT` mục 2.1 "một cổng đăng nhập" + ADR-0005. Mọi trang nhận thông tin đăng
-nhập hoặc quản lý tài khoản nằm ở Worker `tsumind-id` (`apps/id`): `/login`, `/signup`, quên/đặt lại mật khẩu, xác minh
+nhập hoặc quản lý tài khoản nằm ở Worker `tsumind-id` (`apps/id`): `/login`, quên/đặt lại mật khẩu, xác minh
 email, đổi email, thu hồi phiên, `/settings/security`, `/settings/profile`, trang đồng ý OIDC `/oidc/interaction/<uid>`.
 
 - tsudev.com chuyển 308 các đường đó sang cổng (`apps/frontend-main/next.config.js` `ID_PAGES`, giữ vô thời hạn);
@@ -37,17 +37,30 @@ email, đổi email, thu hồi phiên, `/settings/security`, `/settings/profile`
   quyền ngang main, không qua route điều hành (`requireConsoleZone`), Worker cổng không giữ khoá vùng main. Backend
   thiếu biến đó ⇒ khẳng định vùng id 401 (test `services/auth-service/test/idZone.test.ts`).
 
+### Mật khẩu chỉ còn cho OWNER (24/12/2026)
+
+Chủ dự án chốt: đóng đăng ký bằng mật khẩu; người dùng vào bằng Google, GitHub hoặc passkey.
+
+- `services/auth-service/src/loginGate.ts` quyết ở MÁY CHỦ theo `User.role`. Tài khoản khác gõ đúng mật khẩu vẫn nhận
+  401 `invalid_credentials` như sai mật khẩu; quên mật khẩu trả câu chung mà không gửi thư. `register` trả 410.
+- `DEV_PASSWORD_LOGIN_ALL=1` mở lại cho dev/E2E (alice, bob), KHÔNG có tác dụng khi `NODE_ENV=production`.
+- Tài khoản không mật khẩu xác nhận chính chủ bằng cách khác: vô hiệu hoá/xoá ⇒ gõ lại tên đăng nhập (+ TOTP nếu bật);
+  đổi email/tắt 2FA ⇒ bắt buộc TOTP, chưa bật thì 403 `totp_not_enabled`.
+- OWNER cấp tài khoản không kèm mật khẩu. Người nhận đăng nhập Google/GitHub bằng đúng email đã xác minh; ngoại lệ
+  `unclaimed` ở `oauth/upsert` chỉ mở khi tài khoản chưa từng đăng nhập, chưa có lối vào nào và không phải OWNER.
+- OWNER chưa bật TOTP vẫn đăng nhập được để tự bật; khu quản trị đã chặn bằng `MFA_REQUIRED` (G6).
+
 ## 1. Phiên trình duyệt - NextAuth
 
 `apps/frontend-main/pages/api/auth/[...nextauth].ts`.
 
 Ba provider:
 
-| Provider          | Dùng khi                                             |
-| ----------------- | ---------------------------------------------------- |
-| `credentials`     | tên đăng nhập/email + mật khẩu (+ mã 2FA nếu đã bật) |
-| `passkey`         | WebAuthn - chữ ký đã được auth-service kiểm          |
-| `github`/`google` | chỉ được thêm KHI ĐỦ biến môi trường                 |
+| Provider          | Dùng khi                                         |
+| ----------------- | ------------------------------------------------ |
+| `credentials`     | OWNER: tên đăng nhập/email + mật khẩu (+ mã 2FA) |
+| `passkey`         | WebAuthn - chữ ký đã được auth-service kiểm      |
+| `github`/`google` | chỉ được thêm KHI ĐỦ biến môi trường             |
 
 Provider OAuth thiếu biến thì **không được thêm vào** thay vì được dựng ra rồi
 không đăng nhập được - một nút bấm câm là lỗi khó chẩn đoán hơn một nút vắng mặt.
@@ -183,13 +196,13 @@ request có danh tính, không thì IP do BFF đặt (lấy từ `CF-Connecting-
 BFF được miễn giới hạn theo IP (mọi người dùng chung IP egress của Worker) - trước
 đây một tài khoản đã đăng nhập gọi được đường ghi không giới hạn.
 
-| Biến                           | Mặc định  | Phạm vi                                                                                     |
-| ------------------------------ | --------- | ------------------------------------------------------------------------------------------- |
-| `RATE_LIMIT_IDENTITY_MAX`      | 120       | mọi `/api/identity/*` của auth-service                                                      |
-| `RATE_LIMIT_PARTNER_MAX`       | 10/giờ    | biểu mẫu hợp tác, theo người gửi                                                            |
-| `RATE_LIMIT_PARTNER_DAILY_MAX` | 30/ngày   | biểu mẫu hợp tác, TỔNG toàn site (chung hạn mức thư với xác minh, đặt lại mật khẩu)         |
-| `RATE_LIMIT_SENSITIVE_MAX`     | 10        | route thắng bằng thử nhiều lần: mã TOTP/email, mật khẩu hiện tại, token đặt lại, đăng ký... |
-| `RATE_LIMIT_ACCOUNT_MAX`       | 600 / 120 | `/api` của content-service / storage-service, chỉ request CÓ danh tính                      |
+| Biến                           | Mặc định  | Phạm vi                                                                             |
+| ------------------------------ | --------- | ----------------------------------------------------------------------------------- |
+| `RATE_LIMIT_IDENTITY_MAX`      | 120       | mọi `/api/identity/*` của auth-service                                              |
+| `RATE_LIMIT_PARTNER_MAX`       | 10/giờ    | biểu mẫu hợp tác, theo người gửi                                                    |
+| `RATE_LIMIT_PARTNER_DAILY_MAX` | 30/ngày   | biểu mẫu hợp tác, TỔNG toàn site (chung hạn mức thư với xác minh, đặt lại mật khẩu) |
+| `RATE_LIMIT_SENSITIVE_MAX`     | 10        | route thắng bằng thử nhiều lần: mã TOTP/email, mật khẩu hiện tại, token đặt lại...  |
+| `RATE_LIMIT_ACCOUNT_MAX`       | 600 / 120 | `/api` của content-service / storage-service, chỉ request CÓ danh tính              |
 
 10 lượt/phút: người thật gõ sai vài lần không chạm tới, máy dò 10^6 mã TOTP cần
 hơn 69 ngày. Danh sách route nhạy cảm là `SENSITIVE` trong
@@ -252,12 +265,12 @@ nằm trong `ps` và trong lịch sử shell.
   (401 `STEP_UP_REQUIRED` ⇒ hộp nhập mã) TRƯỚC khi rời trang; token đi trong cookie `tsu-link-intent` (ký chung HMAC) và
   `oauth/link` kiểm LẠI - ranh giới thi hành ở auth-service. Chặng ở nhà cung cấp quá 5 phút ⇒ `link_error=step_up_required`.
 - **Email trùng theo hộp thư Gmail** (`services/auth-service/src/emailCanon.ts`): `gmail.com`/`googlemail.com` bỏ dấu
-  chấm và `+nhãn` khi KIỂM TRÙNG ở đăng ký (im lặng + thư), OAuth tạo mới (409 `email_taken`), `useradmin/create`
+  chấm và `+nhãn` khi KIỂM TRÙNG ở OAuth tạo mới (409 `email_taken`), `useradmin/create`
   (409) và đổi email. Cột `email` đã lưu không đổi, không migration. Domain khác chỉ hạ chữ thường.
 - **Seed** (`packages/db/prisma/seed.js`) từ chối `NODE_ENV=production` và mọi host DB ngoài loopback
   (`packages/db/prisma/localOnly.js`, không cờ vượt) - cùng chốt với `db:seed:dev`.
-- Chỉ ba chỗ `prisma.user.create` ở mã production (register, oauth/upsert, useradmin/create), mỗi chỗ kiểm trùng email
-  chuẩn hoá trước - `test/acc1AccountSafety.test.ts` canh; thêm chỗ thứ tư thì test đỏ.
+- Chỉ hai chỗ `prisma.user.create` ở mã production (oauth/upsert, useradmin/create), mỗi chỗ kiểm trùng email
+  chuẩn hoá trước - `test/acc1AccountSafety.test.ts` canh; thêm chỗ thứ ba thì test đỏ.
 
 ## 6. Xác thực tài khoản theo NĐ 147/2024 - vì sao KHÔNG thu số điện thoại
 
@@ -284,16 +297,16 @@ hứa thu số điện thoại khi schema không có trường đó, và ngượ
 
 ## 7. Chống bot - Cloudflare Turnstile (P1.7)
 
-Widget ở `/signup`, `/forgot-password`, và `/login` khi tài khoản HOẶC IP đã sai từ 3 lần trong cửa sổ throttle
+Widget ở `/forgot-password`, và `/login` khi tài khoản HOẶC IP đã sai từ 3 lần trong cửa sổ throttle
 (tính cả IP để tên đăng nhập không tồn tại cũng bị đòi - nếu không thì "có đòi Turnstile hay không" là kênh dò tài
 khoản). Token đi trong thân request (`turnstileToken`); auth-service kiểm bằng siteverify (`src/turnstile.ts`).
 
-| Trạng thái                          | Hành vi                                                                                                                |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Có `TURNSTILE_SECRET_KEY`           | Kiểm thật. Token sai/thiếu ⇒ 400 `turnstile_failed` (đăng ký, quên mật khẩu) hoặc 401 `turnstile_required` (đăng nhập) |
-| Thiếu khoá                          | Bỏ qua kiểm; production log lỗi mỗi lần khởi động                                                                      |
-| Thiếu khoá + `TURNSTILE_REQUIRED=1` | Từ chối khởi động                                                                                                      |
-| siteverify không trả lời            | Cho qua kèm log (fail-open, cùng lý do HIBP D7)                                                                        |
+| Trạng thái                          | Hành vi                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Có `TURNSTILE_SECRET_KEY`           | Kiểm thật. Token sai/thiếu ⇒ 400 `turnstile_failed` (quên mật khẩu) hoặc 401 `turnstile_required` (đăng nhập) |
+| Thiếu khoá                          | Bỏ qua kiểm; production log lỗi mỗi lần khởi động                                                             |
+| Thiếu khoá + `TURNSTILE_REQUIRED=1` | Từ chối khởi động                                                                                             |
+| siteverify không trả lời            | Cho qua kèm log (fail-open, cùng lý do HIBP D7)                                                               |
 
 Bật: tạo widget ở dashboard Cloudflare (Turnstile, tên miền `tsudev.com`) ⇒ đặt `TURNSTILE_SECRET_KEY` ở Render VÀ
 `TURNSTILE_SITE_KEY` (công khai) ở Worker (`wrangler.jsonc` vars hoặc dashboard). Site key đọc LÚC CHẠY qua
