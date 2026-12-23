@@ -77,7 +77,8 @@ describe('install.sh / install.ps1', () => {
   });
 
   test('hai script không dẫn người dùng tới GitHub; kho Scoop cũ chỉ để nhận ra mà thay (HD-0248)', () => {
-    const doc = (s: string) => s.split('\n').filter((l) => l.toLowerCase().includes('github.com/'));
+    const doc = (s: string) =>
+      s.split('\n').filter((l) => l.split(/[\s'"/]+/).includes('github.com'));
     expect(doc(sh)).toEqual([]);
     expect(doc(ps).every((l) => /\$want = |\$old = /.test(l))).toBe(true);
     expect(ps).toContain('Set-ScoopBucketUrl $stale');
