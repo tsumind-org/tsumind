@@ -80,6 +80,12 @@ const mockCloudflare = () => {
     }
     if (method === 'DELETE') {
       const tag = decodeURIComponent(String(url).split('/').pop() || '')
+      if (!cfRules.some((r) => r.tag === tag))
+        return {
+          ok: false,
+          status: 404,
+          json: async () => ({ success: false, errors: [{ message: 'Rule not found' }] }),
+        }
       cfRules = cfRules.filter((r) => r.tag !== tag)
       return { ok: true, status: 200, json: async () => ({ success: true, result: {} }) }
     }
@@ -251,4 +257,11 @@ describe('đối soát', () => {
     expect(mismatch.destination).toBe('cu@example.com')
     expect(mismatch.cloudflareDestination).toBe('moi@example.com')
   }, 30000)
+})
+
+test('quy tắc đã mất ở Cloudflare (404) thì coi là đã xoá; Cloudflare hỏng thì vẫn ném', async () => {
+  const { deleteRule } = require('../src/cloudflareEmail')
+  await expect(deleteRule('khong-con')).resolves.toBeUndefined()
+  cfFails = true
+  await expect(deleteRule('khong-con')).rejects.toThrow('Cloudflare 500')
 })

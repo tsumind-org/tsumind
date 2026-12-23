@@ -36,7 +36,7 @@ export async function purgeExpiredAccount(id: string, now: Date = new Date()): P
         actorId: 'system',
         actorName: 'system',
         action: 'user.purge',
-        targetType: 'user',
+        targetType: 'User',
         targetId: id,
         note: `quá hạn hẹn xoá ${user.deletionScheduledAt?.toISOString()}`,
       },

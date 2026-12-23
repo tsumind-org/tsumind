@@ -257,7 +257,7 @@ test('dọn tài khoản quá hạn: chỉ xoá người đã hết hạn, khôn
   // Dấu vết còn lại chỉ có mã tài khoản, và bí danh thư của người đó không còn.
   const vet = await prisma.trustAuditLog.findMany({ where: { targetId: idQua } })
   expect(vet).toHaveLength(1)
-  expect(vet[0]).toMatchObject({ action: 'user.purge', targetLabel: null })
+  expect(vet[0]).toMatchObject({ action: 'user.purge', targetType: 'User', targetLabel: null })
   expect(JSON.stringify(vet)).not.toContain(`${P}-d-qua`)
   expect(await prisma.emailAlias.count({ where: { localPart: `${P}-d-qua` } })).toBe(0)
   for (const n of ['d-chua', 'd-khong', 'd-chu']) expect(await find(n)).not.toBeNull()
