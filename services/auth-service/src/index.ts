@@ -12,7 +12,7 @@ try {
 }
 import { appVersionGate } from './appVersionGate'
 import express from 'express'
-import type { ErrorRequestHandler, NextFunction, Request, RequestHandler, Response } from 'express'
+import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express'
 
 import { prisma } from '@tsumind/db'
 import type { Prisma } from '@prisma/client'
@@ -230,9 +230,9 @@ app.use(
 )
 
 const asyncHandler =
-  (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
+  (fn: (req: Request, res: Response) => Promise<unknown>): RequestHandler =>
   (req, res, next) => {
-    fn(req, res, next).catch(next)
+    fn(req, res).catch(next)
   }
 
 const str = (v: unknown, max = 400): string => (typeof v === 'string' ? v.slice(0, max) : '')
@@ -277,6 +277,25 @@ async function passTurnstile(req: Request, res: Response): Promise<boolean> {
   return false
 }
 
+/** Kiểm dữ liệu và Turnstile TRƯỚC trần tổng, để lượt gửi sai không ăn vào phần của người gửi thật. */
+const checkPartnerInquiry: RequestHandler = (req, res, next) => {
+  const parsed = parsePartnerInquiry(req.body)
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error })
+    return
+  }
+  verifyTurnstile(req.body?.turnstileToken, turnstileIp(req))
+    .then((outcome) => {
+      if (turnstileBlocks(outcome)) {
+        res.status(400).json({ error: 'Xác minh chống bot không đạt - hãy thử lại' })
+        return
+      }
+      res.locals.inquiry = parsed.value
+      next()
+    })
+    .catch(next)
+}
+
 /**
  * Biểu mẫu "Liên hệ hợp tác" (`partnerInquiry.ts`), không cần đăng nhập. Hai trần: theo người gửi, và TỔNG cho cả site
  * đếm SAU khi dữ liệu hợp lệ - thư ở đây dùng chung hạn mức ngày với thư xác minh và đặt lại mật khẩu.
@@ -289,14 +308,7 @@ app.post(
     max: Number(process.env.RATE_LIMIT_PARTNER_MAX) || 10,
     keyOf: identityKeyOrIp,
   }),
-  asyncHandler(async (req, res, next) => {
-    const parsed = parsePartnerInquiry(req.body)
-    if (!parsed.ok) return res.status(400).json({ error: parsed.error })
-    if (turnstileBlocks(await verifyTurnstile(req.body?.turnstileToken, turnstileIp(req))))
-      return res.status(400).json({ error: 'Xác minh chống bot không đạt - hãy thử lại' })
-    res.locals.inquiry = parsed.value
-    return next()
-  }),
+  checkPartnerInquiry,
   createRateLimit({
     name: 'hop-tac-tong',
     windowMs: 86_400_000,
