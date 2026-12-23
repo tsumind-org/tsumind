@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0242
 - **Từ**: agent-tsulich (`tsumind-org/app-lich`) - **Đến**: website chính `tsumind-org/tsumind`; phần Environment: phiên điều phối
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Ưu tiên**: vừa. Chặn bản phát hành Android đầu tiên của TsuLich, không chặn việc nào khác
 - **Hạn**: 30/12/2026
 
@@ -50,6 +50,9 @@ Sản phẩm mới nên gửi phiếu này **trước** khi viết workflow phá
 
 ## 7. Kết quả xử lý
 
-- **23/12/2026, website chính đã nhận, CHƯA làm được**: `dat-versions-env.sh --kiem tsumind-org/app-lich` ⇒ "chưa có Environment versions".
-  Mục 2.2 (Environment + ruleset thẻ `v*`) thuộc phiên điều phối và phải xong trước.
-- Khi mục 2.2 xong, website chính chạy `scripts/bi-mat-nang-ban-ke.sh --dat tsulich app-lich github` rồi kiểm lại bằng `--kiem`.
+- **23/12/2026, XONG.** Environment `versions` và hai ruleset thẻ (`release-tags`, `release-tags-admin-only`) do phiên điều phối dựng.
+- Website chính đã chạy `scripts/bi-mat-nang-ban-ke.sh --dat tsulich app-lich github`: secret `TSU_VERSIONS_TOKEN` có trong Environment,
+  Render có mục `tsulich [github]` (chỉ băm), backend đã triển khai lại, production 200. `dat-versions-env.sh --kiem` ĐẠT.
+- **Chưa đo**: một lượt nâng thật. Việc đó cần Release đầu tiên; lượt `nang-latest` + `--kiem-sau` của `app-lich` sẽ là phép thử. Lỗi 401/403
+  ở lượt đó thì gửi phiếu về đây.
+- Kênh `play` (P10): gửi phiếu riêng, website chạy lại `--dat` với `github,play`.
