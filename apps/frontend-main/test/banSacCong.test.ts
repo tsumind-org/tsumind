@@ -1,8 +1,7 @@
-// Giữ tệp là MODULE (xem searchHeader.test.ts).
-export {};
-
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { ECOSYSTEM_APPS } from '../../../packages/ui/src/lib/ecosystem';
+import { PRODUCT_PRIMARY } from '../../../packages/ui/src/lib/productAccents.generated';
 
 /**
  * Bản sắc TsuMIND theo tsudev-standards v5.0.0 (phiếu 20261121-STD50, PR 2): bố cục `cong`, hoạ
@@ -101,5 +100,13 @@ describe('bản sắc tsudev - bố cục cong + hoạ tiết quang-sang', () =>
     expect(rule(css, "[data-theme='light'] .tsu-sp-accent")).toMatch(/--sp: var\(--sp-light\)/);
     expect(css).not.toMatch(/\.tsu-sp-accent\s*\{[^}]*box-shadow/);
     expect(read('components/EcoAppCard.tsx')).toMatch(/PRODUCT_PRIMARY\[id\]/);
+  });
+
+  // `lich` trong danh bạ, `tsulich` trong token: lệch id thì thẻ mất màu mà không gì đỏ (23/12/2026).
+  it('mọi app trong danh bạ đều tra ra màu bản sắc', () => {
+    const thieu = ECOSYSTEM_APPS.filter(
+      ({ id }) => !(PRODUCT_PRIMARY[id] ?? PRODUCT_PRIMARY[`tsu${id}`])
+    ).map((a) => a.id);
+    expect(thieu).toEqual([]);
   });
 });

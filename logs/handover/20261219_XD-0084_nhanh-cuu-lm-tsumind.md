@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0084
 - **Từ**: tsumind-standards (phiên điều phối, BG-0024 việc 3) - **Đến**: tsumind (website chính)
 - **Thời điểm**: 19/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Ưu tiên / hạn**: thấp
 - **AKB**: không
 
@@ -15,8 +15,8 @@ LM dọn dự án cũ (LM-073) đã đẩy nhánh `lm/cuu-20261218` (`c93a5cd`, 
 
 ## 2. Việc cụ thể
 
-- [ ] Xử lý + commit 5 phiếu WEB TsuLich theo quy trình website chính (đổi mã chính thức bằng `tsu-phieu chinh-thuc` nếu cần).
-- [ ] Đối chiếu nội dung với nhánh (`git diff main origin/lm/cuu-20261218 -- logs/handover`), rồi xoá nhánh: `git push origin --delete lm/cuu-20261218`.
+- [x] Xử lý + commit 5 phiếu WEB TsuLich theo quy trình website chính (đổi mã chính thức bằng `tsu-phieu chinh-thuc` nếu cần).
+- [x] Đối chiếu nội dung với nhánh (`git diff main origin/lm/cuu-20261218 -- logs/handover`), rồi xoá nhánh: `git push origin --delete lm/cuu-20261218`.
 
 ## 4. Bài học rút ra
 
@@ -27,3 +27,5 @@ LM dọn dự án cũ (LM-073) đã đẩy nhánh `lm/cuu-20261218` (`c93a5cd`, 
 - 5 phiếu WEB đã commit trên `main`; nhánh `lm/cuu-20261218` không còn trên remote.
 
 ## 7. Kết quả (phiên nhận điền)
+
+- 23/12/2026: 5 phiếu lên `main` ở #735, trùng từng byte với nhánh cứu trước khi chạy prettier. Đã xoá nhánh `lm/cuu-20261218` (`c93a5cd1`).
