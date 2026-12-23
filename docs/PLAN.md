@@ -15,6 +15,8 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (24/12/2026, `deploy-2026.12.24.1`) `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
 - [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
 - [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
+- [ ] `/privacy`: nói rõ tệp tác giả đã tải lên (không chỉ bài viết) còn lại sau khi xoá tài khoản, hoặc dọn `FileObject` + R2
+      theo tài khoản (rà độc lập #778).
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
 
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)

@@ -79,7 +79,7 @@ import {
   MAX_CODE_ATTEMPTS,
 } from './tokens'
 import * as cfMail from './cloudflareEmail'
-import { purgeAccountsSometimes } from './accountPurge'
+import { purgeAccountsSometimes, purgeExpiredAccount } from './accountPurge'
 import { loginOptions, loginVerify, registerOptions, registerVerify, rp } from './passkey'
 import * as xd from './crossDevice'
 import {
@@ -2333,17 +2333,27 @@ async function recordLogin(
  *  - Bình thường ⇒ 'ok'.
  */
 async function handleLifecycleOnLogin(
-  user: { id: string; deactivatedAt: Date | null; deletionScheduledAt: Date | null },
+  user: {
+    id: string
+    role: string
+    deactivatedAt: Date | null
+    deletionScheduledAt: Date | null
+  },
   req: Request
 ): Promise<'ok' | 'purged' | 'cancelled' | 'reactivated'> {
   if (user.deletionScheduledAt) {
-    if (user.deletionScheduledAt.getTime() <= Date.now()) {
+    // OWNER quá hạn (chỉ có khi sửa tay trong DB) thì huỷ hẹn như còn hạn, không bao giờ xoá.
+    if (user.role !== 'OWNER' && user.deletionScheduledAt.getTime() <= Date.now()) {
       // Quá ân hạn: xoá thật. Bài viết giữ lại (Post.authorId ON DELETE SET NULL);
-      // dữ liệu chặn xoá thì nuốt lỗi - tài khoản vẫn vô hiệu hoá nên vô hại.
+      // xoá hỏng thì vẫn từ chối đăng nhập, và lượt dọn sau thử lại.
       try {
-        await prisma.user.delete({ where: { id: user.id } })
-      } catch {
-        /* linked records chặn xoá - để lần sau, tài khoản vẫn không vào được */
+        await purgeExpiredAccount(user.id)
+      } catch (e) {
+        console.error(
+          '[tai-khoan] xoá tài khoản quá hạn hỏng:',
+          user.id,
+          e instanceof Error ? e.name : e
+        )
       }
       return 'purged'
     }
