@@ -16,12 +16,12 @@ duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới
       tên đang trống, ai cũng đăng ký được và sẽ được coi là người của hệ. Cài công cụ mới lên máy và duyệt thử một PR TRƯỚC bước 3.
 - [x] **Bước 2 - Giữ chỗ `tsudev-org`** (23/12/2026, 21 chuyển hướng cũ đo trước/sau giống hệt): Org Free TRỐNG, không repo nào (repo trùng tên cũ sẽ chặn chuyển hướng). Org không có chế độ
       Private: tên luôn tra được, chỉ thành viên là ẩn được. KHÔNG xoá Org này.
-- [ ] **Bước 3 - Đổi tên** 👤 (GitHub không có API; cần mật khẩu + 2 lớp): Settings › Account › Change username ⇒ `tsumind-dev`. Chỉ làm khi
+- [x] **Bước 3 - Đổi tên** 👤 (GitHub không có API; cần mật khẩu + 2 lớp): Settings › Account › Change username ⇒ `tsumind-dev`. Chỉ làm khi
       bước 1 xong và không có PR nào đang chờ `duyet-pr.py`.
-- [ ] **Bước 4 - Trong cùng phiên**: sửa cột login của dòng `agent` thành `tsumind-dev` (nhãn `gh` giữ nguyên, tên cũ mất vai trò agent), chạy lại
-      `duyet-pr.py` trên một PR thật. Đạt thì tạo Org trống `tsumind-tsudev` để giữ tên cũ
+- [x] **Bước 4 - Trong cùng phiên**: sửa cột login của dòng `agent` thành `tsumind-dev` (nhãn `gh` giữ nguyên, tên cũ mất vai trò agent), chạy lại
+      `duyet-pr.py` trên một PR thật. Đạt thì tạo Org trống `tsumind-tsudev` để giữ tên cũ (xong 23/12/2026, chuyển hướng tên cũ còn nguyên)
 - [ ] **Bước 5 - Đo**: `duyet-pr.py` duyệt được một PR thật, một lượt Environment, 5 PR ở `microsoft/winget-pkgs` còn mở và đứng tên mới, `git push`
-- [ ] **Bước 6 - Cập nhật repo con**: `CODEOWNERS` của `qlld`; THÊM `tsumind-dev` vào danh sách "tài khoản của hệ" (tsumind, tsufiles, lotus-share,
+- [ ] **Bước 6 - Cập nhật repo con** ([x] repo này): `CODEOWNERS` của `qlld`; THÊM `tsumind-dev` vào danh sách "tài khoản của hệ" (tsumind, tsufiles, lotus-share,
       tsutmylink, tsutramon), giữ tên cũ để nhận ra dữ liệu cũ
 
 Quay lui: đổi lại tên cũ được chừng nào chưa ai chiếm nó, nên Org giữ chỗ ở bước 4 chỉ tạo sau khi `duyet-pr.py` đạt.

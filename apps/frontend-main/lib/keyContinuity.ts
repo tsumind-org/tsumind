@@ -36,8 +36,8 @@ export const KEY_CONTINUITY: readonly KeyContinuityEntry[] = [
     keyId: 'tsu-2026-12-97f5c9',
     fingerprint: 'sha256:22e53a2e776ed006ed65f4ca992150edf47f1d52f4497ad94d3f71e3fd539816',
     verify:
-      // GHLINK-MAY: danh tính chứng thư Sigstore mà cosign kiểm - chữ trong khối lệnh, không phải liên kết
-      'cosign verify-blob --bundle tsumind.json.sigstore.json --certificate-identity https://github.com/tsumind-org/tsumind/.github/workflows/ky-tuyen-bo.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com tsumind.json',
+      // Lệnh cosign đầy đủ nằm trong `public/kiem-khoa.sh`: danh tính chứng thư là một địa chỉ nguồn, không in lên trang (HD-0248).
+      'curl -fsSLO https://tsumind.com/kiem-khoa.sh\nsh kiem-khoa.sh',
   },
   {
     // Phiếu WEB-0042 (tsufiles, 16/12/2026): ký bằng khoá chính + khoá dự phòng của trình cập nhật (ECDSA P-256, chữ ký r||s).

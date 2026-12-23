@@ -76,6 +76,26 @@ describe('Tuyên bố liên tục khoá ký - bản nháp chờ ký', () => {
   });
 });
 
+describe('kiem-khoa.sh (lệnh kiểm Sigstore ở /security)', () => {
+  test('danh tính chứng thư và nơi cấp khớp neo sigstore trong tuyên bố đã ký', () => {
+    const sh = fs.readFileSync(path.join(__dirname, '..', 'public', 'kiem-khoa.sh'), 'utf8');
+    const doc = JSON.parse(fs.readFileSync(path.join(PUBLISHED, 'tsumind.json'), 'utf8'));
+    const neo = doc.trust_anchors.find((a: { type: string }) => a.type === 'sigstore');
+    expect(sh).toContain(`--certificate-identity '${neo.identity}'`);
+    expect(sh).toContain(`--certificate-oidc-issuer '${neo.issuer}'`);
+  });
+
+  test('kiểm đúng tệp người dùng đang giữ, không tự tải lại bản khác', () => {
+    const sh = fs.readFileSync(path.join(__dirname, '..', 'public', 'kiem-khoa.sh'), 'utf8');
+    expect(sh).not.toMatch(/curl[^\n]*tsumind\.json" -o/);
+    expect(sh.trimEnd().split('\n').pop()?.trim()).toBe('tsumind.json');
+  });
+
+  test('không lệnh kiểm nào trên trang in địa chỉ nguồn (HD-0248)', () => {
+    for (const k of KEY_CONTINUITY) expect(k.verify).not.toMatch(/github/i);
+  });
+});
+
 describe('Danh sách trên /security khớp tệp đã ký (không gõ vân tay theo trí nhớ)', () => {
   test.each(KEY_CONTINUITY.map((k) => [k.product, k] as const))('%s', (_, k) => {
     const file = path.join(PUBLISHED, `${k.product}.json`);
