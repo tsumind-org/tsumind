@@ -77,6 +77,11 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # fast-check major bị bỏ qua có chủ đích (#754 đóng 23/12/2026): v5 chỉ còn ESM, mà Jest ở đây chạy CommonJS; và
+      # `fc.assert` thành bất đồng bộ, nên test thiếu `await` có thể XANH GIẢ. Nâng tay khi chuyển
+      # `apps/frontend-main/test/md*.test.ts` sang ESM, cùng lúc thêm `await` cho mọi `fc.assert`.
+      - dependency-name: 'fast-check'
+        update-types: ['version-update:semver-major']
     groups:
       dev-dependencies:
         dependency-type: development
