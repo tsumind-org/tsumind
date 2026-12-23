@@ -44,6 +44,8 @@ const ERROR_TEXT: Record<string, string> = {
   totp_invalid: 'Mã xác thực không đúng hoặc đã hết hạn. Hãy thử mã mới nhất.',
   OAuthAccountNotLinked:
     'Địa chỉ email này đã có tài khoản đăng nhập bằng cách khác. Hãy đăng nhập theo cách đó rồi liên kết trong phần cài đặt.',
+  AccountDeleted:
+    'Tài khoản này đã quá hạn hẹn xoá nên vừa được xoá vĩnh viễn. Đăng nhập lần nữa sẽ tạo một tài khoản mới.',
   SessionRequired: 'Bạn cần đăng nhập để mở trang đó.',
 };
 

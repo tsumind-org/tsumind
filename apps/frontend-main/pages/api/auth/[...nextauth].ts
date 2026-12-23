@@ -347,14 +347,18 @@ async function upsertOAuthUser(
   providerAccountId: string,
   data: { email: string | null; name: string | null; emailVerified: boolean; handle?: string },
   fwd: Record<string, string>
-): Promise<{
-  id: string;
-  username: string;
-  email: string;
-  displayName?: string | null;
-  role: string;
-  sessionVersion: number;
-} | null> {
+): Promise<
+  | {
+      id: string;
+      username: string;
+      email: string;
+      displayName?: string | null;
+      role: string;
+      sessionVersion: number;
+    }
+  | 'deleted'
+  | null
+> {
   try {
     const res = await fetch(`${IDENTITY}/api/identity/oauth/upsert`, {
       method: 'POST',
@@ -374,7 +378,10 @@ async function upsertOAuthUser(
         handle: data.handle ?? '',
       }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const err = (await res.json().catch(() => null)) as { error?: string } | null;
+      return err?.error === 'account_deleted' ? 'deleted' : null;
+    }
     return (await res.json()) as {
       id: string;
       username: string;
@@ -595,6 +602,7 @@ async function oauthSignIn(
       fwd
     );
     // Từ chối sạch: đẩy về /login với mã lỗi đã có thông điệp tiếng Việt.
+    if (linked === 'deleted') return '/login?error=AccountDeleted';
     if (!linked) return '/login?error=OAuthAccountNotLinked';
     // Ghi danh tính CHÍNH TẮC vào `user` để callback jwt bên dưới đọc lại:
     // username thay cho tên hiển thị của bên thứ ba, kèm role + sessionVersion.

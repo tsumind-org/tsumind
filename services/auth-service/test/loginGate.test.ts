@@ -29,6 +29,7 @@ const { signIdentity } = require('@tsumind/identity-token')
 const { issueStepUp } = require('@tsumind/auth')
 const { hashPassword } = require('../src/password')
 const { passwordLoginAllowed } = require('../src/loginGate')
+const { purgeExpiredAccounts } = require('../src/accountPurge')
 const { app } = require('../src/index')
 
 const P = 'test-pwgate'
@@ -232,4 +233,22 @@ describe('vòng đời tài khoản khi vào bằng Google/GitHub', () => {
     expect([r.status, r.body.error]).toEqual([401, 'account_deleted'])
     expect(await find('qua')).toBeNull()
   })
+})
+
+test('dọn tài khoản quá hạn: chỉ xoá người đã hết hạn, không xoá OWNER', async () => {
+  const qua = new Date(Date.now() - 1000)
+  const chua = new Date(Date.now() + 60_000)
+  for (const [n, role, han] of [
+    ['d-qua', 'MEMBER', qua],
+    ['d-chua', 'MEMBER', chua],
+    ['d-khong', 'MEMBER', null],
+    ['d-chu', 'OWNER', qua],
+  ] as const) {
+    const u = await make(n, role, false)
+    await prisma.user.update({ where: { id: u.id }, data: { deletionScheduledAt: han } })
+  }
+  // Mốc `now` thật: DB test dùng chung, tài khoản quá hạn của tệp khác có thể bị tính vào số đếm.
+  expect(await purgeExpiredAccounts()).toBeGreaterThanOrEqual(1)
+  expect(await find('d-qua')).toBeNull()
+  for (const n of ['d-chua', 'd-khong', 'd-chu']) expect(await find(n)).not.toBeNull()
 })

@@ -8,13 +8,13 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] Gỡ `/blog`, `/docs`, `/search`; phần còn giá trị gộp vào `/install` "Hướng dẫn cài đặt" (cảnh báo Windows, Android, tự kiểm tệp).
       Địa chỉ cũ chuyển hướng 308 vô thời hạn. Dữ liệu trong DB GIỮ NGUYÊN
 - [x] `/feed.xml` thành feed bản phát hành; cổng đếm nội dung (script và Worker cron) đo URL dự án/hồ sơ trong sitemap và `/team`
-- [ ] Sau khi deploy website: `npm run cron:deploy` (bản cron cũ đo `/blog`, `/docs`, `/api/search` nên sẽ báo động sai)
+- [x] (24/12/2026, `deploy-2026.12.24.1`) Sau khi deploy website: `npm run cron:deploy` (bản cron cũ đo `/blog`, `/docs`, `/api/search` nên sẽ báo động sai)
 - [ ] Cùng PR gỡ khu soạn bài: `lib/reportFilters.ts` (báo cáo cũ loại bài/tài liệu mở địa chỉ đã gỡ), chuẩn mực đăng bài ở `/rules`,
       `scripts/noi-dung-he-sinh-thai.js`
 - [ ] Console: gỡ khu soạn bài, tài liệu, chuyên mục, duyệt bài và lượt xem bài (`lib/luotXem.ts`, `pages/api/views.ts`, cron gộp lượt xem)
-- [ ] `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
-- [ ] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
-- [ ] `id.`: job dọn tài khoản quá hạn xoá. Nay chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
+- [x] (24/12/2026, `deploy-2026.12.24.1`) `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
+- [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
+- [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
 
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)

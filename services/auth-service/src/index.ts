@@ -79,6 +79,7 @@ import {
   MAX_CODE_ATTEMPTS,
 } from './tokens'
 import * as cfMail from './cloudflareEmail'
+import { purgeAccountsSometimes } from './accountPurge'
 import { loginOptions, loginVerify, registerOptions, registerVerify, rp } from './passkey'
 import * as xd from './crossDevice'
 import {
@@ -2320,6 +2321,7 @@ async function recordLogin(
   // hiện tại đã "từng thấy" và không cảnh báo lần nào.
   void alertIfNewDevice(user, req)
   logSecurity(user.id, 'login', req, { note: method === 'password' ? undefined : method })
+  purgeAccountsSometimes()
 }
 
 /**
