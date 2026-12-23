@@ -186,6 +186,8 @@ const SENSITIVE = [
   '/api/identity/revoke-sessions',
   '/api/identity/confirm-email-change',
   '/api/identity/password/change',
+  '/api/identity/account/deactivate',
+  '/api/identity/account/delete',
   '/api/identity/totp/confirm',
   '/api/identity/totp/disable',
   '/api/identity/totp/backup-codes',

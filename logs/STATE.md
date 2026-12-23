@@ -20,7 +20,8 @@
 > nhập với scope hẹp). Neon có lại: `neon-tsumind-agent.env` (AGENTS.md B.1), P7 và TK2c làm được.
 > ✅ WEB-TP4ZN: Google Search Console (Domain, TXT ở zone, đừng xoá) + Bing đã xác minh `tsumind.com`, nộp sitemap `tsumind.com` và
 > `lich.tsumind.com` 23/12/2026. Blog trống đã `noindex` trên production (#746, `deploy-2026.12.23.4`, cron Worker `61acc00e`).
-> Việc kế: phiếu `HD-0242` (đăng ký `tsulich`/`github` vào bản kê phiên bản, hạn 30/12); CodeQL #185 (`account/deactivate`).
+> ⏸ HD-0242 (`tsulich`/`github`, hạn 30/12): chờ phiên điều phối tạo Environment `versions` + ruleset thẻ `v*` cho `app-lich`, rồi website chạy
+> `bi-mat-nang-ban-ke.sh --dat`. CodeQL #185 là lỗi thật: `account/deactivate` + `account/delete` thiếu giới hạn thử mật khẩu, vá 23/12/2026.
 > ✅ UX3-e xong 18/12/2026 (#731 gộp, backend Render live, console deploy): ảnh WebP lên `tsumind-media`, `/studio/media`; khoá S3 hẹp ở Render (hết hạn 17/03/2027, trong sổ hạn, xoay trước), `media.tsumind.com` có `nosniff`, XD-0078 xong. Việc nhỏ còn lại từ rà opus: (a) dọn object đã PUT mà không confirm (lifecycle/cron), (b) đo R2 có ép ContentLength đã ký không. Việc khác: P7-P9.
 > ✅ UX3-e hạ tầng (17/12/2026): bucket `tsumind-media` + `media.tsumind.com` + CORS đã tạo bằng token gốc (token con 3 giờ, đã thu hồi). Còn phần mã (SEC-05/ED-07/ED-16): xem `docs/PLAN.md` UX3-e; mở Phase ở ngữ cảnh mới, cần khoá S3 hẹp theo bucket + biến ở Render/Workers. Việc khác: P7-P9.
 
