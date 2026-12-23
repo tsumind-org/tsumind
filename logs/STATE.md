@@ -24,8 +24,10 @@
 > chân trang và hồ sơ tác giả GIỮ tên thật.
 > ⏳ KN1 (bỏ `scripts/cho-ci.sh`): `ci-cho.sh` của bộ quy ước còn thiếu hai ca - check kẹt `in_progress` dù đã có kết luận, và PR đã gộp/đóng (ca "PR có
 > commit mới" thì ĐÃ có). Chờ LO-0066.
-> ✅ HD-0248/HD-0249: gỡ Sponsors (#763); lệnh cài ngắn `tsumind.com/win/<gói>`, `/linux/<gói>` và kho gói chuyển TIẾP ở `/git/<kho>` (#765,
+> ✅ HD-0248/HD-0249: gỡ Sponsors (#763); lệnh cài ngắn `tsumind.com/win/<gói>`, `/linux/<gói>` và kho gói ở `/git/<kho>` (#765,
 > `deploy-2026.12.23.8`); `tsudev-org` tạo lại để giữ tên (Org trống, KHÔNG xoá, KHÔNG tạo repo). Kế hoạch đổi tài khoản: `docs/PLAN.md` Phase TK1.
+> ⚠ LO-0068: bản chuyển TIẾP giao thức git qua Worker (`.8` tới `.10`) làm khoảng nửa số lượt gọi hỏng vì GitHub từ chối yêu cầu đi từ Cloudflare; đã quay
+> về chuyển hướng 307. Bài học: đo MỘT lượt clone đạt chưa nói gì về độ tin cậy - lặp vài chục lượt và đo riêng từng lượt gọi (GET và POST).
 > 📌 Hai bẫy PowerShell 5.1 chỉ lộ khi chạy THẬT: `irm` giữ BOM (script vỡ dòng đầu, còn `Get-Content` tự bỏ nên CI cũ xanh giả); dòng cảnh báo của
 > git ở stderr thành lỗi dừng khi `$ErrorActionPreference = 'Stop'`. Sau mỗi lần deploy đổi lệnh cài: chạy tay `install-scripts.yml`.
 > ⏳ Bài `/docs/cai-ung-dung-bang-winget` trên production còn in lệnh Scoop cũ (vẫn chạy): cập nhật bằng `don-noi-dung-lac-de.js --chi-noi-dung` khi có
