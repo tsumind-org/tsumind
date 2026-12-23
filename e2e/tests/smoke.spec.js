@@ -196,6 +196,7 @@ const PUBLIC_ROUTES = [
   '/search',
   '/team',
   '/gioi-thieu',
+  '/toa-soan-ai',
   '/ung-ho',
   '/security',
 ];

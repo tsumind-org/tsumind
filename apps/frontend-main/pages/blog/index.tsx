@@ -41,6 +41,13 @@ export default function BlogIndex({ posts, failed, categories, chips }: BlogInde
         current={null}
         emptyTitle="Chưa có bài viết"
       />
+      <p className="mx-auto max-w-6xl px-4 pb-10 text-sm text-fg-muted">
+        Trước đây phần lớn bài ở đây do AI viết tự động. Tính năng này đã tạm dừng, xem{' '}
+        <a className="text-link underline" href="/toa-soan-ai">
+          Toà soạn AI
+        </a>
+        .
+      </p>
     </Layout>
   );
 }
