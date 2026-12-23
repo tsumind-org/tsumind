@@ -9,12 +9,15 @@
 > #741 (Dependabot, ảnh nền 26.15.1) KHÔNG gộp lẻ: nâng cùng `node-version` khi mức chuẩn ADR-0041 nâng.
 > Nhánh `luu/20261222-may` (ảnh chụp máy 22/12, 8 phiếu đã lên `main` ở #735) còn trên remote, chờ chủ dự án cho xoá.
 > Dependabot #733 có next 16.5.3: thử bằng `wrangler versions upload` TRƯỚC khi gộp (bài học 12/12). #734, #632 chưa xử lý; #632 chạm workflow.
-> ⚠ 👤 **`/blog` production có 0 bài** (đo 23/12, `prod:dem-noi-dung` TRƯỢT 2/5; 17/12 còn ĐẠT). Backend trả lời đúng, 4 tài liệu còn, deploy không
-> chạm dữ liệu ⇒ nghi bài bị gỡ/về nháp sau 17/12; xem ở console, máy không có khoá Neon để đọc.
+> ✅ `/blog` 0 bài là CÓ CHỦ Ý, không phải sự cố: bài công khai cuối (`tsumind-com-giao-dien-moi-va-danh-ba-ung-dung`) được lưu trữ từ console
+> 12:19 17/12/2026 (đọc DB 23/12). Trang `/toa-soan-ai` lên sóng (#745, `deploy-2026.12.23.3`). Blog trống ⇒ `noindex`, không khai sitemap, cổng đếm
+> nội dung không canh nữa (cả script lẫn Worker cron).
+> 578 bài đã xoá mềm CÒN trong DB: trigger `tsudev_block_hard_delete` chặn xoá cứng, chỉ chủ dự án mở (`SET LOCAL tsudev.allow_hard_delete`).
+> Bản sao: `~/.local/share/tsumind/sao-luu-db/website-post-20261223.dump` (đã đối chiếu khớp từng dòng).
 > ⏰ HD-0241 còn hai workflow cổng bản quyền: chờ `LO-0064` (tsumind-standards sửa mẫu), **trước 18/01/2027** nếu không mọi PR đỏ.
-> ⏰ 👤 31/12/2026: hạn ghi ở miễn trừ `.env.production` trong `.standards-allow` (QU-STD-4, đã kết luận là bẫy). Cổng chỉ in LƯU Ý, cần chốt gia hạn.
-> 👤 Máy cài lại 22/12: MẤT `neon-tsumind.env`, `render.env`, token `cloudflare-tsumind-workers.env` (nay deploy bằng OAuth `wrangler-tsudev`, đăng
-> nhập với scope hẹp). Thiếu Neon thì KHÔNG làm được P7, NEON-ORG, TK2c.
+> ✅ Miễn trừ `.env.production` gia hạn tới 31/12/2027 (#745).
+> 👤 Máy cài lại 22/12: MẤT `render.env`, token `cloudflare-tsumind-workers.env` (nay deploy bằng OAuth `wrangler-tsudev`, đăng
+> nhập với scope hẹp). Neon có lại: `neon-tsumind-agent.env` (AGENTS.md B.1), P7 và TK2c làm được.
 > 👤 WEB-TP4ZN: xác minh Domain `tsumind.com` ở Search Console + Bing (cần bản ghi TXT).
 > ✅ UX3-e xong 18/12/2026 (#731 gộp, backend Render live, console deploy): ảnh WebP lên `tsumind-media`, `/studio/media`; khoá S3 hẹp ở Render (hết hạn 17/03/2027, trong sổ hạn, xoay trước), `media.tsumind.com` có `nosniff`, XD-0078 xong. Việc nhỏ còn lại từ rà opus: (a) dọn object đã PUT mà không confirm (lifecycle/cron), (b) đo R2 có ép ContentLength đã ký không. Việc khác: P7-P9.
 > ✅ UX3-e hạ tầng (17/12/2026): bucket `tsumind-media` + `media.tsumind.com` + CORS đã tạo bằng token gốc (token con 3 giờ, đã thu hồi). Còn phần mã (SEC-05/ED-07/ED-16): xem `docs/PLAN.md` UX3-e; mở Phase ở ngữ cảnh mới, cần khoá S3 hẹp theo bucket + biến ở Render/Workers. Việc khác: P7-P9.

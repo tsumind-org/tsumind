@@ -89,17 +89,18 @@ const PHEP_DO = [
     ten: 'feed.xml',
     duong: '/feed.xml',
     dem: (t) => (t.match(/<item>/g) || []).length,
-    toiThieu: 1,
+    toiThieu: 0,
     donVi: 'item',
-    ghiChu: 'rỗng = mọi RSS reader hiểu là blog đã ngừng đăng',
+    ghiChu:
+      'KHÔNG canh: 0 bài công khai là trạng thái hợp lệ từ 17/12/2026 (chủ dự án lưu trữ bài cuối)',
   },
   {
     ten: '/blog',
     duong: '/blog',
     dem: (t) => new Set(t.match(/href="\/blog\/[^"]+"/g) || []).size,
-    toiThieu: 1,
+    toiThieu: 0,
     donVi: 'bài',
-    ghiChu: null,
+    ghiChu: 'KHÔNG canh: như feed.xml - DB chết thì sitemap, /docs và /api/search vẫn đỏ',
   },
   {
     ten: '/docs',
