@@ -67,3 +67,44 @@ describe('giới hạn tần suất route nhạy cảm', () => {
     expect((await goi('198.51.100.8')).status).not.toBe(429)
   })
 })
+
+describe('mọi route kiểm mật khẩu hoặc mã đều nằm trong tầng nhạy cảm', () => {
+  // `account/deactivate` và `account/delete` từng kiểm mật khẩu mà bị bỏ sót khỏi SENSITIVE: chỉ còn mức chung
+  // 120 lượt/phút, và sai ở đó không tính vào khoá tài khoản như lúc đăng nhập (CodeQL #185, 23/12/2026).
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const src: string = require('fs').readFileSync(
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    require('path').join(__dirname, '../src/index.ts'),
+    'utf8'
+  )
+  // Đăng nhập có throttle riêng theo IP và theo tài khoản, không đi qua SENSITIVE.
+  const CO_CHAN_RIENG = ['/api/identity/verify-credentials']
+
+  test('quét nguồn: không route nào bị bỏ sót', () => {
+    const khoi = src.slice(src.indexOf('const SENSITIVE = ['))
+    const sensitive: string[] =
+      khoi.slice(0, khoi.indexOf('\n]')).match(/\/api\/identity\/[\w/-]+/g) ?? []
+    const route = src
+      .split(/\napp\.post\(/)
+      .slice(1)
+      .map((k) => ({ path: /^\s*'([^']+)'/.exec(k)?.[1] ?? '', than: k.split(/\n\)\n/)[0] ?? '' }))
+      .filter((r) => /\b(verifyPassword|verifyTotp)\(/.test(r.than))
+      .map((r) => r.path)
+
+    // Chặn phép quét rỗng: đổi cách viết route làm regex trượt thì test phải đỏ, không xanh giả.
+    expect(route).toContain('/api/identity/account/delete')
+    expect(route.length).toBeGreaterThanOrEqual(6)
+    expect(route.filter((r) => !sensitive.includes(r) && !CO_CHAN_RIENG.includes(r))).toEqual([])
+  })
+
+  test.each(['deactivate', 'delete'])('account/%s quá ngưỡng ⇒ 429', async (viec) => {
+    const goi = () =>
+      request(app)
+        .post(`/api/identity/account/${viec}`)
+        .set('x-internal-token', TOKEN)
+        .set('x-forwarded-for', viec === 'delete' ? '198.51.100.21' : '198.51.100.20')
+        .send({ password: 'sai' })
+    for (let i = 0; i < 3; i++) expect((await goi()).status).not.toBe(429)
+    expect((await goi()).status).toBe(429)
+  })
+})
