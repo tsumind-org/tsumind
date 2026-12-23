@@ -70,7 +70,7 @@ describe('giới hạn tần suất route nhạy cảm', () => {
 
 describe('mọi route kiểm mật khẩu hoặc mã đều nằm trong tầng nhạy cảm', () => {
   // `account/deactivate` và `account/delete` từng kiểm mật khẩu mà bị bỏ sót khỏi SENSITIVE: chỉ còn mức chung
-  // 120 lượt/phút, và sai ở đó không tính vào khoá tài khoản như lúc đăng nhập (CodeQL #185, 23/12/2026).
+  // 120 lượt/phút, và sai ở đó không tính vào khoá tài khoản như lúc đăng nhập (vá 23/12/2026).
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const src: string = require('fs').readFileSync(
     // eslint-disable-next-line @typescript-eslint/no-var-requires
