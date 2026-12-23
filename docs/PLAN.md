@@ -27,7 +27,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] Gỡ nút "Tải ứng dụng" ở header, nhãn "Độc lập/Cộng đồng" cùng danh sách người đóng góp, chữ giới thiệu GitHub
 - [x] Trang chủ: mỗi lượt cuộn xuống đều giữ hàng sản phẩm đầu (trước chỉ lượt đầu); khối tác giả có ảnh đại diện và linh vật đã tách nền
 - [x] Lên production 23/12/2026 (#770, `deploy-2026.12.23.12`, cả `id.` và `console.`): 20/20 trang hợp tác 200, cuộn lặp 5 lượt đều giữ hàng thẻ
-- [ ] Xoá 392 tệp ảnh và danh sách người đóng góp không còn dùng: hai PR, vì công cụ duyệt giới hạn 300 tệp mỗi PR
+- [x] Xoá 392 tệp ảnh và danh sách người đóng góp không còn dùng: hai PR, vì công cụ duyệt giới hạn 300 tệp mỗi PR
 - [ ] 👤 Gửi thử một đề nghị thật ở `/hop-tac` rồi xem thư tới `contact@tsumind.com` (agent không qua Turnstile thay người dùng)
 - [x] (HUỶ 24/12/2026: các trang Tài liệu đã gỡ, Phase BLOG-GO) Nội dung DB còn chữ cũ ở hai tài liệu
 - [ ] 👤 Đăng nhập bằng GitHub ở `id.` còn giữ: gỡ ngay sẽ khoá người chỉ liên kết GitHub, và điều kiện bật hồ sơ công khai dựa vào nó. Muốn gỡ thì: đếm
