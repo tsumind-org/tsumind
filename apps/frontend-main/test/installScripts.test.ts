@@ -55,6 +55,13 @@ describe('install.sh / install.ps1', () => {
     expect(ps.indexOf('$plan = foreach')).toBeLessThan(ps.indexOf('foreach ($item in @($plan))'));
   });
 
+  test.each([sh, ps])(
+    'script không mở đầu bằng BOM (irm trên PowerShell 5.1 giữ BOM, dòng đầu thành lệnh lạ)',
+    (src) => {
+      expect(src.charCodeAt(0)).toBe('#'.charCodeAt(0));
+    }
+  );
+
   test('install.ps1 không có `exit` (đóng cửa sổ người dùng) và không Invoke-Expression', () => {
     // Bỏ chuỗi HƯỚNG DẪN (`irm https://tsumind.com/win/<gói> | iex`) - văn bản in ra, không phải lệnh script tự chạy.
     const body = code(ps, /^\s*#/).replace(/irm https:\/\/tsumind\.com\/win\/\S+ \| iex/g, '');

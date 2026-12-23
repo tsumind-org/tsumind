@@ -1,4 +1,4 @@
-﻿# Cài ứng dụng TsuMIND bằng một lệnh (Windows 10/11, PowerShell 5.1+).
+# Cài ứng dụng TsuMIND bằng một lệnh (Windows 10/11, PowerShell 5.1+).
 #
 #   irm https://tsumind.com/win/<tên-gói> | iex          (nhiều gói: <gói>+<gói>)
 #   irm https://tsumind.com/win/list | iex               (liệt kê gói)
@@ -8,6 +8,9 @@
 #
 # Nhiều gói: MỌI tên được kiểm trước (đúng dạng + có ở winget hoặc Scoop) rồi mới cài cái đầu
 # tiên - một tên sai không để lại máy cài dở một nửa.
+#
+# Tệp KHÔNG có BOM: `irm` trên PowerShell 5.1 giữ BOM trong chuỗi và script vỡ ngay dòng đầu. Đã tải về máy thì chạy bằng:
+#   & ([scriptblock]::Create((Get-Content -Raw -Encoding UTF8 install.ps1))) <tên-gói>
 #
 # Kiểm trước khi chạy: https://tsumind.com/install.ps1.sha256 (SHA-256 của chính tệp này).
 #
