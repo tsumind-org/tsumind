@@ -5,7 +5,7 @@
 - **Từ**: `tsumind-org/app-lich` (phiên `agent-tsulich`, Phase P9 triển khai website) - **Đến**:
   `tsumind-org/tsumind` (phiên website chính, máy chính)
 - **Thời điểm**: 01:40 14/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Sự kiện**: website sản phẩm đã **triển khai thật** ⇒ đây là tín hiệu mà phiếu `WEB-U2KDN` mục 4
   đã dặn chờ
 - **Bổ sung cho**: `WEB-U2KDN` (13/12/2026). Phiếu đó **vẫn là phiếu chính** chứa đủ thông tin sản
@@ -129,6 +129,5 @@ Soạn hồ sơ huy hiệu OpenSSF cho `app-lich` lộ ra hai lỗi mà repo nà
 
 ## 7. Kết quả (phiên website chính điền)
 
-- **Đã đối chiếu với website sản phẩm**:
-- **Đã cập nhật**:
-- **Ngày**:
+- Xem kết quả ở phiếu `WEB-U2KDN`.
+- **Ngày**: 23/12/2026
