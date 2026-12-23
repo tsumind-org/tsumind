@@ -1037,8 +1037,7 @@ html:has(.tsu-intro) .tsu-reveal-cell {
  * đặt trên cùng phần tử.
  */
 html:not([data-auth='in']) .tsu-auth-in,
-html[data-auth='in'] .tsu-auth-out,
-html:not([data-auth-author]) .tsu-auth-author {
+html[data-auth='in'] .tsu-auth-out {
   display: none !important;
 }
 .tsu-user-name::before {

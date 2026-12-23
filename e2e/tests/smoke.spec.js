@@ -163,15 +163,15 @@ test('đường ghi dự án từ chối người chưa đăng nhập', async ({
   expect([401, 403]).toContain(con.status());
 });
 
-test('CP3: đường điều hành cũ ở tsumind.com chuyển 308 sang console', async ({ page }) => {
-  for (const [from, to] of [
-    ['/admin', '/'],
-    ['/admin/projects', '/projects'],
-    ['/studio', '/studio'],
-    ['/studio/posts/new', '/studio/posts/new'],
+test('CP3: đường điều hành cũ ở tsumind.com chuyển sang console', async ({ page }) => {
+  for (const [from, to, status] of [
+    ['/admin', '/', 308],
+    ['/admin/projects', '/projects', 308],
+    ['/studio', '/', 307],
+    ['/studio/posts/new', '/', 307],
   ]) {
     const res = await page.request.get(`${MAIN}${from}`, { maxRedirects: 0 });
-    expect(res.status(), from).toBe(308);
+    expect(res.status(), from).toBe(status);
     expect(res.headers()['location'], from).toBe(`${CONSOLE}${to}`);
   }
 });

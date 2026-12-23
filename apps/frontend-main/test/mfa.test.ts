@@ -91,7 +91,6 @@ describe('hợp đồng với backend', () => {
   test('mọi chỗ gọi API quản trị đều nhận diện MFA_REQUIRED', () => {
     for (const f of [
       '../console/pages/projects.tsx',
-      '../console/pages/content.tsx',
       '../console/components/admin/AccountsAdmin.tsx',
       '../console/pages/security.tsx',
       '../console/components/ReleaseManager.tsx',

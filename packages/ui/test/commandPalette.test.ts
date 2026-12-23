@@ -27,7 +27,6 @@ const palette = (props: Record<string, unknown> = {}) =>
       onClose: () => {},
       base: '',
       signedIn: false,
-      canAuthor: false,
       canConsole: false,
       onLogout: () => {},
       ...props,
@@ -60,13 +59,13 @@ describe('CommandPalette', () => {
     expect(html.match(/role="option"/g)?.length).toBeGreaterThan(3);
   });
 
-  it('lệnh nhanh theo vai trò: khách thấy Đăng nhập; AUTHOR thấy Studio; MODERATOR thấy Quản trị', () => {
+  it('lệnh nhanh theo vai trò: khách thấy Đăng nhập; MODERATOR thấy Quản trị', () => {
     const guest = palette();
     expect(guest).toContain('Đăng nhập');
     expect(guest).not.toContain('Studio');
     expect(guest).not.toContain('Quản trị');
-    const mod = palette({ signedIn: true, canAuthor: true, canConsole: true });
-    expect(mod).toContain('Mở Studio');
+    const mod = palette({ signedIn: true, canConsole: true });
+    expect(mod).not.toContain('Studio');
     expect(mod).toContain('Quản trị');
     expect(mod).toContain('Đăng xuất');
     expect(mod).not.toContain('Đăng nhập');

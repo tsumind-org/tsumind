@@ -34,9 +34,6 @@ test('các trang nạp dữ liệu bằng useLoader có nội dung thật', asyn
   await signIn(page, MAIN, 'tsumind');
   for (const [path, text] of [
     ['/security', 'Đăng nhập'],
-    // Lọc mặc định là nội dung do agent sinh (Toà soạn đã gỡ) ⇒ rỗng là ĐÚNG; câu
-    // này chỉ hiện SAU khi lượt nạp xong, nên nó chứng minh loader đã chạy.
-    ['/content', 'Không còn nội dung cần dọn'],
     ['/settings/profile', 'Hồ sơ'],
   ]) {
     await page.goto(`${CONSOLE}${path}`, { waitUntil: 'networkidle' });

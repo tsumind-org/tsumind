@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 /**
- * IA-02 / ED-02 / F-08 (UX1-a): khu soạn bài là /studio.
+ * Khu soạn bài (/studio, trước là /author) gỡ cùng Blog và Tài liệu.
  * Quét NGUỒN - chuyển hướng của next.config.js chỉ chạy được khi dựng thật.
  */
 const root = join(__dirname, '..');
@@ -16,35 +16,23 @@ function files(dir: string): string[] {
   });
 }
 
-describe('UX1-a - /author → /studio', () => {
-  test('/studio* và /author* chuyển hướng permanent (308) sang console, ?tab=docs đứng trước luật chung', () => {
+describe('khu soạn bài đã gỡ (24/12/2026)', () => {
+  test('/studio* và /author* về trang chính của trạm điều hành', () => {
     const cfg = read('next.config.js');
-    const docs = cfg.indexOf('destination: `${CONSOLE_URL}/studio/docs`');
-    const base = cfg.indexOf(
-      "{ source: '/author', destination: `${CONSOLE_URL}/studio`, permanent: true }"
-    );
-    expect(docs).toBeGreaterThan(-1);
-    expect(base).toBeGreaterThan(docs);
-    for (const src of ['/author/:path*', '/studio/:path*'])
+    for (const src of ['/:khu(studio|author)', '/:khu(studio|author)/:path*'])
       expect(cfg).toContain(
-        `{ source: '${src}', destination: \`\${CONSOLE_URL}/studio/:path*\`, permanent: true }`
+        `{ source: '${src}', destination: \`\${CONSOLE_URL}/\`, permanent: false }`
       );
   });
 
-  test('trang cũ đã gỡ, trang Studio có đủ ở console', () => {
+  test('không còn trang soạn bài ở cả hai app', () => {
     for (const gone of ['pages/author.tsx', 'pages/author', 'pages/studio', 'pages/admin'])
       expect(existsSync(join(root, gone))).toBe(false);
-    for (const p of [
-      'pages/studio/index.tsx',
-      'pages/studio/posts/index.tsx',
-      'pages/studio/posts/[slug].tsx',
-      'pages/studio/posts/[slug]/history.tsx',
-      'pages/studio/docs/index.tsx',
-    ])
-      expect(existsSync(join(root, '..', 'console', p))).toBe(true);
+    for (const gone of ['pages/studio', 'pages/review.tsx', 'pages/content.tsx'])
+      expect(existsSync(join(root, '..', 'console', gone))).toBe(false);
   });
 
-  test('không còn liên kết tới /author (ngoài bảng chuyển hướng và đường API)', () => {
+  test('không còn liên kết tới /author, /studio (ngoài bảng chuyển hướng và đường API)', () => {
     const dirs = [join(root, 'pages'), join(root, 'components'), join(root, 'lib')];
     dirs.push(join(root, '..', '..', 'packages', 'ui', 'src'));
     for (const d of ['pages', 'components', 'lib']) dirs.push(join(root, '..', 'console', d));
@@ -55,19 +43,9 @@ describe('UX1-a - /author → /studio', () => {
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^\s*\/\/.*$/gm, '');
       // href="/author", `/author/posts/...`, '/author' - bỏ qua /api/author và content/author.
-      if (/(?<![\w/])['"`]\/author(?:[/'"`?])/.test(src)) sai.push(relative(root, f));
+      if (/(?<![\w/])['"`](?:https?:|\$\{CONSOLE_URL\})?\/(?:author|studio)(?:[/'"`?])/.test(src))
+        sai.push(relative(root, f));
     }
     expect(sai).toEqual([]);
-  });
-
-  test('F-08: "Viết bài" rời menu công khai, Studio nằm trong menu tài khoản', () => {
-    const header = read('../../packages/ui/src/components/SiteHeader.tsx');
-    const nav = header.slice(
-      header.indexOf('const NAV'),
-      header.indexOf('];', header.indexOf('const NAV'))
-    );
-    expect(nav).not.toMatch(/path: '\/(author|studio)'/);
-    const menu = header.slice(header.indexOf('const UserMenu'));
-    expect(menu).toMatch(/canAuthor && \(\s*<a href=\{`\$\{CONSOLE_URL\}\/studio`\}/);
   });
 });

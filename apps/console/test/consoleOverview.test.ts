@@ -7,13 +7,8 @@ const spec = (key: StatKey) => STATS.find((s) => s.key === key)!;
 describe('số liệu Tổng quan', () => {
   test('theo vai trò', () => {
     expect(statsFor('AUTHOR')).toEqual([]);
-    expect(statsFor('MODERATOR').map((s) => s.key)).toEqual(['pending', 'reports']);
-    expect(statsFor('ADMIN').map((s) => s.key)).toEqual([
-      'pending',
-      'reports',
-      'unsafe',
-      'unsealed',
-    ]);
+    expect(statsFor('MODERATOR').map((s) => s.key)).toEqual(['reports']);
+    expect(statsFor('ADMIN').map((s) => s.key)).toEqual(['reports', 'unsafe', 'unsealed']);
     expect(statsFor('OWNER').map((s) => s.key)).toEqual(STATS.map((s) => s.key));
   });
 
@@ -25,8 +20,8 @@ describe('số liệu Tổng quan', () => {
   });
 
   test('đọc đúng trường', () => {
-    expect(spec('pending').read({ counts: { PENDING: 3 } })).toBe(3);
-    expect(spec('pending').read({ counts: {} })).toBe(0);
+    expect(spec('reports').read({ counts: { MOI: 3 } })).toBe(3);
+    expect(spec('reports').read({ counts: {} })).toBe(0);
     const summary = { CHUA_NIEM_PHONG: 2, LECH_TOAN_VEN: 1, NGHI_MA_DOC: 1, CHU_KY_LOI: 0 };
     expect(spec('unsealed').read({ summary })).toBe(2);
     expect(spec('unsafe').read({ summary })).toBe(2);
@@ -43,16 +38,14 @@ describe('số liệu Tổng quan', () => {
 
   test('việc cần làm: chỉ mục > 0; đọc lỗi thì đánh dấu failed', () => {
     const specs = statsFor('OWNER');
-    expect(todosFor(specs, { pending: 2, reports: 0, unsafe: 0, unsealed: 0, events: 9 })).toEqual({
-      items: [{ key: 'pending', href: '/review', text: 'Duyệt 2 bài đang chờ' }],
+    expect(todosFor(specs, { reports: 0, unsafe: 0, unsealed: 2, events: 9 })).toEqual({
+      items: [{ key: 'unsealed', href: '/release-security', text: 'Niêm phong 2 bản phát hành' }],
       failed: false,
     });
-    expect(todosFor(specs, { pending: null, reports: 0, unsafe: 0, unsealed: 0 }).failed).toBe(
-      true
-    );
+    expect(todosFor(specs, { reports: null, unsafe: 0, unsealed: 0 }).failed).toBe(true);
     // Báo cáo nội dung mở (BCND): số > 0 là việc cần làm, dẫn tới /moderation.
-    expect(
-      todosFor(specs, { pending: 0, reports: 3, unsafe: 0, unsealed: 0, events: 0 }).items
-    ).toEqual([{ key: 'reports', href: '/moderation', text: 'Xem 3 báo cáo mới' }]);
+    expect(todosFor(specs, { reports: 3, unsafe: 0, unsealed: 0, events: 0 }).items).toEqual([
+      { key: 'reports', href: '/moderation', text: 'Xem 3 báo cáo mới' },
+    ]);
   });
 });

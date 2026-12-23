@@ -46,13 +46,11 @@ describe('không trang console nào gộp 401 với 403 thành "Không có quy�
     .map((f) => ({ f, src: readFileSync(f, 'utf8') }))
     .filter(({ src }) => /status === 401 \|\| (r|res)\.status === 403/.test(src));
 
-  test('canh được đủ sáu chỗ đã sửa (không lọt vì quét thiếu thư mục)', () => {
+  test('canh được đủ bốn chỗ đã sửa (không lọt vì quét thiếu thư mục)', () => {
     expect(guarded.map(({ f }) => f.slice(root.length + 1)).sort()).toEqual([
       'components/admin/AccountsAdmin.tsx',
-      'pages/content.tsx',
       'pages/moderation.tsx',
       'pages/release-security.tsx',
-      'pages/review.tsx',
       'pages/security.tsx',
     ]);
   });
@@ -71,7 +69,7 @@ describe('không trang console nào gộp 401 với 403 thành "Không có quy�
     }
   });
 
-  test('chỗ chỉ bắt 403 (studio, tác giả) chưa đụng 401: thêm 401 vào đó thì phải dùng AccessDenied', () => {
+  test('chỗ chỉ bắt 403 chưa đụng 401: thêm 401 vào đó thì phải dùng AccessDenied', () => {
     for (const f of files) {
       const src = readFileSync(f, 'utf8');
       if (guarded.some((g) => g.f === f)) continue;

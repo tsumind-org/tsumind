@@ -1,7 +1,7 @@
 # ADR-0001: Trình soạn bài - Tiptap 3 xuất Markdown, `contentMd` là nguồn sự thật duy nhất
 
 - **Ngày**: 14/11/2026 (phiên 53)
-- **Trạng thái**: CHẤP NHẬN (quyết định D3, `docs/de-xuat-bao-mat-cms-cai-bang-lenh.md`)
+- **Trạng thái**: HẾT HIỆU LỰC 24/12/2026 (chủ dự án gỡ Blog, Tài liệu và khu soạn bài). Trước đó: CHẤP NHẬN (quyết định D3, `docs/de-xuat-bao-mat-cms-cai-bang-lenh.md`)
 
 ## Bối cảnh
 

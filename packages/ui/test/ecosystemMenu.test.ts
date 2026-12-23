@@ -108,14 +108,14 @@ describe('menu tài khoản khi mở (UI-05, TDD 6.4)', () => {
   });
 
   test.each([
-    ['MEMBER', false, false],
-    ['AUTHOR', true, false],
-    ['MODERATOR', true, true],
-    ['ADMIN', true, true],
-  ])('%s: Studio=%s, Quản trị=%s', (role, studio, consoleLink) => {
+    ['MEMBER', false],
+    ['AUTHOR', false],
+    ['MODERATOR', true],
+    ['ADMIN', true],
+  ])('%s: Quản trị=%s, không còn Studio', (role, consoleLink) => {
     const menu = as(role).split('id="tsu-user-menu"')[1] ?? '';
     expect(menu).not.toBe('');
-    expect(menu.includes('>Studio<')).toBe(studio);
+    expect(menu).not.toContain('Studio');
     expect(menu.includes('Quản trị<')).toBe(consoleLink);
     for (const t of ['Hồ sơ tài khoản', 'Bảo mật', 'Đăng xuất']) expect(menu).toContain(t);
   });

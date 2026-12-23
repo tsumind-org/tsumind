@@ -22,12 +22,10 @@ describe('CSP', () => {
   test('nonce + strict-dynamic, không unsafe-inline/eval cho script, không nguồn bên thứ ba', () => {
     const script = csp.split('; ').find((d) => d.startsWith('script-src ')) as string;
     expect(script).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
-    // Nguồn ngoài DUY NHẤT: R2 (tải tệp phát hành), CDN ảnh và hai khung nhúng video của lib/md.ts.
+    // Nguồn ngoài DUY NHẤT: R2 (tải tệp phát hành).
     const external = new Set(csp.match(/https?:[^ ;]*/g));
     for (const u of external) {
-      expect(u).toMatch(
-        /^https:\/\/((\*\.)?[0-9a-f]{32}\.r2\.cloudflarestorage\.com|cdn\.tsumind\.com|media\.tsumind\.com|www\.youtube-nocookie\.com|player\.vimeo\.com)$/
-      );
+      expect(u).toMatch(/^https:\/\/(\*\.)?[0-9a-f]{32}\.r2\.cloudflarestorage\.com$/);
     }
   });
   test('Trusted Types bắt buộc + khung bị cấm', () => {
@@ -45,7 +43,6 @@ describe('CSP', () => {
     expect(tt).toMatch(/createHTML:function[^}]*throw new TypeError/);
     expect(read('pages/_app.tsx')).toMatch(/^installSanitizer\(\);/m);
     expect(read('lib/sanitize.ts')).toContain('DOMPurify.sanitize');
-    expect(read('components/MarkdownEditor.tsx')).toContain('injectCSS: false');
   });
 });
 
@@ -99,17 +96,9 @@ describe('proxy điều hành (CP3)', () => {
       expect(s).toContain('accessForwardHeaders(req.headers)');
     }
   });
-  test('proxy nội dung: chỉ nhánh admin và author, đường dẫn qua upstreamPath', () => {
+  test('proxy nội dung: chỉ nhánh admin, đường dẫn qua upstreamPath', () => {
     const s = read('pages/api/content/[...path].ts');
-    expect(s).toContain("new Set(['admin', 'author'])");
-    expect(s).toContain('upstreamPath(parts)');
-  });
-  test('proxy storage (UX3-e): chỉ presign, presign/confirm, files; không mở /api/upload thô', () => {
-    const s = read('pages/api/storage/[...path].ts');
-    expect(s).toContain("'POST presign'");
-    expect(s).toContain("'POST presign/confirm'");
-    expect(s).toContain("'GET files'");
-    expect(s).not.toContain("'POST upload'");
+    expect(s).toContain("new Set(['admin'])");
     expect(s).toContain('upstreamPath(parts)');
   });
   test('isSameOrigin: Sec-Fetch-Site thắng, thiếu cả hai thì từ chối', () => {
@@ -128,7 +117,6 @@ describe('proxy điều hành (CP3)', () => {
         .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
         .matchAll(/['`]\/api\/([a-z]+)\//g))
         used.add(m[1] as string);
-    expect([...used].sort()).toEqual(['account', 'content', 'storage']);
-    expect(read('pages/studio/posts/[slug]/history.tsx')).not.toContain('/api/content/studio/');
+    expect([...used].sort()).toEqual(['account', 'content']);
   });
 });

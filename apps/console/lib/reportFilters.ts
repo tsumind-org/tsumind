@@ -1,4 +1,4 @@
-// Hàng chờ báo cáo nội dung (Phase BCND, ADR-0009): bộ lọc neo trên URL như `/review`. Giá trị lạ trong liên kết bị bỏ
+// Hàng chờ báo cáo nội dung (Phase BCND, ADR-0009): bộ lọc neo trên URL (DATA_TABLE.md mục 8.1). Giá trị lạ trong liên kết bị bỏ
 // về mặc định; ghi ngược ra URL thì bỏ giá trị mặc định để liên kết gọn.
 
 type Query = Record<string, string | string[] | undefined>;
@@ -88,14 +88,13 @@ export function reportFilterToQuery(f: ReportFilter): Record<string, string> {
   };
 }
 
-/** Đường dẫn công khai của đích (nối với MAIN_URL). */
-export function targetPath(type: ReportTarget, slug: string): string {
+/** Đường dẫn công khai của đích (nối với MAIN_URL). Bài viết, tài liệu không còn trang (gỡ 24/12/2026) ⇒ `null`. */
+export function targetPath(type: ReportTarget, slug: string): string | null {
   const s = encodeURIComponent(slug);
   switch (type) {
     case 'POST':
-      return `/blog/${s}`;
     case 'DOC':
-      return `/docs/${s}`;
+      return null;
     case 'PROJECT':
       return `/projects/${s}`;
     case 'APP':
