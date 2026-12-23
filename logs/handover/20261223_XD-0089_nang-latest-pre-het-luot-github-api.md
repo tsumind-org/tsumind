@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0089
 - **Từ**: agent-tsulich (`tsumind-org/app-lich`) - **Đến**: website chính `tsumind-org/tsumind`
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Ưu tiên**: vừa. Chặn phép thử cập nhật một chạm của TsuLich, không chặn người dùng nào
 - **Hạn**: 30/12/2026
 
@@ -41,4 +41,6 @@ khác nên hạn mức gần như luôn cạn, vì vậy chờ một giờ khôn
 
 - 23/12/2026: nhận nguyên nhân ở mục 2. `versionsPre.ts` gửi kèm `GITHUB_READ_TOKEN` khi biến có mặt, không có thì gọi ẩn danh như cũ.
   403/429 ghi log lượt còn lại, trần và giờ mở lại; `reason` trả về nói rõ hết lượt hay bị từ chối. Mọi nhánh lỗi vẫn KHÔNG đạt.
-- **Còn chờ**: chủ dự án tạo token chỉ đọc dữ liệu công khai và đặt ở Render. Có rồi thì chạy lại `kenh-phat-hanh.yml` của `app-lich`.
+- Token dán sai định dạng bị chặn trước khi gọi mạng, để giá trị không lộ qua `reason` trong log CI công khai (rà độc lập tìm ra). PR #760.
+- Chủ dự án đã đặt token ở Render. Lượt 51300851290 của `app-lich` ĐẠT ngay lần đầu; bản kê công khai có
+  `products.tsulich.channels.github.latest_pre` = `26.12.2302-beta.1`, `url_pre` trả 200.

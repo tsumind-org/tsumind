@@ -18,13 +18,21 @@
 > nội dung không canh nữa (cả script lẫn Worker cron).
 > 578 bài đã xoá mềm CÒN trong DB: trigger `tsudev_block_hard_delete` chặn xoá cứng, chỉ chủ dự án mở (`SET LOCAL tsudev.allow_hard_delete`).
 > Bản sao: `~/.local/share/tsumind/sao-luu-db/website-post-20261223.dump` (đã đối chiếu khớp từng dòng).
-> ✅ Bộ quy ước v13.118.0; hai workflow cổng bản quyền ghim Node 26.15.0 theo mẫu (LO-0064 đóng). HD-0241 chỉ còn chờ mức chuẩn 26.15.1.
+> ✅ Bộ quy ước v13.119.1; hai workflow cổng bản quyền ghim Node 26.15.0 theo mẫu (LO-0064 đóng). HD-0241 chờ bản nâng mức chuẩn Node 26.15.1
+> (sau v13.124.0): đồng bộ, đổi hai workflow cổng theo mẫu mới, rồi đóng.
+> ⛔ KHÔNG gộp #759 (v13.123.0) và KHÔNG sửa `LICENSE`/`NOTICE` theo ADR-0043: chủ dự án quyết 23/12 dòng bản quyền chỉ ghi `TsuMIND` (HD-0246 ở
+> `tsumind-standards`). Chờ bản quy ước có đính chính rồi đồng bộ thẳng lên bản đó. Khi đồng bộ, làm luôn KN1: `ci:cho` gọi `.standards/scripts/ci-cho.sh`
+> (`scripts/cho-ci.sh` báo xanh mà không đối chiếu check bắt buộc).
+> ✅ HD-0244 (khoá `tsumind.pagesize.<mã-bảng>`, tự chuyển từ khoá cũ) + fast-check 4.11.1: #758, `deploy-2026.12.23.6` (ba app), đã đo.
+> fast-check 5 bị Dependabot bỏ qua có chủ đích (#755): chỉ còn ESM, `fc.assert` bất đồng bộ.
+> ✅ XD-0089: `GITHUB_READ_TOKEN` ở Render (#760), lượt nâng `latest_pre` đầu tiên của `tsulich` ĐẠT. ⏰ Token có hạn: hướng dẫn 90 ngày, tức khoảng
+> 23/03/2027 (hạn thật chưa kiểm). Hết hạn ⇒ mọi lượt nâng `latest_pre` trả 409 nêu tên biến.
 > ✅ Miễn trừ `.env.production` gia hạn tới 31/12/2027 (#745).
 > 👤 Máy cài lại 22/12: `render.env` đã tạo lại 23/12 (xoay trước 23/03/2027); còn MẤT token `cloudflare-tsumind-workers.env` (nay deploy bằng OAuth `wrangler-tsudev`, đăng
 > nhập với scope hẹp). Neon có lại: `neon-tsumind-agent.env` (AGENTS.md B.1), P7 và TK2c làm được.
 > ✅ WEB-TP4ZN: Google Search Console (Domain, TXT ở zone, đừng xoá) + Bing đã xác minh `tsumind.com`, nộp sitemap `tsumind.com` và
 > `lich.tsumind.com` 23/12/2026. Blog trống đã `noindex` trên production (#746, `deploy-2026.12.23.4`, cron Worker `61acc00e`).
-> ✅ HD-0242: `tsulich` [github] đã đăng ký vào bản kê, `app-lich` có secret riêng, `--kiem` ĐẠT. Lượt nâng thật chờ Release đầu tiên.
+> ✅ HD-0242: `tsulich` [github] đã đăng ký vào bản kê, `app-lich` có secret riêng, `--kiem` ĐẠT. Lượt nâng thật ĐẠT 23/12 (`26.12.2302-beta.1`).
 > ✅ `account/deactivate` + `account/delete` thiếu giới hạn thử mật khẩu, đã vá (#748). Cảnh báo CodeQL #185 KHÔNG phải lỗ hổng này: nó trỏ
 > vào lớp `auth` theo tiền tố, vốn đã có mức chung 120 lượt/phút ⇒ báo nhầm như #202-#207. Cả 7 đã đóng 23/12/2026 (false positive).
 > ✅ UX3-e xong 18/12/2026 (#731 gộp, backend Render live, console deploy): ảnh WebP lên `tsumind-media`, `/studio/media`; khoá S3 hẹp ở Render (hết hạn 17/03/2027, trong sổ hạn, xoay trước), `media.tsumind.com` có `nosniff`, XD-0078 xong. Việc nhỏ còn lại từ rà opus: (a) dọn object đã PUT mà không confirm (lifecycle/cron), (b) đo R2 có ép ContentLength đã ký không. Việc khác: P7-P9.
