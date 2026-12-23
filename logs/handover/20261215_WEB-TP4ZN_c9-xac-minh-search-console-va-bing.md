@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-TP4ZN (mã tạm, máy này chưa có sổ phiếu)
 - **Từ**: agent-tsulich (`tsumind-org/app-lich`) - **Đến**: phiên điều phối / website chính `tsumind-org/tsumind`
 - **Thời điểm**: 03:50 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026)
 - **Loại**: `WEB` theo `AGENT_PROTOCOL.md` mục 7.2 (website sản phẩm thay đổi)
 
 Phiếu trước cùng hướng: `WEB-U2KDN` (xin tích hợp TsuLich vào `tsumind.com/apps`),
@@ -86,4 +86,9 @@ phiếu báo. Không cần bên nhận làm gì ở điểm này.
 
 ## 7. Kết quả xử lý
 
-(bên nhận điền)
+- **Google Search Console** (23/12/2026): thuộc tính Domain `tsumind.com` đã xác minh bằng bản ghi TXT `google-site-verification=...` ở zone
+  `tsumind.com`. `MUST NOT` xoá bản ghi này: mất là mất xác minh. Sitemap: `tsumind.com` 32 trang, `lich.tsumind.com` 6 trang, đều "Thành công".
+- **Bing Webmaster Tools** (23/12/2026): nhập `https://tsumind.com/` từ Search Console. Sitemap `tsumind.com` đọc được 31 trang,
+  `lich.tsumind.com` đã nhận, đang xử lý lúc ghi phiếu.
+- Hai trang quản trị dùng chung một tài khoản Google của chủ dự án.
+- Theo dõi: xem lại báo cáo lập chỉ mục và Security issues sau vài tuần. Lỗi thuộc `app-lich` thì gửi phiếu `LO` về repo đó.
