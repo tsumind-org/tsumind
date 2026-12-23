@@ -52,7 +52,12 @@ describe('route', () => {
   const request = require('supertest')
   const sendMail = jest.fn()
   let app: unknown
-  beforeAll(() => {
+  beforeAll(async () => {
+    // Trần tổng lưu bền trong DB: xoá phần của lượt chạy trước.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    await require('@tsumind/db').prisma.rateLimitBucket.deleteMany({
+      where: { key: { contains: 'hop-tac-tong' } },
+    })
     process.env.RATE_LIMIT_PARTNER_DAILY_MAX = '3'
     process.env.RATE_LIMIT_PARTNER_MAX = '50'
     jest.isolateModules(() => {

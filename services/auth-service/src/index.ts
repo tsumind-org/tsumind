@@ -281,6 +281,8 @@ const partnerDailyLimit = createRateLimit({
   windowMs: 86_400_000,
   max: Number(process.env.RATE_LIMIT_PARTNER_DAILY_MAX) || 30,
   keyOf: () => 'tong',
+  // Lưu bền: khởi động lại tiến trình không được trả lại 30 lượt mới. Khoá cố định, không ghi IP vào DB.
+  store: process.env.RATE_LIMIT_STORE === 'memory' ? undefined : postgresRateLimitStore,
 })
 /** false = đã chạm trần tổng, bộ giới hạn đã tự trả 429. */
 const withinPartnerDailyLimit = (req: Request, res: Response): Promise<boolean> =>

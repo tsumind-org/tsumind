@@ -46,8 +46,10 @@ const SECTIONS = [
           </li>
           <li>
             <strong>Dữ liệu xác thực:</strong> địa chỉ thư điện tử đã xác minh. Chúng tôi{' '}
-            <strong>không</strong> thu thập số điện thoại hay số định danh cá nhân của người dùng,
-            theo nguyên tắc chỉ thu thập dữ liệu cần thiết cho mục đích xử lý.
+            <strong>không</strong> yêu cầu số điện thoại hay số định danh cá nhân khi bạn tạo và
+            dùng tài khoản, theo nguyên tắc chỉ thu thập dữ liệu cần thiết cho mục đích xử lý. Số
+            điện thoại chỉ có khi bạn tự nhập ở{' '}
+            <a href="#lien-he-hop-tac">biểu mẫu liên hệ hợp tác</a>.
           </li>
           <li>
             <strong>Nội dung bạn tạo ra:</strong> với tài khoản tác giả - bài viết, tài liệu và tệp
@@ -162,9 +164,10 @@ const SECTIONS = [
       <p>
         Khi bạn gửi biểu mẫu ở trang <a href="/hop-tac">Liên hệ hợp tác</a>, họ tên, tổ chức, email,
         số điện thoại và nội dung bạn nhập được chuyển thành một email tới hộp thư liên hệ của
-        TsuMIND, chỉ để trả lời và theo dõi đề nghị đó. Website không lưu các thông tin này vào cơ
-        sở dữ liệu. Bạn có thể yêu cầu xoá thư bất cứ lúc nào qua{' '}
-        <a href={`mailto:${OPERATOR.privacyEmail}`}>{OPERATOR.privacyEmail}</a>.
+        TsuMIND, chỉ để trả lời và theo dõi đề nghị đó. Thư đi qua nhà cung cấp dịch vụ gửi thư nêu
+        ở mục chia sẻ dữ liệu. Website không lưu các thông tin này vào cơ sở dữ liệu; thư nằm trong
+        hộp thư cho tới khi TsuMIND xoá hoặc bạn yêu cầu xoá. Bạn có thể yêu cầu xoá thư bất cứ lúc
+        nào qua <a href={`mailto:${OPERATOR.privacyEmail}`}>{OPERATOR.privacyEmail}</a>.
       </p>
     ),
   },
