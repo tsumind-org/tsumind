@@ -7,17 +7,15 @@ export type HoSoLienKet = { label: string; href: string; external?: boolean };
 
 export const HO_SO_TAC_GIA = {
   name: 'Nguyễn Trang Tình Sử',
-  brand: 'TsuMIND (trước đây là TsuDEV)',
-  title: 'Lập trình viên độc lập - xây dựng hệ sinh thái phần mềm mã nguồn mở TsuMIND',
-  location: 'Việt Nam',
+  title: 'Lập trình viên độc lập - xây dựng hệ sinh thái phần mềm TsuMIND',
   intro: [
-    'TsuMIND (trước đây là TsuDEV) là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở.',
-    'Các sản phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày, miễn phí, mã nguồn mở, không quảng cáo và giữ dữ liệu người dùng ngay trên thiết bị.',
+    'TsuMIND là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở.',
+    'Các sản phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày, miễn phí, không quảng cáo và giữ dữ liệu người dùng ngay trên thiết bị.',
   ],
   strengths: [
     'Phần mềm Windows và Android giữ dữ liệu trên thiết bị, không tài khoản, không telemetry',
     'Phát hành có chữ ký số và kiểm toàn vẹn (SHA-256 + Ed25519, bản kê phiên bản có ký)',
-    'Website tĩnh/ISR tốc độ cao trên hạ tầng chi phí 0 đồng',
+    'Website tốc độ cao',
   ],
   tech: [
     { group: 'Ngôn ngữ', items: ['TypeScript', 'Rust', 'Dart', 'C#', 'C++'] },
