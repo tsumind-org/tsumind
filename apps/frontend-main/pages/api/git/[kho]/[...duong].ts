@@ -39,7 +39,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     headers: tieuDeGit(req.headers, yc),
     body: than ? new Uint8Array(than) : undefined,
     redirect: 'follow',
-    signal: AbortSignal.timeout(60_000),
+    // Trần cho cả lượt tải, tính cho mạng chậm (kho Scoop khoảng 1,3 MB).
+    signal: AbortSignal.timeout(180_000),
   }).catch(() => null);
 
   if (!tra?.ok || !tra.body) {
