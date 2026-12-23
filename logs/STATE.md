@@ -1,6 +1,13 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
 > 23/12/2026 - `deploy-2026.12.23.1` (ba app). XONG: LO-0063 (OFL cạnh phông, #736), HD-0241 bước 1-2 (#737, #738), phiếu TsuLich + XD-0084 đóng.
+> `deploy-2026.12.23.2` (chỉ `tsumind.com`, Worker `b246802b`): thẻ TsuLich có màu (#739). Image backend lên Node 26.15.0 (#740), Render
+> xong 10:03; `/health`, tìm kiếm, OIDC 200. 👤 Chưa đo: đăng nhập bằng mật khẩu thật (đường chạm argon2 trong image mới).
+> Rà sâu 23/12 (`logs/RA_QUET.md`): `koa` + `semver` vá ở #742. Còn `svgo`/`css-select`/`domutils` (công cụ dựng ảnh, không vào production, chưa có bản
+> vá không phá vỡ); 6 cảnh báo CodeQL #202-#207 báo nhầm (route đã có `consoleRateLimit`), #185 cần xem; chờ đóng. Máy thiếu `cargo-audit`.
+> #741 (Dependabot, ảnh nền 26.15.1) KHÔNG gộp lẻ: nâng cùng `node-version` khi mức chuẩn ADR-0041 nâng.
+> Nhánh `luu/20261222-may` (ảnh chụp máy 22/12, 8 phiếu đã lên `main` ở #735) còn trên remote, chờ chủ dự án cho xoá.
+> Dependabot #733 có next 16.5.3: thử bằng `wrangler versions upload` TRƯỚC khi gộp (bài học 12/12). #734, #632 chưa xử lý; #632 chạm workflow.
 > ⚠ 👤 **`/blog` production có 0 bài** (đo 23/12, `prod:dem-noi-dung` TRƯỢT 2/5; 17/12 còn ĐẠT). Backend trả lời đúng, 4 tài liệu còn, deploy không
 > chạm dữ liệu ⇒ nghi bài bị gỡ/về nháp sau 17/12; xem ở console, máy không có khoá Neon để đọc.
 > ⏰ HD-0241 còn hai workflow cổng bản quyền: chờ `LO-0064` (tsumind-standards sửa mẫu), **trước 18/01/2027** nếu không mọi PR đỏ.
