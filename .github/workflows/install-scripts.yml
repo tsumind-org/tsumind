@@ -90,7 +90,7 @@ jobs:
         # có dấu thành dấu nháy và làm hỏng cú pháp.
         shell: powershell
         run: |
-          $t = Get-Content -Raw apps/frontend-main/public/install.ps1
+          $t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes("$PWD\apps\frontend-main\public\install.ps1")) # giu BOM nhu irm
           & ([scriptblock]::Create($t)) -List
           $bad = $false
           try { & ([scriptblock]::Create($t)) 'x;rm' } catch { $bad = $true }
@@ -101,7 +101,7 @@ jobs:
           Invoke-RestMethod -Uri https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\scoop.ps1"
           & "$env:RUNNER_TEMP\scoop.ps1" -RunAsAdmin
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
-          $t = Get-Content -Raw apps/frontend-main/public/install.ps1
+          $t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes("$PWD\apps\frontend-main\public\install.ps1")) # giu BOM nhu irm
           & ([scriptblock]::Create($t)) tsutramon
           # Runner dat san 'Stop'; cua so PowerShell cua nguoi dung la 'Continue'. Tu day chi xet ma thoat.
           $ErrorActionPreference = 'Continue'
@@ -130,7 +130,7 @@ jobs:
           scoop bucket rm tsumind
           scoop bucket add tsudev https://tsumind.com/git/scoop-bucket
           git -C "$env:USERPROFILE\scoop\buckets\tsudev" remote set-url origin https://github.com/tsudev-org/scoop-bucket # TMNC-EXCEPTION: gia lap may cu
-          $t = Get-Content -Raw apps/frontend-main/public/install.ps1
+          $t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes("$PWD\apps\frontend-main\public\install.ps1")) # giu BOM nhu irm
           & ([scriptblock]::Create($t)) tsutramon
           if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chua duoc cai lai' }
           $b = @(scoop bucket list | Where-Object { "$($_.Source)" -match 'scoop-bucket' })

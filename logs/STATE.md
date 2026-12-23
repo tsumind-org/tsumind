@@ -22,8 +22,14 @@
 > chuẩn Node 26.15.1: đồng bộ, đổi hai workflow cổng theo mẫu mới, rồi đóng.
 > ✅ Bản quyền (HD-0246, chủ dự án chốt 23/12): dòng bản quyền chỉ ghi `TsuMIND`; `NOTICE` ở đây đã đúng. Thông tin chủ sở hữu + MST ở trang pháp lý,
 > chân trang và hồ sơ tác giả GIỮ tên thật.
-> ⏳ KN1 (bỏ `scripts/cho-ci.sh`) CHƯA làm được: `.standards/scripts/ci-cho.sh` v13.125.0 thiếu hai ca bản riêng có - check kẹt `in_progress` dù đã có
-> kết luận, và PR đã gộp/đóng hoặc có commit mới lúc đang chờ. Đã nhắn `tsumind-standards`. Bản riêng không đối chiếu check bắt buộc (ruleset vẫn chặn gộp).
+> ⏳ KN1 (bỏ `scripts/cho-ci.sh`): `ci-cho.sh` của bộ quy ước còn thiếu hai ca - check kẹt `in_progress` dù đã có kết luận, và PR đã gộp/đóng (ca "PR có
+> commit mới" thì ĐÃ có). Chờ LO-0066.
+> ✅ HD-0248/HD-0249: gỡ Sponsors (#763); lệnh cài ngắn `tsumind.com/win/<gói>`, `/linux/<gói>` và kho gói chuyển TIẾP ở `/git/<kho>` (#765,
+> `deploy-2026.12.23.8`); `tsudev-org` tạo lại để giữ tên (Org trống, KHÔNG xoá, KHÔNG tạo repo). Kế hoạch đổi tài khoản: `docs/PLAN.md` Phase TK1.
+> 📌 Hai bẫy PowerShell 5.1 chỉ lộ khi chạy THẬT: `irm` giữ BOM (script vỡ dòng đầu, còn `Get-Content` tự bỏ nên CI cũ xanh giả); dòng cảnh báo của
+> git ở stderr thành lỗi dừng khi `$ErrorActionPreference = 'Stop'`. Sau mỗi lần deploy đổi lệnh cài: chạy tay `install-scripts.yml`.
+> ⏳ Bài `/docs/cai-ung-dung-bang-winget` trên production còn in lệnh Scoop cũ (vẫn chạy): cập nhật bằng `don-noi-dung-lac-de.js --chi-noi-dung` khi có
+> kết nối DB production. HD-0248.tsumind còn: địa chỉ `ky-tuyen-bo.yml` ở `/security`, giấy phép AGPL-3.0 (PR riêng, làn C).
 > ✅ HD-0244 (khoá `tsumind.pagesize.<mã-bảng>`, tự chuyển từ khoá cũ) + fast-check 4.11.1: #758, `deploy-2026.12.23.6` (ba app), đã đo.
 > fast-check 5 bị Dependabot bỏ qua có chủ đích (#755): chỉ còn ESM, `fc.assert` bất đồng bộ.
 > ✅ XD-0089: `GITHUB_READ_TOKEN` ở Render (#760), lượt nâng `latest_pre` đầu tiên của `tsulich` ĐẠT. ⏰ Token có hạn: hướng dẫn 90 ngày, tức khoảng

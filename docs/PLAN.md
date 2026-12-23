@@ -11,7 +11,7 @@ Quyết định kèm theo: GIỮ thương hiệu TsuMIND, `tsumind.com`, `com.ts
 Đo 23/12/2026: commit của hệ ký bằng danh tính `nguyentrangtinhsu` nên đổi tên KHÔNG làm mất nhãn Verified. Quyền trong Org/repo và người
 duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới. Đứt thật sự: so sánh tên trong `duyet-pr.py`/`duyet-moi-truong.py`, `CODEOWNERS` của `qlld`, liên kết `@tsumind-tsudev`.
 
-- [ ] **Bước 1 - Công cụ duyệt PR đọc tên từ một chỗ** (bộ quy ước, v13.126.1): dòng vai trò `agent` trong `tai-khoan-may.tsv`, tách cột login
+- [x] **Bước 1 - Công cụ duyệt PR đọc tên từ một chỗ** (bộ quy ước, v13.126.1): dòng vai trò `agent` trong `tai-khoan-may.tsv`, tách cột login
       GitHub khỏi nhãn cục bộ của `gh`. MUST NOT thêm `tsumind-dev` vào danh sách tài khoản, CODEOWNERS hay script nào TRƯỚC khi đã sở hữu tên:
       tên đang trống, ai cũng đăng ký được và sẽ được coi là người của hệ. Cài công cụ mới lên máy và duyệt thử một PR TRƯỚC bước 3.
 - [x] **Bước 2 - Giữ chỗ `tsudev-org`** (23/12/2026, 21 chuyển hướng cũ đo trước/sau giống hệt): Org Free TRỐNG, không repo nào (repo trùng tên cũ sẽ chặn chuyển hướng). Org không có chế độ
