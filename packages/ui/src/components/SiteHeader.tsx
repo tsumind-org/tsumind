@@ -33,8 +33,8 @@ type NavItem = {
 const NAV: NavItem[] = [
   // "Trang chủ" rời menu từ UX3-a 5.2a (F-08, TDD v2 mục 6.2): logo đã là lối về. "Hệ sinh thái" là mega-menu
   // (`EcosystemMenu`) đứng TRƯỚC các mục dưới đây, không phải một mục NAV.
-  // "Giới thiệu" thay chỗ "Ứng dụng" (chủ dự án 15/12/2026): nút "Tải ứng dụng" bên phải đã trỏ /apps,
-  // mục menu trùng đích là thừa. Danh bạ app vẫn tới được qua nút đó, mega-menu và bảng lệnh.
+  // "Giới thiệu" thay chỗ "Ứng dụng" (chủ dự án 15/12/2026): danh bạ app tới được qua
+  // mega-menu, "Xem tất cả" ở trang chủ và bảng lệnh. Nút "Tải ứng dụng" bên phải gỡ 23/12/2026 (chủ dự án: trùng đích).
   { key: 'about', path: '/gioi-thieu', label: 'Giới thiệu' },
   // "Dự án" (/projects) gỡ khỏi menu 13/11/2026: danh sách đó trống trên production
   // và mọi app thật nằm ở /apps. /projects tự chuyển về /apps khi trống.
@@ -169,13 +169,10 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             href={to('/search')}
             onClick={openPalette}
             aria-label="Tìm kiếm"
-            className="hidden min-[420px]:inline-flex md:hidden h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
+            className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
           >
             <SearchIcon />
           </a>
-          {/* "Tải ứng dụng" hiện ở MỌI bề rộng và cả khi đã đăng nhập (chủ dự án 16/12/2026: trên điện thoại trước đây
-              nút bị ẩn - `hidden sm:inline-flex` - nên không có lối nhìn thấy được tới /apps). Dưới `sm` nút gọn lại,
-              nút tìm nhường chỗ (Drawer có mục "Tìm kiếm"). 360 px không cuộn ngang - `e2e` canh. */}
           {(!session || pending) && (
             // Link chứ không phải nút gọi signIn(): /login là trang thật của cổng `id.` (CP4),
             // mở được bằng chuột giữa và chạy cả khi JavaScript chưa tải.
@@ -188,12 +185,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
               Đăng nhập
             </a>
           )}
-          <a
-            href={to('/apps')}
-            className="tsu-header-download inline-flex items-center h-8 px-2.5 sm:px-3 rounded-md border border-primary-hover bg-primary text-sm font-medium text-on-primary whitespace-nowrap transition-colors hover:bg-primary-hover"
-          >
-            Tải ứng dụng
-          </a>
           {(session || pending) && (
             <UserMenu
               pending={pending}

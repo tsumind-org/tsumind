@@ -40,7 +40,7 @@ const HISTORY: { name: string; items: { time: string; text: string }[] }[] = [
     items: [
       {
         time: '2020 - 06/2026',
-        text: 'Thành viên thường xuyên của Hugging Face, GitLab, Midjourney, GitHub.',
+        text: 'Thành viên thường xuyên của Hugging Face, GitLab, Midjourney.',
       },
     ],
   },
@@ -69,7 +69,6 @@ const h2 = 'text-xl font-semibold text-fg';
 const link = 'text-link underline';
 
 export default function GioiThieuPage() {
-  const open = ECOSYSTEM_APPS.filter((a) => a.openSource).length;
   const facts: [string, React.ReactNode][] = [
     ['Tên gọi chính thức', 'TsuMIND'],
     ['Người sáng lập', OPERATOR.owner],
@@ -185,17 +184,14 @@ export default function GioiThieuPage() {
 
         <section aria-labelledby="ma-nguon-mo">
           <h2 id="ma-nguon-mo" className={h2}>
-            Cộng đồng mã nguồn mở
+            Nguồn gốc ứng dụng
           </h2>
           <p className="mt-3 text-fg-secondary">
-            Hệ sinh thái hiện có {ECOSYSTEM_APPS.length} ứng dụng,{' '}
-            {open === ECOSYSTEM_APPS.length ? 'tất cả' : `trong đó ${open} ứng dụng`} công khai mã
-            nguồn trên GitHub. Một số ứng dụng kế thừa từ dự án cộng đồng; số người đã góp sức được
-            ghi ngay trên thẻ của từng ứng dụng ở{' '}
+            Hệ sinh thái hiện có {ECOSYSTEM_APPS.length} ứng dụng ở{' '}
             <a className={link} href="/apps">
               danh sách ứng dụng
             </a>
-            .
+            . Một số ứng dụng kế thừa từ dự án cộng đồng và vẫn theo giấy phép của dự án gốc.
           </p>
         </section>
 

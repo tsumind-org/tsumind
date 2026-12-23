@@ -93,7 +93,7 @@ const from = () => process.env.MAIL_FROM || 'TsuMIND <no-reply@tsumind.com>'
 
 // Thư gửi từ `no-reply@` nên người nhận bấm "Trả lời" phải tới một hộp thư có người
 // đọc (tsudev-standards EMAIL.md v1.0.0, phiếu EM2).
-const replyTo = () => process.env.MAIL_REPLY_TO || 'contact@tsumind.com'
+export const contactInbox = () => process.env.MAIL_REPLY_TO || 'contact@tsumind.com'
 
 /**
  * Gửi mail. KHÔNG ném lỗi.
@@ -108,7 +108,9 @@ export async function sendMail(
   subject: string,
   html: string,
   kind = 'unknown',
-  headers?: Record<string, string>
+  headers?: Record<string, string>,
+  /** Địa chỉ nhận trả lời; bỏ trống = hộp thư liên hệ. Chỉ khác đi khi thư gửi CHO chính hộp thư đó. */
+  replyTo: string = contactInbox()
 ): Promise<MailResult> {
   const key = process.env.RESEND_API_KEY
   if (!key) {
@@ -145,7 +147,7 @@ export async function sendMail(
       // `headers` (tuỳ chọn): ví dụ List-Unsubscribe của thư nhắc Pro (RFC 8058).
       body: JSON.stringify({
         from: from(),
-        reply_to: replyTo(),
+        reply_to: replyTo,
         to,
         subject,
         html,

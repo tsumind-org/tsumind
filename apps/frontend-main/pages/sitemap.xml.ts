@@ -1,5 +1,6 @@
 import { MAIN_URL, ECOSYSTEM_APPS } from '@tsumind/ui';
 import { api, orThrow } from '../lib/api';
+import { PARTNER_PRODUCTS, partnerPath } from '../lib/hopTac';
 import { categoryPath, slimCategories, usedCategories } from '../lib/blogCategories';
 import type { GetServerSidePropsContext } from 'next';
 
@@ -17,7 +18,7 @@ const STATIC_ROUTES = [
   { path: '/docs/windows-smartscreen', priority: '0.5', changefreq: 'yearly' },
   { path: '/gioi-thieu', priority: '0.6', changefreq: 'monthly' },
   { path: '/toa-soan-ai', priority: '0.3', changefreq: 'yearly' },
-  { path: '/ung-ho', priority: '0.5', changefreq: 'monthly' },
+  { path: '/hop-tac', priority: '0.6', changefreq: 'monthly' },
   { path: '/terms', priority: '0.3', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.3', changefreq: 'yearly' },
   { path: '/security', priority: '0.3', changefreq: 'monthly' },
@@ -94,6 +95,9 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
     // Trang chi tiết mọi app trong danh mục (PG-07) - phần tĩnh luôn có, không phụ thuộc backend.
     ...ECOSYSTEM_APPS.map((a) =>
       urlTag({ path: `/apps/${a.id}`, priority: '0.8', changefreq: 'weekly' })
+    ),
+    ...PARTNER_PRODUCTS.map((p) =>
+      urlTag({ path: partnerPath(p.id), priority: '0.4', changefreq: 'monthly' })
     ),
     // /blog mang `noindex` khi chưa có bài công khai nào (23/12/2026) ⇒ chỉ khai khi có bài.
     ...(posts.length ? [urlTag({ path: '/blog', priority: '0.8', changefreq: 'daily' })] : []),

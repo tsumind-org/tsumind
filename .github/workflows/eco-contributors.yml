@@ -36,9 +36,7 @@ jobs:
         with:
           node-version: '26.15.1'
           cache: 'npm'
-      # `sharp` (devDependency gốc, ghim 0.35.5) thu avatar người đóng góp về WebP 48 px tự host (ECO-h).
-      # `--ignore-scripts` - ĐỪNG gỡ: sharp 0.35 dùng binary dựng sẵn qua optionalDependencies nên không cần script
-      # cài đặt nào, và cờ này còn chặn `prepare` của husky cài hook ⇒ `git commit` bên dưới không chạy hook nào.
+      # `--ignore-scripts` - ĐỪNG gỡ: không cần script cài đặt nào, và cờ này còn chặn `prepare` của husky cài hook ⇒ `git commit` bên dưới không chạy hook nào.
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Đếm contributors (GitHub REST)
         env:
@@ -49,14 +47,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BR: chore/eco-contributors
         run: |
-          if [ -z "$(git status --porcelain -- packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json apps/frontend-main/public/nguoi-dong-gop)" ]; then
+          if [ -z "$(git status --porcelain -- packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json)" ]; then
             echo "Không đổi - không mở PR."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$BR"
-          git add packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json apps/frontend-main/public/nguoi-dong-gop
+          git add packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json
           git commit -m 'chore(eco): cập nhật số contributors hệ sinh thái'
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BR}"
           {

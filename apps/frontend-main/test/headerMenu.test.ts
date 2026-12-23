@@ -7,11 +7,9 @@ const header = readFileSync(join(UI, 'components', 'SiteHeader.tsx'), 'utf8');
 const disclosure = readFileSync(join(UI, 'lib', 'useDisclosure.ts'), 'utf8');
 
 describe('header', () => {
-  test('"Tải ứng dụng" hiện ở mọi bề rộng, không nằm trong nhánh chưa đăng nhập', () => {
-    const cls = /className="(tsu-header-download [^"]*)"/.exec(header);
-    expect(cls).not.toBeNull();
-    expect(cls![1]!.split(' ')).not.toContain('hidden');
-    expect(cls![1]).not.toMatch(/tsu-auth-(in|out)/);
+  test('không còn nút "Tải ứng dụng" (trùng đích với "Xem tất cả")', () => {
+    expect(header).not.toContain('tsu-header-download');
+    expect(header).not.toMatch(/>\s*Tải ứng dụng\s*</);
   });
 
   test('menu tài khoản: dòng đầu là tên hiển thị, dòng sau là @username', () => {

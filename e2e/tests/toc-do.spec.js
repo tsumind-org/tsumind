@@ -16,7 +16,7 @@ const NUT_CHUNG = ['Menu', 'Tối', 'Sáng'];
 const TRANG = [
   { path: '/', nut: [...NUT_CHUNG, 'Trò chơi kế tiếp'] },
   { path: '/apps', nut: [...NUT_CHUNG, 'Windows'] },
-  { path: '/ung-ho', nut: [...NUT_CHUNG, '1 Ly cà phê đặc biệt'] },
+  { path: '/hop-tac/files', nut: NUT_CHUNG },
 ];
 
 // Lighthouse chấm CPU của máy (`benchmarkIndex`); điện thoại tầm trung khoảng 400. Hãm theo tỉ lệ đó thay vì hãm cố

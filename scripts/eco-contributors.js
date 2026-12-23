@@ -31,12 +31,6 @@
  * PUBLIC, khoá theo ID SỐ GitHub (không theo login: login đổi được và người khác chiếm lại được tên cũ). auth-service
  * và content-service đối chiếu ID này với liên kết GitHub đã xác minh qua OAuth (`OAuthAccount.providerAccountId`)
  * để mở hồ sơ công khai cho người đóng góp + hiện "Ứng dụng đã đóng góp". Tệp này KHÔNG vào bundle trình duyệt.
- *
- * Phase ECO-h: ghi thêm danh sách người đóng góp THEO REPO cho modal "Cộng đồng · N" của thẻ app -
- * `apps/frontend-main/public/nguoi-dong-gop/<owner>--<tên>.json` (login, ID số, số đóng góp; trang nạp LƯỜI khi bấm
- * nhãn, không vào bundle) + avatar tải về lúc chụp, thu về WebP 48 px tự host ở `public/nguoi-dong-gop/a/<id>.webp`:
- * trình duyệt KHÔNG gọi GitHub (riêng tư người xem + CSP `img-src`). Avatar không còn ai dùng thì xoá. Cần `sharp`
- * (devDependency gốc, ghim chính xác 0.35.5: đổi bản libvips là mã hoá lại cả trăm WebP - workflow chạy `npm ci` trước).
  */
 
 const fs = require('fs');
@@ -46,13 +40,8 @@ const ROOT = path.join(__dirname, '..');
 const ECOSYSTEM = path.join(ROOT, 'packages', 'ui', 'src', 'lib', 'ecosystem.ts');
 const OUT = path.join(ROOT, 'packages', 'ui', 'src', 'lib', 'contributors.json');
 const OUT_PEOPLE = path.join(ROOT, 'packages', 'auth', 'src', 'eco-contributors.json');
-/** Danh sách theo repo + avatar tự host cho modal người đóng góp (ECO-h). */
-const OUT_LIST_DIR = path.join(ROOT, 'apps', 'frontend-main', 'public', 'nguoi-dong-gop');
-const OUT_AVATAR_DIR = path.join(OUT_LIST_DIR, 'a');
-const AVATAR_PX = 48;
 /** Login GitHub đi vào href `https://github.com/<login>` - chỉ ký tự GitHub cho phép, không đoán. */
 const LOGIN_RE = /^[A-Za-z0-9-]{1,39}$/;
-const AVATAR_HOST = 'https://avatars.githubusercontent.com/';
 
 /** Tài khoản GitHub của chủ dự án - hiện chung một chữ "TsuMIND", không tính là contributor. */
 // `tsumind-dev`: tài khoản làm việc (HD-0249). Tên cũ của nó KHÔNG ở đây: API trả tên mới, tên cũ không còn là người của hệ.
@@ -191,112 +180,6 @@ async function fetchContributors(repo) {
     .sort((a, b) => a.login.localeCompare(b.login));
 }
 
-/** Tên tệp danh sách của một repo: `<owner>--<tên>.json` (ký tự đã qua REPO_RE/EXTRA_REPOS). */
-const listName = (repo) => `${repo.replace('/', '--')}.json`;
-
-/**
- * Nội dung tệp danh sách theo repo: xếp theo số đóng góp giảm dần rồi login - người đóng góp nhiều nhất ở trang
- * đầu. Không ghi URL avatar GitHub (trang chỉ dùng bản tự host theo `id`).
- */
-function listFiles(lists) {
-  const out = {};
-  for (const repo of Object.keys(lists).sort()) {
-    const people = [...lists[repo]]
-      .sort((a, b) => b.contributions - a.contributions || a.login.localeCompare(b.login))
-      .map((c) => ({ id: c.id, login: c.login, contributions: c.contributions }));
-    // Không ghi `repo` vào tệp phục vụ công khai (PRODUCT_POLICY 3.10, HD-0220) - tên tệp đã là khoá.
-    out[listName(repo)] = JSON.stringify({ total: people.length, people }, null, 2) + '\n';
-  }
-  return out;
-}
-
-/** Mọi ID cần avatar - lấy từ chính nội dung danh sách (một nguồn). */
-const avatarIds = (files) =>
-  new Set(Object.values(files).flatMap((txt) => JSON.parse(txt).people.map((p) => p.id)));
-
-/** `--check`: danh sách khớp từng byte, avatar đủ (không tải lại - chỉ kiểm có tệp), không thừa tệp. */
-function checkLists(files) {
-  const have = fs.existsSync(OUT_LIST_DIR)
-    ? fs.readdirSync(OUT_LIST_DIR).filter((f) => f.endsWith('.json'))
-    : [];
-  for (const f of new Set([...have, ...Object.keys(files)])) {
-    let prev = '';
-    try {
-      prev = fs.readFileSync(path.join(OUT_LIST_DIR, f), 'utf8');
-    } catch {
-      /* thiếu ⇒ lệch */
-    }
-    if (prev !== (files[f] ?? null))
-      fail(`nguoi-dong-gop/${f} lệch GitHub - chạy \`npm run eco:contributors\``);
-  }
-  const ids = avatarIds(files);
-  const avatars = fs.existsSync(OUT_AVATAR_DIR) ? fs.readdirSync(OUT_AVATAR_DIR) : [];
-  for (const id of ids)
-    if (!avatars.includes(`${id}.webp`)) fail(`thiếu avatar nguoi-dong-gop/a/${id}.webp`);
-  for (const f of avatars)
-    if (!ids.has(f.replace(/\.webp$/, ''))) fail(`avatar thừa nguoi-dong-gop/a/${f}`);
-}
-
-/** Tải avatar GitHub rồi thu về WebP 48 px (cắt vuông). Host lạ ⇒ dừng, không tải. */
-async function fetchAvatar(sharp, url) {
-  if (!url.startsWith(AVATAR_HOST)) fail(`avatar ngoài ${AVATAR_HOST}: ${url}`);
-  const u = new URL(url);
-  u.searchParams.set('s', String(AVATAR_PX * 2));
-  // `redirect: 'error'`: không đi theo chuyển hướng sang host khác. Thử 3 lần cho lỗi mạng/5xx thoáng qua.
-  let last = '';
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const res = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(20000) });
-      if (res.ok) {
-        const buf = Buffer.from(await res.arrayBuffer());
-        return sharp(buf)
-          .resize(AVATAR_PX, AVATAR_PX, { fit: 'cover' })
-          .webp({ quality: 80, effort: 6 })
-          .toBuffer();
-      }
-      last = `HTTP ${res.status}`;
-      if (res.status < 500 && res.status !== 429) break;
-    } catch (e) {
-      last = String(e && e.message ? e.message : e);
-    }
-    await new Promise((r) => setTimeout(r, 1000 * attempt));
-  }
-  return { error: `avatar ${url}: ${last}` };
-}
-
-/** Ghi danh sách + avatar; xoá danh sách/avatar không còn dùng. */
-async function writeLists(files, lists) {
-  let sharp;
-  try {
-    sharp = require('sharp');
-  } catch {
-    fail('thiếu `sharp` (devDependency gốc) - chạy `npm ci` trước');
-  }
-  fs.mkdirSync(OUT_AVATAR_DIR, { recursive: true });
-  for (const f of fs.readdirSync(OUT_LIST_DIR))
-    if (f.endsWith('.json') && !(f in files)) fs.rmSync(path.join(OUT_LIST_DIR, f));
-  for (const [f, txt] of Object.entries(files)) fs.writeFileSync(path.join(OUT_LIST_DIR, f), txt);
-  const urls = new Map();
-  for (const people of Object.values(lists)) for (const c of people) urls.set(c.id, c.avatar);
-  for (const f of fs.readdirSync(OUT_AVATAR_DIR))
-    if (!urls.has(f.replace(/\.webp$/, ''))) fs.rmSync(path.join(OUT_AVATAR_DIR, f));
-  // 8 luồng song song: đủ nhanh cho vài trăm ảnh, không dồn dập máy chủ avatar.
-  const queue = [...urls.entries()];
-  const worker = async () => {
-    for (let job = queue.shift(); job; job = queue.shift()) {
-      const [id, url] = job;
-      const out = path.join(OUT_AVATAR_DIR, `${id}.webp`);
-      const got = await fetchAvatar(sharp, url);
-      if (Buffer.isBuffer(got)) fs.writeFileSync(out, got);
-      // Tải lỗi mà đã có bản cũ ⇒ giữ bản cũ (không làm cả job tuần dừng); chưa có bản nào ⇒ dừng.
-      else if (fs.existsSync(out)) console.warn(`eco-contributors: giữ avatar cũ - ${got.error}`);
-      else fail(got.error);
-    }
-  };
-  await Promise.all(Array.from({ length: 8 }, worker));
-  console.log(`eco-contributors: ${Object.keys(files).length} danh sách, ${urls.size} avatar`);
-}
-
 async function main() {
   const check = process.argv.includes('--check');
   const repos = readRepos();
@@ -305,8 +188,6 @@ async function main() {
   const visibility = {};
   // id GitHub → { login, repos } (chỉ repo PUBLIC của hệ; người của repo gốc tính vào app fork).
   const people = {};
-  // repo → người đóng góp (chỉ repo public có người) - nguồn danh sách modal ECO-h.
-  const lists = {};
   for (const repo of repos) {
     visibility[repo] = await fetchVisibility(repo);
     // Repo không public: không đếm, không in login (không lộ gì từ repo private).
@@ -326,7 +207,6 @@ async function main() {
       logins = [...byId.values(), ...extra].sort((a, b) => a.login.localeCompare(b.login));
     }
     result[repo] = logins.length;
-    if (logins.length > 0) lists[repo] = logins;
     for (const c of logins) {
       const p = (people[c.id] ||= { login: c.login, repos: [] });
       if (!p.repos.includes(repo)) p.repos.push(repo);
@@ -344,7 +224,6 @@ async function main() {
     sortedPeople[id] = { login: people[id].login, repos: [...people[id].repos].sort() };
   }
   const nextPeople = JSON.stringify({ contributors: sortedPeople }, null, 2) + '\n';
-  const nextLists = listFiles(lists);
   if (check) {
     // Chỉ ĐỌC ở chế độ kiểm; chế độ ghi thì ghi thẳng (git diff cho biết có đổi không) - không
     // "kiểm rồi ghi" trên cùng tệp (CodeQL js/file-system-race).
@@ -363,13 +242,11 @@ async function main() {
     }
     if (prevPeople !== nextPeople)
       fail('eco-contributors.json lệch GitHub - chạy `npm run eco:contributors`');
-    checkLists(nextLists);
     console.log('eco-contributors: khớp');
     return;
   }
   fs.writeFileSync(OUT, next);
   fs.writeFileSync(OUT_PEOPLE, nextPeople);
-  await writeLists(nextLists, lists);
   console.log(
     `eco-contributors: đã ghi ${path.relative(ROOT, OUT)}, ${path.relative(ROOT, OUT_PEOPLE)}`
   );

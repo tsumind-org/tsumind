@@ -22,9 +22,3 @@
 /packages/ui/src/components/SiteFooter.tsx @tsumind-org/maintainers
 /scripts/he-sinh-thai/metadata.json @tsumind-org/maintainers
 
-# Kênh ủng hộ - chống tráo tài khoản nhận tiền (phiếu 20261112-01 mục 3.4)
-/apps/frontend-main/data/ung-ho.json @tsumind-org/maintainers
-/apps/frontend-main/lib/ungHo.ts @tsumind-org/maintainers
-/apps/frontend-main/test/ungHo.test.ts @tsumind-org/maintainers
-/apps/frontend-main/public/ung-ho/ @tsumind-org/maintainers
-/.github/FUNDING.yml @tsumind-org/maintainers

@@ -2,7 +2,6 @@ import React from 'react';
 import { useSession } from 'next-auth/react';
 import { Logo } from './Logo';
 import { EcoMark } from './EcoMark';
-import { UngHoLink } from './UngHoLink';
 import { ECOSYSTEM_APPS } from '../lib/ecosystem';
 import { ThemeToggle } from './ThemeToggle';
 import { ID_URL } from '../lib/siteUrls';
@@ -34,8 +33,7 @@ const COLS: Col[] = [
       eco('Danh sách ứng dụng', '/apps'),
       eco('Hướng dẫn cài đặt', '/docs'),
       eco('Nhật ký phát hành', '/changelog'),
-      // Trang Ủng hộ TRUNG TÂM của hệ sinh thái (phiếu 20261112-01).
-      eco('Đồng hành', '/ung-ho'),
+      eco('Liên hệ hợp tác', '/hop-tac'),
     ],
   },
   {
@@ -68,27 +66,19 @@ const FooterLinks = ({ links, className = '' }: { links: FooterLink[]; className
     <ul className={`mt-3 space-y-2 ${className}`}>
       {links.map(([label, href, external]) => (
         <li key={label}>
-          {href === '/ung-ho' ? (
-            <UngHoLink
-              href={withBase(base, href)}
-              label={label}
-              className="text-sm text-fg-muted hover:text-fg transition-colors"
-            />
-          ) : (
-            <a
-              href={withBase(base, href)}
-              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="text-sm text-fg-muted hover:text-fg transition-colors"
-            >
-              {label}
-              {external && (
-                <>
-                  <span aria-hidden="true"> ↗</span>
-                  <span className="sr-only"> (mở tab mới)</span>
-                </>
-              )}
-            </a>
-          )}
+          <a
+            href={withBase(base, href)}
+            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="text-sm text-fg-muted hover:text-fg transition-colors"
+          >
+            {label}
+            {external && (
+              <>
+                <span aria-hidden="true"> ↗</span>
+                <span className="sr-only"> (mở tab mới)</span>
+              </>
+            )}
+          </a>
         </li>
       ))}
     </ul>

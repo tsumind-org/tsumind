@@ -51,12 +51,11 @@ const SECTIONS = [
             truy cập passkey).
           </li>
         </ul>
-        <h3>Miễn phí và đồng hành tự nguyện</h3>
+        <h3>Miễn phí cho người dùng cá nhân</h3>
         <p>
-          Mọi ứng dụng TsuMIND đều miễn phí; dự án gắn nhãn OPEN công khai mã nguồn trên GitHub. Bạn
-          dùng được đầy đủ tính năng mà không phải trả tiền. Nếu muốn, bạn có thể{' '}
-          <a href="/ung-ho">đồng hành (ủng hộ tự nguyện)</a> để tác giả duy trì và phát triển dự án;
-          khoản đồng hành không đổi lấy hàng hoá, dịch vụ, quyền lợi hay tính năng nào.
+          Mọi ứng dụng TsuMIND đều miễn phí; bạn dùng được đầy đủ tính năng mà không phải trả tiền.
+          Nhu cầu tích hợp, phân phối lại hoặc đăng ký bản quyền gửi qua trang{' '}
+          <a href="/hop-tac">Liên hệ hợp tác</a>.
         </p>
         <p>
           Mã nguồn các dự án gắn nhãn OPEN được phát hành theo giấy phép mở ghi ở từng dự án; dự án
@@ -83,11 +82,11 @@ const SECTIONS = [
         <p>
           Tài khoản được xác thực bằng địa chỉ thư điện tử. TsuMIND không cung cấp dịch vụ mạng xã
           hội: người dùng không đăng tải hay trao đổi thông tin với nhau, và nội dung công khai chỉ
-          do tác giả được chủ dự án cấp quyền đăng. Vì vậy chúng tôi không thu thập số điện thoại
-          hay số định danh cá nhân của bạn. Nếu sau này TsuMIND bổ sung tính năng cho phép người
-          dùng đăng tải hoặc trao đổi thông tin công khai, việc xác thực tài khoản sẽ được thực hiện
-          theo điểm e khoản 3 Điều 23 Nghị định số 147/2024/NĐ-CP, và chúng tôi sẽ thông báo trước
-          khi áp dụng.
+          do tác giả được chủ dự án cấp quyền đăng. Vì vậy tài khoản không yêu cầu số điện thoại hay
+          số định danh cá nhân của bạn. Nếu sau này TsuMIND bổ sung tính năng cho phép người dùng
+          đăng tải hoặc trao đổi thông tin công khai, việc xác thực tài khoản sẽ được thực hiện theo
+          điểm e khoản 3 Điều 23 Nghị định số 147/2024/NĐ-CP, và chúng tôi sẽ thông báo trước khi áp
+          dụng.
         </p>
         <p>
           Bạn chịu trách nhiệm bảo mật thông tin đăng nhập và chịu trách nhiệm với mọi hoạt động

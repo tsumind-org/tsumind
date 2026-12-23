@@ -149,7 +149,7 @@ Chạy `full-stack` bằng tay trước khi đụng vào luồng upload.
 
 ### Cổng tốc độ - `npm run e2e:toc-do` (ECO-f, 17/12/2026)
 
-Bước cuối của job E2E, trên bản `next build` + `next start`: `/`, `/apps`, `/ung-ho` phải đạt **LCP ≤ 2,5 s, CLS ≤ 0,1**
+Bước cuối của job E2E, trên bản `next build` + `next start`: `/`, `/apps`, `/hop-tac/files` phải đạt **LCP ≤ 2,5 s, CLS ≤ 0,1**
 (Lighthouse, điện thoại + 4G mô phỏng) và **INP ≤ 200 ms** (chạm thật vào nút, hãm CPU theo `benchmarkIndex` của máy). Lấy trung vị
 3 lượt. Nhật ký CI có dòng `[toc-do]` cho từng trang, kèm phần tử LCP và số đo từng nút.
 

@@ -83,6 +83,29 @@ test('cú lăn dài đầu tiên dừng ở lưới sản phẩm, lăn tiếp th
   await expect.poll(gridTop).toBeLessThan(held - 300);
 });
 
+// Chủ dự án 23/12/2026: trước đây chỉ lượt đầu được giữ, cuộn lên rồi cuộn xuống lại là hàng sản phẩm đầu trôi mất.
+test('cuộn lên rồi xuống nhiều lần: lượt nào hàng sản phẩm đầu cũng được giữ', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto('/');
+  const html = page.locator('html');
+  const gridTop = () =>
+    page.evaluate(() => document.querySelector('#he-sinh-thai .grid').getBoundingClientRect().top);
+  await page.mouse.move(640, 400);
+  for (let luot = 1; luot <= 4; luot++) {
+    await expect(html).toHaveAttribute('data-tsu-intro', 'top');
+    await Promise.all(Array.from({ length: 8 }, () => page.mouse.wheel(0, 120)));
+    await expect(html).toHaveAttribute('data-tsu-hold');
+    await expect.poll(gridTop, { timeout: 1500 }).toBeLessThan(260);
+    expect(await gridTop(), `lượt ${luot}`).toBeGreaterThan(64);
+    await expect(html).not.toHaveAttribute('data-tsu-hold', { timeout: 4000 });
+    expect(await gridTop(), `lượt ${luot} sau khi thả`).toBeGreaterThan(64);
+    await page.mouse.wheel(0, -3000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    // Chuyến bay ra giữa trang phải xong mới tính là một lượt mới.
+    await expect.poll(async () => (await state(page)).flying).toBe(false);
+  }
+});
+
 test('giảm chuyển động: khối đứng yên trong trang, logo header luôn hiện', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

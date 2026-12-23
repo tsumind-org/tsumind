@@ -6,6 +6,7 @@ import InstallCommands from './InstallCommands';
 import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
 import PlatformRow from './PlatformRow';
+import PartnerLink from './PartnerLink';
 import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
 
 /**
@@ -75,6 +76,7 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
           <ExternalArrow />
           <span className="sr-only"> {game.name} (mở tab mới)</span>
         </a>
+        <PartnerLink id={game.id} name={game.name} />
         {selectable && (
           <span className="ml-auto">
             <SelectCircle

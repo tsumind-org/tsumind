@@ -40,14 +40,14 @@ export const DOC_DATES = {
 /** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e); 15/12/2026: đổi email liên hệ. */
 export const TERMS_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '15/12/2026',
+  updated: '23/12/2026',
 };
 
 // /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7
 // (phiếu SYN1, 26/11/2026) - tách khỏi DOC_DATES để /rules không đổi ngày theo.
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '15/12/2026',
+  updated: '23/12/2026',
 };
 
 // Cơ sở pháp lý được viện dẫn trong cả ba văn bản. Rà lại mỗi khi luật thay đổi:

@@ -33,8 +33,9 @@ import type { Box } from '../lib/introDock';
  *    trang tắt neo cuộn (`overflow-anchor`) để trình duyệt không tự bù vị trí cuộn khi khối co - bù là thanh cuộn
  *    tụt về 0, logo phóng ra, khối giãn, rồi lại thu: vòng lặp.
  *
- *  - lần ĐẦU thu vào bằng lăn chuột/vuốt thì trang đứng yên tới khi cú lăn dừng (`data-tsu-hold`, trần ở `HOLD`):
- *    lưới sản phẩm dừng ngay dưới header thay vì trôi tuột theo một cú lăn dài (chủ dự án 17/12/2026).
+ *  - MỖI lần thu vào bằng lăn chuột/vuốt thì trang đứng yên tới khi cú lăn dừng (`data-tsu-hold`, trần ở `HOLD`):
+ *    lưới sản phẩm dừng ngay dưới header thay vì trôi tuột theo một cú lăn dài (chủ dự án 17/12/2026; từ 23/12/2026 áp cho
+ *    mọi lượt - trước đó chỉ lượt đầu, nên cuộn lên rồi cuộn xuống lại là hàng sản phẩm đầu trôi mất).
  *
  * `prefers-reduced-motion: reduce` hoặc không có JavaScript ⇒ khối nằm yên trong luồng trang, không ghim, không bay,
  * logo header hiện bình thường (globals.css). HTML dựng sẵn vẽ đủ ở khung hình đầu (`banSacCong.test.ts`).
@@ -169,7 +170,11 @@ export default function HomeIntro() {
       if (docked) {
         const height = shrink();
         holdSoon(height);
-      } else release();
+      } else {
+        release();
+        // Đã về đầu trang: lượt thu vào kế tiếp lại giữ như lần đầu.
+        holdUsed = false;
+      }
       stage.setAttribute('data-flying', '');
       apply();
       window.clearTimeout(timer);

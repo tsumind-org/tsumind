@@ -58,7 +58,7 @@ export function nextDocked(
 }
 
 /**
- * Giữ trang đứng yên MỘT lần khi phần "Sản phẩm" vừa lên sát header (chủ dự án 17/12/2026: lăn một hơi dài thì cả
+ * Giữ trang đứng yên một lần cho MỖI lượt thu vào, khi phần "Sản phẩm" vừa lên sát header (chủ dự án 17/12/2026: lăn một hơi dài thì cả
  * lưới thẻ trôi mất). `quiet` = im bao lâu thì coi như đã dừng (nhấc ngón lăn đợt kế mất 200-400 ms); `min` đủ cho
  * khối co xong (480 ms); `max` là trần: người cố tình lăn tiếp không bị giữ lâu hơn; `tick` = nhịp kiểm.
  */

@@ -39,11 +39,6 @@ import {
   INSTALL_TARGETS,
   PKG_REPO,
   isEcosystemGithubUrl,
-  ecoAuthorLine,
-  ecoAuthorship,
-  ecoContributorsLabel,
-  ecoContributorsSrLabel,
-  ECO_SELF_LABEL,
 } from './lib/ecosystem';
 
 export {
@@ -70,11 +65,6 @@ export {
   INSTALL_TARGETS,
   PKG_REPO,
   isEcosystemGithubUrl,
-  ecoAuthorLine,
-  ecoAuthorship,
-  ecoContributorsLabel,
-  ecoContributorsSrLabel,
-  ECO_SELF_LABEL,
   SiteHeader,
   SiteFooter,
   Button,
@@ -116,7 +106,6 @@ export default Layout;
 export type { BadgeTone } from './components/Badge';
 export type {
   EcoApp,
-  EcoAuthorship,
   EcoGame,
   EcoPlatform,
   EcoOtherPlatform,

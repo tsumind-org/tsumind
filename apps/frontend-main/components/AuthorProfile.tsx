@@ -5,45 +5,23 @@ import { HO_SO_TAC_GIA as H } from '../lib/hoSoTacGia';
  * Hồ sơ tác giả ở cuối trang chủ (ECO-c) - thay khối "Tải về rồi mà Windows cảnh báo?" (hướng dẫn đó nay ở
  * `/docs/windows-smartscreen`). Nội dung chỉ từ `lib/hoSoTacGia.ts` (chép từ `docs/ho-so-tac-gia.md`).
  *
- * Avatar là SVG TỰ VẼ (chủ dự án chốt 10/12/2026: hình người, kính mờ + bóng + gradient bằng token): không ảnh
- * ngoài (CSP `img-src`, không thêm yêu cầu mạng vào LCP), màu ăn theo `--primary`/`--bg-surface` nên đúng ở cả
- * hai chế độ. Trang chủ chỉ có MỘT hồ sơ nên id gradient cố định là đủ.
+ * Ảnh do chủ dự án giao 23/12/2026, đã tách nền (WebP trong suốt, đúng cả hai chế độ), phục vụ từ chính tên miền
+ * (`public/tac-gia/`, nguồn ở `packages/brand/source/tac-gia/`). `srcSet` cho màn hình mật độ cao; `loading="lazy"`
+ * vì khối ở cuối trang, không tính vào LCP.
  */
-export function AuthorAvatar({ size = 96 }: { size?: number }) {
+export function AuthorAvatar({ size = 128 }: { size?: number }) {
   return (
-    <span
-      className="tsu-author-avatar tsu-glass relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full"
-      style={{ width: size, height: size }}
-    >
-      <svg
-        viewBox="0 0 96 96"
-        width={size}
-        height={size}
-        role="img"
-        aria-label={`Ảnh đại diện ${H.name}`}
-      >
-        <defs>
-          <linearGradient id="tsu-ava-nen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" style={{ stopColor: 'var(--primary)', stopOpacity: 0.28 }} />
-            <stop offset="1" style={{ stopColor: 'var(--primary)', stopOpacity: 0.04 }} />
-          </linearGradient>
-          <linearGradient id="tsu-ava-nguoi" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'var(--primary)', stopOpacity: 0.95 }} />
-            <stop offset="1" style={{ stopColor: 'var(--primary)', stopOpacity: 0.45 }} />
-          </linearGradient>
-        </defs>
-        <rect width="96" height="96" fill="url(#tsu-ava-nen)" />
-        <circle cx="48" cy="38" r="16" fill="url(#tsu-ava-nguoi)" />
-        <path d="M16 96c0-19 14.3-32 32-32s32 13 32 32z" fill="url(#tsu-ava-nguoi)" />
-        <ellipse
-          cx="42"
-          cy="31"
-          rx="6"
-          ry="4"
-          style={{ fill: 'var(--bg-surface)', opacity: 0.35 }}
-        />
-      </svg>
-    </span>
+    <img
+      src="/tac-gia/avatar-256.webp"
+      srcSet="/tac-gia/avatar-256.webp 256w, /tac-gia/avatar-512.webp 512w, /tac-gia/avatar-1024.webp 1024w"
+      sizes={`${size}px`}
+      width={size}
+      height={size}
+      alt={`Ảnh đại diện ${H.name}`}
+      loading="lazy"
+      decoding="async"
+      className="tsu-author-avatar shrink-0 rounded-full"
+    />
   );
 }
 
@@ -52,7 +30,7 @@ export default function AuthorProfile() {
     <section aria-labelledby="tac-gia" className="pt-16 pb-8">
       <div className="reveal relative overflow-hidden rounded-lg border border-line bg-surface">
         <div className="tsu-cta-pattern" aria-hidden="true" />
-        <div className="relative grid gap-8 p-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:p-12">
+        <div className="relative grid gap-8 p-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:p-12 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,15rem)]">
           <div className="flex flex-col items-center text-center md:items-start md:text-left">
             <AuthorAvatar />
             <p className="mt-5 text-xs font-medium uppercase tracking-[var(--ls-caps-label)] text-fg-muted">
@@ -111,6 +89,18 @@ export default function AuthorProfile() {
               ))}
             </dl>
           </div>
+
+          <img
+            src="/tac-gia/linh-vat-480.webp"
+            srcSet="/tac-gia/linh-vat-480.webp 370w, /tac-gia/linh-vat-983.webp 757w"
+            sizes="(min-width: 1024px) 240px, 208px"
+            width={757}
+            height={983}
+            alt="Linh vật cú máy của TsuMIND"
+            loading="lazy"
+            decoding="async"
+            className="mx-auto h-auto w-52 max-w-full self-end md:col-span-2 lg:col-span-1 lg:w-60"
+          />
         </div>
       </div>
     </section>

@@ -197,7 +197,8 @@ const PUBLIC_ROUTES = [
   '/team',
   '/gioi-thieu',
   '/toa-soan-ai',
-  '/ung-ho',
+  '/hop-tac',
+  '/hop-tac/files',
   '/security',
 ];
 

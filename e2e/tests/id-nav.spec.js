@@ -26,7 +26,7 @@ const TARGETS = [
         await expect(page.locator('#tsu-eco-menu')).toBeVisible({ timeout: 1000 });
       }).toPass({ timeout: 15000 }),
   ],
-  // "Giới thiệu" thay chỗ "Ứng dụng" (15/12/2026) - /apps đã có nút "Tải ứng dụng".
+  // "Giới thiệu" thay chỗ "Ứng dụng" (15/12/2026) - /apps nằm trong mega-menu.
   [
     'Giới thiệu',
     (page) =>
