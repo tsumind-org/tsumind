@@ -221,6 +221,14 @@ export default function InstallPage() {
                 copyLabel="Sao chép lệnh kiểm SHA-256 trên Windows"
                 wrap
               />
+              <p className="mt-2">Băm khớp thì chạy tệp vừa tải trên Windows:</p>
+              <CommandStrip
+                className="mt-2"
+                cmd="& ([scriptblock]::Create((Get-Content -Raw -Encoding UTF8 install.ps1))) <tên-gói>"
+                prompt="PS>"
+                copyLabel="Sao chép lệnh chạy install.ps1 đã tải về"
+                wrap
+              />
             </li>
           </ol>
         </section>
