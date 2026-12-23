@@ -68,6 +68,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | **Toàn vẹn ứng dụng**: bản kê có chữ ký, **bắt buộc cập nhật bản mới nhất (modal khoá)** - cổng phải hoạt động THẬT (bản kê có mục sản phẩm, HD-0211), **cập nhật một chạm**, **tự mở lại app sau cập nhật** (mục 2.7.2, HD-0214), làm rối mã PRIVATE | [`docs/APP_INTEGRITY.md`](docs/APP_INTEGRITY.md) |
 | **Vị trí cài đặt + dữ liệu**: cài theo người dùng, `TsuMIND\<Sp>`, cấm Documents/OneDrive | [`docs/INSTALL_LOCATIONS.md`](docs/INSTALL_LOCATIONS.md) |
 | **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng (trừ ADR-0037) | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
+| **Dựng lại máy chính sau mất ổ** (khôi phục restic, đối chiếu GitHub, cứu nhánh, ADR-0042) | [`docs/MACHINE_REBUILD.md`](docs/MACHINE_REBUILD.md) |
 | **An toàn ổ đĩa, VHDX, WSL** (sản phẩm chạm phân vùng/Windows; agent không `wsl --shutdown`) | [`docs/DISK_AND_WSL_SAFETY.md`](docs/DISK_AND_WSL_SAFETY.md) |
 | **Đồng bộ giữa thiết bị** qua Wi-Fi nội bộ/Bluetooth/QR (TsuLink), không internet | [`docs/LOCAL_SYNC.md`](docs/LOCAL_SYNC.md) |
 | **Nộp duyệt** cửa hàng/antivirus: đề xuất phiên agent tự điền biểu mẫu | [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md) |
@@ -139,7 +140,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Dọn bản build và tệp lỗi thời** (chủ dự án 04/12/2026, từ `v13.32.0`): mọi lập trình viên/agent `MUST` xoá worktree, bản build, tệp và thư
   mục không còn phục vụ dự án đang làm, sau khi gộp, sau phát hành và cuối mỗi Phase, để ổ đĩa máy không đầy. `MUST NOT` dùng
   `git clean -fdx` (xoá cả bí mật). Xoá gì, giữ gì: [`docs/DISK_AND_WSL_SAFETY.md`](docs/DISK_AND_WSL_SAFETY.md) mục 6.
-  **Từ `v13.111.0` (HD-0237): dọn build là điều kiện ĐÓNG Phase** - chạy `scripts/don-ban-build.sh --kiem` (rồi `--ap-dung --yes`), ghi một dòng STATE
+  **Từ `v13.111.0` (HD-0237): dọn build là điều kiện ĐÓNG Phase** - chạy `scripts/don-ban-build.sh --kiem` (repo con: `.standards/scripts/`) (rồi `--ap-dung --yes`), ghi một dòng STATE
   `Dọn build: ~<X> GB` trước khi đánh `[x]` và báo `✅ Phase xong`; ổ C trống dưới 15% ⇒ không build lớn mới. Xoá trong WSL không trả dung lượng
   về ổ C: chủ dự án nén VHDX theo chu kỳ (mục 6.6).
 

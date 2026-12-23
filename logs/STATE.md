@@ -4,17 +4,20 @@
 > `deploy-2026.12.23.2` (chỉ `tsumind.com`, Worker `b246802b`): thẻ TsuLich có màu (#739). Image backend lên Node 26.15.0 (#740), Render
 > xong 10:03; `/health`, tìm kiếm, OIDC 200. 👤 Chưa đo: đăng nhập bằng mật khẩu thật (đường chạm argon2 trong image mới).
 > Rà sâu 23/12 (`logs/RA_QUET.md`): `koa` + `semver` vá ở #742. Còn `svgo`/`css-select`/`domutils` (công cụ dựng ảnh, không vào production, chưa có bản
-> vá không phá vỡ); 6 cảnh báo CodeQL #202-#207 báo nhầm (route đã có `consoleRateLimit`), #185 (`/api/identity/account`) nghi THẬT:
-> `account/deactivate` thử mật khẩu mà chưa thấy giới hạn tần suất, cần Phase riêng. Máy thiếu `cargo-audit`.
-> #741 (Dependabot, ảnh nền 26.15.1) KHÔNG gộp lẻ: nâng cùng `node-version` khi mức chuẩn ADR-0041 nâng.
-> Nhánh `luu/20261222-may` (ảnh chụp máy 22/12, 8 phiếu đã lên `main` ở #735) còn trên remote, chờ chủ dự án cho xoá.
-> Dependabot #733 có next 16.5.3: thử bằng `wrangler versions upload` TRƯỚC khi gộp (bài học 12/12). #734, #632 chưa xử lý; #632 chạm workflow.
+> vá không phá vỡ). Máy thiếu `cargo-audit`.
+> ✅ #751 gộp #632, #734, #741, #743: Next 16.5.3 (16.5.2 vá 5 lỗi cao), Node 26.15.1, OpenNext 1.21.2. `deploy-2026.12.23.5` (ba app) + Render xong,
+> ISR hồi, 404, `no-store` ở `id.`/`console.`, OIDC, tìm kiếm đã đo. Chưa đo: đăng ký/đăng nhập passkey bằng thiết bị thật (SimpleWebAuthn 14.2).
+> Bản thử 0% (`wrangler versions deploy <mới>@0%` + header `Cloudflare-Workers-Version-Overrides`) KHÔNG làm mới được ISR: `WORKER_SELF_REFERENCE` gọi
+> về bản đang chạy, nên trang danh sách kẹt ở bản giữ chỗ (`failed:true`). Đó không phải lỗi của bản mới; đo ISR sau deploy thật.
+> ⏰ Node 26.15.1 nâng TRƯỚC mức chuẩn (`toolchains.json` còn 26.15.0): 6 chỗ ở `ci.yml`, `eco-contributors.yml`, `security-scan.yml` TRƯỢT 5p từ
+> 17/01/2027 nếu `tsumind-standards` chưa nâng chuẩn. Đã nhắn phiên đó 23/12; tới 10/01/2027 chưa có thì hạ về 26.15.0 (cả hai Dockerfile).
+> ✅ Nhánh `luu/20261222-may` đã xoá (8 phiếu đều có bản mới hơn trên `main`).
 > ✅ `/blog` 0 bài là CÓ CHỦ Ý, không phải sự cố: bài công khai cuối (`tsumind-com-giao-dien-moi-va-danh-ba-ung-dung`) được lưu trữ từ console
 > 12:19 17/12/2026 (đọc DB 23/12). Trang `/toa-soan-ai` lên sóng (#745, `deploy-2026.12.23.3`). Blog trống ⇒ `noindex`, không khai sitemap, cổng đếm
 > nội dung không canh nữa (cả script lẫn Worker cron).
 > 578 bài đã xoá mềm CÒN trong DB: trigger `tsudev_block_hard_delete` chặn xoá cứng, chỉ chủ dự án mở (`SET LOCAL tsudev.allow_hard_delete`).
 > Bản sao: `~/.local/share/tsumind/sao-luu-db/website-post-20261223.dump` (đã đối chiếu khớp từng dòng).
-> ⏰ HD-0241 còn hai workflow cổng bản quyền: chờ `LO-0064` (tsumind-standards sửa mẫu), **trước 18/01/2027** nếu không mọi PR đỏ.
+> ✅ Bộ quy ước v13.118.0; hai workflow cổng bản quyền ghim Node 26.15.0 theo mẫu (LO-0064 đóng). HD-0241 chỉ còn chờ mức chuẩn 26.15.1.
 > ✅ Miễn trừ `.env.production` gia hạn tới 31/12/2027 (#745).
 > 👤 Máy cài lại 22/12: `render.env` đã tạo lại 23/12 (xoay trước 23/03/2027); còn MẤT token `cloudflare-tsumind-workers.env` (nay deploy bằng OAuth `wrangler-tsudev`, đăng
 > nhập với scope hẹp). Neon có lại: `neon-tsumind-agent.env` (AGENTS.md B.1), P7 và TK2c làm được.
@@ -22,7 +25,7 @@
 > `lich.tsumind.com` 23/12/2026. Blog trống đã `noindex` trên production (#746, `deploy-2026.12.23.4`, cron Worker `61acc00e`).
 > ✅ HD-0242: `tsulich` [github] đã đăng ký vào bản kê, `app-lich` có secret riêng, `--kiem` ĐẠT. Lượt nâng thật chờ Release đầu tiên.
 > ✅ `account/deactivate` + `account/delete` thiếu giới hạn thử mật khẩu, đã vá (#748). Cảnh báo CodeQL #185 KHÔNG phải lỗ hổng này: nó trỏ
-> vào lớp `auth` theo tiền tố, vốn đã có mức chung 120 lượt/phút ⇒ báo nhầm như #202-#207. Chưa đóng, chờ chủ dự án.
+> vào lớp `auth` theo tiền tố, vốn đã có mức chung 120 lượt/phút ⇒ báo nhầm như #202-#207. Cả 7 đã đóng 23/12/2026 (false positive).
 > ✅ UX3-e xong 18/12/2026 (#731 gộp, backend Render live, console deploy): ảnh WebP lên `tsumind-media`, `/studio/media`; khoá S3 hẹp ở Render (hết hạn 17/03/2027, trong sổ hạn, xoay trước), `media.tsumind.com` có `nosniff`, XD-0078 xong. Việc nhỏ còn lại từ rà opus: (a) dọn object đã PUT mà không confirm (lifecycle/cron), (b) đo R2 có ép ContentLength đã ký không. Việc khác: P7-P9.
 > ✅ UX3-e hạ tầng (17/12/2026): bucket `tsumind-media` + `media.tsumind.com` + CORS đã tạo bằng token gốc (token con 3 giờ, đã thu hồi). Còn phần mã (SEC-05/ED-07/ED-16): xem `docs/PLAN.md` UX3-e; mở Phase ở ngữ cảnh mới, cần khoá S3 hẹp theo bucket + biến ở Render/Workers. Việc khác: P7-P9.
 
