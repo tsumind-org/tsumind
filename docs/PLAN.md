@@ -9,6 +9,8 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
       Địa chỉ cũ chuyển hướng 308 vô thời hạn. Dữ liệu trong DB GIỮ NGUYÊN
 - [x] `/feed.xml` thành feed bản phát hành; cổng đếm nội dung (script và Worker cron) đo URL dự án/hồ sơ trong sitemap và `/team`
 - [ ] Sau khi deploy website: `npm run cron:deploy` (bản cron cũ đo `/blog`, `/docs`, `/api/search` nên sẽ báo động sai)
+- [ ] Cùng PR gỡ khu soạn bài: `lib/reportFilters.ts` (báo cáo cũ loại bài/tài liệu mở địa chỉ đã gỡ), chuẩn mực đăng bài ở `/rules`,
+      `scripts/noi-dung-he-sinh-thai.js`
 - [ ] Console: gỡ khu soạn bài, tài liệu, chuyên mục, duyệt bài và lượt xem bài (`lib/luotXem.ts`, `pages/api/views.ts`, cron gộp lượt xem)
 - [ ] `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
 - [ ] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"

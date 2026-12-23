@@ -89,6 +89,7 @@ export const PHEP_DO: PhepDo[] = [
     ten: '/team',
     duong: '/team',
     // Trang ISR: canh thứ NGƯỜI ĐỌC thấy, khác sitemap (dựng mỗi lượt).
+    // 24/12/2026 production chỉ có hồ sơ của chủ dự án: tắt hồ sơ công khai thì phép này và sitemap đỏ dù site khoẻ.
     dem: (t) => new Set(t.match(/href="\/people\/[^"]+"/g) || []).size,
     toiThieu: 1,
     donVi: 'hồ sơ',

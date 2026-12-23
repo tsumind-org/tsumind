@@ -92,7 +92,8 @@ const PHEP_DO = [
     dem: (t) => new Set(t.match(/href="\/people\/[^"]+"/g) || []).size,
     toiThieu: 1,
     donVi: 'hồ sơ',
-    ghiChu: 'hồ sơ tác giả luôn công khai - 0 là bất thường',
+    ghiChu:
+      'production hiện chỉ có hồ sơ của chủ dự án: tắt hồ sơ công khai thì phép này đỏ dù site khoẻ',
   },
   {
     ten: 'feed.xml',

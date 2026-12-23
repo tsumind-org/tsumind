@@ -231,7 +231,7 @@ export default function InstallPage() {
                 <a className="text-link underline" href="#tu-kiem">
                   Tự kiểm tệp
                 </a>
-                . Khác dù một ký tự thì không chạy.
+                . Khác dù một ký tự, hoặc không tìm thấy mã để so, thì đừng chạy.
               </li>
               <li>
                 Mã khớp: bấm <strong className="font-semibold text-fg">Thông tin thêm</strong>, xem
@@ -256,6 +256,13 @@ export default function InstallPage() {
             </p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>Tải APK từ tsumind.com hoặc website của chính ứng dụng.</li>
+              <li>
+                So SHA-256 của tệp theo mục{' '}
+                <a className="text-link underline" href="#tu-kiem">
+                  Tự kiểm tệp
+                </a>{' '}
+                trước khi cấp quyền. Khác dù một ký tự, hoặc không tìm thấy mã để so, thì đừng cài.
+              </li>
               <li>Chỉ cấp quyền cho trình duyệt hoặc trình quản lý tệp bạn đang dùng để cài.</li>
               <li>Cài xong thì tắt lại quyền đó trong Cài đặt của máy.</li>
             </ol>
@@ -268,7 +275,9 @@ export default function InstallPage() {
           </h2>
           <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm text-fg-secondary">
             <li>
-              Tệp cài đặt - tính SHA-256 rồi so với mã hiện trong hộp tải về của tsumind.com:
+              Tệp cài đặt - tính SHA-256 rồi so với mã công bố cùng bản phát hành: trên trang tải
+              của ứng dụng, trong tệp <code className="font-mono">SHA256SUMS</code> đi kèm, hoặc
+              trong hộp tải về ở tsumind.com.
               <CommandStrip
                 className="mt-2"
                 cmd="Get-FileHash .\<tên-tệp> -Algorithm SHA256"
@@ -284,8 +293,9 @@ export default function InstallPage() {
                 wrap
               />
               <p className="mt-2">
-                Mã này do máy chủ tính lúc niêm phong tệp, kèm chữ ký Ed25519. Cách kiểm chữ ký ở
-                trang{' '}
+                Ứng dụng không công bố mã thì đừng chạy tệp tải tay: cài bằng winget, Scoop, APT
+                hoặc DNF, các công cụ này tự kiểm mã. Tệp tải từ tsumind.com còn có chữ ký Ed25519,
+                cách kiểm ở trang{' '}
                 <a className="text-link underline" href="/security">
                   An toàn
                 </a>
