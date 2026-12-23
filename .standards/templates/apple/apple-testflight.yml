@@ -1,4 +1,6 @@
 # <repo>/.github/workflows/apple-testflight.yml - gọi workflow dùng chung (tsumind-standards docs/APPLE_CICD.md mục 8.3).
+# iOS đang DỪNG (ADR-0009): workflow dùng chung đã gỡ khỏi nhánh main của `.github`, chỉ còn ở SHA ghim. Mở lại iOS thì đưa
+# `templates/apple/apple-ios-testflight.reusable.yml` lên lại và ghim SHA mới (KN-0015).
 # Chỉ sửa khối `with:`. Trống APPLE_TEAM_ID_GHIM (chưa có Apple Developer Program) => không chạy gì.
 name: Apple TestFlight
 

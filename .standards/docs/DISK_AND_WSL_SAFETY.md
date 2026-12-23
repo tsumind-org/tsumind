@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.9.1)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.10.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -45,6 +45,9 @@ Script PowerShell `MUST` tự kiểm môi trường trước khi chạy (`Import
 .NET (`[Console]`, `[IO.DriveInfo]`, `[Threading.Thread]::Sleep`) + CIM thay cho cmdlet của `Microsoft.PowerShell.Utility`
 (`Write-Host`, `Sort-Object`, `Format-Table`, `New-Object`). `wmic` đã bị gỡ khỏi Windows mới ⇒ dùng CIM.
 
+Script chạm WSL `MUST NOT` tự `RunAs` cả script (KN-0030): distro gắn theo người dùng Windows, nên chạy dưới tài khoản quản trị khác thì không thấy distro nào. Chạy bằng
+tài khoản có WSL, chỉ nâng quyền đúng bước cần Admin qua script riêng nhận đường dẫn tuyệt đối đã kiểm khuôn, và thử một bước Admin vô hại ở đầu.
+
 ### D4. Nhật ký TRƯỚC/SAU, idempotent, có hoàn tác
 
 1. Mỗi bước ghi dòng **TRƯỚC** (ý định + tham số) và **SAU** (mã thoát + kết quả đo). Có TRƯỚC mà thiếu SAU = bước bị ngắt.
@@ -87,6 +90,7 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 | Mã độc | CIM `root/Microsoft/Windows/Defender` (`MSFT_MpThreatDetection`), `MpCmdRun.exe -Scan -ScanType 3 -File <đường dẫn> -DisableRemediation` | Tệp bị Defender chặn đọc ⇒ WSL báo "Invalid argument" |
 | Phần cứng | CIM `MSFT_PhysicalDisk`, `chkdsk C: /scan`, `[IO.DriveInfo]` | `Get-PhysicalDisk \| Format-Table` hỏng khi module Utility hỏng |
 | Interop | `wsl.exe` từ distro khác: output UTF-16 ⇒ `tr -d '\0'`; truyền script qua tệp trong `%TEMP%` | stdin heredoc có lúc không tới |
+| Thu hồi trước khi nén | `wsl.exe -u root --exec /usr/sbin/fstrim -av` | `--exec` không có `/usr/sbin` trong PATH: gọi `fstrim` trần báo `execvpe failed`. Trim trượt là điều kiện DỪNG, vì nén sẽ gần như không thu hồi (KN-0030) |
 | Xuất distro | `wsl --export <distro> -` từ distro PHỤ hoặc Windows, khi distro chính đã dừng (ADR-0025 mục 3) | Lệnh **dừng distro đang chạy** ngay khi bắt đầu: xuất từ bên trong chính nó là tự giết tiến trình nhận dữ liệu + mọi phiên agent |
 
 ## 4. Phân công sản phẩm (phiếu con WR1)
