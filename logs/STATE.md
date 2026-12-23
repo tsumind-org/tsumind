@@ -26,6 +26,7 @@
 > commit mới" thì ĐÃ có). Chờ LO-0066.
 > ✅ HD-0248/HD-0249: gỡ Sponsors (#763); lệnh cài ngắn `tsumind.com/win/<gói>`, `/linux/<gói>` và kho gói ở `/git/<kho>` (#765,
 > `deploy-2026.12.23.8`); `tsudev-org` tạo lại để giữ tên (Org trống, KHÔNG xoá, KHÔNG tạo repo). Kế hoạch đổi tài khoản: `docs/PLAN.md` Phase TK1.
+> ✅ Phase HT1 (#770, `deploy-2026.12.23.12`, ba app): `/hop-tac`, gỡ ủng hộ + GitHub khỏi giao diện, sửa cuộn trang chủ, ảnh tác giả. Còn lại ở `docs/PLAN.md`.
 > ⚠ LO-0068: bản chuyển TIẾP giao thức git qua Worker (`.8` tới `.10`) làm khoảng nửa số lượt gọi hỏng vì GitHub từ chối yêu cầu đi từ Cloudflare; đã quay
 > về chuyển hướng 307. Bài học: đo MỘT lượt clone đạt chưa nói gì về độ tin cậy - lặp vài chục lượt và đo riêng từng lượt gọi (GET và POST).
 > 📌 Hai bẫy PowerShell 5.1 chỉ lộ khi chạy THẬT: `irm` giữ BOM (script vỡ dòng đầu, còn `Get-Content` tự bỏ nên CI cũ xanh giả); dòng cảnh báo của
