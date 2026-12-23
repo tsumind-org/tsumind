@@ -26,7 +26,7 @@ export default function UngHoPage() {
       <Seo
         title="Mời tác giả ly cà phê"
         path="/ung-ho"
-        description="Đồng hành cùng TsuMIND bằng chuyển khoản VietQR, PayPal hoặc GitHub Sponsors - tự nguyện, tới thẳng tác giả, không đổi lấy hàng hoá, dịch vụ hay quyền lợi nào."
+        description="Đồng hành cùng TsuMIND bằng chuyển khoản VietQR hoặc PayPal - tự nguyện, tới thẳng tác giả, không đổi lấy hàng hoá, dịch vụ hay quyền lợi nào."
       />
       <header className="mx-auto max-w-3xl px-4 pt-12 text-center">
         <div className="flex justify-center">

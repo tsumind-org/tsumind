@@ -91,6 +91,19 @@ const nextConfig = {
         destination: '/blog/tsumind-com-giao-dien-moi-va-danh-ba-ung-dung',
         permanent: true,
       },
+      // HD-0248: lệnh cài dùng địa chỉ của tsumind.com thay vì GitHub. `git` theo chuyển hướng ở lượt gọi ĐẦU (`info/refs`)
+      // rồi tự gọi tiếp tới đích. Phải đủ hai đoạn `/git/<kho>`: Scoop từ chối URL một đoạn. GIỮ VÔ THỜI HẠN - máy đã thêm
+      // nguồn gọi lại mỗi lần cập nhật. 307 chứ không 308 để đổi nơi chứa kho được. Mở bằng trình duyệt thì về /apps.
+      {
+        source: '/git/:kho(scoop-bucket|homebrew-tap)/info/refs',
+        destination: 'https://github.com/tsumind-org/:kho/info/refs', // GHLINK-MAY: đích máy của git, không phải liên kết
+        permanent: false,
+      },
+      {
+        source: '/git/:kho(scoop-bucket|homebrew-tap)',
+        destination: '/apps',
+        permanent: false,
+      },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
       { source: '/about', destination: '/gioi-thieu', permanent: true },
       // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).

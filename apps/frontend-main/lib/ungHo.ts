@@ -66,7 +66,7 @@ export function kiemVietQr(q: VietQr): void {
 }
 
 // Tên/miền của dự án gốc và kênh tài trợ cũ: không bao giờ xuất hiện ở trang ủng hộ tsudev.
-const CAM = /knifelemon|ko-fi|patreon|paypal|buymeacoffee|github\.com\/sponsors\/(?!tsudev)/i;
+const CAM = /knifelemon|ko-fi|patreon|paypal|buymeacoffee|github\.com\/sponsors/i;
 
 /** Kiểm một danh sách kênh; sai thì NÉM (dừng build), không lặng lẽ bỏ qua. */
 export function kiemKenh(kenh: unknown[]): KenhUngHo[] {
@@ -108,17 +108,9 @@ export const KENH: KenhUngHo[] = kiemKenh(duLieu.kenh);
 
 // Kênh quốc tế: liên kết ra ngoài, URL ghim TRONG MÃ (không đọc từ dữ liệu/cấu hình) -
 // tráo URL phải qua PR và test/ungHo.test.ts. `bat: false` ⇒ không hiện.
-// GitHub Sponsors: chủ dự án mở ngoại lệ ADR-0036 ngày 16/12/2026. Trang Sponsors được GitHub
-// duyệt và bật công khai 16/12/2026.
-export type KenhQuocTe = { ten: string; url: string; icon: 'github' | 'globe'; bat: boolean };
+// GitHub Sponsors đã gỡ 23/12/2026 theo quyết định của chủ dự án (HD-0248) - đừng thêm lại.
+export type KenhQuocTe = { ten: string; url: string; icon: 'globe'; bat: boolean };
 
 export const KENH_QUOC_TE: KenhQuocTe[] = [
   { ten: 'PayPal', url: 'https://paypal.me/nguyentrangtinhsu', icon: 'globe', bat: true },
-  {
-    ten: 'GitHub Sponsors',
-    // Ngoại lệ vĩnh viễn ADR-0038 mục 2.3: đúng URL này, chỉ ở trang đồng hành của repo website chính
-    url: 'https://github.com/sponsors/nguyentrangtinhsu',
-    icon: 'github',
-    bat: true,
-  },
 ];

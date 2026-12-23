@@ -56,10 +56,9 @@ describe('trang ủng hộ trung tâm', () => {
     expect(() => kiemKenh([])).toThrow(/không có kênh/);
   });
 
-  it('kênh quốc tế ghim đúng URL của chủ dự án; cả hai đang bật', () => {
+  it('kênh quốc tế ghim đúng URL của chủ dự án; không còn GitHub Sponsors (HD-0248)', () => {
     expect(KENH_QUOC_TE.map((k) => [k.url, k.bat])).toEqual([
       ['https://paypal.me/nguyentrangtinhsu', true],
-      ['https://github.com/sponsors/nguyentrangtinhsu', true],
     ]);
   });
 
