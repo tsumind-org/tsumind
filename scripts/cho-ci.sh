@@ -30,7 +30,7 @@ REPO="${REPO:-tsumind-org/tsumind}"
 HAN_CHO="${HAN_CHO:-5400}"
 NHIP="${NHIP:-60}"
 NGUONG_SU_CO="${NGUONG_SU_CO:-600}"
-: "${GH_TOKEN:=$(gh auth token --user tsumind-tsudev 2>/dev/null || gh auth token)}"
+: "${GH_TOKEN:=$(gh auth token --user tsumind-dev 2>/dev/null || gh auth token --user tsumind-tsudev 2>/dev/null || gh auth token)}"
 export GH_TOKEN
 
 dich="${1:-HEAD}"

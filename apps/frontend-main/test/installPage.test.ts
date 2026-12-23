@@ -31,11 +31,11 @@ describe('/install', () => {
     // Quét nguồn (jest của app không nạp được `@tsumind/ui` mà lib/installChannels.ts import).
     const lib = src('lib/installChannels.ts');
     const pairs = Array.from(
-      lib.matchAll(/cmd: '([^']+) <tên-gói>',\s*script: '\/(install\.(?:sh|ps1))'/g)
+      lib.matchAll(/cmd: '([^']+<tên-gói>[^']*)',\s*script: '\/(install\.(?:sh|ps1))'/g)
     );
     expect(pairs).toHaveLength(2);
     for (const m of pairs) {
-      expect(src(`public/${m[2]}`)).toContain(`${m[1]} <tên-gói>`);
+      expect(src(`public/${m[2]}`)).toContain(m[1]);
     }
   });
 });

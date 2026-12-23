@@ -104,6 +104,7 @@ const nextConfig = {
         destination: '/apps',
         permanent: false,
       },
+      { source: '/:he(win|linux)', destination: '/install', permanent: false },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
       { source: '/about', destination: '/gioi-thieu', permanent: true },
       // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).
@@ -153,6 +154,8 @@ const nextConfig = {
         { source: '/oidc/interaction/:uid/confirm', destination: '/api/oidc-consent?uid=:uid' },
       ],
       afterFiles: [
+        // Lệnh cài ngắn (lib/lenhCai.ts). GIỮ VÔ THỜI HẠN: người dùng chép lệnh vào tài liệu riêng của họ.
+        { source: '/:he(win|linux)/:goi', destination: '/api/cai/:he/:goi' },
         { source: '/.well-known/tsudev-release-jwks.json', destination: '/api/releases/jwks' },
         // TM5b (ADR-0006): Related Origin Requests cho passkey rpID cũ - phục vụ ở tên cũ (đường miễn trừ).
         { source: '/.well-known/webauthn', destination: '/api/well-known/webauthn' },

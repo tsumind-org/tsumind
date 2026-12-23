@@ -5,6 +5,8 @@
 import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { execFileSync } from 'child_process';
+import { scriptCai } from '../lib/lenhCai';
 import { ECOSYSTEM_APPS, PKG_REPO } from '../../../packages/ui/src/lib/ecosystem';
 
 const pub = (f: string) => join(__dirname, '..', 'public', f);
@@ -35,7 +37,7 @@ describe('install.sh / install.ps1', () => {
   test('install.sh không chạy mã tải về (không eval, không pipe vào shell)', () => {
     // Bỏ chuỗi HƯỚNG DẪN cách gọi script (`curl ... install.sh | sh -s --`) - đó là văn bản in ra
     // cho người dùng, không phải lệnh script tự chạy.
-    const body = code(sh, /^\s*#/).replaceAll('https://tsumind.com/install.sh | sh -s --', '');
+    const body = code(sh, /^\s*#/).replace(/https:\/\/tsumind\.com\/linux\/\S+ \| sh/g, '');
     expect(body).not.toMatch(/\beval\b/);
     expect(body).not.toMatch(/\|\s*(ba)?sh\b/);
     expect(body).not.toMatch(/\bsource\b|^\s*\.\s/m);
@@ -54,7 +56,8 @@ describe('install.sh / install.ps1', () => {
   });
 
   test('install.ps1 không có `exit` (đóng cửa sổ người dùng) và không Invoke-Expression', () => {
-    const body = code(ps, /^\s*#/);
+    // Bỏ chuỗi HƯỚNG DẪN (`irm https://tsumind.com/win/<gói> | iex`) - văn bản in ra, không phải lệnh script tự chạy.
+    const body = code(ps, /^\s*#/).replace(/irm https:\/\/tsumind\.com\/win\/\S+ \| iex/g, '');
     expect(body).not.toMatch(/\bexit\b/i);
     expect(body).not.toMatch(/Invoke-Expression|\biex\b/i);
     expect(body).toContain("-cnotmatch '^[a-z][a-z0-9-]+$'");
@@ -71,6 +74,55 @@ describe('install.sh / install.ps1', () => {
       .filter((x): x is string => Boolean(x))
       .sort();
     expect(inScript).toEqual(inData);
+  });
+
+  test('hai script không dẫn người dùng tới GitHub; kho Scoop cũ chỉ để nhận ra mà thay (HD-0248)', () => {
+    const doc = (s: string) => s.split('\n').filter((l) => /github\.com\//i.test(l));
+    expect(doc(sh)).toEqual([]);
+    expect(doc(ps).every((l) => /\$want = |\$old = /.test(l))).toBe(true);
+    expect(ps).toContain('scoop bucket rm $stale');
+    expect(ps).not.toMatch(/\$want = .*tsudev-org/); // TMNC-EXCEPTION: tên tổ chức cũ phải KHÔNG được tin
+  });
+
+  describe('địa chỉ ngắn /win/<gói> và /linux/<gói>', () => {
+    test('chỉ gọi script gốc đã công bố SHA-256, tên gói điền sẵn', () => {
+      expect(scriptCai('win', 'tsutramon')).toBe(
+        '& ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) tsutramon\n'
+      );
+      expect(scriptCai('win', 'a1+b1')).toContain('install.ps1))) a1 b1\n');
+      expect(scriptCai('win', 'list')).toContain('install.ps1))) -List\n');
+      expect(scriptCai('linux', 'list')).toMatch(/\ncai --list\n$/);
+      expect(scriptCai('linux', 'lotus-share')).toMatch(/\ncai lotus-share\n$/);
+    });
+
+    test('script Linux đúng cú pháp sh', () => {
+      expect(() =>
+        execFileSync('sh', ['-n'], { input: scriptCai('linux', 'a1+b1') as string })
+      ).not.toThrow();
+    });
+
+    test.each([
+      'x;rm',
+      'a b',
+      'A1',
+      '-List',
+      '$(id)',
+      '`id`',
+      'a1+',
+      '+a1',
+      'a1\nb1',
+      "a'b",
+      '',
+      'a1|b1',
+    ])('từ chối tên gói %j', (goi) => {
+      expect(scriptCai('win', goi)).toBeNull();
+      expect(scriptCai('linux', goi)).toBeNull();
+    });
+
+    test('quá 20 gói, hệ lạ thì từ chối', () => {
+      expect(scriptCai('win', Array(21).fill('ab').join('+'))).toBeNull();
+      expect(scriptCai('mac', 'tsufiles')).toBeNull();
+    });
   });
 
   test('_headers phục vụ hai script với no-cache + CSP', () => {

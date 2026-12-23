@@ -31,25 +31,20 @@ describe('lệnh cài từ kho APT/RPM pkg.tsumind.com', () => {
     );
   });
 
-  it('APT dùng signed-by, không dùng apt-key', () => {
-    const apt = installCommands(lotus!).find((c) => c.channel === 'APT');
-    expect(apt?.cmd).toContain(
-      '[signed-by=/usr/share/keyrings/tsumind.gpg] https://pkg.tsumind.com/apt stable main'
-    );
-    expect(apt?.cmd).not.toContain('apt-key');
-    expect(apt?.cmd).toMatch(/sudo apt install lotus-share$/);
+  it('một lệnh ngắn cho cả APT và DNF, qua địa chỉ tsumind.com', () => {
+    const cmd = installCommands(lotus!).find((c) => c.channel === 'Linux')?.cmd;
+    expect(cmd).toBe('curl -fsSL https://tsumind.com/linux/lotus-share | sh');
   });
 
-  it('DNF lấy tệp .repo của kho rồi cài', () => {
-    const dnf = installCommands(lotus!).find((c) => c.channel === 'DNF');
-    expect(dnf?.cmd).toBe(
-      'sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo https://pkg.tsumind.com/rpm/tsumind.repo && sudo dnf install lotus-share'
-    );
+  it('không lệnh cài nào chứa địa chỉ GitHub (HD-0248)', () => {
+    const all = [...ECOSYSTEM_APPS, ...ECO_GAMES];
+    expect(JSON.stringify(all.map((a) => installCommands(a)))).not.toMatch(/github/i);
+    for (const t of INSTALL_TARGETS) expect(installPlan(all, t.id).cmd).not.toMatch(/github/i);
   });
 
   it('app không có gói trong kho thì không hiện lệnh apt/dnf (PACKAGING.md mục 8)', () => {
     for (const app of ECOSYSTEM_APPS.filter((a) => !a.pkg)) {
-      expect(installCommands(app).map((c) => c.channel)).not.toContain('APT');
+      expect(installCommands(app).map((c) => c.channel)).not.toContain('Linux');
     }
   });
 });
@@ -77,7 +72,7 @@ describe('thẻ trò chơi có bản cài (phiếu 20261113-01)', () => {
 
   it('Luyện Gõ Phím không còn lệnh APT/DNF: Linux đã dừng (HD-0193)', () => {
     expect(go?.pkg).toBeUndefined();
-    expect(installCommands(go!).map((c) => c.channel)).not.toContain('APT');
+    expect(installCommands(go!).map((c) => c.channel)).not.toContain('Linux');
   });
 
   it('game không có `pkg` thì không có lệnh nào', () => {
@@ -217,23 +212,20 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
   const c = { name: 'C' };
   const d = { name: 'D' };
 
-  it('Windows: winget ưu tiên, Scoop cho phần còn lại, bucket thêm MỘT lần, nối bằng ; (PowerShell 5.1)', () => {
+  it('Windows: một dòng cho mọi gói, script tự chọn winget hay Scoop', () => {
     const p = installPlan([a, b, d], 'windows');
-    expect(p.cmd).toBe(
-      'winget install --id tsudev.A -e --accept-package-agreements --accept-source-agreements; ' +
-        'scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/b'
-    );
+    expect(p.cmd).toBe('irm https://tsumind.com/win/a+b | iex');
     expect(p.covered).toEqual([
       { name: 'A', channel: 'winget' },
       { name: 'B', channel: 'Scoop' },
     ]);
     expect(p.missing).toEqual(['D']);
-    expect(p.cmd).not.toMatch(/&&|apt|dnf/);
   });
 
-  it('scoop install nhận nhiều gói trong MỘT lệnh', () => {
-    expect(installPlan([b, { name: 'E', scoop: 'e' }], 'windows').cmd).toMatch(
-      /scoop install tsumind\/b tsumind\/e$/
+  it('app chỉ có winget (chưa có gói Scoop) gọi winget thẳng, nối bằng ; (PowerShell 5.1)', () => {
+    expect(installPlan([{ name: 'E', winget: 'tsumind.E' }, b], 'windows').cmd).toBe(
+      'winget install --id tsumind.E -e --accept-package-agreements --accept-source-agreements; ' +
+        'irm https://tsumind.com/win/b | iex'
     );
   });
 
@@ -241,18 +233,12 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
     expect(INSTALL_TARGETS.map((t) => t.id)).toEqual(['windows', 'debian', 'fedora']);
   });
 
-  it('Debian: thêm kho một lần (signed-by), apt install mọi gói, nối bằng &&', () => {
+  it('Debian và Fedora: cùng một lệnh, script tự nhận apt hay dnf', () => {
+    const cmd = 'curl -fsSL https://tsumind.com/linux/tsudev-a+tsudev-b | sh';
     const p = installPlan([a, b, c], 'debian');
-    expect(p.cmd.match(/sources\.list\.d/g)).toHaveLength(1);
-    expect(p.cmd).toMatch(/&& sudo apt update && sudo apt install -y tsudev-a tsudev-b$/);
-    expect(p.cmd).not.toMatch(/apt-key|winget|brew/);
+    expect(p.cmd).toBe(cmd);
     expect(p.missing).toEqual(['C']);
-  });
-
-  it('Fedora: tệp .repo một lần, dnf install mọi gói', () => {
-    expect(installPlan([a, b], 'fedora').cmd).toBe(
-      `sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo ${PKG_REPO.url}/rpm/tsumind.repo && sudo dnf install -y tsudev-a tsudev-b`
-    );
+    expect(installPlan([a, b], 'fedora').cmd).toBe(cmd);
   });
 
   it('không sản phẩm nào có kênh cho đích ⇒ lệnh rỗng', () => {

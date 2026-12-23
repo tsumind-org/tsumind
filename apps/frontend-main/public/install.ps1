@@ -1,7 +1,10 @@
 ﻿# Cài ứng dụng TsuMIND bằng một lệnh (Windows 10/11, PowerShell 5.1+).
 #
+#   irm https://tsumind.com/win/<tên-gói> | iex          (nhiều gói: <gói>+<gói>)
+#   irm https://tsumind.com/win/list | iex               (liệt kê gói)
+#
+# Địa chỉ ngắn trên gọi đúng tệp này với tên gói điền sẵn. Gọi thẳng:
 #   & ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) <tên-gói> [tên-gói ...]
-#   & ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) -List
 #
 # Nhiều gói: MỌI tên được kiểm trước (đúng dạng + có ở winget hoặc Scoop) rồi mới cài cái đầu
 # tiên - một tên sai không để lại máy cài dở một nửa.
@@ -12,9 +15,9 @@
 #   1. winget (có sẵn trong Windows) nếu gói có mã winget - `winget` tự kiểm SHA-256 của bản cài;
 #   2. nếu không: Scoop, CHỈ khi máy đã có Scoop và gói có trong catalog.json của bucket tsumind
 #      (script KHÔNG tự cài Scoop - như vậy là chạy mã tải về khác);
-#   3. còn lại: chỉ đường tải tay từ trang phát hành GitHub của tsumind-org (kiểm SHA-256).
+#   3. còn lại: chỉ đường tải tay ở https://tsumind.com/apps (kiểm SHA-256).
 #
-# Mã nguồn: https://github.com/tsumind-org/tsumind/blob/main/apps/frontend-main/public/install.ps1
+# Hướng dẫn: https://tsumind.com/install
 param(
   [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Package,
   [switch]$List
@@ -30,7 +33,7 @@ $Winget = [ordered]@{
   'tsuswico' = 'tsudev.SWICO'
 }
 $ScoopCatalog = 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json'
-$ScoopBucket = 'https://github.com/tsumind-org/scoop-bucket'
+$ScoopBucket = 'https://tsumind.com/git/scoop-bucket'
 
 function Say([string]$m) { Write-Host "tsumind: $m" }
 # KHÔNG dùng `exit`: script chạy bằng `irm | iex` / `& ([scriptblock]...)` NGAY TRONG cửa sổ
@@ -56,8 +59,8 @@ if ($List) {
 }
 $Package = @($Package | Where-Object { $_ })
 if ($Package.Count -eq 0) {
-  Write-Host 'Cài ứng dụng TsuMIND:  & ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) <tên-gói> [tên-gói ...]'
-  Write-Host 'Liệt kê gói:          & ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) -List'
+  Write-Host 'Cài ứng dụng TsuMIND:  irm https://tsumind.com/win/<tên-gói> | iex'
+  Write-Host 'Liệt kê gói:           irm https://tsumind.com/win/list | iex'
   return
 }
 # Trần 20 gói: đủ cho cả danh bạ, chặn một dòng lệnh dán nhầm thành hàng trăm tham số.
@@ -83,7 +86,7 @@ $plan = foreach ($p in $Package) {
     [pscustomobject]@{ Name = $p; Via = 'scoop' }
     continue
   }
-  Fail "gói '$p' chưa có ở winget hay Scoop - xem -List, hoặc tải bản cài tại https://tsumind.com/apps"
+  Fail "gói '$p' chưa có ở winget hay Scoop - xem: irm https://tsumind.com/win/list | iex - hoặc tải bản cài tại https://tsumind.com/apps"
 }
 
 foreach ($item in $plan) {
@@ -96,9 +99,12 @@ foreach ($item in $plan) {
   } else {
     # 2. Scoop. Tìm kho đã thêm THEO URL (PACKAGING.md 1.1, bộ quy ước 13.6.0): tên cục bộ chuẩn `tsumind` từ 03/12/2026
     # (phiếu 20261203-WEB2), máy cũ có thể đã thêm cùng kho dưới tên `tsudev` hay tên khác - dùng tiếp tên đó, KHÔNG
-    # thêm bản sao thứ hai. URL cũ `tsudev-org/...` chuyển hướng về cùng kho nên cũng tính.
+    # thêm bản sao thứ hai. Kho thêm bằng tên tổ chức CŨ thì trỏ lại về địa chỉ TsuMIND, GIỮ tên cục bộ: tên cũ
+    # không còn là nơi phát hành nên máy không nên tiếp tục lấy gói qua đó. Gỡ bucket không gỡ app đã cài.
     # Bản mới trả đối tượng có .Name/.Source, bản cũ trả chuỗi tên - StrictMode cấm đọc .Name trên chuỗi.
-    $want = @('github.com/tsumind-org/scoop-bucket', 'github.com/tsudev-org/scoop-bucket')
+    $want = @('tsumind.com/git/scoop-bucket', 'github.com/tsumind-org/scoop-bucket')
+    $old = 'github.com/tsudev-org/scoop-bucket' # TMNC-EXCEPTION: nhận ra kho cũ để thay
+    $stale = $null
     $local = $null
     $names = @()
     foreach ($b in @(scoop bucket list)) {
@@ -107,10 +113,17 @@ foreach ($item in $plan) {
         if ($b.PSObject.Properties['Source']) {
           $src = ("$($b.Source)".Trim().ToLower() -replace '^https?://', '' -replace '\.git$', '').TrimEnd('/')
           if ($want -contains $src -and -not $local) { $local = $b.Name }
+          if ($src -eq $old) { $stale = $b.Name }
         }
       } else {
         $names += "$b".Trim()
       }
+    }
+    if ($stale -and -not $local) {
+      Say "đổi địa chỉ bucket $stale sang $ScoopBucket"
+      scoop bucket rm $stale
+      scoop bucket add $stale $ScoopBucket
+      $local = $stale
     }
     if (-not $local) {
       # Scoop cũ không trả URL: đoán theo tên chuẩn rồi tên cũ.

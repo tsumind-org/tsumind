@@ -1,4 +1,4 @@
-import { PKG_REPO } from '@tsumind/ui';
+import { PKG_REPO, SCOOP_BUCKET_URL } from '@tsumind/ui';
 import type { IconName } from '@tsumind/ui';
 
 // Dữ liệu "Cài bằng lệnh" dùng chung cho `/install` (bản đầy đủ) và `/apps#cai-bang-lenh` (bản rút gọn) - UX3-c2, PG-06.
@@ -15,19 +15,19 @@ export const ONE_LINERS: {
     os: 'Windows',
     shell: 'PowerShell',
     prompt: 'PS>',
-    cmd: '& ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) <tên-gói>',
+    cmd: 'irm https://tsumind.com/win/<tên-gói> | iex',
     script: '/install.ps1',
   },
   {
     os: 'Linux',
     shell: 'bash',
     prompt: '$',
-    cmd: 'curl -fsSL https://tsumind.com/install.sh | sh -s -- <tên-gói>',
+    cmd: 'curl -fsSL https://tsumind.com/linux/<tên-gói> | sh',
     script: '/install.sh',
   },
 ];
 
-/** Ba kênh gói của hệ sinh thái - lệnh THÊM NGUỒN (một lần cho mỗi máy). */
+/** Các kênh gói của hệ sinh thái - lệnh THÊM NGUỒN (một lần cho mỗi máy). */
 export const CHANNELS: { name: string; os: string; icon: IconName; setup: string; note: string }[] =
   [
     {
@@ -41,14 +41,21 @@ export const CHANNELS: { name: string; os: string; icon: IconName; setup: string
       name: 'Scoop',
       os: 'Windows',
       icon: 'windows',
-      setup: 'scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket',
+      setup: `scoop bucket add tsumind ${SCOOP_BUCKET_URL}`,
       note: 'Cài không cần quyền quản trị; cập nhật: scoop update *.',
     },
     {
-      name: 'APT / DNF',
-      os: 'Ubuntu, Debian, Fedora',
+      name: 'APT',
+      os: 'Ubuntu, Debian, Mint',
       icon: 'linux',
-      setup: `curl -fsSL ${PKG_REPO.keyring} | sudo tee /usr/share/keyrings/tsumind.gpg >/dev/null`,
-      note: 'Kho pkg.tsumind.com ký GPG; apt/dnf tự kiểm chữ ký. Hiện dành cho Lotus Share.',
+      setup: `curl -fsSL ${PKG_REPO.keyring} | sudo tee /usr/share/keyrings/tsumind.gpg >/dev/null && echo "deb [signed-by=/usr/share/keyrings/tsumind.gpg] ${PKG_REPO.url}/apt stable main" | sudo tee /etc/apt/sources.list.d/tsumind.list >/dev/null && sudo apt update`,
+      note: 'Kho ký GPG, apt tự kiểm chữ ký. Sau đó: sudo apt install <tên-gói>.',
+    },
+    {
+      name: 'DNF',
+      os: 'Fedora, RHEL',
+      icon: 'linux',
+      setup: `sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo ${PKG_REPO.url}/rpm/tsumind.repo`,
+      note: 'Kho ký GPG, dnf tự kiểm chữ ký. Sau đó: sudo dnf install <tên-gói>.',
     },
   ];

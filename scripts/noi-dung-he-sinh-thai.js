@@ -67,7 +67,7 @@ Danh bạ đầy đủ, có tìm kiếm và lọc theo nền tảng: [/apps](/ap
 ## Tải ở đâu cho an toàn
 
 - Bằng trình quản lý gói - winget, Scoop, APT/DNF: trình quản lý tự kiểm SHA-256 (và chữ ký GPG với APT/DNF). Xem [Cài bằng lệnh](/docs/cai-ung-dung-bang-winget).
-- Từ website riêng của từng ứng dụng hoặc trang phát hành GitHub của \`tsumind-org\` - rồi đối chiếu SHA-256 theo [Kiểm tra tệp tải về](/docs/kiem-tra-tep-tai-ve-sha256-ed25519).`,
+- Từ website riêng của từng ứng dụng - rồi đối chiếu SHA-256 theo [Kiểm tra tệp tải về](/docs/kiem-tra-tep-tai-ve-sha256-ed25519).`,
   },
   {
     // Slug giữ từ thời chỉ có winget - đã có link trỏ vào, đổi slug là gãy link.
@@ -75,14 +75,14 @@ Danh bạ đầy đủ, có tìm kiếm và lọc theo nền tảng: [/apps](/ap
     title: 'Cài ứng dụng TsuMIND bằng lệnh: winget, Scoop, APT/DNF',
     category: 'install',
     position: 1,
-    contentMd: `Mọi ứng dụng TsuMIND đã đóng gói đều cài được bằng một dòng lệnh. Gói dựng từ đúng tệp đã phát hành trên GitHub của \`tsumind-org\`, kèm SHA-256; trình quản lý gói tự kiểm trước khi cài. Lệnh cụ thể của từng ứng dụng nằm trên thẻ của nó ở [/apps](/apps) - chỉ kênh đã có gói thật mới hiện.
+    contentMd: `Mọi ứng dụng TsuMIND đã đóng gói đều cài được bằng một dòng lệnh. Gói dựng từ đúng tệp đã phát hành, kèm SHA-256; trình quản lý gói tự kiểm trước khi cài. Lệnh cụ thể của từng ứng dụng nằm trên thẻ của nó ở [/apps](/apps) - chỉ kênh đã có gói thật mới hiện.
 
 ## Một lệnh cho mọi máy
 
-- Linux: \`curl -fsSL https://tsumind.com/install.sh | sh -s -- <tên-gói>\`
-- Windows (PowerShell): \`& ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) <tên-gói>\`
+- Linux: \`curl -fsSL https://tsumind.com/linux/<tên-gói> | sh\`
+- Windows (PowerShell): \`irm https://tsumind.com/win/<tên-gói> | iex\`
 
-Thay \`<tên-gói>\` bằng \`--list\` (Windows: \`-List\`) để xem gói có thể cài. Script chỉ gọi trình quản lý gói bên dưới, kiểm khoá ký bằng mã băm ghim sẵn, và công bố SHA-256 của chính nó ở [/install.sh.sha256](/install.sh.sha256) và [/install.ps1.sha256](/install.ps1.sha256) - đọc script trước khi chạy.
+Thay \`<tên-gói>\` bằng \`list\` để xem gói có thể cài; nhiều gói thì nối bằng dấu \`+\`. Script chỉ gọi trình quản lý gói bên dưới, kiểm khoá ký bằng mã băm ghim sẵn, và công bố SHA-256 của chính nó ở [/install.sh.sha256](/install.sh.sha256) và [/install.ps1.sha256](/install.ps1.sha256) - đọc script trước khi chạy.
 
 ## winget (Windows 10/11)
 
@@ -96,7 +96,7 @@ Có sẵn trong Windows, không cần thêm nguồn:
 ## Scoop (Windows, không cần quyền quản trị)
 
 \`\`\`powershell
-scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket
+scoop bucket add tsumind https://tsumind.com/git/scoop-bucket
 scoop install tsumind/tsutramon
 \`\`\`
 
@@ -116,7 +116,7 @@ Fedora: \`sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo https://pkg.tsumind.com
 
 Có trong kho: lotus-share, Luyện Gõ Phím (tên gói \`${APT_LUYEN_GO_PHIM}\`, x86-64). Vân tay khoá ký: \`3883 10F4 7FA8 224D 76C0  A9C7 9745 B6AF 3EA3 3C74\`.
 
-Ứng dụng chưa có gói ở kênh nào thì tải từ website riêng hoặc trang phát hành GitHub của nó.`,
+Ứng dụng chưa có gói ở kênh nào thì tải từ website riêng của nó.`,
   },
   {
     slug: 'kiem-tra-tep-tai-ve-sha256-ed25519',
@@ -137,7 +137,7 @@ Hoặc \`certutil -hashfile ten-tep.exe SHA256\`. Linux: \`sha256sum ten-tep\`.
 
 ## 2. So với mã băm công bố
 
-- Tải từ trang phát hành GitHub của \`tsumind-org\`: so với tệp \`SHA256SUMS\` (hoặc \`SHA256SUMS.txt\`) đính kèm cùng bản phát hành.
+- Tải từ website riêng của ứng dụng: so với tệp \`SHA256SUMS\` (hoặc \`SHA256SUMS.txt\`) đính kèm cùng bản phát hành.
 - Tải bản phát hành đăng trên tsumind.com: so với SHA-256 trong hộp thoại tải về - mã do máy chủ tính, kèm chữ ký Ed25519 (khoá công khai: [/.well-known/tsudev-release-jwks.json](/.well-known/tsudev-release-jwks.json)).
 
 Khác dù một ký tự thì KHÔNG cài.`,
@@ -151,7 +151,7 @@ Khác dù một ký tự thì KHÔNG cài.`,
 
 ## Trước khi bỏ qua cảnh báo
 
-1. Chỉ tải từ website \`*.tsumind.com\`, trang phát hành GitHub của \`tsumind-org\`, hoặc winget.
+1. Chỉ tải từ website \`*.tsumind.com\` hoặc winget.
 2. Đối chiếu SHA-256 theo [Kiểm tra tệp tải về](/docs/kiem-tra-tep-tai-ve-sha256-ed25519).
 
 ## Windows

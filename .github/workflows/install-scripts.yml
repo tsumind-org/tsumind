@@ -63,6 +63,17 @@ jobs:
             test ! -e /etc/yum.repos.d/tsumind.repo
             echo "đã từ chối đúng"
           '
+      # Lệnh đúng như website in ra. Chỉ đo khi mã đã lên production (không phải lúc mở PR hay vừa đẩy main).
+      - name: Địa chỉ ngắn tsumind.com/linux trên production
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm -e DEBIAN_FRONTEND=noninteractive "$IMAGE" sh -euc '
+            if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -yq --no-install-recommends curl ca-certificates; fi
+            curl -fsSL https://tsumind.com/linux/list | sh | grep -q lotus-share
+            curl -fsSL https://tsumind.com/linux/lotus-share | sh
+          '
 
   windows:
     name: install.ps1 - Windows
@@ -88,4 +99,29 @@ jobs:
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
           $t = Get-Content -Raw apps/frontend-main/public/install.ps1
           & ([scriptblock]::Create($t)) tsutramon
+          scoop list tsutramon
+          $src = (scoop bucket list | Where-Object Name -eq 'tsumind').Source
+          if ($src -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket trỏ sai: $src" }
+          scoop update
+          if ($LASTEXITCODE -ne 0) { throw 'scoop update hỏng với bucket tsumind.com' }
+      - name: Bucket thêm bằng tên tổ chức cũ được trỏ lại, giữ tên cục bộ
+        shell: powershell
+        run: |
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop uninstall tsutramon
+          scoop bucket rm tsumind
+          scoop bucket add tsudev https://tsumind.com/git/scoop-bucket
+          git -C "$env:USERPROFILE\scoop\buckets\tsudev" remote set-url origin https://github.com/tsudev-org/scoop-bucket # TMNC-EXCEPTION: giả lập máy cũ
+          $t = Get-Content -Raw apps/frontend-main/public/install.ps1
+          & ([scriptblock]::Create($t)) tsutramon
+          $b = @(scoop bucket list | Where-Object { "$($_.Source)" -match 'scoop-bucket' })
+          if ($b.Count -ne 1 -or $b[0].Name -ne 'tsudev' -or $b[0].Source -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket sau khi đổi: $($b | Out-String)" }
+      - name: Địa chỉ ngắn tsumind.com/win trên production
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: powershell
+        run: |
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          irm https://tsumind.com/win/list | iex
+          scoop uninstall tsutramon
+          irm https://tsumind.com/win/tsutramon | iex
           scoop list tsutramon
