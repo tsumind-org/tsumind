@@ -13,7 +13,6 @@ const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/apps', priority: '0.9', changefreq: 'weekly' },
   { path: '/install', priority: '0.6', changefreq: 'monthly' },
-  { path: '/blog', priority: '0.8', changefreq: 'daily' },
   { path: '/docs', priority: '0.7', changefreq: 'weekly' },
   { path: '/docs/windows-smartscreen', priority: '0.5', changefreq: 'yearly' },
   { path: '/gioi-thieu', priority: '0.6', changefreq: 'monthly' },
@@ -96,6 +95,8 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
     ...ECOSYSTEM_APPS.map((a) =>
       urlTag({ path: `/apps/${a.id}`, priority: '0.8', changefreq: 'weekly' })
     ),
+    // /blog mang `noindex` khi chưa có bài công khai nào (23/12/2026) ⇒ chỉ khai khi có bài.
+    ...(posts.length ? [urlTag({ path: '/blog', priority: '0.8', changefreq: 'daily' })] : []),
     // /projects chỉ là trang thật khi có dự án; trống thì nó chuyển về /apps.
     ...(projects.length
       ? [urlTag({ path: '/projects', priority: '0.9', changefreq: 'weekly' })]

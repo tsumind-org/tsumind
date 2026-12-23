@@ -72,7 +72,8 @@ export type PhepDo = {
  * bị RỖNG, không canh việc site nghèo nội dung. Ngưỡng cao sẽ đỏ vào những ngày
  * chủ dự án không viết gì - và một cổng kêu oan là một cổng bị tắt đi.
  *
- * `/projects` cố ý không có ngưỡng: trang đó rỗng là trạng thái HỢP LỆ.
+ * `/projects`, `/blog`, `feed.xml` cố ý không có ngưỡng: rỗng là trạng thái HỢP LỆ (blog từ 17/12/2026,
+ * chủ dự án lưu trữ bài cuối). DB chết vẫn bị bắt: sitemap trả 500, `/docs` và `/api/search` đếm ra 0.
  */
 export const PHEP_DO: PhepDo[] = [
   {
@@ -88,14 +89,14 @@ export const PHEP_DO: PhepDo[] = [
     ten: 'feed.xml',
     duong: '/feed.xml',
     dem: (t) => (t.match(/<item>/g) || []).length,
-    toiThieu: 1,
+    toiThieu: 0,
     donVi: 'item',
   },
   {
     ten: '/blog',
     duong: '/blog',
     dem: (t) => new Set(t.match(/href="\/blog\/[^"]+"/g) || []).size,
-    toiThieu: 1,
+    toiThieu: 0,
     donVi: 'bài',
   },
   {

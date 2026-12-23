@@ -20,7 +20,13 @@ export default function BlogIndex({ posts, failed, categories, chips }: BlogInde
   const retrying = useRecoverBuildPlaceholder(failed);
   return (
     <Layout active="/blog" bare>
-      <Seo title="Blog" path="/blog" description="Bài viết và hướng dẫn kỹ thuật trên TsuMIND." />
+      <Seo
+        title="Blog"
+        path="/blog"
+        description="Bài viết và hướng dẫn kỹ thuật trên TsuMIND."
+        // Trang trống THẬT (backend trả lời, 0 bài) không xin lập chỉ mục. Lỗi tải thì KHÔNG noindex: đó là tạm thời.
+        noindex={!failed && posts.length === 0}
+      />
       <PageHeader
         eyebrow="Blog"
         title="Bài viết & góc nhìn kỹ thuật"

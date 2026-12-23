@@ -99,21 +99,12 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
 
 Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện avatar tự host.
 
-## Phase NEON-ORG - Chuyển project Neon `tsudev` sang org TsuMIND (chủ dự án quyết 07/12/2026)
+## Phase NEON-ORG - Chuyển project Neon sang org TsuMIND ✅ XONG 08/12/2026
 
-Project đang ở org "XÃ NÚI CẤM". Neon không tạo org qua API ⇒ chủ dự án tạo org; phần còn lại agent làm bằng khoá tạm.
-
-- [ ] 👤 Tạo org `TsuMIND` (Free), bật "Require two-factor authentication"; bật 2FA tài khoản
-- [ ] 👤 Khoá Personal TẠM `tsumind-chuyen-org-YYYYMMDD` ⇒ `~/.config/tsumind/neon-tsumind-tam.env` (600, `NEON_API_KEY_TAM=`)
-- [ ] Đo TRƯỚC: org nguồn/đích, Project ID, nhánh, endpoint, hạn mức, `select 1`, `/health` Render, `/api/search` (số liệu để so)
-- [ ] `pg_dump` 18 + mã hoá age TRƯỚC khi chuyển (phòng hờ)
-- [ ] Chuyển: `POST /organizations/<nguồn>/projects/transfer` (`project_ids`, `destination_org_id`)
-- [ ] Đo SAU: Project ID, nhánh, endpoint KHÔNG đổi; `select 1` bằng `NEON_DATABASE_URL`; Render `/health` + trang dữ liệu 200 đủ nội dung
-- [ ] Khoá project-scoped `canh-site-cron-YYYYMMDD` trong org mới (ADR-0019 nhóm B) ⇒ `xoay-neon-api-key.sh --dat` ⇒ xoá khoá ở org cũ
-      ⇒ cập nhật `so-han.py`
-- [ ] 👤 Xoá khoá Personal TẠM; agent huỷ tệp `neon-tsumind-tam.env`; AGENTS.md B.1 + `docs/deployment.md` ghi org mới
-
-Nghiệm thu: project ở org TsuMIND; site + cron chạy (không báo động); không còn khoá Personal nào.
+- [x] Project (tên hiển thị nay là `tsumind`, id `empty-moon-27084568` không đổi) ở org TsuMIND `org-small-smoke-07629388`, không còn ở
+      "XÃ NÚI CẤM" (org đó chỉ còn project khác, `MUST NOT` tạo khoá ở đó). Khoá cron xoay cùng ngày (phiếu `XK-0001`). Đo lại 23/12/2026
+      bằng API.
+- [ ] 👤 MFA bắt buộc cho org Neon TsuMIND (chưa có xác nhận)
 
 ## Phase TM11 - `tsudev.com` ⇒ `tsumind.com` 301 toàn site (chủ dự án uỷ quyền 05/12/2026)
 

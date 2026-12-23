@@ -11,6 +11,13 @@ test.each([
   expect(read(...path)).toContain(can);
 });
 
+test('blog trống: noindex, không khai trong sitemap; lỗi tải thì vẫn cho lập chỉ mục', () => {
+  expect(read('pages', 'blog', 'index.tsx')).toContain('noindex={!failed && posts.length === 0}');
+  const sitemap = read('pages', 'sitemap.xml.ts');
+  expect(sitemap).toContain("posts.length ? [urlTag({ path: '/blog'");
+  expect(sitemap).not.toContain("  { path: '/blog'");
+});
+
 test('trang nói đúng khoảng thời gian và trạng thái tạm dừng', () => {
   const page = read('pages', 'toa-soan-ai.tsx');
   expect(page).toContain('dateTime="2026-08-18"');
