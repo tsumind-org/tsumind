@@ -62,7 +62,7 @@ Chơi ngay trên trình duyệt, không cần cài:
 - **Luyện Gõ Phím** - công cụ luyện tập: [luyen-go-phim.tsumind.com](https://luyen-go-phim.tsumind.com) (có bản cài Linux: \`sudo apt install ${APT_LUYEN_GO_PHIM}\`)
 - **Núi Cấm 3D** - trò chơi thế giới mở 3D: [nuicam3d.tsumind.com](https://nuicam3d.tsumind.com)
 
-Danh bạ đầy đủ, có tìm kiếm và lọc theo nền tảng: [/apps](/apps). Muốn đồng hành cùng hệ sinh thái: [/ung-ho](/ung-ho).
+Danh bạ đầy đủ, có tìm kiếm và lọc theo nền tảng: [/apps](/apps). Muốn hợp tác, tích hợp hoặc đăng ký bản quyền: [/hop-tac](/hop-tac).
 
 ## Tải ở đâu cho an toàn
 

@@ -12,7 +12,7 @@ try {
 }
 import { appVersionGate } from './appVersionGate'
 import express from 'express'
-import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express'
+import type { ErrorRequestHandler, NextFunction, Request, RequestHandler, Response } from 'express'
 
 import { prisma } from '@tsumind/db'
 import type { Prisma } from '@prisma/client'
@@ -52,6 +52,13 @@ import {
   turnstileBlocks,
   verifyTurnstile,
 } from './turnstile'
+import {
+  newInquiryCode,
+  parsePartnerInquiry,
+  PARTNER_TOPICS,
+  partnerInquiryHtml,
+} from './partnerInquiry'
+import type { PartnerInquiry } from './partnerInquiry'
 import { createHash, randomInt } from 'crypto'
 
 import {
@@ -87,6 +94,7 @@ import { isClientId, listConnectedApps, revokeConnectedApp } from './connectedAp
 import { xdAppRouter } from './xdAppRoutes'
 import {
   sendMail,
+  contactInbox,
   verifyEmailHtml,
   verifyCodeHtml,
   resetPasswordHtml,
@@ -222,9 +230,9 @@ app.use(
 )
 
 const asyncHandler =
-  (fn: (req: Request, res: Response) => Promise<unknown>): RequestHandler =>
+  (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
   (req, res, next) => {
-    fn(req, res).catch(next)
+    fn(req, res, next).catch(next)
   }
 
 const str = (v: unknown, max = 400): string => (typeof v === 'string' ? v.slice(0, max) : '')
@@ -268,6 +276,49 @@ async function passTurnstile(req: Request, res: Response): Promise<boolean> {
   res.status(400).json({ error: 'turnstile_failed' })
   return false
 }
+
+/**
+ * Biểu mẫu "Liên hệ hợp tác" (`partnerInquiry.ts`), không cần đăng nhập. Hai trần: theo người gửi, và TỔNG cho cả site
+ * đếm SAU khi dữ liệu hợp lệ - thư ở đây dùng chung hạn mức ngày với thư xác minh và đặt lại mật khẩu.
+ */
+app.post(
+  '/api/identity/partner-inquiry',
+  createRateLimit({
+    name: 'hop-tac-ip',
+    windowMs: 3_600_000,
+    max: Number(process.env.RATE_LIMIT_PARTNER_MAX) || 10,
+    keyOf: identityKeyOrIp,
+  }),
+  asyncHandler(async (req, res, next) => {
+    const parsed = parsePartnerInquiry(req.body)
+    if (!parsed.ok) return res.status(400).json({ error: parsed.error })
+    if (turnstileBlocks(await verifyTurnstile(req.body?.turnstileToken, turnstileIp(req))))
+      return res.status(400).json({ error: 'Xác minh chống bot không đạt - hãy thử lại' })
+    res.locals.inquiry = parsed.value
+    return next()
+  }),
+  createRateLimit({
+    name: 'hop-tac-tong',
+    windowMs: 86_400_000,
+    max: Number(process.env.RATE_LIMIT_PARTNER_DAILY_MAX) || 30,
+    keyOf: () => 'tong',
+  }),
+  asyncHandler(async (_req, res) => {
+    const inquiry = res.locals.inquiry as PartnerInquiry
+    const code = newInquiryCode()
+    const sent = await sendMail(
+      contactInbox(),
+      `[Hợp tác ${code}] ${inquiry.product} - ${PARTNER_TOPICS[inquiry.topic]}`,
+      partnerInquiryHtml(inquiry, code),
+      'partner_inquiry',
+      undefined,
+      inquiry.email
+    )
+    // Nói thật khi hỏng: người gửi cần biết để viết thẳng tới hộp thư.
+    if (!sent.ok) return res.status(503).json({ error: 'Chưa gửi được đề nghị - hãy thử lại sau' })
+    return res.status(201).json({ code })
+  })
+)
 
 /** Tên đăng nhập: chữ, số, gạch dưới, gạch ngang, chấm. Không phân biệt hoa thường. */
 const USERNAME_RE = /^[a-z0-9](?:[a-z0-9._-]{1,30})[a-z0-9]$/

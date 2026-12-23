@@ -13,8 +13,8 @@ blog, kho tài liệu và **xác thực**.
 
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
-Miễn phí, mã nguồn mở (Apache-2.0); TsuMIND Pro là tuỳ chọn để ủng hộ tác giả
-([tsumind.com/pro](https://tsumind.com/pro)).
+Miễn phí, mã nguồn mở (Apache-2.0). Hợp tác, tích hợp, đăng ký bản quyền:
+[tsumind.com/hop-tac](https://tsumind.com/hop-tac).
 
 **Hạng sản phẩm: A - Web có tài khoản** (`.standards/docs/AUTH_AND_ACCOUNT.md`
 mục 1). Hạng A `MUST NOT` tự dựng kho người dùng riêng: danh tính của hệ sinh

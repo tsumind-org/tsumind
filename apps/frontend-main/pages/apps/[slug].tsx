@@ -18,12 +18,13 @@ import type { EcoApp, InstallTarget } from '@tsumind/ui';
 import type { GetStaticPropsContext } from 'next';
 import Seo from '../../components/Seo';
 import PageHeader from '../../components/PageHeader';
+import PartnerLink from '../../components/PartnerLink';
 import EcoIcon from '../../components/EcoIcon';
 import InstallCommands from '../../components/InstallCommands';
 import PlatformRow, { platformsOf } from '../../components/PlatformRow';
 import ExternalArrow from '../../components/ExternalArrow';
 import DownloadModal from '../../components/DownloadModal';
-import { AuthorBadges, installNote } from '../../components/EcoAppCard';
+import { installNote } from '../../components/EcoAppCard';
 import { ribbonSrLabel } from '../../components/EcoRibbon';
 import { api } from '../../lib/api';
 import { renderMarkdown } from '../../lib/md';
@@ -156,13 +157,13 @@ export default function AppDetail({
         title={app.name}
         description={app.tagline}
         meta={
-          <AuthorBadges app={app}>
+          <>
             <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
             <Badge tone={app.openSource ? 'success' : 'outline'}>
               {app.openSource ? 'OPEN' : 'PRIVATE'}
             </Badge>
             <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
-          </AuthorBadges>
+          </>
         }
         actions={
           <>
@@ -194,6 +195,7 @@ export default function AppDetail({
                 <span className="sr-only"> (mở tab mới)</span>
               </Button>
             )}
+            <PartnerLink id={app.id} name={app.name} />
             {app.releases && (
               <Button as="a" href={app.releases} variant="ghost" {...NEW_TAB}>
                 <Icon name="download" size={16} />

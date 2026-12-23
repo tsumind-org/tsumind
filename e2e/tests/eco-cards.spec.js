@@ -56,9 +56,12 @@ for (const theme of ['dark', 'light']) {
         const author = cards.first().locator('[data-author-row]');
         await expect(author).toContainText('Tác giả');
         await expect(author.getByRole('img', { name: 'TsuMIND' })).toBeVisible();
-        await expect(
-          cards.first().locator('[data-author-badges]').locator('[data-author-chip]')
-        ).toHaveText(/^(Độc lập|Cộng đồng: \d+ người đóng góp)/);
+        // Nhãn "Độc lập" / "Cộng đồng: N" đã gỡ (chủ dự án 23/12/2026); mỗi thẻ có lối tới trang hợp tác của chính nó.
+        await expect(cards.getByText(/^(Độc lập|Cộng đồng:)/)).toHaveCount(0);
+        await expect(cards.first().getByRole('link', { name: /^Liên hệ hợp tác/ })).toHaveAttribute(
+          'href',
+          /^\/hop-tac\/[a-z0-9-]+$/
+        );
         await expect(cards.getByText(/Author|Contributor/)).toHaveCount(0);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -73,54 +76,4 @@ for (const theme of ['dark', 'light']) {
       await ctx.close();
     });
   }
-}
-
-// ECO-h: bấm nhãn "Cộng đồng: N người đóng góp" mở modal danh sách người đóng góp - avatar tự host (không gọi GitHub),
-// phân trang, Escape đóng, và bấm trong modal KHÔNG đổi lựa chọn của thẻ phía sau (/apps chọn thẻ bằng cú bấm).
-for (const theme of ['dark', 'light']) {
-  test(`modal người đóng góp ${theme}: avatar tự host, phân trang, axe sạch, không chọn thẻ`, async ({
-    browser,
-  }) => {
-    test.setTimeout(120 * 1000);
-    const ctx = await browser.newContext({
-      ignoreHTTPSErrors: true,
-      viewport: { width: 1280, height: 900 },
-    });
-    await useTheme(ctx, theme);
-    const page = await ctx.newPage();
-    const external = [];
-    page.on('request', (r) => {
-      if (/(^|\.)github(usercontent)?\.com$/.test(new URL(r.url()).hostname))
-        external.push(r.url());
-    });
-    await page.goto(`${MAIN}/apps`, { waitUntil: 'networkidle' });
-    // Lotus Share: repo lớn nhất (~250 người) - đi qua cả phân trang.
-    const card = page.locator('article[data-product-accent="lotus"]');
-    const chip = card.locator('button[data-author-chip]');
-    await expect(chip).toBeVisible();
-    const before = await card.getAttribute('data-selected');
-    await chip.click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    const items = dialog.locator('[data-contributors-list] li');
-    await expect(items.first()).toBeVisible();
-    // HD-0220 (PRODUCT_POLICY 3.10): danh sách không dẫn hồ sơ GitHub - không có liên kết nào trong modal.
-    await expect(dialog.locator('[data-contributors-list] a')).toHaveCount(0);
-    const srcs = await dialog
-      .locator('img')
-      .evaluateAll((els) => els.map((e) => e.getAttribute('src')));
-    for (const s of srcs) expect(s).toMatch(/^\/nguoi-dong-gop\/a\/\d+\.webp$/);
-    const next = dialog.getByRole('button', { name: 'Trang sau' });
-    if (await next.isVisible()) {
-      await next.click();
-      await expect(dialog.getByText(/^Trang 2\//)).toBeVisible();
-    }
-    await dialog.locator('p').first().click();
-    expect(await axeSerious(page), `modal (${theme})`).toEqual([]);
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
-    expect(await card.getAttribute('data-selected')).toBe(before);
-    expect(external).toEqual([]);
-    await ctx.close();
-  });
 }

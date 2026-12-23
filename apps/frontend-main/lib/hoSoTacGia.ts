@@ -27,7 +27,7 @@ export const HO_SO_TAC_GIA = {
     { group: 'Dữ liệu', items: ['PostgreSQL', 'Prisma'] },
     {
       group: 'Hạ tầng',
-      items: ['Cloudflare Workers', 'Cloudflare R2', 'Render', 'Neon', 'GitHub Actions'],
+      items: ['Cloudflare Workers', 'Cloudflare R2', 'Render', 'Neon'],
     },
     {
       group: 'Bảo mật',

@@ -1,6 +1,6 @@
 /**
  * ECO-c: hồ sơ tác giả ở trang chủ chỉ dùng nội dung trong `docs/ho-so-tac-gia.md` (không tự thêm), ô "Chờ cập
- * nhật" không hiện; avatar là SVG tự vẽ (không ảnh ngoài); hướng dẫn SmartScreen sống ở `/docs/windows-smartscreen`
+ * nhật" không hiện; ảnh đại diện và linh vật là tệp WebP trong suốt của chính site; hướng dẫn SmartScreen sống ở `/docs/windows-smartscreen`
  * và có lối vào từ hộp tải về.
  */
 import { readFileSync } from 'fs';
@@ -33,10 +33,16 @@ test('không đưa ô "Chờ cập nhật" lên website', () => {
   expect(JSON.stringify(HO_SO_TAC_GIA)).not.toMatch(/Chờ cập nhật/i);
 });
 
-test('avatar là SVG tự vẽ, không ảnh ngoài', () => {
+test('ảnh tác giả: tệp của chính site, tồn tại, WebP có kênh trong suốt', () => {
   const src = read('components', 'AuthorProfile.tsx');
-  expect(src).toContain('<svg');
-  expect(src).not.toMatch(/<img|https?:\/\/[^'"\s]*\.(png|jpe?g|webp|svg)/);
+  expect(src).not.toMatch(/https?:\/\/[^'"\s]*\.(png|jpe?g|webp|svg|avif)/);
+  const tep = [...new Set(src.match(/\/tac-gia\/[a-z0-9-]+\.webp/g))];
+  expect(tep).toHaveLength(5);
+  for (const t of tep) {
+    const b = readFileSync(join(__dirname, '..', 'public', t));
+    expect(b.toString('latin1', 8, 16)).toBe('WEBPVP8X');
+    expect(b[20]! & 0x10).toBe(0x10); // cờ alpha của khối VP8X
+  }
 });
 
 test('trang chủ dùng hồ sơ tác giả, không còn khối cảnh báo Windows', () => {

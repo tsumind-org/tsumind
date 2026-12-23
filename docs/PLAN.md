@@ -3,6 +3,19 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
+## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)
+
+- [x] `/hop-tac` và `/hop-tac/<id>` cho MỌI ứng dụng, trò chơi trong danh bạ: giới thiệu, nền tảng, nội dung hợp tác, cách làm việc, biểu mẫu. Nút
+      "Liên hệ hợp tác" cạnh "Website" (trò chơi: cạnh "Chơi ngay") trên thẻ và trang chi tiết. Thêm sản phẩm vào danh bạ là có trang, không khai thêm.
+- [x] Biểu mẫu gửi thành một email tới hộp thư liên hệ (`POST /api/identity/partner-inquiry`), không lưu DB. Trần 10 lượt/giờ mỗi người và 30
+      thư/ngày toàn site: dùng chung hạn mức với thư xác minh và đặt lại mật khẩu
+- [x] Gỡ trang ủng hộ, QR, chân trang "Đồng hành", FUNDING.yml; `/ung-ho` về trang chủ (giữ vô thời hạn: app đã cài còn mở). `noPro.test.ts` canh
+- [x] Gỡ nút "Tải ứng dụng" ở header, nhãn "Độc lập/Cộng đồng" cùng danh sách người đóng góp, chữ giới thiệu GitHub
+- [x] Trang chủ: mỗi lượt cuộn xuống đều giữ hàng sản phẩm đầu (trước chỉ lượt đầu); khối tác giả có ảnh đại diện và linh vật đã tách nền
+- [ ] 👤 Đăng nhập bằng GitHub ở `id.` còn giữ: gỡ ngay sẽ khoá người chỉ liên kết GitHub, và điều kiện bật hồ sơ công khai dựa vào nó. Muốn gỡ thì: đếm
+      tài khoản không có mật khẩu/passkey/Google, báo họ thêm cách đăng nhập, tắt nút, rồi mới bỏ mã và mục tương ứng ở `/privacy`
+- [ ] Lớp máy còn dùng GitHub, người dùng không thấy: updater, đích của `/git/<kho>`, manifest winget. Chỉ đổi khi có nơi chứa thay thế
+
 ## Phase TK1 - Đổi tài khoản làm việc `tsumind-tsudev` thành `tsumind-dev`, giữ chỗ tên cũ (chủ dự án quyết 23/12/2026, ưu tiên)
 
 Quyết định kèm theo: GIỮ thương hiệu TsuMIND, `tsumind.com`, `com.tsumind.*`, winget `tsumind.*`, Org `tsumind-org`. Tên người dùng
@@ -504,7 +517,7 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       có trong tệp nguồn + không "Chờ cập nhật". Hướng dẫn SmartScreen: trang TĨNH `/docs/windows-smartscreen` (thắng `docs/[slug]`, không
       cần DB; bỏ nhắc APT/DNF theo ADR-0009), có trong sitemap, `DownloadModal` trỏ tới; khối cũ chỉ trỏ `/install` + `/docs` - cả hai vẫn
       sống nên không có liên kết gãy. axe 0 critical/serious hai chế độ, 390 px không cuộn ngang (đo dev 16/12)
-- [ ] ECO-d: modal + trang `/ung-ho` "Ủng hộ tính năng mới" (`?app=<slug>` ghi tên dự án): lời giải thích (không dùng chữ "phi lợi
+- [x] (HUỶ 23/12/2026, chủ dự án bỏ mọi hình thức ủng hộ - Phase HT1) ECO-d: modal + trang `/ung-ho` "Ủng hộ tính năng mới" (`?app=<slug>` ghi tên dự án): lời giải thích (không dùng chữ "phi lợi
       nhuận" - PRODUCT_POLICY 3.7.4); VietQR số tiền tự do (ô nhập + mức gợi ý, chặn trên/dưới, nội dung chuyển khoản do máy chủ sinh) - MoMo,
       ZaloPay và mọi app ngân hàng quét được; GitHub Sponsors / Ko-fi / PayPal.me là liên kết ra ngoài, URL ghim trong cấu hình, ẩn khi 👤
       chưa có tài khoản. Website không xử lý thanh toán. Nút "Ủng hộ" ở chân trang ⇒ cổng bản quyền (làn C, rà opus)
@@ -512,14 +525,14 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       quốc tế: PayPal.me lên trang 16/12/2026 (👤 còn gửi thử 1-2 USD). GitHub Sponsors: 👤 mở ngoại lệ ADR-0036 16/12/2026, đã ghim URL +
       biểu tượng, BẬT 16/12/2026 sau khi trang Sponsors được duyệt
 - [ ] ⏰ **15/12/2026** (👤 hẹn làm sau 14/12): agent nhắc + hướng dẫn chủ dự án dựng kênh quốc tế theo
-      [`docs/huong-dan-kenh-ung-ho.md`](huong-dan-kenh-ung-ho.md) (dòng `⏰ KUH` ở STATE); nhận URL công khai ⇒ ghim vào ECO-d
+      `docs/huong-dan-kenh-ung-ho.md` (đã xoá) (dòng `⏰ KUH` ở STATE); nhận URL công khai ⇒ ghim vào ECO-d
 - [x] ECO-e (XONG 11/12/2026: #582, Neon đã migrate, deploy-2026.12.11.3): gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
       `PaymentIntent` (Neon `pg_dump` 18 + `age` TRƯỚC, migrate TRƯỚC gộp); gỡ `entitlements.ts`, `entitlementRoutes.ts`, `paymentRoutes.ts`,
       `proReminders.ts`, `playBilling.ts`, claim quyền lợi trong `oidc.ts`; `/pro` + `/chinh-sach-thanh-toan` 308 ⇒ `/ung-ho`;
       `/settings/badge` bỏ "Mã thanh toán"; console `thanh-toan` gỡ; cron nhắc gia hạn gỡ; test quét nguồn chặn "Pro" mọc lại. Rà opus làn C
 - [x] ECO-f (XONG 17/12/2026, #703): hiệu năng (gộp UX3-d): Lighthouse CI LCP <= 2,5 s, CLS <= 0,1, INP <= 200 ms trên `/`, `/apps`, `/ung-ho`
       (cổng `npm run e2e:toc-do`, `docs/testing.md`; CI: `/` LCP 2287 ms INP 136 ms, `/apps` 924/128, `/ung-ho` 1626/96, CLS <= 0,002)
-- [ ] Sau ECO-d (⏰ hỏi 👤): minh bạch ủng hộ (ECO1-f2: thống kê công khai, quản lý người ủng hộ) - chỉ khi có lượt ủng hộ thật
+- [x] (HUỶ, như trên) Sau ECO-d (⏰ hỏi 👤): minh bạch ủng hộ (ECO1-f2: thống kê công khai, quản lý người ủng hộ) - chỉ khi có lượt ủng hộ thật
 
 - [x] Lỗi avatar `id.`/`console.` (10/12/2026, PR #556): `copy-shared-assets.js` không chép `avatars/` + `eco/` ⇒ id 307 sang tsumind.com
       rồi CSP chặn, console dính trang Access. Test `sharedAssets.test.ts` canh mọi thư mục `@tsumind/ui` tham chiếu. Bài học: phiếu KN-0052

@@ -58,7 +58,7 @@
     {
       "id": "E2",
       "name": "OpenSSF Scorecard",
-      "reason": "Trang kết quả của Scorecard gắn với địa chỉ repo GitHub; website không dẫn tới GitHub của hệ (ADR-0036, HD-0220) nên không hiện như bằng chứng. Điểm vẫn được đo trong CI."
+      "reason": "Trang kết quả nằm ngoài website của TsuMIND nên không hiện như bằng chứng. Điểm vẫn được đo trong CI."
     }
   ],
   "products": {

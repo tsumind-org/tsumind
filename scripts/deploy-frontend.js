@@ -175,10 +175,9 @@ function chayDeploy(cfEnv) {
 
     // Tài khoản Cloudflare đã kiểm ở chuanBiTaiKhoan() TRƯỚC khi dời .env.local.
 
-    // Cổng chống tráo QR / số tài khoản của /ung-ho (phiếu 20261112-01 mục 3.4): ảnh QR
-    // phải khớp SHA-256 đã ghim và VietQR phải trỏ đúng tài khoản - lệch thì KHÔNG dựng.
+    // Cổng nhanh trước khi dựng: lệch thì KHÔNG dựng. Site công khai: không bán, không nhận ủng hộ, không dẫn GitHub.
     const GATE_TEST = {
-      'frontend-main': 'test/(ungHo|vietQrSoTien)\\.test\\.ts',
+      'frontend-main': 'test/noPro.test.ts',
       console: 'test/consoleGate.test.ts',
       id: 'test/idGate.test.ts',
     };

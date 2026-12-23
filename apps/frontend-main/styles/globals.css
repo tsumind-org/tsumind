@@ -127,8 +127,6 @@
   --color-icon-info: var(--icon-info);
   --color-icon-trust: var(--icon-trust);
 
-  /* Huy hiệu Pro / Ủng hộ (PRO-C) - mã màu gốc ở tsudev-standards assets/badges/. */
-
   --color-platform-windows: var(--platform-windows);
   --color-platform-android: var(--platform-android);
   --color-platform-apple: var(--platform-apple);
@@ -749,32 +747,7 @@ html:has(.tsu-intro) .tsu-reveal-cell {
 
 /* Avatar mặc định của hồ sơ tác giả (ECO-c): kính mờ (`.tsu-glass`) + viền màu chính + bóng mềm. */
 .tsu-author-avatar {
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
   box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 18%, transparent);
-}
-
-/* Nhãn tác giả trên thẻ app ("Độc lập" / "Cộng đồng · N", ECO-h): không icon, nền chuyển sắc ĐỤC từ màu chính
-   trộn vào nền thẻ (đục nên hoạ tiết thẻ phía dưới không làm giảm tương phản). Chữ --text-primary đạt AA ở điểm
-   đậm nhất `--chip-a-from` (cả khi rê chuột `--chip-a-hover`) - categoryPattern.test.ts đọc THẲNG các số này. */
-.tsu-author-chip {
-  --chip-a-from: 0.18;
-  --chip-a-to: 0.06;
-  --chip-a-hover: 0.26;
-  color: var(--text-primary);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--primary) calc(var(--chip-a-from) * 100%), var(--bg-surface)),
-    color-mix(in srgb, var(--primary) calc(var(--chip-a-to) * 100%), var(--bg-surface))
-  );
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent);
-}
-button.tsu-author-chip:hover {
-  --chip-a-from: var(--chip-a-hover);
-}
-button.tsu-author-chip:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* Markdown dựng từ DB. Thang cỡ chữ và chiều cao dòng lấy thẳng từ token: văn
@@ -1774,52 +1747,6 @@ html:has(.tsu-intro) body {
   }
 }
 
-/* Ly cà phê trang Đồng hành (ADR-0038): hơi bốc lên, tắt khi giảm chuyển động. */
-.ly-ca-phe .hoi {
-  fill: none;
-  stroke: var(--text-muted, currentColor);
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: 0;
-  animation: ly-ca-phe-hoi 2.4s ease-in-out infinite;
-}
-.ly-ca-phe .hoi:nth-of-type(2) {
-  animation-delay: 0.8s;
-}
-.ly-ca-phe .hoi:nth-of-type(3) {
-  animation-delay: 1.6s;
-}
-.ly-ca-phe .ly {
-  fill: var(--primary, currentColor);
-}
-.ly-ca-phe .ca {
-  fill: #7a4a2b;
-}
-.ly-ca-phe .tay {
-  fill: none;
-  stroke: var(--primary, currentColor);
-  stroke-width: 5;
-}
-@keyframes ly-ca-phe-hoi {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  40% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ly-ca-phe .hoi {
-    animation: none;
-    opacity: 0.6;
-  }
-}
-
 /* ============================================================
    THANH TIÊU ĐỀ GHIM CỦA KHỐI TRÊN TRANG CHỦ (chủ dự án 17/12/2026)
    ============================================================
@@ -1859,13 +1786,4 @@ html:has(.tsu-intro) body {
     color-mix(in srgb, var(--bg-base) 90%, transparent),
     transparent
   );
-}
-
-/* Ô "Tùy tâm" trang /ung-ho: vòng focus bao CẢ khung (ô nhập + đuôi `.000đ`), không cắt ngang đuôi chữ. */
-.tsu-o-so-tien input:focus-visible {
-  outline: none;
-}
-.tsu-o-so-tien:has(input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }

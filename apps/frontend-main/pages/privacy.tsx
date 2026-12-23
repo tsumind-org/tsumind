@@ -156,6 +156,19 @@ const SECTIONS = [
     ),
   },
   {
+    id: 'lien-he-hop-tac',
+    heading: 'Biểu mẫu liên hệ hợp tác',
+    body: (
+      <p>
+        Khi bạn gửi biểu mẫu ở trang <a href="/hop-tac">Liên hệ hợp tác</a>, họ tên, tổ chức, email,
+        số điện thoại và nội dung bạn nhập được chuyển thành một email tới hộp thư liên hệ của
+        TsuMIND, chỉ để trả lời và theo dõi đề nghị đó. Website không lưu các thông tin này vào cơ
+        sở dữ liệu. Bạn có thể yêu cầu xoá thư bất cứ lúc nào qua{' '}
+        <a href={`mailto:${OPERATOR.privacyEmail}`}>{OPERATOR.privacyEmail}</a>.
+      </p>
+    ),
+  },
+  {
     id: 'muc-dich',
     heading: 'Mục đích và căn cứ xử lý',
     body: (

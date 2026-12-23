@@ -49,14 +49,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BR: chore/eco-contributors
         run: |
-          if [ -z "$(git status --porcelain -- packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json apps/frontend-main/public/nguoi-dong-gop)" ]; then
+          if [ -z "$(git status --porcelain -- packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json)" ]; then
             echo "Không đổi - không mở PR."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$BR"
-          git add packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json apps/frontend-main/public/nguoi-dong-gop
+          git add packages/ui/src/lib/contributors.json packages/auth/src/eco-contributors.json
           git commit -m 'chore(eco): cập nhật số contributors hệ sinh thái'
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BR}"
           {

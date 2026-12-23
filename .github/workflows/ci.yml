@@ -372,7 +372,7 @@ jobs:
       # Playwright tự dựng các service, frontend-main và
       # dev-proxy (webServer trong e2e/playwright.config.js).
       - run: npm run e2e:app
-      # Cổng tốc độ (ECO-f): LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms trên `/`, `/apps`, `/ung-ho`. Nằm trong job này vì
+      # Cổng tốc độ (ECO-f): LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms trên `/`, `/apps`, `/hop-tac/files`. Nằm trong job này vì
       # cần DB đã seed + Chromium, và job đã là check bắt buộc. Playwright tự `next build` rồi `next start`.
       - name: Cổng tốc độ - Lighthouse + phản hồi chạm
         run: npm run e2e:toc-do

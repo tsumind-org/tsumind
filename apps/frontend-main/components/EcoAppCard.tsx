@@ -1,14 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import {
-  Icon,
-  Badge,
-  Logo,
-  ECO_CATEGORY_LABEL,
-  ECO_SELF_LABEL,
-  PRODUCT_PRIMARY,
-  ecoAuthorship,
-  ecoContributorsLabel,
-} from '@tsumind/ui';
+import React from 'react';
+import { Icon, Badge, Logo, ECO_CATEGORY_LABEL, PRODUCT_PRIMARY } from '@tsumind/ui';
 import type { EcoApp } from '@tsumind/ui';
 import EcoIcon from './EcoIcon';
 import InstallCommands from './InstallCommands';
@@ -16,7 +7,7 @@ import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
 import PlatformRow, { platformsOf } from './PlatformRow';
 import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
-import ContributorsModal from './ContributorsModal';
+import PartnerLink from './PartnerLink';
 
 /**
  * Thẻ một app của hệ sinh thái (danh sách /apps và khối trang chủ).
@@ -35,7 +26,7 @@ import ContributorsModal from './ContributorsModal';
  *
  * Nhãn OPEN / PRIVATE là DẢI CHÉO GÓC trên phải (`EcoRibbon`, phiếu ECO1-a + ECO2): theo `visibility` của
  * repo GitHub trong bản chụp `contributors.json` (không gọi GitHub lúc chạy). Dưới tên app là dòng tác giả
- * (`AuthorLine` + `AuthorBadges`, Phase UX3-m). Thẻ ở MỌI nhãn không có nút/liên kết tới GitHub của hệ
+ * (`AuthorLine`, Phase UX3-m). Thẻ ở MỌI nhãn không có nút/liên kết tới GitHub của hệ
  * (PRODUCT_POLICY 3.10, HD-0220) - dữ liệu danh bạ không mang URL đó, test ecosystem.test.ts canh.
  *
  * Nền thẻ mang hoạ tiết theo danh mục (`tsu-pt tsu-pt-<category>`, Phase UX3-n): vẽ bằng CSS ở `::before`,
@@ -57,8 +48,7 @@ const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
 /**
  * Dòng tác giả (Phase UX3-m, phiếu 20261203-LO1 mục 2C): "Tác giả" + ẢNH chữ TSUMIND của logo (không
  * gạch chân, đổi bản theo chế độ qua `.tsu-logo-dark/-light`: Tối chữ sáng, Sáng màu gốc; `alt="TsuMIND"`).
- * Đi kèm `AuthorBadges`: nhãn "Độc lập" hoặc "Cộng đồng: N người đóng góp" (ECO-h).
- * Nhãn dùng cặp `-ink/-tint` của Badge (contrast.test.ts canh AA cả hai chế độ) - không cắm mã màu.
+ * Nhãn "Độc lập" / "Cộng đồng" đã gỡ khỏi thẻ (chủ dự án 23/12/2026) - đừng dựng lại.
  */
 export function AuthorLine() {
   return (
@@ -66,59 +56,6 @@ export function AuthorLine() {
       Tác giả
       <Logo variant="wordmark" size={11} />
     </p>
-  );
-}
-
-/**
- * Hàng nhãn dưới đầu thẻ, CHIẾM CẢ BỀ RỘNG thẻ (không nằm trong cột tên - cột đó hẹp vì biểu tượng + ô chọn,
- * nhãn trong đó chồng ba tầng ở mọi bề rộng, đo 03/12): nhãn tác giả trước, rồi `children` (danh mục).
- */
-export function AuthorBadges({
-  app,
-  children,
-}: {
-  app: Pick<EcoApp, 'contributors' | 'repo' | 'name'>;
-  children?: React.ReactNode;
-}) {
-  const who = ecoAuthorship(app);
-  const [open, setOpen] = useState(false);
-  // Ổn định qua các lần vẽ lại: Modal chạy lại effect focus khi `onClose` đổi.
-  const close = useCallback(() => setOpen(false), []);
-  // Nhãn tác giả (ECO-h): KHÔNG icon, nền chuyển sắc từ token `.tsu-author-chip` (categoryPattern.test.ts canh AA).
-  // Có người đóng góp + có repo ⇒ nhãn là NÚT mở modal danh sách; còn lại là chữ tĩnh.
-  const chip = 'tsu-author-chip inline-flex h-6 items-center rounded-md px-2 text-xs font-medium';
-  return (
-    <div className="mt-3 flex flex-wrap items-center gap-1.5" data-author-badges="">
-      {who.selfDeveloped ? (
-        <span className={chip} data-author-chip="">
-          {ECO_SELF_LABEL}
-        </span>
-      ) : app.repo ? (
-        <button
-          type="button"
-          className={`${chip} cursor-pointer`}
-          data-author-chip=""
-          aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
-        >
-          {ecoContributorsLabel(who.contributors)}
-          <span className="sr-only"> - xem danh sách</span>
-        </button>
-      ) : (
-        <span className={chip} data-author-chip="">
-          {ecoContributorsLabel(who.contributors)}
-        </span>
-      )}
-      {children}
-      {open && app.repo && (
-        <ContributorsModal
-          appName={app.name}
-          repo={app.repo}
-          total={who.contributors}
-          onClose={close}
-        />
-      )}
-    </div>
   );
 }
 
@@ -193,9 +130,9 @@ export default function EcoAppCard({
           <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
         </div>
       </div>
-      <AuthorBadges app={app}>
+      <div className="mt-3">
         <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
-      </AuthorBadges>
+      </div>
 
       {/* Mô tả giãn (flex-1): phần trống dồn xuống dưới để nút và hàng nền tảng các thẻ
           cùng hàng thẳng nhau. Dòng "Dựa trên…" đã bỏ khỏi thẻ (chủ dự án 19/11/2026);
@@ -217,6 +154,7 @@ export default function EcoAppCard({
             <span className="sr-only"> (mở tab mới)</span>
           </a>
         )}
+        <PartnerLink id={app.id} name={app.name} />
         {app.releases && (
           <a
             href={app.releases}

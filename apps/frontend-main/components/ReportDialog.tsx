@@ -43,7 +43,7 @@ type Props = {
 };
 
 const selectCls =
-  'h-control w-full rounded-md border border-control bg-surface px-sp3 text-sm text-fg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'h-control w-full rounded-md border border-line-control bg-surface px-sp3 text-sm text-fg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export default function ReportDialog({
   open,
@@ -155,7 +155,7 @@ export default function ReportDialog({
           </label>
           <textarea
             id="report-detail"
-            className="min-h-28 w-full rounded-md border border-control bg-surface px-sp3 py-sp2 text-sm text-fg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="min-h-28 w-full rounded-md border border-line-control bg-surface px-sp3 py-sp2 text-sm text-fg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             value={detail}
             maxLength={DETAIL_MAX}
             onChange={(e) => setDetail(e.target.value)}

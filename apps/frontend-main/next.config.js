@@ -109,10 +109,11 @@ const nextConfig = {
       { source: '/:he(win|linux)', destination: '/install', permanent: false },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
       { source: '/about', destination: '/gioi-thieu', permanent: true },
-      // ECO-e (ADR-0030): gỡ hẳn Pro. Liên kết cũ tới trang Pro / chính sách thanh toán về trang Ủng hộ (308, GIỮ VÔ THỜI HẠN).
-      { source: '/pro', destination: '/ung-ho', permanent: true },
-      { source: '/pro/:path*', destination: '/ung-ho', permanent: true },
-      { source: '/chinh-sach-thanh-toan', destination: '/ung-ho', permanent: true },
+      // Trang ủng hộ gỡ 23/12/2026, Pro gỡ 10/12/2026 (chủ dự án): bản app đã cài và liên kết cũ về trang chủ. GIỮ VÔ THỜI HẠN.
+      { source: '/ung-ho', destination: '/', permanent: false },
+      { source: '/pro', destination: '/', permanent: true },
+      { source: '/pro/:path*', destination: '/', permanent: true },
+      { source: '/chinh-sach-thanh-toan', destination: '/', permanent: true },
       // CP3 (ADR-0005): điều hành và Studio chỉ còn ở trạm điều hành - Worker này không giữ mã của chúng. 308
       // (permanent) giữ query; GIỮ VÔ THỜI HẠN - bookmark và liên kết trong thư cũ trỏ vào đây.
       { source: '/admin', destination: `${CONSOLE_URL}/`, permanent: true },

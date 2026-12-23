@@ -183,11 +183,13 @@ request có danh tính, không thì IP do BFF đặt (lấy từ `CF-Connecting-
 BFF được miễn giới hạn theo IP (mọi người dùng chung IP egress của Worker) - trước
 đây một tài khoản đã đăng nhập gọi được đường ghi không giới hạn.
 
-| Biến                       | Mặc định  | Phạm vi                                                                                     |
-| -------------------------- | --------- | ------------------------------------------------------------------------------------------- |
-| `RATE_LIMIT_IDENTITY_MAX`  | 120       | mọi `/api/identity/*` của auth-service                                                      |
-| `RATE_LIMIT_SENSITIVE_MAX` | 10        | route thắng bằng thử nhiều lần: mã TOTP/email, mật khẩu hiện tại, token đặt lại, đăng ký... |
-| `RATE_LIMIT_ACCOUNT_MAX`   | 600 / 120 | `/api` của content-service / storage-service, chỉ request CÓ danh tính                      |
+| Biến                           | Mặc định  | Phạm vi                                                                                     |
+| ------------------------------ | --------- | ------------------------------------------------------------------------------------------- |
+| `RATE_LIMIT_IDENTITY_MAX`      | 120       | mọi `/api/identity/*` của auth-service                                                      |
+| `RATE_LIMIT_PARTNER_MAX`       | 10/giờ    | biểu mẫu hợp tác, theo người gửi                                                            |
+| `RATE_LIMIT_PARTNER_DAILY_MAX` | 30/ngày   | biểu mẫu hợp tác, TỔNG toàn site (chung hạn mức thư với xác minh, đặt lại mật khẩu)         |
+| `RATE_LIMIT_SENSITIVE_MAX`     | 10        | route thắng bằng thử nhiều lần: mã TOTP/email, mật khẩu hiện tại, token đặt lại, đăng ký... |
+| `RATE_LIMIT_ACCOUNT_MAX`       | 600 / 120 | `/api` của content-service / storage-service, chỉ request CÓ danh tính                      |
 
 10 lượt/phút: người thật gõ sai vài lần không chạm tới, máy dò 10^6 mã TOTP cần
 hơn 69 ngày. Danh sách route nhạy cảm là `SENSITIVE` trong

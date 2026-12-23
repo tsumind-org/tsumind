@@ -225,38 +225,6 @@ function withGithub(app: EcoAppInput): EcoApp {
   return { ...app, openSource: false, contributors: 0 };
 }
 
-/** Tác giả của một app, dạng có cấu trúc để giao diện tự trình bày (Phase UX3-m, phiếu 20261203-LO1 mục 2C). */
-export type EcoAuthorship = {
-  /** Luôn là TsuMIND - mọi app trong danh bạ do chủ dự án xây dựng, sở hữu. */
-  author: 'TsuMIND';
-  /** Người đóng góp NGOÀI tác giả, từ bản chụp `contributors.json` (repo PRIVATE luôn 0). */
-  contributors: number;
-  /** Không có người đóng góp ngoài ⇒ nhãn "Độc lập" (chữ 👤 chốt 10/12/2026, ECO-h). */
-  selfDeveloped: boolean;
-};
-
-export function ecoAuthorship(app: Pick<EcoApp, 'contributors'>): EcoAuthorship {
-  const contributors = Math.max(0, app.contributors ?? 0);
-  return { author: 'TsuMIND', contributors, selfDeveloped: contributors === 0 };
-}
-
-// Nhãn tác giả trên thẻ (ECO-h, chữ 👤 CHỐT 10/12/2026 theo ADR-0021 - chỉ tiếng Việt): "Độc lập" thay "Tự phát
-// triển", "Cộng đồng: N người đóng góp" (chủ dự án đổi 15/12/2026, thay "Cộng đồng · N"). KHÔNG dùng
-// "Self"/"Contributor".
-export const ECO_SELF_LABEL = 'Độc lập';
-export const ecoContributorsLabel = (n: number): string => `Cộng đồng: ${n} người đóng góp`;
-/** Bản cho trình đọc màn hình - nay trùng nhãn hiển thị; giữ tên để không gãy chỗ nhập. */
-export const ecoContributorsSrLabel = ecoContributorsLabel;
-
-/**
- * Dòng tác giả dạng chữ trơn (đọc màn hình, mô tả, chỗ không vẽ được ảnh): "Tác giả: TsuMIND - Độc lập" hoặc
- * "Tác giả: TsuMIND - Cộng đồng: 3 người đóng góp". Thẻ app vẽ bằng ảnh chữ TSUMIND + nhãn, không dùng chuỗi này.
- */
-export function ecoAuthorLine(app: Pick<EcoApp, 'contributors'>): string {
-  const a = ecoAuthorship(app);
-  return `Tác giả: ${a.author} - ${a.selfDeveloped ? ECO_SELF_LABEL : ecoContributorsSrLabel(a.contributors)}`;
-}
-
 export const ECOSYSTEM_APPS: EcoApp[] = (
   [
     {
