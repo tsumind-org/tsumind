@@ -8,13 +8,6 @@
 // Trước đây mọi thứ đi qua `getJSON()` đều là `any`, nên một lần đổi tên trường
 // ở service chỉ lộ ra dưới dạng "undefined" hiện trên trang thật.
 
-export type Author = {
-  id: string;
-  username: string;
-  displayName: string;
-  avatarUrl?: string | null;
-};
-
 /** Nền tảng của một bản phát hành. Khớp enum `ReleasePlatform` của Prisma. */
 export type ReleasePlatform = 'ANDROID' | 'WINDOWS' | 'MACOS' | 'LINUX' | 'WEB' | 'SOURCE';
 
