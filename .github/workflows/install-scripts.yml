@@ -73,6 +73,8 @@ jobs:
             if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -yq --no-install-recommends curl ca-certificates; fi
             curl -fsSL https://tsumind.com/linux/list | sh | grep -q lotus-share
             curl -fsSL https://tsumind.com/linux/lotus-share | sh
+            # `curl | sh` thoát 0 cả khi curl hỏng - hỏi chính trình quản lý gói.
+            if command -v dpkg >/dev/null; then dpkg -s lotus-share; else rpm -q lotus-share; fi
           '
 
   windows:
@@ -99,21 +101,36 @@ jobs:
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
           $t = Get-Content -Raw apps/frontend-main/public/install.ps1
           & ([scriptblock]::Create($t)) tsutramon
+          # Runner đặt sẵn 'Stop'; cửa sổ PowerShell của người dùng là 'Continue'. Từ đây chỉ xét mã thoát.
+          $ErrorActionPreference = 'Continue'
           scoop list tsutramon
           $src = (scoop bucket list | Where-Object Name -eq 'tsumind').Source
           if ($src -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket trỏ sai: $src" }
-          scoop update
-          if ($LASTEXITCODE -ne 0) { throw 'scoop update hỏng với bucket tsumind.com' }
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chưa được cài' }
+          # `scoop update` luôn thoát 0 kể cả khi kéo bucket lỗi, nên đo chính lời gọi git của nó.
+          git -C "$env:USERPROFILE\scoop\buckets\tsumind" pull
+          if ($LASTEXITCODE -ne 0) { throw 'cập nhật bucket qua tsumind.com hỏng' }
+      - name: Người dùng tự gõ `scoop bucket add` (PowerShell 5.1, thiết lập mặc định)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop bucket rm tsumind
+          scoop bucket add tsumind https://tsumind.com/git/scoop-bucket
+          if (-not (Test-Path "$env:USERPROFILE\scoop\buckets\tsumind\bucket\tsutramon.json")) { throw 'bucket thêm tay không có dữ liệu' }
+          exit 0
       - name: Bucket thêm bằng tên tổ chức cũ được trỏ lại, giữ tên cục bộ
         shell: powershell
         run: |
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          $ErrorActionPreference = 'Continue'
           scoop uninstall tsutramon
           scoop bucket rm tsumind
           scoop bucket add tsudev https://tsumind.com/git/scoop-bucket
           git -C "$env:USERPROFILE\scoop\buckets\tsudev" remote set-url origin https://github.com/tsudev-org/scoop-bucket # TMNC-EXCEPTION: giả lập máy cũ
           $t = Get-Content -Raw apps/frontend-main/public/install.ps1
           & ([scriptblock]::Create($t)) tsutramon
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chưa được cài lại' }
           $b = @(scoop bucket list | Where-Object { "$($_.Source)" -match 'scoop-bucket' })
           if ($b.Count -ne 1 -or $b[0].Name -ne 'tsudev' -or $b[0].Source -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket sau khi đổi: $($b | Out-String)" }
       - name: Địa chỉ ngắn tsumind.com/win trên production
@@ -124,4 +141,4 @@ jobs:
           irm https://tsumind.com/win/list | iex
           scoop uninstall tsutramon
           irm https://tsumind.com/win/tsutramon | iex
-          scoop list tsutramon
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chưa được cài' }

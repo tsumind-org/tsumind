@@ -41,6 +41,27 @@ function Say([string]$m) { Write-Host "tsumind: $m" }
 # cửa sổ), xong thì `return`.
 function Fail([string]$m) { throw "tsumind: LỖI - $m" }
 
+# PowerShell 5.1 + 'Stop' coi MỌI dòng git/scoop in ra stderr (kể cả cảnh báo) là lỗi và dừng script giữa chừng. Trong
+# lời gọi Scoop chỉ xét mã thoát.
+function Invoke-Scoop {
+  $ErrorActionPreference = 'Continue'
+  & scoop @args
+}
+
+function Add-ScoopBucket([string]$name) {
+  Invoke-Scoop bucket add $name $ScoopBucket
+  if ($LASTEXITCODE -ne 0) { Fail "không thêm được bucket $name ($ScoopBucket) - scoop trả mã $LASTEXITCODE" }
+}
+
+function Set-ScoopBucketUrl([string]$name) {
+  $ErrorActionPreference = 'Continue'
+  $root = if ($env:SCOOP) { $env:SCOOP } else { Join-Path $env:USERPROFILE 'scoop' }
+  $dir = Join-Path (Join-Path $root 'buckets') $name
+  # Không sửa được thì vẫn cài tiếp bằng bucket đang có.
+  if (Test-Path (Join-Path $dir '.git')) { & git -C $dir remote set-url origin $ScoopBucket }
+  else { Say "không tìm thấy thư mục bucket $name - giữ nguyên địa chỉ cũ" }
+}
+
 function Get-ScoopNames {
   try {
     $cat = Invoke-RestMethod -Uri $ScoopCatalog -UseBasicParsing
@@ -71,6 +92,7 @@ foreach ($p in $Package) {
 
 $hasWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
 $scoopNames = $null
+$needScoop = @()
 # Lên kế hoạch cho MỌI gói trước khi cài bất cứ thứ gì.
 $plan = foreach ($p in $Package) {
   if ($Winget.Contains($p) -and $hasWinget) {
@@ -81,7 +103,9 @@ $plan = foreach ($p in $Package) {
   if ($null -eq $scoopNames) { $scoopNames = Get-ScoopNames }
   if ($scoopNames -contains $p) {
     if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
-      Fail "gói '$p' cài được bằng Scoop nhưng máy chưa có Scoop. Cài Scoop theo https://scoop.sh rồi chạy lại, hoặc tải bản cài tại https://tsumind.com/apps"
+      # Thiếu Scoop không phải gõ sai: vẫn cài các gói winget, cuối cùng báo rõ gói nào còn thiếu.
+      $needScoop += $p
+      continue
     }
     [pscustomobject]@{ Name = $p; Via = 'scoop' }
     continue
@@ -89,7 +113,7 @@ $plan = foreach ($p in $Package) {
   Fail "gói '$p' chưa có ở winget hay Scoop - xem: irm https://tsumind.com/win/list | iex - hoặc tải bản cài tại https://tsumind.com/apps"
 }
 
-foreach ($item in $plan) {
+foreach ($item in @($plan)) {
   if ($item.Via -eq 'winget') {
     # 1. winget
     $id = $Winget[$item.Name]
@@ -100,14 +124,15 @@ foreach ($item in $plan) {
     # 2. Scoop. Tìm kho đã thêm THEO URL (PACKAGING.md 1.1, bộ quy ước 13.6.0): tên cục bộ chuẩn `tsumind` từ 03/12/2026
     # (phiếu 20261203-WEB2), máy cũ có thể đã thêm cùng kho dưới tên `tsudev` hay tên khác - dùng tiếp tên đó, KHÔNG
     # thêm bản sao thứ hai. Kho thêm bằng tên tổ chức CŨ thì trỏ lại về địa chỉ TsuMIND, GIỮ tên cục bộ: tên cũ
-    # không còn là nơi phát hành nên máy không nên tiếp tục lấy gói qua đó. Gỡ bucket không gỡ app đã cài.
+    # không còn là nơi phát hành nên máy không nên tiếp tục lấy gói qua đó. Chỉ sửa địa chỉ, KHÔNG gỡ bucket: gỡ rồi
+    # thêm lại mà mất mạng giữa chừng thì máy mất nguồn cập nhật.
     # Bản mới trả đối tượng có .Name/.Source, bản cũ trả chuỗi tên - StrictMode cấm đọc .Name trên chuỗi.
     $want = @('tsumind.com/git/scoop-bucket', 'github.com/tsumind-org/scoop-bucket')
     $old = 'github.com/tsudev-org/scoop-bucket' # TMNC-EXCEPTION: nhận ra kho cũ để thay
     $stale = $null
     $local = $null
     $names = @()
-    foreach ($b in @(scoop bucket list)) {
+    foreach ($b in @(Invoke-Scoop bucket list)) {
       if ($b.PSObject.Properties['Name']) {
         $names += $b.Name
         if ($b.PSObject.Properties['Source']) {
@@ -121,8 +146,7 @@ foreach ($item in $plan) {
     }
     if ($stale -and -not $local) {
       Say "đổi địa chỉ bucket $stale sang $ScoopBucket"
-      scoop bucket rm $stale
-      scoop bucket add $stale $ScoopBucket
+      Set-ScoopBucketUrl $stale
       $local = $stale
     }
     if (-not $local) {
@@ -133,12 +157,15 @@ foreach ($item in $plan) {
     if (-not $local) {
       $local = 'tsumind'
       Say "thêm bucket tsumind ($ScoopBucket)"
-      scoop bucket add tsumind $ScoopBucket
+      Add-ScoopBucket 'tsumind'
     }
-    scoop install "$local/$($item.Name)"
+    Invoke-Scoop install "$local/$($item.Name)"
     if ($LASTEXITCODE -ne 0) { Fail "scoop trả mã $LASTEXITCODE" }
   }
   Say "đã cài $($item.Name)"
+}
+if ($needScoop.Count -gt 0) {
+  Fail "chưa cài $($needScoop -join ', '): cần Scoop mà máy chưa có. Cài Scoop theo https://scoop.sh rồi chạy lại, hoặc tải bản cài tại https://tsumind.com/apps"
 }
 }
 

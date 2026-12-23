@@ -13,7 +13,7 @@
 # `VERSIONS_RAISE_TOKENS` (`<sp>:<sha256>[:<kênh>,...]`, cách nhau `;`); repo giữ bí mật ở secret `TSU_VERSIONS_TOKEN`
 # của Environment `versions`. KHÔNG in giá trị bí mật ra màn hình/log. Thứ tự: repo TRƯỚC, Render SAU - khi mục Render
 # có hiệu lực thì bí mật chung thôi nâng được sản phẩm đó (versionsRaiseAuth.ts bất biến 1), nên repo phải có bí mật mới sẵn.
-# Token: ~/.config/tsumind/render.env (tầng 1), GitHub qua `gh` (tên mới trước, tên cũ sau - HD-0249).
+# Token: ~/.config/tsumind/render.env (tầng 1), GitHub `GH_TOKEN=$(gh auth token --user tsumind-tsudev)`.
 set -euo pipefail
 umask 077
 
@@ -30,7 +30,7 @@ set +a
 RD="https://api.render.com/v1/services/$RENDER_SERVICE"
 # Khoá Render qua --config từ process substitution (printf là builtin) - KHÔNG nằm trong đối số curl (ps, /proc).
 rd() { curl -sS --config <(printf 'header = "Authorization: Bearer %s"\n' "$RENDER_API_KEY") -H 'accept: application/json' "$@"; }
-gh_() { GH_TOKEN=$(gh auth token --user tsumind-dev 2>/dev/null || gh auth token --user tsumind-tsudev) gh "$@"; }
+gh_() { GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh "$@"; }
 
 render_get() { # KEY - duyệt mọi trang (cursor), không coi "không thấy ở trang 1" là rỗng
   local cur="" page n

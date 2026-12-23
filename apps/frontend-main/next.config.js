@@ -91,14 +91,7 @@ const nextConfig = {
         destination: '/blog/tsumind-com-giao-dien-moi-va-danh-ba-ung-dung',
         permanent: true,
       },
-      // HD-0248: lệnh cài dùng địa chỉ của tsumind.com thay vì GitHub. `git` theo chuyển hướng ở lượt gọi ĐẦU (`info/refs`)
-      // rồi tự gọi tiếp tới đích. Phải đủ hai đoạn `/git/<kho>`: Scoop từ chối URL một đoạn. GIỮ VÔ THỜI HẠN - máy đã thêm
-      // nguồn gọi lại mỗi lần cập nhật. 307 chứ không 308 để đổi nơi chứa kho được. Mở bằng trình duyệt thì về /apps.
-      {
-        source: '/git/:kho(scoop-bucket|homebrew-tap)/info/refs',
-        destination: 'https://github.com/tsumind-org/:kho/info/refs', // GHLINK-MAY: đích máy của git, không phải liên kết
-        permanent: false,
-      },
+      // HD-0248: địa chỉ kho gói mở bằng trình duyệt thì về danh bạ app (giao thức git: xem rewrites).
       {
         source: '/git/:kho(scoop-bucket|homebrew-tap)',
         destination: '/apps',
@@ -155,6 +148,10 @@ const nextConfig = {
       ],
       afterFiles: [
         // Lệnh cài ngắn (lib/lenhCai.ts). GIỮ VÔ THỜI HẠN: người dùng chép lệnh vào tài liệu riêng của họ.
+        // Kho gói cho Scoop/Homebrew (HD-0248, lib/khoGit.ts). Phải đủ hai đoạn `/git/<kho>`: Scoop từ chối URL một đoạn.
+        // GIỮ VÔ THỜI HẠN - máy đã thêm nguồn gọi lại mỗi lần cập nhật.
+        { source: '/git/:kho/info/refs', destination: '/api/git/:kho/info/refs' },
+        { source: '/git/:kho/git-upload-pack', destination: '/api/git/:kho/git-upload-pack' },
         { source: '/:he(win|linux)/:goi', destination: '/api/cai/:he/:goi' },
         { source: '/.well-known/tsudev-release-jwks.json', destination: '/api/releases/jwks' },
         // TM5b (ADR-0006): Related Origin Requests cho passkey rpID cũ - phục vụ ở tên cũ (đường miễn trừ).

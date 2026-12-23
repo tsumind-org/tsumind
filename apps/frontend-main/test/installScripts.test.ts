@@ -52,7 +52,7 @@ describe('install.sh / install.ps1', () => {
     expect(body).toContain('$SUDO apt-get install -y "$@"');
     // install.ps1: lập kế hoạch cho cả danh sách rồi mới chạy vòng cài.
     expect(ps).toContain('ValueFromRemainingArguments = $true');
-    expect(ps.indexOf('$plan = foreach')).toBeLessThan(ps.indexOf('foreach ($item in $plan)'));
+    expect(ps.indexOf('$plan = foreach')).toBeLessThan(ps.indexOf('foreach ($item in @($plan))'));
   });
 
   test('install.ps1 không có `exit` (đóng cửa sổ người dùng) và không Invoke-Expression', () => {
@@ -80,7 +80,12 @@ describe('install.sh / install.ps1', () => {
     const doc = (s: string) => s.split('\n').filter((l) => /github\.com\//i.test(l));
     expect(doc(sh)).toEqual([]);
     expect(doc(ps).every((l) => /\$want = |\$old = /.test(l))).toBe(true);
-    expect(ps).toContain('scoop bucket rm $stale');
+    expect(ps).toContain('Set-ScoopBucketUrl $stale');
+    expect(code(ps, /^\s*#/)).not.toMatch(/bucket rm/); // gỡ rồi thêm lại hỏng là máy mất nguồn cập nhật
+    // Mọi lời gọi Scoop đi qua Invoke-Scoop (PowerShell 5.1 + 'Stop' coi cảnh báo stderr là lỗi).
+    expect(
+      code(ps, /^\s*#/).match(/(?<!Invoke-|Get-Command |bằng )\bscoop (bucket|install|update)/g)
+    ).toBeNull();
     expect(ps).not.toMatch(/\$want = .*tsudev-org/); // TMNC-EXCEPTION: tên tổ chức cũ phải KHÔNG được tin
   });
 

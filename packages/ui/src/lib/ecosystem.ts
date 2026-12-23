@@ -658,7 +658,6 @@ const ECO_GITHUB_OWNERS = new Set(
     'tsumind-org',
     'tsudev-org',
     'tsudev-tsudev',
-    'tsumind-dev',
     'tsumind-tsudev',
     'nguyentrangtinhsu',
     'TsuGameLabs',

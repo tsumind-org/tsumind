@@ -9,20 +9,22 @@ Quyết định kèm theo: GIỮ thương hiệu TsuMIND, `tsumind.com`, `com.ts
 `tsumind` trên GitHub là của người khác ⇒ KHÔNG BAO GIỜ dùng `tsumind/...` làm chủ GitHub (vd. `brew install tsumind/tap/x`).
 
 Đo 23/12/2026: commit của hệ ký bằng danh tính `nguyentrangtinhsu` nên đổi tên KHÔNG làm mất nhãn Verified. Quyền trong Org/repo và người
-duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới. Đứt thật sự: `gh auth token --user tsumind-tsudev` (tên ghi trong cấu
-hình `gh` trên máy), so sánh tên trong `duyet-pr.py`/`duyet-moi-truong.py`, `CODEOWNERS` của `qlld`, liên kết `@tsumind-tsudev`.
+duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới. Đứt thật sự: so sánh tên trong `duyet-pr.py`/`duyet-moi-truong.py`, `CODEOWNERS` của `qlld`, liên kết `@tsumind-tsudev`.
 
-- [ ] **Bước 1 - Mã chịu được cả hai tên** (làm TRƯỚC khi đổi, đổi tên rồi mới sửa là tự khoá đường duyệt PR): [x] repo này [ ] hook duyệt PR +
-      `scripts/kiem-*` ở bộ quy ước (phiếu HD-0249) [ ] app-lich, tsuscan, tsutmylink, lotus-share, tsufiles, tsutramon, qlld
-- [ ] **Bước 2 - Giữ chỗ `tsudev-org`**: tạo Org Free TRỐNG, không repo nào (repo trùng tên cũ sẽ chặn chuyển hướng). Org không có chế độ
-      Private: tên luôn tra được, chỉ thành viên là ẩn được. Đo lại chuyển hướng `tsudev-org/<repo>` ngay sau khi tạo.
+- [ ] **Bước 1 - Công cụ duyệt PR đọc tên từ một chỗ** (bộ quy ước, v13.126.1): dòng vai trò `agent` trong `tai-khoan-may.tsv`, tách cột login
+      GitHub khỏi nhãn cục bộ của `gh`. MUST NOT thêm `tsumind-dev` vào danh sách tài khoản, CODEOWNERS hay script nào TRƯỚC khi đã sở hữu tên:
+      tên đang trống, ai cũng đăng ký được và sẽ được coi là người của hệ. Cài công cụ mới lên máy và duyệt thử một PR TRƯỚC bước 3.
+- [x] **Bước 2 - Giữ chỗ `tsudev-org`** (23/12/2026, 21 chuyển hướng cũ đo trước/sau giống hệt): Org Free TRỐNG, không repo nào (repo trùng tên cũ sẽ chặn chuyển hướng). Org không có chế độ
+      Private: tên luôn tra được, chỉ thành viên là ẩn được. KHÔNG xoá Org này.
 - [ ] **Bước 3 - Đổi tên** 👤 (GitHub không có API; cần mật khẩu + 2 lớp): Settings › Account › Change username ⇒ `tsumind-dev`. Chỉ làm khi
       bước 1 xong và không có PR nào đang chờ `duyet-pr.py`.
-- [ ] **Bước 4 - Trong cùng phiên**: `gh auth login` lại trên máy, cài lại hook từ bộ quy ước, tạo Org trống `tsumind-tsudev` để giữ tên cũ
+- [ ] **Bước 4 - Trong cùng phiên**: sửa cột login của dòng `agent` thành `tsumind-dev` (nhãn `gh` giữ nguyên, tên cũ mất vai trò agent), chạy lại
+      `duyet-pr.py` trên một PR thật. Đạt thì tạo Org trống `tsumind-tsudev` để giữ tên cũ
 - [ ] **Bước 5 - Đo**: `duyet-pr.py` duyệt được một PR thật, một lượt Environment, 5 PR ở `microsoft/winget-pkgs` còn mở và đứng tên mới, `git push`
-- [ ] **Bước 6 - Dọn**: bỏ nhánh dự phòng tên cũ sau 30 ngày. Danh sách "tài khoản của chủ dự án" GIỮ cả tên cũ (dùng để nhận ra dữ liệu cũ).
+- [ ] **Bước 6 - Cập nhật repo con**: `CODEOWNERS` của `qlld`; THÊM `tsumind-dev` vào danh sách "tài khoản của hệ" (tsumind, tsufiles, lotus-share,
+      tsutmylink, tsutramon), giữ tên cũ để nhận ra dữ liệu cũ
 
-Quay lui: đổi lại tên cũ được chừng nào chưa ai chiếm nó, nên bước 4 tạo Org giữ chỗ chỉ làm sau khi bước 5 đạt với `duyet-pr.py`.
+Quay lui: đổi lại tên cũ được chừng nào chưa ai chiếm nó, nên Org giữ chỗ ở bước 4 chỉ tạo sau khi `duyet-pr.py` đạt.
 
 ### TK1-b - Lệnh cài thống nhất
 
