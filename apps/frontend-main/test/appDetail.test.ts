@@ -82,18 +82,6 @@ describe('UX3-c3b: /apps/[slug] đủ khung TDD 7.4', () => {
     expect(src('lib/useGuessedTarget.ts')).toContain('guessInstallTarget(navigator.userAgent)');
   });
 
-  test('"Tài liệu" và "Bài viết" là hai mục riêng, lọc theo tìm kiếm tên app', () => {
-    expect(page).toContain("{ id: 'bai-viet', label: 'Bài viết' }");
-    expect(page).toContain('id="tai-lieu"');
-    expect(page).toContain('id="bai-viet"');
-    expect(page).toContain("api.searchPosts(q('doc'))");
-    expect(page).toContain("api.searchPosts(q('post'))");
-  });
-
-  test('tìm kiếm lỗi tính là lỗi ISR (giữ bản tốt, không cache mục rỗng)', () => {
-    expect(page).toMatch(/const failed =[\s\S]*?rDocs\.failed \|\| rPosts\.failed/);
-  });
-
   test('cột bên Cài nhanh: CommandStrip + SHA-256 + chữ ký', () => {
     expect(page).toContain('Cài nhanh');
     expect(page).toContain('cmd={sealed.sha256}');

@@ -363,7 +363,7 @@ export default function DownloadModal({ open, onClose, project, releases }: Down
             Tệp phát hành của TsuMIND không có chứng chỉ ký mã thương mại, nên Windows SmartScreen
             và Android có thể cảnh báo &quot;nguồn không xác định&quot;. Checksum ở trên là cách
             kiểm tệp bạn vừa tải đúng là tệp đã công bố.{' '}
-            <a className="text-link underline" href="/docs/windows-smartscreen">
+            <a className="text-link underline" href="/install#windows-canh-bao">
               Cách cài khi Windows cảnh báo
             </a>
             .

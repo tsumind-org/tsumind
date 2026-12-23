@@ -13,7 +13,7 @@ import { join } from 'path';
  * database, và ngày nó cạn thì cả site trống (sự cố 28/10/2026).
  *
  * Danh sách CỐ Ý đóng. KHÔNG thêm trang phụ thuộc người dùng hay tham số vào
- * đây (/search, /login, /settings/*, /admin/*): cache một trang per-user là lỗ
+ * đây (/login, /settings/*, /admin/*): cache một trang per-user là lỗ
  * rò dữ liệu.
  */
 const ROOT = join(__dirname, '..');
@@ -21,11 +21,6 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
 const ISR_PAGES = [
   'pages/index.tsx',
-  'pages/blog/index.tsx',
-  'pages/blog/[slug].tsx',
-  'pages/blog/chuyen-muc/[slug].tsx',
-  'pages/docs/index.tsx',
-  'pages/docs/[slug].tsx',
   'pages/projects/index.tsx',
   'pages/projects/[slug].tsx',
   'pages/apps/[slug].tsx',

@@ -1,17 +1,8 @@
 // Server-side data helpers for frontend-main.
 // In dev these hit the local microservices; override via env in other envs.
-import { DEFAULT_PAGE_SIZE } from '@tsumind/types';
 
 import { CONTENT, internalHeaders } from './services';
-import type {
-  Doc,
-  Post,
-  PostSearchResult,
-  PublicProfile,
-  Project,
-  ProjectRelease,
-  ProjectWithReleases,
-} from './types';
+import type { PublicProfile, Project, ProjectRelease, ProjectWithReleases } from './types';
 
 /**
  * Kết quả một lượt đọc, mang theo CẢ dữ liệu LẪN việc lượt gọi có thất bại hay
@@ -138,42 +129,6 @@ export function orThrow<T>(r: Fetched<T>, what: string): T {
 }
 
 export const api = {
-  posts: (limit = 6, filter: { tag?: string; category?: string } = {}) =>
-    getJSON<Post[]>(
-      `${CONTENT}/api/posts?limit=${limit}` +
-        (filter.tag ? `&tag=${encodeURIComponent(filter.tag)}` : '') +
-        (filter.category ? `&category=${encodeURIComponent(filter.category)}` : ''),
-      []
-    ),
-  /// Chuyên mục blog (PG-08). Gỡ về hình dạng gọn bằng `slimCategories` (lib/blogCategories.ts).
-  categories: () => getJSON<unknown>(`${CONTENT}/api/posts/categories`, []),
-  post: (slug: string) => getJSON<Post | null>(`${CONTENT}/api/posts/${seg(slug)}`, null),
-  // Tìm/lọc theo SEARCH_AND_FILTER §7. `query` là chuỗi truy vấn đã ghép sẵn
-  // (q, tag, sort, page, page_size). Dùng cho SSR trang /search và proxy client.
-  searchPosts: (query: string) =>
-    getJSON<PostSearchResult>(`${CONTENT}/api/posts/search?${query}`, {
-      data: [],
-      meta: {
-        total: 0,
-        page: 1,
-        page_size: DEFAULT_PAGE_SIZE,
-        total_pages: 1,
-        query_normalized: '',
-      },
-      facets: { tag: [], category: [], type: [] },
-    }),
-  // `/api/docs` trả `{data, meta}` từ 26/08/2026 (mục lục có trần). Gỡ vỏ ở
-  // ĐÂY chứ không ở từng trang: ba trang dùng nó (mục lục, trang chủ, sitemap)
-  // và chỉ cần danh sách. Phép gỡ vỏ phải kiểm `Array.isArray`, đừng tin thẳng -
-  // hình dạng sai sẽ hiện ra dưới dạng danh sách rỗng, và `failed: false` sẽ nói
-  // rằng đó là rỗng THẬT.
-  docs: async (): Promise<Fetched<Doc[]>> => {
-    const r = await getJSON<{ data?: Doc[] } | Doc[]>(`${CONTENT}/api/docs`, { data: [] });
-    const body = r.data;
-    const list = Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
-    return { data: list, failed: r.failed };
-  },
-  doc: (slug: string) => getJSON<Doc | null>(`${CONTENT}/api/docs/${seg(slug)}`, null),
   projects: (limit = 50) => getJSON<Project[]>(`${CONTENT}/api/projects?limit=${limit}`, []),
   people: (limit = 60) => getJSON<PublicProfile[]>(`${CONTENT}/api/people?limit=${limit}`, []),
   person: (username: string) =>

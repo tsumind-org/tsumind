@@ -34,15 +34,12 @@ const TARGETS = [
     '/gioi-thieu',
   ],
   [
-    'Blog',
-    (page) => page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Blog' }),
-    '/blog',
-  ],
-  [
-    'Tài liệu',
+    'Hướng dẫn cài đặt',
     (page) =>
-      page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Tài liệu' }),
-    '/docs',
+      page
+        .getByRole('navigation', { name: 'Chính' })
+        .getByRole('link', { name: 'Hướng dẫn cài đặt' }),
+    '/install',
   ],
 ];
 

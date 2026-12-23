@@ -34,8 +34,9 @@ describe('tốc độ phản hồi và LCP', () => {
     const intro = read('apps', 'frontend-main', 'components', 'HomeIntro.tsx');
     expect(intro).toMatch(/<Logo variant="mark"[^>]* priority/);
     expect(intro.match(/ priority\b/g)).toHaveLength(1);
-    expect(read('apps', 'frontend-main', 'components', 'EcoIcon.tsx')).not.toContain(
-      'fetchPriority'
-    );
+    // Biểu tượng sản phẩm phải ghi RÕ ưu tiên thấp: bỏ trống thì React tự preload ưu tiên cao cho ảnh `eager` đầu trang.
+    const icon = read('apps', 'frontend-main', 'components', 'EcoIcon.tsx');
+    expect(icon.match(/fetchPriority: '\w+'/g)).toEqual(["fetchPriority: 'low'"]);
+    expect(icon).not.toMatch(/fetchPriority=/);
   });
 });

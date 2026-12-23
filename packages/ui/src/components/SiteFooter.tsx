@@ -31,20 +31,18 @@ const COLS: Col[] = [
     title: 'Sản phẩm',
     links: [
       eco('Danh sách ứng dụng', '/apps'),
-      eco('Hướng dẫn cài đặt', '/docs'),
+      eco('Hướng dẫn cài đặt', '/install'),
       eco('Nhật ký phát hành', '/changelog'),
       eco('Liên hệ hợp tác', '/hop-tac'),
     ],
   },
   {
-    title: 'Nội dung',
+    title: 'Về TsuMIND',
     links: [
       eco('Giới thiệu', '/gioi-thieu'),
-      eco('Blog', '/blog'),
       // Lối vào DUY NHẤT tới /team (và từ đó /people/*): trước 14/12/2026 trang có từ #614 mà
       // không liên kết nào trỏ tới - chủ dự án "không thấy Profile trên website".
       eco('Người đóng góp', '/team'),
-      eco('Tìm kiếm', '/search'),
     ],
   },
   // Cột "Tài khoản" KHÔNG nằm trong bảng tĩnh này: nó đổi theo phiên (AccountCol).
@@ -95,9 +93,8 @@ const FooterCol = ({ col }: { col: Col }) => (
 // Khách: lối vào tài khoản. Đã đăng nhập: "Đăng nhập" là lời mời vô nghĩa (chủ dự án
 // báo 13/11/2026) - thay bằng hai trang của chính tài khoản, đứng đầu là Bảo mật.
 const GUEST_LINKS: FooterLink[] = [
-  // Cổng `id.` (CP4) - nơi DUY NHẤT có đăng nhập/đăng ký và trang tài khoản (chuẩn "một cổng đăng nhập").
+  // Cổng `id.` (CP4) - nơi DUY NHẤT có đăng nhập và trang tài khoản (chuẩn "một cổng đăng nhập").
   ['Đăng nhập', `${ID_URL}/login`],
-  ['Tạo tài khoản', `${ID_URL}/signup`],
 ];
 const MEMBER_LINKS: FooterLink[] = [
   ['Bảo mật tài khoản', `${ID_URL}/settings/security`],

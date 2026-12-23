@@ -89,17 +89,6 @@ describe('route: đăng ký và quên mật khẩu đòi Turnstile khi đã cấ
     await require('@tsumind/db').prisma.$disconnect()
   })
 
-  test('register token sai ⇒ 400 turnstile_failed', async () => {
-    const res = await request(app).post('/api/identity/register').send({
-      username: 'khong-tao',
-      email: 'x@tsumind.local',
-      password: 'x',
-      turnstileToken: 'sai',
-    })
-    expect(res.status).toBe(400)
-    expect(res.body.error).toBe('turnstile_failed')
-  })
-
   test('request-password-reset thiếu token ⇒ 400, giống nhau với mọi email', async () => {
     const a = await request(app)
       .post('/api/identity/request-password-reset')

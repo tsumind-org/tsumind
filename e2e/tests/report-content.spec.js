@@ -41,20 +41,15 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   ({ prisma } = require('@tsumind/db'));
-  // Bài riêng mỗi lần chạy: báo cáo trùng (cùng IP + đích + lý do trong 24 giờ) không tạo bản ghi mới.
-  await prisma.post.create({
-    data: {
-      slug: SLUG,
-      title: `Bài báo cáo E2E ${stamp}`,
-      contentMd: 'Nội dung thử.',
-      published: true,
-    },
+  // Dự án riêng mỗi lần chạy (trang bài viết gỡ 24/12/2026): báo cáo trùng (cùng IP + đích + lý do trong 24 giờ) không tạo bản ghi mới.
+  await prisma.project.create({
+    data: { slug: SLUG, name: `Dự án báo cáo E2E ${stamp}`, summary: 'Nội dung thử.' },
   });
 });
 
 test.afterAll(async () => {
   await prisma.contentReport.deleteMany({ where: { targetSlug: SLUG } });
-  await prisma.post.updateMany({ where: { slug: SLUG }, data: { deletedAt: new Date() } });
+  await prisma.project.updateMany({ where: { slug: SLUG }, data: { deletedAt: new Date() } });
 });
 
 for (const theme of THEMES) {
@@ -67,7 +62,7 @@ for (const theme of THEMES) {
     });
     await applyTheme(ctx, theme);
     const page = await ctx.newPage();
-    await page.goto(`${MAIN}/blog/${SLUG}`, { waitUntil: 'networkidle' });
+    await page.goto(`${MAIN}/projects/${SLUG}`, { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: 'Báo cáo nội dung' }).click();
     await expect(page.getByRole('dialog', { name: 'Báo cáo nội dung' })).toBeVisible();
     expect(await axeSerious(page)).toEqual([]);
@@ -82,12 +77,12 @@ for (const theme of THEMES) {
   });
 }
 
-test('báo cáo từ bài viết ⇒ hiện ở /moderation ⇒ đóng kèm ghi chú', async ({ browser }) => {
+test('báo cáo từ trang dự án ⇒ hiện ở /moderation ⇒ đóng kèm ghi chú', async ({ browser }) => {
   test.setTimeout(120 * 1000);
   // 1) Người đọc ẩn danh gửi báo cáo.
   const reader = await browser.newContext({ ignoreHTTPSErrors: true });
   const rp = await reader.newPage();
-  await rp.goto(`${MAIN}/blog/${SLUG}`, { waitUntil: 'networkidle' });
+  await rp.goto(`${MAIN}/projects/${SLUG}`, { waitUntil: 'networkidle' });
   await rp.getByRole('link', { name: 'Báo cáo nội dung' }).click();
   const dlg = rp.getByRole('dialog', { name: 'Báo cáo nội dung' });
   await expect(dlg).toBeVisible();

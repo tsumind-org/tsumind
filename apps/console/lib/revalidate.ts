@@ -26,10 +26,8 @@ const slugOf = (v: unknown): string | null =>
 
 export type WriteInfo = {
   method: string;
-  /** Các đoạn sau `/api/content/`, ví dụ `['author', 'posts', 'bai-moi', 'transition']`. */
+  /** Các đoạn sau `/api/content/`, ví dụ `['admin', 'projects', 'tsufiles']`. */
   parts: readonly string[];
-  /** Thân request (chỉ đọc `kind` của thao tác hàng loạt). */
-  body?: unknown;
   /** Phản hồi JSON của content-service (lượt ghi đã thành công). */
   data?: unknown;
   /** Gợi ý slug dự án cho `/admin/releases/:id*`. */
@@ -52,26 +50,8 @@ export function pathsForWrite(w: WriteInfo): string[] {
   };
   const newSlug = field(w.data, 'slug');
 
-  if (kind === 'posts' && (zone === 'author' || zone === 'admin')) {
-    // Tự lưu chỉ chạm bản Nháp (content-service 409 cho mọi trạng thái khác) - không có gì công khai đổi.
-    if (action === 'autosave') return [];
-    out.push('/', '/blog');
-    // `admin/posts/:id` dùng id, không phải slug - chỉ slug trong phản hồi mới đáng tin.
-    slugs('/blog', zone === 'author' ? id : undefined, newSlug);
-  } else if (zone === 'author' && kind === 'docs') {
-    out.push('/docs');
-    slugs('/docs', id, newSlug);
-  } else if (zone === 'admin' && kind === 'categories') {
-    out.push('/blog');
-    slugs('/blog/chuyen-muc', newSlug);
-  } else if (zone === 'admin' && kind === 'content' && id === 'bulk') {
-    const k = field(w.body, 'kind');
-    const changed = field(w.data, 'changed');
-    if ((k !== 'post' && k !== 'doc') || !Array.isArray(changed) || changed.length === 0) return [];
-    if (k === 'post') out.push('/', '/blog');
-    else out.push('/docs');
-    slugs(k === 'post' ? '/blog' : '/docs', ...changed);
-  } else if (zone === 'admin' && kind === 'projects') {
+  // Bài viết, tài liệu, chuyên mục: không còn trang công khai nào (gỡ 24/12/2026) ⇒ rơi xuống nhánh cuối.
+  if (zone === 'admin' && kind === 'projects') {
     // `upload-url` chỉ cấp URL tải lên - chưa có gì công bố.
     if (action === 'releases' && w.parts[4] === 'upload-url') return [];
     out.push('/', '/projects', '/changelog');

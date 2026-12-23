@@ -16,12 +16,12 @@ describe('trang lỗi', () => {
     expect(src('pages/_error.tsx')).toContain('statusCode === 503');
   });
 
-  test('ô tìm là biểu mẫu GET tới /search với tham số q, có nhãn, và có liên kết về', () => {
+  test('ô tìm là biểu mẫu GET tới /apps với tham số q, có nhãn, và có liên kết về', () => {
     const help = src('components/ErrorHelp.tsx').replace(/\s+/g, ' ');
-    expect(help).toMatch(/<form action="\/search" method="get" role="search"/);
+    expect(help).toMatch(/<form action="\/apps" method="get" role="search"/);
     expect(help).toContain('name="q"');
-    expect(help).toContain('label="Tìm trên TsuMIND"');
-    for (const href of ["'/apps'", "'/blog'", "'/docs'", "'/'"]) {
+    expect(help).toContain('label="Tìm ứng dụng"');
+    for (const href of ["'/apps'", "'/install'", "'/'"]) {
       expect(help).toContain(href);
     }
   });

@@ -391,7 +391,7 @@ hỏng khác nhau nên đừng chẩn đoán bằng cảm giác.
 
 | Cặp                        | Ở đâu                     | Lệch nhau ⇒ triệu chứng                                            | Phép đo                                                            |
 | -------------------------- | ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `INTERNAL_API_TOKEN`       | Render + Worker `tsumind` | SSR không đọc được nội dung ⇒ **trang TRỐNG mà vẫn trả 200**       | `curl -s https://tsudev.com/blog \| grep -c 'href="/blog/'`        |
+| `INTERNAL_API_TOKEN`       | Render + Worker `tsumind` | SSR không đọc được nội dung ⇒ **trang TRỐNG mà vẫn trả 200**       | `npm run prod:dem-noi-dung`                                        |
 | `INTERNAL_IDENTITY_SECRET` | Render + Worker `tsumind` | **mọi đường ghi đã xác thực trả 401** - "đăng nhập rồi mà vẫn 401" | đăng nhập rồi lưu `/settings/profile`; hoặc §Phép chẩn đoán ở trên |
 
 Không đọc lại được giá trị secret của Cloudflare Worker (`wrangler secret list`

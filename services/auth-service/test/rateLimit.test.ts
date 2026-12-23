@@ -88,7 +88,7 @@ describe('mọi route kiểm mật khẩu hoặc mã đều nằm trong tầng n
       .split(/\napp\.post\(/)
       .slice(1)
       .map((k) => ({ path: /^\s*'([^']+)'/.exec(k)?.[1] ?? '', than: k.split(/\n\)\n/)[0] ?? '' }))
-      .filter((r) => /\b(verifyPassword|verifyTotp)\(/.test(r.than))
+      .filter((r) => /\b(verifyPassword|verifyTotp|reauthReversible|reauthStrong)\(/.test(r.than))
       .map((r) => r.path)
 
     // Chặn phép quét rỗng: đổi cách viết route làm regex trượt thì test phải đỏ, không xanh giả.

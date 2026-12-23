@@ -41,10 +41,8 @@ const SECTIONS = [
             tệp cài đặt cho từng nền tảng. Mỗi tệp được công bố kèm mã SHA-256 và chữ ký Ed25519.
           </li>
           <li>
-            <strong>Tài liệu</strong> - hướng dẫn cài đặt, nhật ký thay đổi và cách xử lý sự cố.
-          </li>
-          <li>
-            <strong>Blog</strong> - bài viết kỹ thuật do tác giả của TsuMIND đăng.
+            <strong>Hướng dẫn cài đặt</strong> - lệnh cài, cách xử lý cảnh báo của hệ điều hành và
+            cách tự kiểm tệp tải về.
           </li>
           <li>
             <strong>Tài khoản</strong> - đăng nhập, quản lý hồ sơ và bảo mật (xác thực hai lớp, khoá
@@ -76,8 +74,9 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Để sử dụng các tính năng tương tác, bạn cần đăng ký tài khoản. Khi đăng ký, bạn cam kết
-          cung cấp thông tin chính xác, đầy đủ và cập nhật khi có thay đổi.
+          Để sử dụng các tính năng tương tác, bạn đăng nhập bằng tài khoản Google hoặc GitHub của
+          mình; tài khoản TsuMIND được tạo ở lần đăng nhập đầu tiên. TsuMIND không nhận đăng ký bằng
+          mật khẩu riêng. Bạn cam kết thông tin tài khoản là chính xác và cập nhật khi có thay đổi.
         </p>
         <p>
           Tài khoản được xác thực bằng địa chỉ thư điện tử. TsuMIND không cung cấp dịch vụ mạng xã
@@ -233,7 +232,7 @@ const SECTIONS = [
           đúng là tệp TsuMIND đã phát hành và chưa bị thay đổi - chúng <strong>không phải</strong>{' '}
           cam kết rằng phần mềm phù hợp với mục đích cụ thể của bạn hay không có lỗi. Chúng tôi
           khuyến nghị bạn đối chiếu SHA-256 hoặc chữ ký trước khi cài, theo hướng dẫn trong{' '}
-          <a href="/docs">Tài liệu</a>.
+          <a href="/install#tu-kiem">Hướng dẫn cài đặt</a>.
         </p>
         <p>
           TsuMIND là dự án cá nhân và không dùng chứng chỉ ký mã thương mại, nên hệ điều hành có thể
@@ -313,7 +312,7 @@ export default function TermsPage() {
       active="/terms"
       eyebrow="Pháp lý"
       title="Điều khoản sử dụng dịch vụ TsuMIND"
-      lead="Các quy định ràng buộc giữa bạn và TsuMIND khi tải phần mềm, đọc tài liệu, blog và sử dụng tài khoản trên TsuMIND."
+      lead="Các quy định ràng buộc giữa bạn và TsuMIND khi tải phần mềm, đọc hướng dẫn và sử dụng tài khoản trên TsuMIND."
       effective={TERMS_DOC_DATES.effective}
       updated={TERMS_DOC_DATES.updated}
       sections={SECTIONS}

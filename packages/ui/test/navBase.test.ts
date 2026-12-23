@@ -52,7 +52,7 @@ describe.each([
     const all = hrefs(html);
     expect(all.length).toBeGreaterThan(15);
     expect(all.filter((h) => !/^https?:\/\//.test(h))).toEqual([]);
-    for (const p of ['/', '/apps', '/blog', '/docs', '/search', '/privacy', '/terms']) {
+    for (const p of ['/', '/apps', '/gioi-thieu', '/install', '/privacy', '/terms']) {
       expect(all).toContain(`${MAIN}${p}`);
     }
   });
@@ -72,8 +72,7 @@ describe.each([
 
   test('không navBase (site chính) ⇒ điều hướng giữ tương đối', () => {
     const all = hrefs(render(React.createElement(Layout, { active: '/' })));
-    for (const p of ['/', '/apps', '/blog', '/docs', '/search', '/privacy'])
-      expect(all).toContain(p);
+    for (const p of ['/', '/apps', '/gioi-thieu', '/install', '/privacy']) expect(all).toContain(p);
     expect(all.some((h) => originOf(h) === originOf(MAIN))).toBe(false);
   });
 });

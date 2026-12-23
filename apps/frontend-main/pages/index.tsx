@@ -1,5 +1,4 @@
 import React from 'react';
-import { formatDateVN } from '../lib/format';
 import { useRecoverBuildPlaceholder } from '../lib/useRecoverBuildPlaceholder';
 import Seo from '../components/Seo';
 import DownloadSection from '../components/DownloadSection';
@@ -15,41 +14,23 @@ import {
   Card,
   Badge,
   SectionHeading,
-  Avatar,
   EmptyState,
   ECOSYSTEM_APPS,
 } from '@tsumind/ui';
 import { api } from '../lib/api';
 import { KIND_LABEL, STATUS_LABEL, copyrightMeta } from '../lib/projectLabels';
-import type { Post, Project, ProjectWithReleases } from '../lib/types';
+import type { Project, ProjectWithReleases } from '../lib/types';
 import { keepStaleOnFailure } from '../lib/isr';
 
-/**
- * Ngày HIỂN THỊ dạng tuyệt đối (DD/MM/YYYY, giờ Việt Nam), KHÔNG dạng thời gian tương đối:
- * trang này là ISR - HTML dựng sẵn có thể cũ hàng giờ, trình duyệt hydrate lại với
- * giờ hiện tại, qua mốc ngày là hai bên ra chữ khác nhau ⇒ React #418 (đo trên
- * production 14/11/2026). `test/isrPages.test.ts` canh mẫu này.
- */
-const shownDate = (d: string | Date | null | undefined): string => (d ? formatDateVN(d) : '');
-
 type HomeProps = {
-  posts: Post[];
-  postsFailed: boolean;
   projects: Project[];
   projectsFailed: boolean;
   downloads: ProjectWithReleases[];
   downloadsFailed: boolean;
 };
 
-export default function Home({
-  posts,
-  postsFailed,
-  projects,
-  projectsFailed,
-  downloads,
-  downloadsFailed,
-}: HomeProps) {
-  const retrying = useRecoverBuildPlaceholder(postsFailed || projectsFailed);
+export default function Home({ projects, projectsFailed, downloads, downloadsFailed }: HomeProps) {
+  const retrying = useRecoverBuildPlaceholder(projectsFailed);
   // Bật scroll-reveal cho các khối mang class `reveal` bên dưới. Hook này tự tắt
   // dưới `prefers-reduced-motion` và KHÔNG ẩn gì khi JavaScript không chạy -
   // xem lý do ở lib/useScrollReveal.ts.
@@ -102,10 +83,10 @@ export default function Home({
         </section>
 
         {/* ---------- CÓ THỂ THỨ BẠN CẦN TÌM ĐANG Ở ĐÂY ----------
-            Bốn thẻ lớn xếp ziczac (chủ dự án yêu cầu 19/11/2026) - xem components/HomeShowcase.tsx. */}
+            Ba thẻ lớn xếp ziczac (chủ dự án yêu cầu 19/11/2026) - xem components/HomeShowcase.tsx. */}
         <section className="pt-16 pb-6">
           <SectionHeading className="reveal" title="Có thể thứ bạn cần tìm đang ở đây" />
-          <HomeShowcase posts={posts} />
+          <HomeShowcase />
         </section>
 
         {/* ---------- TẢI VỀ ----------
@@ -174,71 +155,9 @@ export default function Home({
           </section>
         )}
 
-        {/* ---------- FEATURED POSTS ---------- (cùng quy tắc ẩn khi trống) */}
-        {(postsFailed || posts.length > 0) && (
-          <section className="py-10 reveal">
-            <SectionHeading
-              title={
-                // Nhãn "Mới nhất" ở GÓC TRÊN BÊN PHẢI chữ tiêu đề (chủ dự án yêu cầu 19/11/2026).
-                <span className="relative inline-block pr-2">
-                  Bài viết nổi bật
-                  <span className="absolute -top-3 left-full -translate-x-2 whitespace-nowrap rounded-full bg-glow px-2 py-0.5 text-[0.6875rem] font-semibold leading-none tracking-normal text-link">
-                    Mới nhất
-                  </span>
-                </span>
-              }
-              action={
-                <Button as="a" href="/blog" variant="ghost" size="sm">
-                  Xem tất cả →
-                </Button>
-              }
-            />
-            <div className="grid md:grid-cols-3 gap-4">
-              {postsFailed ? (
-                <div className="md:col-span-3">
-                  <EmptyState
-                    kind="failed"
-                    icon="warning"
-                    title={retrying ? 'Đang cập nhật nội dung…' : 'Không tải được bài viết'}
-                    explain="Máy chủ nội dung không trả lời. Các bài đã đăng vẫn còn nguyên."
-                    action={{ label: 'Mở trang blog', href: '/blog' }}
-                  />
-                </div>
-              ) : null}
-              {posts.slice(0, 3).map((p: Post) => (
-                <Card
-                  as="a"
-                  hover
-                  key={p.id}
-                  href={`/blog/${p.slug}`}
-                  className="p-5 flex flex-col group"
-                >
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {(p.tags || []).slice(0, 2).map((t: string) => (
-                      <Badge key={t} tone="neutral">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                  <h3 className="font-semibold text-fg text-lg leading-snug group-hover:text-link transition-colors text-balance">
-                    {p.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-fg-muted flex-1">{p.excerpt}</p>
-                  <div className="mt-4 flex items-center gap-2 text-xs text-fg-muted">
-                    <Avatar name={p.author?.displayName || 'TsuMIND'} size={22} />
-                    <span>{p.author?.displayName || 'TsuMIND'}</span>
-                    <span>·</span>
-                    <span>{shownDate(p.createdAt)}</span>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* ---------- Hồ sơ tác giả (ECO-c) ----------
             Thay khối hướng dẫn cảnh báo SmartScreen cũ - hướng dẫn đó nay ở
-            /docs/windows-smartscreen (DownloadModal trỏ tới). */}
+            /install#windows-canh-bao (DownloadModal trỏ tới). */}
         <AuthorProfile />
       </div>
     </Layout>
@@ -246,13 +165,8 @@ export default function Home({
 }
 
 export async function getStaticProps() {
-  // Lấy đúng số mục mà trang này VẼ RA (mỗi khu ba cái). Bản trước lấy 6 bài,
-  // 100 dự án và toàn bộ tài liệu chỉ để đếm cho hàng số liệu ở hero - mà phép
-  // đếm đó đếm nhầm: nó đếm số bản ghi VỪA TẢI VỀ chứ không phải số bản ghi
-  // trên site, nên "Bài viết" đứng yên ở 6 trong khi blog có 48. Hàng số liệu
-  // đã bỏ; đừng dựng lại bằng `.length` của một truy vấn có trần.
-  const [rPosts, rProjects, rDownloads] = await Promise.all([
-    api.posts(3),
+  // Lấy đúng số mục trang này VẼ RA, không lấy cả danh sách chỉ để đếm.
+  const [rProjects, rDownloads] = await Promise.all([
     api.projects(3),
     // Trần 6: trang chủ vẽ tối đa hai hàng ba thẻ. Lấy 20 rồi cắt ở client là
     // trả tiền băng thông cho thứ không hiện ra - đúng lỗi mà khối số liệu hero
@@ -260,17 +174,12 @@ export async function getStaticProps() {
     api.releases(6),
   ]);
 
-  // Hai khu độc lập nhau nên hai cờ RIÊNG, không gộp thành một `failed` chung:
-  // blog chết không có nghĩa là danh sách dự án cũng chết, và nói nó chết là nói
-  // sai với người đọc.
-  // ISR (lib/isr.ts): blog hoặc dự án chết lúc dựng lại ⇒ GIỮ bản cache cũ. Khu
-  // tải về chết thì không chặn - trang vẫn có giá trị, khu đó tự hiện trạng thái lỗi.
-  const revalidate = keepStaleOnFailure(rPosts.failed || rProjects.failed, '/');
+  // ISR (lib/isr.ts): dự án chết lúc dựng lại ⇒ GIỮ bản cache cũ. Khu tải về chết thì không chặn - trang vẫn có
+  // giá trị, khu đó tự hiện trạng thái lỗi.
+  const revalidate = keepStaleOnFailure(rProjects.failed, '/');
   return {
     revalidate,
     props: {
-      posts: rPosts.data,
-      postsFailed: rPosts.failed,
       projects: rProjects.data,
       projectsFailed: rProjects.failed,
       downloads: rDownloads.data,

@@ -16,7 +16,7 @@ import { jsonLdText } from '../lib/appJsonLd';
 //    link bỏ qua trong im lặng, và không có cách nào biết ngoài việc đi thử.
 
 const DEFAULT_DESCRIPTION =
-  'Tải ứng dụng do TsuMIND tự phát triển cho Windows, Android, macOS, Linux - kèm SHA-256, chữ ký Ed25519, tài liệu cài đặt và blog kỹ thuật.';
+  'Tải ứng dụng do TsuMIND tự phát triển cho Windows, Android, macOS, Linux - kèm SHA-256, chữ ký Ed25519 và hướng dẫn cài đặt.';
 const DEFAULT_IMAGE = '/og-image.png';
 
 type SeoProps = {
@@ -77,8 +77,8 @@ export default function Seo({
       <link
         rel="alternate"
         type="application/rss+xml"
-        title="Blog TsuMIND"
-        href={`${MAIN_URL}/feed.xml`}
+        title="Bản phát hành TsuMIND"
+        href={`${MAIN_URL}/feed.xml?type=release`}
       />
       {jsonLd && (
         // Khối dữ liệu (không thực thi) - CSP `script-src` không áp lên `application/ld+json`.

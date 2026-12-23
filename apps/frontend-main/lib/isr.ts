@@ -39,7 +39,7 @@
  */
 
 /**
- * Trang danh sách (`/`, `/blog`, `/docs`, `/projects`): dựng lại tối đa sau 1 giờ. Đăng/sửa qua console thì
+ * Trang danh sách (`/`, `/projects`, `/changelog`): dựng lại tối đa sau 1 giờ. Đăng/sửa qua console thì
  * hiện NGAY - console gọi dựng lại theo yêu cầu (lib/revalidate.ts); nhịp này chỉ còn là lưới an toàn.
  */
 export const REVALIDATE_LIST_SECONDS = 60 * 60;

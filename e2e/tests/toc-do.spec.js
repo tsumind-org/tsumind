@@ -114,7 +114,7 @@ for (const { path, nut } of TRANG) {
         expect(res.status, `${url} phải trả 200`).toBe(200);
         const html = await res.text();
         expect(html, 'trang đang báo lỗi tải dữ liệu').not.toMatch(/"\w*failed":true/i);
-        if (path === '/') expect(html, 'trang chủ chưa có bài viết').toContain('"posts":[{');
+        if (path === '/') expect(html, 'trang chủ chưa có dự án').toContain('"projects":[{');
       }).toPass({ timeout: 60_000, intervals: [1500] });
 
       const tai = [];

@@ -14,8 +14,6 @@ const { isRetiredUsername, resolveUser } = require('@tsumind/auth')
 const { app } = require('../src/index')
 
 const EMAIL = 'test-ten-da-bo@tsumind.test'
-// Giá trị giả, chỉ để qua chính sách độ dài.
-const PW = ['gia', 'tri', 'gia', 'chi', 'cho', 'test'].join('-')
 const countOld = () =>
   prisma.user.count({ where: { OR: [{ username: 'tsudev' }, { email: EMAIL }] } })
 
@@ -33,16 +31,6 @@ test('nhận ra tên đã bỏ, không phân biệt hoa thường; tên mới v�
 test('phiên cũ mang tên đã bỏ: bị từ chối, KHÔNG sinh tài khoản ma', async () => {
   const before = await countOld()
   expect(await resolveUser({ user: { sub: 'tsudev', preferred_username: 'tsudev' } })).toBeNull()
-  expect(await countOld()).toBe(before)
-})
-
-test('không đăng ký lại được tên đã bỏ', async () => {
-  const before = await countOld()
-  const res = await request(app)
-    .post('/api/identity/register')
-    .send({ username: 'TsuDEV', email: EMAIL, password: PW })
-  expect(res.status).toBe(409)
-  expect(res.body.error).toBe('username_taken')
   expect(await countOld()).toBe(before)
 })
 

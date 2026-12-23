@@ -126,7 +126,6 @@ describe.each(MODES)('chữ trên nền hoạ tiết - chế độ %s', (_label,
   const SHOWCASE: [string, string, string][] = [
     ['apps', 'circuit', '--primary'],
     ['docs', 'ruled', '--success'],
-    ['blog', 'quote', '--accent'],
     ['games', 'pixel', '--warning'],
   ];
   test.each(SHOWCASE)('thẻ trang chủ %s (%s)', (tone, kind, sc) => {

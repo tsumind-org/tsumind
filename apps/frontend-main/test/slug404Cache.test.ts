@@ -21,19 +21,18 @@ const ctx = () => {
 
 describe('cacheable', () => {
   test.each([
-    ['https://tsumind.com/blog/bai-da-go', true],
-    ['https://tsumind.com/docs/x/', true],
     ['https://tsumind.com/projects/y', true],
-    ['https://tsumind.com/blog/chuyen-muc/khong-co', true],
-    ['https://tsumind.com/blog/chuyen-muc/a/b', false],
-    ['https://tsumind.com/blog', false],
-    ['https://tsumind.com/blog/a/b', false],
-    ['https://tsumind.com/blog/a?x=1', false],
+    ['https://tsumind.com/projects/y/', true],
+    ['https://tsumind.com/projects', false],
+    ['https://tsumind.com/projects/a/b', false],
+    ['https://tsumind.com/projects/a?x=1', false],
+    ['https://tsumind.com/blog/bai-da-go', false],
+    ['https://tsumind.com/docs/x', false],
     ['https://tsumind.com/search', false],
   ])('%s ⇒ %s', (u, ok) => expect(cacheable(new Request(u))).toBe(ok));
 
   test('POST, lượt dựng lại nội bộ, có cookie phiên ⇒ không', () => {
-    const u = 'https://tsumind.com/blog/a';
+    const u = 'https://tsumind.com/projects/a';
     expect(cacheable(new Request(u, { method: 'POST' }))).toBe(false);
     expect(cacheable(new Request(u, { headers: { 'x-prerender-revalidate': 'x' } }))).toBe(false);
     expect(
@@ -52,11 +51,11 @@ describe('withSlug404Cache', () => {
     const next = jest.fn(async () => new Response('khong co', { status: 404 }));
     const h = withSlug404Cache(next, () => cache);
     const c1 = ctx();
-    expect((await h(new Request('https://tsumind.com/blog/a'), {}, c1)).status).toBe(404);
+    expect((await h(new Request('https://tsumind.com/projects/a'), {}, c1)).status).toBe(404);
     await Promise.all(c1.ps);
-    const stored = cache.store.get('https://tsumind.com/blog/a')!;
+    const stored = cache.store.get('https://tsumind.com/projects/a')!;
     expect(stored.headers.get('Cache-Control')).toContain(`s-maxage=${SLUG_404_TTL_SECONDS}`);
-    expect((await h(new Request('https://tsumind.com/blog/a'), {}, ctx())).status).toBe(404);
+    expect((await h(new Request('https://tsumind.com/projects/a'), {}, ctx())).status).toBe(404);
     expect(next).toHaveBeenCalledTimes(1);
   });
 
@@ -65,8 +64,8 @@ describe('withSlug404Cache', () => {
     for (const status of [200, 503]) {
       const next = jest.fn(async () => new Response('x', { status }));
       const h = withSlug404Cache(next, () => cache);
-      await h(new Request('https://tsumind.com/blog/b'), {}, ctx());
-      await h(new Request('https://tsumind.com/blog/b'), {}, ctx());
+      await h(new Request('https://tsumind.com/projects/b'), {}, ctx());
+      await h(new Request('https://tsumind.com/projects/b'), {}, ctx());
       expect(next).toHaveBeenCalledTimes(2);
     }
     expect(cache.store.size).toBe(0);
@@ -85,9 +84,9 @@ test('bản lưu KHÔNG mang Set-Cookie (cache chung, không dữ liệu theo ng
   const next = async () =>
     new Response('x', { status: 404, headers: { 'Set-Cookie': 'a=b; Path=/' } });
   const c = ctx();
-  await withSlug404Cache(next, () => cache)(new Request('https://tsumind.com/blog/c'), {}, c);
+  await withSlug404Cache(next, () => cache)(new Request('https://tsumind.com/projects/c'), {}, c);
   await Promise.all(c.ps);
-  expect(cache.store.get('https://tsumind.com/blog/c')!.headers.get('Set-Cookie')).toBeNull();
+  expect(cache.store.get('https://tsumind.com/projects/c')!.headers.get('Set-Cookie')).toBeNull();
 });
 
 // Không có cổng này thì ai đó trả `main` về `.open-next/worker.js`, lớp bọc biến mất và Neon lại bị

@@ -1,6 +1,6 @@
 /**
  * ECO-c: hồ sơ tác giả ở trang chủ chỉ dùng nội dung trong `docs/ho-so-tac-gia.md` (không tự thêm), ô "Chờ cập
- * nhật" không hiện; ảnh đại diện và linh vật là tệp WebP trong suốt của chính site; hướng dẫn SmartScreen sống ở `/docs/windows-smartscreen`
+ * nhật" không hiện; ảnh đại diện và linh vật là tệp WebP trong suốt của chính site; hướng dẫn SmartScreen sống ở `/install#windows-canh-bao`
  * và có lối vào từ hộp tải về.
  */
 import { readFileSync } from 'fs';
@@ -12,9 +12,7 @@ const nguon = read('..', '..', 'docs', 'ho-so-tac-gia.md');
 
 const chuoi: string[] = [
   HO_SO_TAC_GIA.name,
-  HO_SO_TAC_GIA.brand,
   HO_SO_TAC_GIA.title,
-  HO_SO_TAC_GIA.location,
   ...HO_SO_TAC_GIA.strengths,
   ...HO_SO_TAC_GIA.tech.flatMap((t) => [t.group, ...t.items]),
   ...HO_SO_TAC_GIA.links.map((l) => l.href.replace(/^mailto:/, '')),
@@ -51,12 +49,28 @@ test('trang chủ dùng hồ sơ tác giả, không còn khối cảnh báo Wind
   expect(home).not.toContain('Tải về rồi mà Windows cảnh báo?');
 });
 
-test('hướng dẫn SmartScreen có trang riêng, sitemap và lối vào từ hộp tải về', () => {
-  expect(read('pages', 'docs', 'windows-smartscreen.tsx')).toContain(
-    'path="/docs/windows-smartscreen"'
-  );
-  expect(read('pages', 'sitemap.xml.ts')).toContain("path: '/docs/windows-smartscreen'");
-  expect(read('components', 'DownloadModal.tsx')).toContain('href="/docs/windows-smartscreen"');
+test('hướng dẫn SmartScreen nằm trong /install và có lối vào từ hộp tải về', () => {
+  const install = read('pages', 'install.tsx');
+  expect(install).toContain('id="windows-canh-bao"');
+  // Cả hai mục cảnh báo phải bắt so mã TRƯỚC khi chỉ cách bỏ qua cảnh báo.
+  const muc = (id: string) => install.slice(install.indexOf(`id="${id}"`)).split('</section>')[0]!;
+  for (const [id, boQua] of [
+    ['windows-canh-bao', 'Vẫn chạy'],
+    ['android-canh-bao', 'Chỉ cấp quyền'],
+  ] as const) {
+    const m = muc(id);
+    expect(m.indexOf('href="#tu-kiem"')).toBeGreaterThan(0);
+    expect(m.indexOf('href="#tu-kiem"')).toBeLessThan(m.indexOf(boQua));
+  }
+  expect(read('components', 'DownloadModal.tsx')).toContain('href="/install#windows-canh-bao"');
+});
+
+test('tên thương hiệu là ảnh chữ TSUMIND; không nhắc tên cũ, chi phí, và chỉ một câu "mã nguồn mở"', () => {
+  expect(read('components', 'AuthorProfile.tsx')).toContain('<Logo variant="wordmark"');
+  const s = JSON.stringify(HO_SO_TAC_GIA);
+  expect(s).not.toMatch(/trước đây|TsuDEV|chi phí|0 đồng/i);
+  expect(s.match(/mã nguồn mở/gi)).toHaveLength(1);
+  expect(s).toContain('là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở');
 });
 
 test('không liên kết tới GitHub (HD-0220)', () => {

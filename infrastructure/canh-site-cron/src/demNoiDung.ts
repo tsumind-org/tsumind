@@ -72,18 +72,27 @@ export type PhepDo = {
  * bị RỖNG, không canh việc site nghèo nội dung. Ngưỡng cao sẽ đỏ vào những ngày
  * chủ dự án không viết gì - và một cổng kêu oan là một cổng bị tắt đi.
  *
- * `/projects`, `/blog`, `feed.xml` cố ý không có ngưỡng: rỗng là trạng thái HỢP LỆ (blog từ 17/12/2026,
- * chủ dự án lưu trữ bài cuối). DB chết vẫn bị bắt: sitemap trả 500, `/docs` và `/api/search` đếm ra 0.
+ * `/projects`, `feed.xml` cố ý không có ngưỡng: rỗng là trạng thái HỢP LỆ (chưa có dự án hay bản phát hành nào
+ * được công bố). Blog, Tài liệu và trang tìm kiếm gỡ 24/12/2026 nên không còn phép đo.
  */
 export const PHEP_DO: PhepDo[] = [
   {
     ten: 'sitemap.xml',
     duong: '/sitemap.xml',
-    dem: (t) => (t.match(/<url>/g) || []).length,
-    // 7 URL tĩnh là con số CHÍNH XÁC đã đo lúc site rỗng. Ngưỡng 8 nghĩa là
-    // "phải có ít nhất một URL nội dung". Đổi số trang tĩnh thì đổi số này.
-    toiThieu: 8,
-    donVi: 'URL',
+    // Chỉ đếm URL ĐẾN TỪ DATABASE (dự án, hồ sơ công khai): trang app và trang tĩnh nằm trong mã, có cả khi DB chết
+    // nên đếm cả chúng là cổng xanh vĩnh viễn. Backend lỗi thì sitemap trả 500 ⇒ cũng trượt.
+    dem: (t) => (t.match(/<loc>[^<]*\/(?:projects|people)\/[^<]+<\/loc>/g) || []).length,
+    toiThieu: 1,
+    donVi: 'URL nội dung',
+  },
+  {
+    ten: '/team',
+    duong: '/team',
+    // Trang ISR: canh thứ NGƯỜI ĐỌC thấy, khác sitemap (dựng mỗi lượt).
+    // 24/12/2026 production chỉ có hồ sơ của chủ dự án: tắt hồ sơ công khai thì phép này và sitemap đỏ dù site khoẻ.
+    dem: (t) => new Set(t.match(/href="\/people\/[^"]+"/g) || []).size,
+    toiThieu: 1,
+    donVi: 'hồ sơ',
   },
   {
     ten: 'feed.xml',
@@ -93,43 +102,11 @@ export const PHEP_DO: PhepDo[] = [
     donVi: 'item',
   },
   {
-    ten: '/blog',
-    duong: '/blog',
-    dem: (t) => new Set(t.match(/href="\/blog\/[^"]+"/g) || []).size,
-    toiThieu: 0,
-    donVi: 'bài',
-  },
-  {
-    ten: '/docs',
-    duong: '/docs',
-    dem: (t) => new Set(t.match(/href="\/docs\/[^"]+"/g) || []).size,
-    toiThieu: 1,
-    donVi: 'tài liệu',
-  },
-  {
     ten: '/projects',
     duong: '/projects',
     dem: (t) => new Set(t.match(/href="\/projects\/[^"]+"/g) || []).size,
     toiThieu: 0,
     donVi: 'dự án',
-  },
-  {
-    ten: '/api/search',
-    // ⚠️ Truy vấn PHẢI dài ít nhất `MIN_QUERY` (=2, khai ở pages/search.tsx).
-    // Bản đầu của script Node probe bằng `q=a`: một ký tự nằm dưới ngưỡng nên
-    // đường tìm kiếm short-circuit và trả rỗng mà KHÔNG chạm database - cổng sẽ
-    // đỏ vĩnh viễn kể cả trên một site hoàn toàn khoẻ mạnh.
-    duong: '/api/search?q=the',
-    dem: (t) => {
-      try {
-        const o = JSON.parse(t) as { meta?: { total?: unknown } };
-        return typeof o?.meta?.total === 'number' ? o.meta.total : 0;
-      } catch {
-        return 0;
-      }
-    },
-    toiThieu: 1,
-    donVi: 'kết quả',
   },
 ];
 

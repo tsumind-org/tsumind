@@ -1,9 +1,10 @@
 import React from 'react';
+import { Logo } from '@tsumind/ui';
 import { HO_SO_TAC_GIA as H } from '../lib/hoSoTacGia';
 
 /**
  * Hồ sơ tác giả ở cuối trang chủ (ECO-c) - thay khối "Tải về rồi mà Windows cảnh báo?" (hướng dẫn đó nay ở
- * `/docs/windows-smartscreen`). Nội dung chỉ từ `lib/hoSoTacGia.ts` (chép từ `docs/ho-so-tac-gia.md`).
+ * `/install#windows-canh-bao`). Nội dung chỉ từ `lib/hoSoTacGia.ts` (chép từ `docs/ho-so-tac-gia.md`).
  *
  * Ảnh do chủ dự án giao 23/12/2026, đã tách nền (WebP trong suốt, đúng cả hai chế độ), phục vụ từ chính tên miền
  * (`public/tac-gia/`, nguồn ở `packages/brand/source/tac-gia/`). `srcSet` cho màn hình mật độ cao; `loading="lazy"`
@@ -39,8 +40,10 @@ export default function AuthorProfile() {
             <h2 id="tac-gia" className="mt-1 text-xl font-semibold text-fg text-balance">
               {H.name}
             </h2>
-            <p className="mt-1 text-sm text-fg-secondary">{H.brand}</p>
-            <p className="mt-1 text-sm text-fg-muted">{H.location}</p>
+            {/* Cùng ảnh chữ TSUMIND với dòng "Tác giả" trên thẻ sản phẩm (EcoAppCard `AuthorLine`). */}
+            <p className="mt-2 inline-flex">
+              <Logo variant="wordmark" size={16} />
+            </p>
             <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm md:justify-start">
               {H.links.map((l) => (
                 <li key={l.href}>

@@ -28,6 +28,8 @@ describe('ReportButton / ReportDialog', () => {
     expect(b).toMatch(/dynamic\(\(\) => import\('\.\/ReportDialog'\)/);
     expect(b).toMatch(/href="\/rules#bao-cao"/);
     expect(b).toMatch(/preventDefault/);
+    // Neo của liên kết dự phòng phải có thật.
+    expect(src('pages/rules.tsx')).toContain("id: 'bao-cao'");
   });
   test('dùng Modal của design system, Turnstile, ô đồng ý và đủ lý do', () => {
     const d = src('components/ReportDialog.tsx');
@@ -47,8 +49,6 @@ describe('ReportButton / ReportDialog', () => {
     }
   });
   test.each([
-    ['pages/blog/[slug].tsx', 'POST'],
-    ['pages/docs/[slug].tsx', 'DOC'],
     ['pages/projects/[slug].tsx', 'PROJECT'],
     ['pages/apps/[slug].tsx', 'PROJECT'],
   ])('%s gắn ReportButton', (file) => {

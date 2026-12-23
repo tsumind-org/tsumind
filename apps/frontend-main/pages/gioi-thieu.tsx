@@ -10,25 +10,34 @@ import { OPERATOR } from '../lib/legal';
 const FORMER_NAMES = ['tsudev', 'b4djl1h', 'yiaoling', 'Bảo Di Linh'];
 
 const DESCRIPTION =
-  'TsuMIND (trước đây là TsuDEV) kết hợp kinh nghiệm 10 năm đóng góp cho các dự án mã nguồn mở cùng việc ứng dụng AI để xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày, tối ưu cho người Việt.';
+  'TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày, tối ưu cho người Việt, kết hợp 10 năm kinh nghiệm với trí tuệ nhân tạo (AI).';
 
-// Lịch sử các tên gọi và đóng góp - đúng thứ tự, đúng chữ chủ dự án gửi. Dòng HUTECH IT Open Day 2017 trong bản
-// gửi còn chỗ trống (tên dự án, tên đơn vị) - chỉ đăng phần đã có, chờ chủ dự án bổ sung.
+// Lịch sử các tên gọi và đóng góp - đúng thứ tự, đúng chữ chủ dự án gửi (bổ sung 24/12/2026).
 const HISTORY: { name: string; items: { time: string; text: string }[] }[] = [
   {
     name: 'YiaoLing',
     items: [
       {
         time: '2016',
-        text: 'Nhân viên thiết kế đồ hoạ 2D-3D (PouYuen Việt Nam); thành viên Food4Rhino (food4rhino.com).',
+        text: 'Nhân viên thiết kế đồ hoạ 2D-3D (PouYuen Vietnam); thành viên Food4Rhino (food4rhino.com).',
       },
-      { time: '2017 - 2019', text: 'Nhân viên lập trình Macro/Plugin Rhino 3D (POU CHEN GROUP).' },
-      { time: '2017', text: 'Tham gia HUTECH IT Open Day.' },
+      {
+        time: '2017 - 2019',
+        text: 'Nhân viên lập trình Macro/Plugin Rhino 3D (PouYuen Vietnam - POUCHEN GROUP).',
+      },
+      {
+        time: '2017',
+        text: 'Thành viên dự án HUTECH IT Open Day: Hệ thống quản lý bãi xe thông minh eParking.',
+      },
     ],
   },
   {
     name: 'TsuDEV và Bảo Di Linh',
     items: [
+      {
+        time: '2018 - 2020',
+        text: 'Thành viên dự án HCMC FloodWatch (với tên gọi Bảo Di Linh): Hệ thống giám sát, cảnh báo ngập lụt đô thị theo thời gian thực và gợi ý lộ trình né ngập cho TP.HCM.',
+      },
       {
         time: '2018 - 2021',
         text: 'Tham gia phát triển các dự án phi lợi nhuận phục vụ cộng đồng, song song với các dự án có doanh thu dành cho doanh nghiệp nhỏ tại TP.HCM, Bình Dương và Đồng Nai.',
@@ -73,7 +82,7 @@ export default function GioiThieuPage() {
     ['Tên gọi chính thức', 'TsuMIND'],
     ['Người sáng lập', OPERATOR.owner],
     ['Ngày công bố tên gọi', '01/06/2026'],
-    ['Kinh nghiệm', '10 năm tham gia đóng góp cho các dự án mã nguồn mở'],
+    ['Kinh nghiệm', '10 năm, từ thiết kế đồ hoạ 2D-3D đến lập trình phần mềm'],
     ['Nơi hoạt động', OPERATOR.address],
     [
       'Liên hệ',
@@ -115,18 +124,20 @@ export default function GioiThieuPage() {
           </h2>
           <div className="mt-3 space-y-4 text-fg-secondary">
             <p>
-              Trước sự phát triển nhanh chóng và không ngừng mở rộng của các mô hình ngôn ngữ lớn
-              (LLM) và trí tuệ nhân tạo (AI), TsuDEV chính thức công bố và xác nhận tên gọi{' '}
-              <strong className="font-semibold text-fg">TsuMIND</strong> vào ngày{' '}
-              <time dateTime="2026-06-01">01/06/2026</time>.
+              <strong className="font-semibold text-fg">TsuMIND</strong> là một thành viên trong
+              cộng đồng lập trình của các dự án mã nguồn mở, xây dựng hệ sinh thái phần mềm phục vụ
+              công việc hằng ngày và tối ưu cho người Việt.
             </p>
             <p>
-              Với mục tiêu bắt kịp xu thế phát triển này, TsuMIND kết hợp kinh nghiệm 10 năm tham
-              gia đóng góp cho các dự án mã nguồn mở cùng việc ứng dụng AI (Claude Code) để xây dựng
-              và phát triển một hệ sinh thái phục vụ hiệu quả công việc hằng ngày, tối ưu nhất cho
-              người Việt.
+              Mỗi sản phẩm bắt đầu từ một nhu cầu có thật và được phát triển bằng 10 năm kinh nghiệm
+              kết hợp với trí tuệ nhân tạo (AI). Tệp cài đặt trên website có chữ ký số để người dùng
+              tự kiểm chứng.
             </p>
-            <p>Kể từ thời điểm này, các tên gọi trước đây sẽ không còn được sử dụng:</p>
+            <p>
+              Tên gọi TsuMIND được công bố chính thức ngày{' '}
+              <time dateTime="2026-06-01">01/06/2026</time> và thay cho các tên gọi đã dùng trước
+              đó:
+            </p>
           </div>
           <ul className="mt-4 flex flex-wrap gap-2">
             {FORMER_NAMES.map((n) => (
@@ -180,6 +191,13 @@ export default function GioiThieuPage() {
               </li>
             ))}
           </ol>
+          <p className="mt-6 text-fg-secondary">
+            Một thử nghiệm đã khép lại trong giai đoạn này là{' '}
+            <a className={link} href="/toa-soan-ai">
+              Toà soạn AI
+            </a>
+            .
+          </p>
         </section>
 
         <section aria-labelledby="ma-nguon-mo">

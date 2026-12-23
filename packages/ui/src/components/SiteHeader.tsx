@@ -38,13 +38,13 @@ const NAV: NavItem[] = [
   { key: 'about', path: '/gioi-thieu', label: 'Giới thiệu' },
   // "Dự án" (/projects) gỡ khỏi menu 13/11/2026: danh sách đó trống trên production
   // và mọi app thật nằm ở /apps. /projects tự chuyển về /apps khi trống.
-  { key: 'blog', path: '/blog', label: 'Blog' },
-  { key: 'docs', path: '/docs', label: 'Tài liệu' },
+  // Blog và Tài liệu gỡ 24/12/2026 (chủ dự án): phần còn giá trị gộp vào /install.
+  { key: 'install', path: '/install', label: 'Hướng dẫn cài đặt' },
   // "Viết bài" (/author) RỜI menu công khai từ UX1-a (F-08): lối vào Studio nằm ở
   // menu tài khoản - xem `canAuthor` bên dưới.
 ];
 
-// Trang truyền `active` theo đường dẫn ('/blog') hoặc theo khoá ('home').
+// Trang truyền `active` theo đường dẫn ('/apps') hoặc theo khoá ('home').
 const isActive = (n: NavItem, active: string) => active === n.key || active === n.path;
 
 type SiteHeaderProps = {
@@ -97,7 +97,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  // Nút tìm là liên kết THẬT tới /search (chạy khi JavaScript chưa tải, chuột giữa mở tab); có JS thì mở bảng lệnh.
+  // Nút tìm là liên kết THẬT tới /apps (chạy khi JavaScript chưa tải, chuột giữa mở tab); có JS thì mở bảng lệnh.
   const openPalette = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
@@ -154,7 +154,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
         <div className="flex items-center gap-2 shrink-0">
           {/* Ô tìm cũ (chỉ ≥ xl, gõ thẳng) thay bằng nút mở bảng lệnh từ `md` (TDD v2 mục 6.2, F-P1-04). */}
           <a
-            href={to('/search')}
+            href={to('/apps')}
             onClick={openPalette}
             aria-keyshortcuts="Control+K Meta+K /"
             className="hidden md:inline-flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-md border border-line bg-surface text-sm text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
@@ -166,7 +166,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             </kbd>
           </a>
           <a
-            href={to('/search')}
+            href={to('/apps')}
             onClick={openPalette}
             aria-label="Tìm kiếm"
             className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-md text-fg-secondary hover:bg-subtle hover:text-fg transition-colors"
@@ -232,18 +232,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
               {n.label}
             </a>
           ))}
-          {/*
-            Ô tìm kiếm ở thanh trên chỉ hiện từ breakpoint `xl` vì thanh đó đã
-            chật. Không có mục này thì máy điện thoại KHÔNG có lối nào tới
-            /search - và đợt 26/08/2026 vừa gỡ thanh thẻ khỏi /blog, tức là gỡ
-            luôn đường duyệt theo thẻ mà người dùng hẹp màn hình đang dùng.
-          */}
-          <a
-            href={to('/search')}
-            className="block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle"
-          >
-            Tìm kiếm
-          </a>
           {/*
             Trên màn hình hẹp, tên người dùng ở thanh trên bị ẩn (lg:inline), nên
             hai mục này là lối vào DUY NHẤT tới trang tài khoản. Thiếu chúng thì

@@ -26,7 +26,16 @@ const ITEMS: Item[] = [...ECOSYSTEM_APPS, ...ECO_GAMES]
   .map((a) => a as unknown as Item)
   .filter((a) => installCommands(a).length > 0);
 
-const h2 = 'text-xl font-semibold text-fg';
+const SECTIONS: [id: string, label: string][] = [
+  ['dung-lenh', 'Dựng lệnh cài'],
+  ['mot-lenh', 'Một lệnh'],
+  ['kenh-goi', 'Kênh gói'],
+  ['windows-canh-bao', 'Windows cảnh báo'],
+  ['android-canh-bao', 'Android cảnh báo'],
+  ['tu-kiem', 'Tự kiểm tệp'],
+];
+
+const h2 = 'scroll-mt-24 text-xl font-semibold text-fg';
 const card = 'rounded-lg border border-line bg-surface p-6 md:p-8';
 
 export default function InstallPage() {
@@ -43,19 +52,35 @@ export default function InstallPage() {
   return (
     <Layout>
       <Seo
-        title="Cài bằng một lệnh"
-        description="Cài và cập nhật ứng dụng TsuMIND bằng winget, Scoop, APT hoặc DNF - một lệnh, gói đã kiểm SHA-256 và chữ ký."
+        title="Hướng dẫn cài đặt"
+        path="/install"
+        description="Cài ứng dụng TsuMIND bằng một lệnh, xử lý cảnh báo của Windows và Android, tự kiểm SHA-256 và chữ ký của tệp tải về."
       />
       <PageHeader
-        title="Cài bằng một lệnh"
-        description="Mọi gói dựng từ đúng tệp đã phát hành, kèm SHA-256; trình quản lý gói tự kiểm trước khi cài. Thêm nguồn TsuMIND một lần, sau đó cài và cập nhật như mọi phần mềm khác."
+        title="Hướng dẫn cài đặt"
+        description="Cài bằng một lệnh, hoặc tải tệp rồi tự kiểm trước khi chạy. Trang này cũng giải thích vì sao Windows và Android có thể cảnh báo, và khi nào không nên cài."
         crumbs={[
           { label: 'Trang chủ', href: '/' },
           { label: 'Ứng dụng', href: '/apps' },
-          { label: 'Cài bằng một lệnh' },
+          { label: 'Hướng dẫn cài đặt' },
         ]}
       />
       <div className="mx-auto max-w-5xl space-y-10 px-4 pb-10">
+        <nav aria-label="Mục lục">
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {SECTIONS.map(([id, label]) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-fg-secondary hover:border-line-strong hover:text-fg"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <section className={card} aria-labelledby="dung-lenh">
           <h2 id="dung-lenh" className={h2}>
             Dựng lệnh cài
@@ -189,11 +214,94 @@ export default function InstallPage() {
           </ul>
         </section>
 
+        <section className={card} aria-labelledby="windows-canh-bao">
+          <h2 id="windows-canh-bao" className={h2}>
+            Khi Windows cảnh báo
+          </h2>
+          <div className="mt-3 max-w-3xl space-y-3 text-sm text-fg-secondary">
+            <p>
+              Tệp cài đặt của TsuMIND không có chứng chỉ ký mã thương mại, nên SmartScreen có thể
+              hiện &quot;Windows đã bảo vệ PC của bạn&quot;. Cảnh báo này cho biết Windows chưa nhận
+              ra nhà phát hành; nó không kết luận tệp có mã độc hay không.
+            </p>
+            <ol className="list-decimal space-y-2 pl-5">
+              <li>Chỉ dùng tệp tải từ tsumind.com hoặc website của chính ứng dụng.</li>
+              <li>
+                So SHA-256 của tệp theo mục{' '}
+                <a className="text-link underline" href="#tu-kiem">
+                  Tự kiểm tệp
+                </a>
+                . Khác dù một ký tự, hoặc không tìm thấy mã để so, thì đừng chạy.
+              </li>
+              <li>
+                Mã khớp: bấm <strong className="font-semibold text-fg">Thông tin thêm</strong>, xem
+                lại tên tệp, rồi bấm <strong className="font-semibold text-fg">Vẫn chạy</strong>.
+              </li>
+            </ol>
+            <p>
+              Cài bằng winget hoặc Scoop thì trình quản lý gói tự kiểm SHA-256 trước khi cài, bạn
+              không phải so tay.
+            </p>
+          </div>
+        </section>
+
+        <section className={card} aria-labelledby="android-canh-bao">
+          <h2 id="android-canh-bao" className={h2}>
+            Khi Android cảnh báo
+          </h2>
+          <div className="mt-3 max-w-3xl space-y-3 text-sm text-fg-secondary">
+            <p>
+              Android hỏi quyền &quot;cài ứng dụng không rõ nguồn gốc&quot; với mọi tệp APK không
+              đến từ cửa hàng ứng dụng.
+            </p>
+            <ol className="list-decimal space-y-2 pl-5">
+              <li>Tải APK từ tsumind.com hoặc website của chính ứng dụng.</li>
+              <li>
+                So SHA-256 của tệp theo mục{' '}
+                <a className="text-link underline" href="#tu-kiem">
+                  Tự kiểm tệp
+                </a>{' '}
+                trước khi cấp quyền. Khác dù một ký tự, hoặc không tìm thấy mã để so, thì đừng cài.
+              </li>
+              <li>Chỉ cấp quyền cho trình duyệt hoặc trình quản lý tệp bạn đang dùng để cài.</li>
+              <li>Cài xong thì tắt lại quyền đó trong Cài đặt của máy.</li>
+            </ol>
+          </div>
+        </section>
+
         <section className={card} aria-labelledby="tu-kiem">
           <h2 id="tu-kiem" className={h2}>
-            Tự kiểm trước khi tin
+            Tự kiểm tệp trước khi chạy
           </h2>
           <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm text-fg-secondary">
+            <li>
+              Tệp cài đặt - tính SHA-256 rồi so với mã công bố cùng bản phát hành: trên trang tải
+              của ứng dụng, trong tệp <code className="font-mono">SHA256SUMS</code> đi kèm, hoặc
+              trong hộp tải về ở tsumind.com.
+              <CommandStrip
+                className="mt-2"
+                cmd="Get-FileHash .\<tên-tệp> -Algorithm SHA256"
+                prompt="PS>"
+                copyLabel="Sao chép lệnh tính SHA-256 trên Windows"
+                wrap
+              />
+              <CommandStrip
+                className="mt-2"
+                cmd="sha256sum <tên-tệp>"
+                prompt="$"
+                copyLabel="Sao chép lệnh tính SHA-256 trên Linux"
+                wrap
+              />
+              <p className="mt-2">
+                Ứng dụng không công bố mã thì đừng chạy tệp tải tay: cài bằng winget, Scoop, APT
+                hoặc DNF, các công cụ này tự kiểm mã. Tệp tải từ tsumind.com còn có chữ ký Ed25519,
+                cách kiểm ở trang{' '}
+                <a className="text-link underline" href="/security">
+                  An toàn
+                </a>
+                .
+              </p>
+            </li>
             <li>
               Khoá ký kho APT/DNF - vân tay phải đúng:
               <code className="mt-1 block break-all font-mono text-fg">{PKG_REPO.fingerprint}</code>

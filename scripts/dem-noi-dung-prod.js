@@ -78,12 +78,22 @@ const PHEP_DO = [
   {
     ten: 'sitemap.xml',
     duong: '/sitemap.xml',
-    dem: (t) => (t.match(/<url>/g) || []).length,
-    // 7 URL tĩnh là con số CHÍNH XÁC đã đo lúc site rỗng. Ngưỡng 8 nghĩa là
-    // "phải có ít nhất một URL nội dung". Đổi số trang tĩnh thì đổi số này.
-    toiThieu: 8,
-    donVi: 'URL',
-    ghiChu: 'rỗng = tự xin gỡ blog/tài liệu/dự án khỏi chỉ mục Google',
+    // Chỉ đếm URL ĐẾN TỪ DATABASE (dự án, hồ sơ công khai): trang app và trang tĩnh nằm trong mã, có cả khi DB chết
+    // nên đếm cả chúng là cổng xanh vĩnh viễn. Backend lỗi thì sitemap trả 500 ⇒ cũng trượt.
+    dem: (t) => (t.match(/<loc>[^<]*\/(?:projects|people)\/[^<]+<\/loc>/g) || []).length,
+    toiThieu: 1,
+    donVi: 'URL nội dung',
+    ghiChu: 'rỗng = tự xin gỡ dự án và hồ sơ khỏi chỉ mục Google',
+  },
+  {
+    ten: '/team',
+    duong: '/team',
+    // Trang ISR: canh thứ NGƯỜI ĐỌC thấy, khác sitemap (dựng mỗi lượt).
+    dem: (t) => new Set(t.match(/href="\/people\/[^"]+"/g) || []).size,
+    toiThieu: 1,
+    donVi: 'hồ sơ',
+    ghiChu:
+      'production hiện chỉ có hồ sơ của chủ dự án: tắt hồ sơ công khai thì phép này đỏ dù site khoẻ',
   },
   {
     ten: 'feed.xml',
@@ -91,24 +101,7 @@ const PHEP_DO = [
     dem: (t) => (t.match(/<item>/g) || []).length,
     toiThieu: 0,
     donVi: 'item',
-    ghiChu:
-      'KHÔNG canh: 0 bài công khai là trạng thái hợp lệ từ 17/12/2026 (chủ dự án lưu trữ bài cuối)',
-  },
-  {
-    ten: '/blog',
-    duong: '/blog',
-    dem: (t) => new Set(t.match(/href="\/blog\/[^"]+"/g) || []).size,
-    toiThieu: 0,
-    donVi: 'bài',
-    ghiChu: 'KHÔNG canh: như feed.xml - DB chết thì sitemap, /docs và /api/search vẫn đỏ',
-  },
-  {
-    ten: '/docs',
-    duong: '/docs',
-    dem: (t) => new Set(t.match(/href="\/docs\/[^"]+"/g) || []).size,
-    toiThieu: 1,
-    donVi: 'tài liệu',
-    ghiChu: 'tài liệu chỉ tăng khi chủ dự án viết (/author?tab=docs) - nhưng 0 là bất thường',
+    ghiChu: 'KHÔNG canh: chưa có bản phát hành nào được công bố là trạng thái hợp lệ',
   },
   {
     ten: '/projects',
@@ -117,34 +110,6 @@ const PHEP_DO = [
     toiThieu: 0,
     donVi: 'dự án',
     ghiChu: 'KHÔNG canh: agent bị cấm tạo dự án, rỗng là trạng thái hợp lệ',
-  },
-  {
-    ten: '/api/search',
-    // ⚠️ TRUY VẤN PHẢI DÀI ÍT NHẤT `MIN_QUERY` KÝ TỰ (=2, khai ở pages/search.tsx).
-    //
-    // Bản đầu probe bằng `q=a`. Một ký tự nằm DƯỚI ngưỡng, nên đường tìm kiếm
-    // short-circuit và trả kết quả rỗng mà KHÔNG chạm database - tức cổng này sẽ
-    // ĐỎ VĨNH VIỄN, kể cả trên một site hoàn toàn khoẻ mạnh.
-    //
-    // Và một cổng kêu oan là một cổng bị tắt đi, rồi lần sau nó không còn ở đó
-    // nữa. Đúng bài học mà chính file này trích ở khối `PHEP_DO` phía trên, chỉ
-    // là lần này tôi tự mắc.
-    //
-    // Chọn 'the' chứ không phải một từ tiếng Việt có dấu: chuỗi truy vấn đi qua
-    // encode URL, và một từ có dấu bị encode sai sẽ làm cổng đỏ vì lý do hoàn
-    // toàn khác với lý do nó ra đời.
-    duong: '/api/search?q=the',
-    dem: (t) => {
-      try {
-        const o = JSON.parse(t);
-        return typeof o?.meta?.total === 'number' ? o.meta.total : 0;
-      } catch {
-        return 0;
-      }
-    },
-    toiThieu: 1,
-    donVi: 'kết quả',
-    ghiChu: null,
   },
 ];
 
