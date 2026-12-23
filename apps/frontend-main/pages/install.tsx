@@ -48,7 +48,7 @@ export default function InstallPage() {
       />
       <PageHeader
         title="Cài bằng một lệnh"
-        description="Mọi gói dựng từ đúng tệp đã phát hành trên GitHub, kèm SHA-256; trình quản lý gói tự kiểm trước khi cài. Thêm nguồn TsuMIND một lần, sau đó cài và cập nhật như mọi phần mềm khác."
+        description="Mọi gói dựng từ đúng tệp đã phát hành, kèm SHA-256; trình quản lý gói tự kiểm trước khi cài. Thêm nguồn TsuMIND một lần, sau đó cài và cập nhật như mọi phần mềm khác."
         crumbs={[
           { label: 'Trang chủ', href: '/' },
           { label: 'Ứng dụng', href: '/apps' },
@@ -142,9 +142,9 @@ export default function InstallPage() {
             Một lệnh cho mọi máy
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm text-fg-secondary">
-            Thay <code>&lt;tên-gói&gt;</code> bằng tên gói (nhiều gói cách nhau dấu cách), hoặc{' '}
-            <code>--list</code> (Windows: <code>-List</code>) để xem gói có thể cài. Script chỉ gọi
-            winget, Scoop, apt hoặc dnf - đọc trước khi chạy.
+            Thay <code>&lt;tên-gói&gt;</code> bằng tên gói (nhiều gói nối bằng dấu <code>+</code>),
+            hoặc <code>list</code> để xem gói có thể cài. Script chỉ gọi winget, Scoop, apt hoặc dnf
+            - đọc trước khi chạy.
           </p>
           <ul className="mt-4 space-y-4">
             {ONE_LINERS.map((o) => (

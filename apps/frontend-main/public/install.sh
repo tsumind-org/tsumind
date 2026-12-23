@@ -1,8 +1,11 @@
 #!/bin/sh
 # Cài ứng dụng TsuMIND bằng một lệnh (Linux, macOS).
 #
+#   curl -fsSL https://tsumind.com/linux/<tên-gói> | sh          (nhiều gói: <gói>+<gói>)
+#   curl -fsSL https://tsumind.com/linux/list | sh               (liệt kê gói)
+#
+# Địa chỉ ngắn trên gọi đúng tệp này với tên gói điền sẵn. Gọi thẳng:
 #   curl -fsSL https://tsumind.com/install.sh | sh -s -- <tên-gói> [tên-gói ...]
-#   curl -fsSL https://tsumind.com/install.sh | sh -s -- --list
 #
 # Kiểm trước khi chạy: https://tsumind.com/install.sh.sha256 (SHA-256 của chính tệp này).
 #
@@ -14,7 +17,7 @@
 #   3. gọi trình quản lý gói cài gói - apt/dnf/brew tự kiểm chữ ký và mã băm của gói.
 # Không có trình quản lý gói phù hợp thì dừng và chỉ đường tải tay, không tự tải tệp chạy.
 #
-# Mã nguồn: https://github.com/tsumind-org/tsumind/blob/main/apps/frontend-main/public/install.sh
+# Hướng dẫn: https://tsumind.com/install
 set -eu
 
 PKG_BASE="https://pkg.tsumind.com"
@@ -36,8 +39,8 @@ usage() {
   cat <<'EOF'
 Cài ứng dụng TsuMIND bằng trình quản lý gói của máy.
 
-  curl -fsSL https://tsumind.com/install.sh | sh -s -- <tên-gói> [tên-gói ...]
-  curl -fsSL https://tsumind.com/install.sh | sh -s -- --list     # liệt kê gói có thể cài
+  curl -fsSL https://tsumind.com/linux/<tên-gói> | sh     # nhiều gói: <gói>+<gói>
+  curl -fsSL https://tsumind.com/linux/list | sh          # liệt kê gói có thể cài
 
 Danh bạ đầy đủ và lệnh cho Windows: https://tsumind.com/apps#cai-bang-lenh
 EOF
@@ -144,26 +147,26 @@ main() {
     # Kiểm HẾT trước khi thêm kho: một tên sai không được để lại máy nửa vời.
     for pkg in "$@"; do
       in_catalog "$pkg" "$CATALOG_PKG" ||
-        die "gói '$pkg' chưa có trong kho APT/RPM - xem: curl -fsSL https://tsumind.com/install.sh | sh -s -- --list"
+        die "gói '$pkg' chưa có trong kho APT/RPM - xem: curl -fsSL https://tsumind.com/linux/list | sh"
     done
     if has apt-get; then
       install_apt "$@"
     elif has dnf; then
       install_dnf "$@"
     else
-      die "máy không có apt hoặc dnf - tải bản cài từ trang phát hành GitHub của tsumind-org và kiểm SHA-256 (https://tsumind.com/apps)"
+      die "máy không có apt hoặc dnf - tải bản cài tại https://tsumind.com/apps và kiểm SHA-256"
     fi
     ;;
   Darwin)
     has brew || die "cần Homebrew (https://brew.sh) - hoặc tải bản cài từ https://tsumind.com/apps"
     for pkg in "$@"; do
       in_catalog "$pkg" "$CATALOG_BREW" ||
-        die "cask '$pkg' chưa có trong tap tsumind-org/tap - xem: curl -fsSL https://tsumind.com/install.sh | sh -s -- --list"
+        die "cask '$pkg' chưa có trong tap tsumind-org/tap - xem: curl -fsSL https://tsumind.com/linux/list | sh"
     done
     for pkg in "$@"; do brew install --cask "tsumind-org/tap/$pkg"; done
     ;;
   *)
-    die "hệ điều hành $(uname -s) chưa hỗ trợ - Windows: & ([scriptblock]::Create((irm https://tsumind.com/install.ps1))) <tên-gói>"
+    die "hệ điều hành $(uname -s) chưa hỗ trợ - Windows: irm https://tsumind.com/win/<tên-gói> | iex"
     ;;
   esac
   say "đã cài: $*"

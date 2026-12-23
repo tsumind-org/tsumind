@@ -3,6 +3,38 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
+## Phase TK1 - Đổi tài khoản làm việc `tsumind-tsudev` thành `tsumind-dev`, giữ chỗ tên cũ (chủ dự án quyết 23/12/2026, ưu tiên)
+
+Quyết định kèm theo: GIỮ thương hiệu TsuMIND, `tsumind.com`, `com.tsumind.*`, winget `tsumind.*`, Org `tsumind-org`. Tên người dùng
+`tsumind` trên GitHub là của người khác ⇒ KHÔNG BAO GIỜ dùng `tsumind/...` làm chủ GitHub (vd. `brew install tsumind/tap/x`).
+
+Đo 23/12/2026: commit của hệ ký bằng danh tính `nguyentrangtinhsu` nên đổi tên KHÔNG làm mất nhãn Verified. Quyền trong Org/repo và người
+duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới. Đứt thật sự: so sánh tên trong `duyet-pr.py`/`duyet-moi-truong.py`, `CODEOWNERS` của `qlld`, liên kết `@tsumind-tsudev`.
+
+- [ ] **Bước 1 - Công cụ duyệt PR đọc tên từ một chỗ** (bộ quy ước, v13.126.1): dòng vai trò `agent` trong `tai-khoan-may.tsv`, tách cột login
+      GitHub khỏi nhãn cục bộ của `gh`. MUST NOT thêm `tsumind-dev` vào danh sách tài khoản, CODEOWNERS hay script nào TRƯỚC khi đã sở hữu tên:
+      tên đang trống, ai cũng đăng ký được và sẽ được coi là người của hệ. Cài công cụ mới lên máy và duyệt thử một PR TRƯỚC bước 3.
+- [x] **Bước 2 - Giữ chỗ `tsudev-org`** (23/12/2026, 21 chuyển hướng cũ đo trước/sau giống hệt): Org Free TRỐNG, không repo nào (repo trùng tên cũ sẽ chặn chuyển hướng). Org không có chế độ
+      Private: tên luôn tra được, chỉ thành viên là ẩn được. KHÔNG xoá Org này.
+- [ ] **Bước 3 - Đổi tên** 👤 (GitHub không có API; cần mật khẩu + 2 lớp): Settings › Account › Change username ⇒ `tsumind-dev`. Chỉ làm khi
+      bước 1 xong và không có PR nào đang chờ `duyet-pr.py`.
+- [ ] **Bước 4 - Trong cùng phiên**: sửa cột login của dòng `agent` thành `tsumind-dev` (nhãn `gh` giữ nguyên, tên cũ mất vai trò agent), chạy lại
+      `duyet-pr.py` trên một PR thật. Đạt thì tạo Org trống `tsumind-tsudev` để giữ tên cũ
+- [ ] **Bước 5 - Đo**: `duyet-pr.py` duyệt được một PR thật, một lượt Environment, 5 PR ở `microsoft/winget-pkgs` còn mở và đứng tên mới, `git push`
+- [ ] **Bước 6 - Cập nhật repo con**: `CODEOWNERS` của `qlld`; THÊM `tsumind-dev` vào danh sách "tài khoản của hệ" (tsumind, tsufiles, lotus-share,
+      tsutmylink, tsutramon), giữ tên cũ để nhận ra dữ liệu cũ
+
+Quay lui: đổi lại tên cũ được chừng nào chưa ai chiếm nó, nên Org giữ chỗ ở bước 4 chỉ tạo sau khi `duyet-pr.py` đạt.
+
+### TK1-b - Lệnh cài thống nhất
+
+Một mẫu cho mọi app: Windows `irm https://tsumind.com/win/<gói> | iex`, Linux `curl -fsSL https://tsumind.com/linux/<gói> | sh`; nhiều gói nối
+`+`, xem danh sách bằng `list`. Địa chỉ ngắn chỉ gọi `install.ps1`/`install.sh` đã công bố SHA-256.
+
+- [x] Địa chỉ ngắn, `/install`, `/apps`, thẻ app, bài `/docs`; Scoop qua `tsumind.com/git/scoop-bucket`; kho thêm bằng `tsudev-org` được trỏ lại
+- [ ] Deploy, đo production, chạy `install-scripts.yml` bằng tay (Scoop thật trên Windows) rồi báo bộ quy ước (HD-0248 đang chờ)
+- [ ] Tên gói Linux `tsudev-files`, `tsudev-luyen-go-phim`, `tsudev-sound-db` đổi sang tên sản phẩm ở kho `linux-packages` (HD-0217)
+
 ## Phase XK1 - Xoay khoá ký bản kê + toàn bộ bí mật nhóm A (phiếu XK-0001, chủ dự án uỷ quyền 05/12/2026)
 
 Chủ dự án uỷ quyền 05/12: agent tự chọn phương án xoay khoá/bảo mật tốt nhất. Quyết định: XOAY (không ký tuyên bố bằng khoá có thể đã lộ).

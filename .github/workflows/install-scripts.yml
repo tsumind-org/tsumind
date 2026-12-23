@@ -63,6 +63,19 @@ jobs:
             test ! -e /etc/yum.repos.d/tsumind.repo
             echo "đã từ chối đúng"
           '
+      # Lệnh đúng như website in ra. Chỉ đo khi mã đã lên production (không phải lúc mở PR hay vừa đẩy main).
+      - name: Địa chỉ ngắn tsumind.com/linux trên production
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm -e DEBIAN_FRONTEND=noninteractive "$IMAGE" sh -euc '
+            if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -yq --no-install-recommends curl ca-certificates; fi
+            curl -fsSL https://tsumind.com/linux/list | sh | grep -q lotus-share
+            curl -fsSL https://tsumind.com/linux/lotus-share | sh
+            # `curl | sh` thoát 0 cả khi curl hỏng - hỏi chính trình quản lý gói.
+            if command -v dpkg >/dev/null; then dpkg -s lotus-share; else rpm -q lotus-share; fi
+          '
 
   windows:
     name: install.ps1 - Windows
@@ -73,13 +86,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Cú pháp, -List, chặn tên xấu (PowerShell 5.1)
+        # Chữ trong khối `run` của PowerShell 5.1 phải KHÔNG DẤU: tệp bước không có BOM nên bị đọc theo cp1252, byte của chữ
+        # có dấu thành dấu nháy và làm hỏng cú pháp.
         shell: powershell
         run: |
           $t = Get-Content -Raw apps/frontend-main/public/install.ps1
           & ([scriptblock]::Create($t)) -List
           $bad = $false
           try { & ([scriptblock]::Create($t)) 'x;rm' } catch { $bad = $true }
-          if (-not $bad) { throw 'tên gói xấu lọt qua' }
+          if (-not $bad) { throw 'ten goi xau lot qua' }
       - name: Cài thật qua Scoop (tsutramon)
         shell: powershell
         run: |
@@ -88,4 +103,44 @@ jobs:
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
           $t = Get-Content -Raw apps/frontend-main/public/install.ps1
           & ([scriptblock]::Create($t)) tsutramon
+          # Runner dat san 'Stop'; cua so PowerShell cua nguoi dung la 'Continue'. Tu day chi xet ma thoat.
+          $ErrorActionPreference = 'Continue'
           scoop list tsutramon
+          $src = (scoop bucket list | Where-Object Name -eq 'tsumind').Source
+          if ($src -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket tro sai: $src" }
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chua duoc cai' }
+          # `scoop update` luon thoat 0 ke ca khi keo bucket loi, nen do chinh loi goi git cua no.
+          git -C "$env:USERPROFILE\scoop\buckets\tsumind" pull
+          if ($LASTEXITCODE -ne 0) { throw 'cap nhat bucket qua tsumind.com hong' }
+      - name: Người dùng tự gõ `scoop bucket add` (PowerShell 5.1, thiết lập mặc định)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop bucket rm tsumind
+          scoop bucket add tsumind https://tsumind.com/git/scoop-bucket
+          if (-not (Test-Path "$env:USERPROFILE\scoop\buckets\tsumind\bucket\tsutramon.json")) { throw 'bucket them tay khong co du lieu' }
+          exit 0
+      - name: Bucket thêm bằng tên tổ chức cũ được trỏ lại, giữ tên cục bộ
+        shell: powershell
+        run: |
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          $ErrorActionPreference = 'Continue'
+          scoop uninstall tsutramon
+          scoop bucket rm tsumind
+          scoop bucket add tsudev https://tsumind.com/git/scoop-bucket
+          git -C "$env:USERPROFILE\scoop\buckets\tsudev" remote set-url origin https://github.com/tsudev-org/scoop-bucket # TMNC-EXCEPTION: gia lap may cu
+          $t = Get-Content -Raw apps/frontend-main/public/install.ps1
+          & ([scriptblock]::Create($t)) tsutramon
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chua duoc cai lai' }
+          $b = @(scoop bucket list | Where-Object { "$($_.Source)" -match 'scoop-bucket' })
+          if ($b.Count -ne 1 -or $b[0].Name -ne 'tsudev' -or $b[0].Source -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket sau khi doi: $($b | Out-String)" }
+      - name: Địa chỉ ngắn tsumind.com/win trên production
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: powershell
+        run: |
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          irm https://tsumind.com/win/list | iex
+          scoop uninstall tsutramon
+          irm https://tsumind.com/win/tsutramon | iex
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chua duoc cai' }

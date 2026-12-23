@@ -706,19 +706,17 @@ export const PKG_REPO = {
   fingerprint: '3883 10F4 7FA8 224D 76C0  A9C7 9745 B6AF 3EA3 3C74',
 } as const;
 
-/** Lệnh thêm kho APT (dạng `signed-by`, không dùng `apt-key`) rồi cài gói. */
-export function aptCommand(pkg: string): string {
-  return (
-    `curl -fsSL ${PKG_REPO.keyring} | sudo tee /usr/share/keyrings/tsumind.gpg >/dev/null && ` +
-    `echo "deb [signed-by=/usr/share/keyrings/tsumind.gpg] ${PKG_REPO.url}/apt stable main" | ` +
-    `sudo tee /etc/apt/sources.list.d/tsumind.list >/dev/null && sudo apt update && sudo apt install ${pkg}`
-  );
-}
+/** Địa chỉ thêm nguồn Scoop (HD-0248): chuyển tiếp tới kho gói, luật ở apps/frontend-main/next.config.js. */
+export const SCOOP_BUCKET_URL = 'https://tsumind.com/git/scoop-bucket';
 
-/** Lệnh thêm kho RPM rồi cài gói (dnf kiểm chữ ký cả siêu dữ liệu lẫn gói). */
-export function dnfCommand(pkg: string): string {
-  return `sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo ${PKG_REPO.url}/rpm/tsumind.repo && sudo dnf install ${pkg}`;
-}
+/**
+ * Lệnh cài ngắn theo hệ điều hành; nhiều gói nối bằng `+`. Địa chỉ trả script gọi `install.ps1` / `install.sh` với tên
+ * gói điền sẵn (apps/frontend-main/lib/lenhCai.ts): tự thêm nguồn, kiểm khoá ký, rồi giao cho trình quản lý gói.
+ */
+export const winCommand = (goi: string[]): string =>
+  `irm https://tsumind.com/win/${goi.join('+')} | iex`;
+export const linuxCommand = (goi: string[]): string =>
+  `curl -fsSL https://tsumind.com/linux/${goi.join('+')} | sh`;
 
 /** Các kênh gói một sản phẩm có thể có - dùng chung cho app và trò chơi. */
 export type Installable = Partial<Pick<EcoApp, 'winget' | 'scoop' | 'pkg'>>;
@@ -730,12 +728,10 @@ export function installCommands(app: Installable): { channel: string; cmd: strin
   if (app.scoop)
     out.push({
       channel: 'Scoop',
-      cmd: `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/${app.scoop}`,
+      cmd: `scoop bucket add tsumind ${SCOOP_BUCKET_URL}; scoop install tsumind/${app.scoop}`,
     });
-  if (app.pkg) {
-    out.push({ channel: 'APT', cmd: aptCommand(app.pkg) });
-    out.push({ channel: 'DNF', cmd: dnfCommand(app.pkg) });
-  }
+  // Một lệnh cho cả APT và DNF: script tự nhận trình quản lý gói của máy.
+  if (app.pkg) out.push({ channel: 'Linux', cmd: linuxCommand([app.pkg]) });
   return out;
 }
 
@@ -772,58 +768,42 @@ export type InstallPlan = {
 type Named = Installable & { name: string };
 
 /**
- * Lệnh cài GỘP mọi sản phẩm đã chọn cho MỘT hệ điều hành:
- *   - mỗi sản phẩm lấy kênh ưu tiên nhất có trên đích (Windows: winget rồi Scoop);
- *   - lệnh thêm nguồn (bucket, kho APT/RPM) chỉ xuất hiện MỘT lần;
- *   - trình quản lý gói nhận nhiều gói trong một lệnh (`scoop install a b`,
- *     `brew install --cask a b`, `apt install a b`) - winget thì mỗi gói một lệnh vì
- *     `winget install` chỉ nhận một gói trên các bản Windows 10 còn phổ biến;
- *   - nối bằng đúng toán tử của shell: PowerShell 5.1 không có `&&` nên dùng `;`,
- *     bash dùng `&&` để dừng ngay khi một bước lỗi (không cài tiếp trên kho chưa thêm).
+ * Lệnh cài GỘP mọi sản phẩm đã chọn cho MỘT hệ điều hành - luôn là một dòng ngắn, script lo phần thêm nguồn.
+ * Windows: script chọn winget hay Scoop theo từng gói, khoá bằng tên gói Scoop; app chỉ có winget thì gọi winget thẳng.
+ * PowerShell 5.1 không có `&&` nên các bước Windows nối bằng `;`.
  */
 export function installPlan(items: Named[], target: InstallTarget): InstallPlan {
   const covered: InstallPlan['covered'] = [];
   const missing: string[] = [];
   const steps: string[] = [];
+  const goi: string[] = [];
 
   if (target === 'windows') {
-    const winget = items.filter((i) => i.winget);
-    const scoop = items.filter((i) => !i.winget && i.scoop);
-    for (const i of winget) {
-      steps.push(
-        `winget install --id ${i.winget} -e --accept-package-agreements --accept-source-agreements`
-      );
-      covered.push({ name: i.name, channel: 'winget' });
+    for (const i of items) {
+      if (i.scoop) goi.push(i.scoop);
+      else if (i.winget)
+        steps.push(
+          `winget install --id ${i.winget} -e --accept-package-agreements --accept-source-agreements`
+        );
+      else {
+        missing.push(i.name);
+        continue;
+      }
+      covered.push({ name: i.name, channel: i.winget ? 'winget' : 'Scoop' });
     }
-    if (scoop.length) {
-      steps.push('scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket');
-      steps.push(`scoop install ${scoop.map((i) => `tsumind/${i.scoop}`).join(' ')}`);
-      for (const i of scoop) covered.push({ name: i.name, channel: 'Scoop' });
-    }
-    for (const i of items) if (!i.winget && !i.scoop) missing.push(i.name);
+    if (goi.length) steps.push(winCommand(goi));
     return { cmd: steps.join('; '), steps, covered, missing };
   }
 
-  const pkgs = items.filter((i) => i.pkg);
-  for (const i of items) if (!i.pkg) missing.push(i.name);
-  if (pkgs.length) {
-    const names = pkgs.map((i) => i.pkg).join(' ');
-    if (target === 'debian') {
-      steps.push(
-        `curl -fsSL ${PKG_REPO.keyring} | sudo tee /usr/share/keyrings/tsumind.gpg >/dev/null`,
-        `echo "deb [signed-by=/usr/share/keyrings/tsumind.gpg] ${PKG_REPO.url}/apt stable main" | sudo tee /etc/apt/sources.list.d/tsumind.list >/dev/null`,
-        'sudo apt update',
-        `sudo apt install -y ${names}`
-      );
-    } else {
-      steps.push(
-        `sudo curl -fsSLo /etc/yum.repos.d/tsumind.repo ${PKG_REPO.url}/rpm/tsumind.repo`,
-        `sudo dnf install -y ${names}`
-      );
+  for (const i of items) {
+    if (!i.pkg) {
+      missing.push(i.name);
+      continue;
     }
-    const ch = target === 'debian' ? 'APT' : 'DNF';
-    for (const i of pkgs) covered.push({ name: i.name, channel: ch });
+    goi.push(i.pkg);
+    covered.push({ name: i.name, channel: target === 'debian' ? 'APT' : 'DNF' });
   }
+  if (goi.length) steps.push(linuxCommand(goi));
   return { cmd: steps.join(' && '), steps, covered, missing };
 }
 
