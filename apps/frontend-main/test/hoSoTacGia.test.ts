@@ -12,9 +12,7 @@ const nguon = read('..', '..', 'docs', 'ho-so-tac-gia.md');
 
 const chuoi: string[] = [
   HO_SO_TAC_GIA.name,
-  HO_SO_TAC_GIA.brand,
   HO_SO_TAC_GIA.title,
-  HO_SO_TAC_GIA.location,
   ...HO_SO_TAC_GIA.strengths,
   ...HO_SO_TAC_GIA.tech.flatMap((t) => [t.group, ...t.items]),
   ...HO_SO_TAC_GIA.links.map((l) => l.href.replace(/^mailto:/, '')),
@@ -57,6 +55,14 @@ test('hướng dẫn SmartScreen có trang riêng, sitemap và lối vào từ h
   );
   expect(read('pages', 'sitemap.xml.ts')).toContain("path: '/docs/windows-smartscreen'");
   expect(read('components', 'DownloadModal.tsx')).toContain('href="/docs/windows-smartscreen"');
+});
+
+test('tên thương hiệu là ảnh chữ TSUMIND; không nhắc tên cũ, chi phí, và chỉ một câu "mã nguồn mở"', () => {
+  expect(read('components', 'AuthorProfile.tsx')).toContain('<Logo variant="wordmark"');
+  const s = JSON.stringify(HO_SO_TAC_GIA);
+  expect(s).not.toMatch(/trước đây|TsuDEV|chi phí|0 đồng/i);
+  expect(s.match(/mã nguồn mở/gi)).toHaveLength(1);
+  expect(s).toContain('là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở');
 });
 
 test('không liên kết tới GitHub (HD-0220)', () => {
