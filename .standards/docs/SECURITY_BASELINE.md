@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.31.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.33.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -812,6 +812,8 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    thấy nội dung script chạy từ tệp: điểm 1 vẫn là quy tắc bắt buộc.
 4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
    điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
+5. **Khi dựng lại máy** (v3.33.0, LM-097, `MACHINE_REBUILD.md`): gộp `settings.json`, `ap-mau-quyen.py --ghi`, `cai-may.sh` (ghi thư mục hook), bật dịch vụ
+   truy cập từ xa (`sshd`), trích mật khẩu Wi-Fi là việc chủ dự án chạy; agent chỉ soạn script và chạy `--kiem`. Bộ kiểm tự động chặn thì `MUST NOT` tìm đường vòng.
 
 ### 12.10. Bot và workflow theo lịch hỏng âm thầm - giám sát + gỡ khoá có đối chiếu (MUST - KN-0032, 08/12/2026, v3.21.0)
 
@@ -851,6 +853,20 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    hoặc `lsblk` (Linux) trước khi coi một ổ là bản sao lưu.
 3. Khoá giải mã bản sao lưu `MUST NOT` nằm bản rõ cạnh bản sao hay trên ổ Windows; giữ một bản ngoài máy.
 4. Bản sao lưu trượt quá 26 giờ (kể cả chỉ trượt bước kiểm toàn vẹn) `MUST` báo chủ dự án. Khôi phục thử hằng tháng.
+
+### 12.13. An toàn dữ liệu toàn máy agent (MUST - ADR-0042, LM-078, 22/12/2026, v3.32.0)
+
+1. **Sức khoẻ ổ**: máy giữ dữ liệu TsuMIND kiểm SMART hằng ngày, số đo (mòn %, lỗi thiết bị, UNC, tái cấp phát, nhiệt độ, tổng ghi) vào tệp trạng thái đọc
+   được từ máy khác. Mòn >= 70% ⇒ phiếu mua ổ; >= 90% hoặc bộ đếm lỗi/UNC/tái cấp phát tăng ⇒ dừng việc nặng, sao lưu ngay, phiếu khẩn. `MUST NOT` coi
+   `SMART PASSED` là bằng chứng ổ khoẻ.
+2. **Dữ liệu lúc nghỉ**: ổ máy chính bật BitLocker (hoặc tương đương), khoá khôi phục ở tài khoản Microsoft **và** giấy hoặc kho bí mật. Mật khẩu kho restic,
+   khoá khôi phục BitLocker, mã khôi phục 2FA, khoá ký `MUST NOT` chỉ có trên máy đó; chủ dự án xác nhận từng dòng nằm ngoài máy.
+3. **Sổ kiểm kê dữ liệu toàn máy**: mọi nơi có dữ liệu (repo, VHDX, cơ sở dữ liệu cục bộ, `.env`, khoá ký, cấu hình công cụ) có một dòng ghi mức phân loại
+   (mục 2), tầng sao lưu và cách khôi phục; dòng không thuộc tầng nào là lỗi chặn. Sổ chỉ ghi đường dẫn và siêu dữ liệu.
+4. **Khôi phục nguyên máy**: RPO 30 phút với mã nguồn, 2 giờ với tầng nóng ADR-0040; RTO <= 4 giờ theo sổ tay dựng lại máy (ADR-0042 mục 2.8).
+5. **Thải bỏ ổ**: ổ hỏng hoặc ngừng dùng phá vật lý hoặc xoá an toàn trước khi rời tay; `MUST NOT` bán hay gửi bảo hành khi chưa xoá.
+
+---
 
 ## 13. Tài liệu liên quan
 

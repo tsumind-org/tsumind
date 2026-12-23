@@ -1,9 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.45.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.46.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.46.0** (22/12/2026, bộ quy ước v13.115.0, ADR-0042, LM-078): mục 7.4 điểm 5-8 - trượt sao lưu thì hạn chế việc nặng, đẩy việc dở <= 30 phút,
+> tối đa 2 phiên cục bộ, dừng khi ổ báo lỗi.
 > **v2.45.0** (18/12/2026, bộ quy ước v13.112.0, ADR-0040, HD-0238): mục 7.4 - đầu phiên kiểm sao lưu sang laptop LM và nhắc chủ dự án khi LM vắng.
 > **v2.44.0** (18/12/2026, bộ quy ước v13.111.0, HD-0237): mục 4.2 điểm 2b - dọn bản build là điều kiện ĐÓNG Phase.
 > **v2.43.0** (18/12/2026, bộ quy ước v13.110.0, ADR-0034 mục 3.8): mục 7.3 TẠM DỪNG - không cài Claude GitHub App, không mở phiên cloud.
@@ -773,6 +775,12 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 3. Agent `MUST NOT` tự bật/tắt LM, đổi lịch hay tắt cảnh báo; `MUST NOT` đưa giá trị bí mật vào lời nhắc, phiếu hay nhật ký. Lượt sao lưu tự chạy lại khi LM thấy được;
    agent không chạy tay `restic` trên kho trừ trong khung bảo trì hoặc khi chủ dự án giao.
 4. Hook đầu phiên in cùng dòng này là việc 👤 (agent không sửa thư mục hook của máy): thêm một lệnh `scripts/trang-thai-sao-luu.sh --ngan`.
+5. **Mã `1`/`2` ⇒ hạn chế việc nặng** (ADR-0042 mục 2.7): không khởi động build lớn, cài lại phụ thuộc hay thêm phiên song song cho tới khi có lượt ĐẠT; việc nhẹ
+   (đọc, sửa tài liệu, đẩy nhánh) vẫn làm.
+6. **Việc chưa đẩy <= 30 phút** (ADR-0042 mục 2.2): commit + đẩy nhánh làm việc ít nhất 30 phút một lần và sau mỗi bước xong; chưa sẵn PR thì đẩy nhánh nháp
+   `wip/<chu-de>` (không mở PR, không `main`, không ép). Đóng phiên: `git status`, `git log --branches --not --remotes`, `git stash list` đều trống.
+7. **Tối đa 2 phiên agent cục bộ** song song trên máy chính (ADR-0042 mục 2.3); build/test nặng qua `nang`. Phần vượt xếp hàng hoặc chờ phần cloud mở lại.
+8. **Sức khoẻ ổ** (ADR-0042 mục 2.1): dòng `SMART` của tệp trạng thái máy báo lỗi tăng hoặc mòn >= 90% ⇒ dừng việc nặng, đẩy mọi nhánh, báo chủ dự án ngay.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 

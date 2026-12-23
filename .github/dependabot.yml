@@ -104,7 +104,7 @@ updates:
   # Ảnh nền Docker ghim theo DIGEST (Scorecard PinnedDependencies, 06/11/2026).
   # Ghim mà không có mục này thì ảnh nền đứng yên mãi ở bản vá OS của ngày ghim -
   # an toàn chuỗi cung ứng đổi lấy lỗ hổng cũ. Dependabot mở PR đổi digest khi
-  # tag (`26.15.0-bookworm-slim`, `focal`) được dựng lại.
+  # tag (`26.15.1-bookworm-slim`, `focal`) được dựng lại.
   - package-ecosystem: docker
     directories: [/docker, /apps/frontend-main]
     schedule:
