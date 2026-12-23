@@ -4,7 +4,7 @@ import { HO_SO_TAC_GIA as H } from '../lib/hoSoTacGia';
 
 /**
  * Hồ sơ tác giả ở cuối trang chủ (ECO-c) - thay khối "Tải về rồi mà Windows cảnh báo?" (hướng dẫn đó nay ở
- * `/docs/windows-smartscreen`). Nội dung chỉ từ `lib/hoSoTacGia.ts` (chép từ `docs/ho-so-tac-gia.md`).
+ * `/install#windows-canh-bao`). Nội dung chỉ từ `lib/hoSoTacGia.ts` (chép từ `docs/ho-so-tac-gia.md`).
  *
  * Ảnh do chủ dự án giao 23/12/2026, đã tách nền (WebP trong suốt, đúng cả hai chế độ), phục vụ từ chính tên miền
  * (`public/tac-gia/`, nguồn ở `packages/brand/source/tac-gia/`). `srcSet` cho màn hình mật độ cao; `loading="lazy"`

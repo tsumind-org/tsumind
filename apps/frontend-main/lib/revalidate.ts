@@ -27,8 +27,8 @@ export const REVALIDATE_MAX_PATHS = 16;
 
 /** Khuôn slug của content-service (`SLUG_RE` ở services/content-service/src/index.ts). */
 const SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
-const LIST_PATHS = new Set(['/', '/blog', '/docs', '/projects', '/changelog']);
-const SLUG_PATH = new RegExp(`^/(?:blog|docs|projects|apps|blog/chuyen-muc)/${SLUG}$`);
+const LIST_PATHS = new Set(['/', '/projects', '/changelog']);
+const SLUG_PATH = new RegExp(`^/(?:projects|apps)/${SLUG}$`);
 
 /** Đường này có phải trang ISR được phép dựng lại theo yêu cầu không. */
 export function isRevalidatablePath(p: unknown): p is string {
@@ -36,7 +36,7 @@ export function isRevalidatablePath(p: unknown): p is string {
 }
 
 /** Trang slug (có thể nằm trong lớp cache 404 của `lib/slug404Cache.ts`). */
-export const isSlugPath = (p: string): boolean => /^\/(?:blog|docs|projects)\/[^/]+$/.test(p);
+export const isSlugPath = (p: string): boolean => /^\/projects\/[^/]+$/.test(p);
 
 export function readRevalidateSecret(env: Record<string, string | undefined>): string | null {
   const s = env[REVALIDATE_SECRET_ENV];

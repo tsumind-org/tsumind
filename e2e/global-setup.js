@@ -25,8 +25,7 @@ const CONSOLE = process.env.E2E_CONSOLE_URL || publicUrl(loadTopology(), 'consol
 const PATHS = [
   '/',
   '/login',
-  '/blog',
-  '/docs',
+  '/install',
   '/projects',
   '/apps',
   '/settings/profile',
@@ -56,7 +55,6 @@ const API = [
   '/api/auth/csrf',
   '/api/account/session',
   '/api/identity/health',
-  '/api/search?q=a',
   '/api/releases/jwks',
 ];
 

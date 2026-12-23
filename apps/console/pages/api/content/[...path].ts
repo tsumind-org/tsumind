@@ -62,7 +62,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         pathsForWrite({
           method,
           parts,
-          body: req.body,
           data,
           projectHint: req.headers[PROJECT_HINT_HEADER],
         })

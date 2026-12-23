@@ -246,7 +246,7 @@ bị cache 404 cả tuần. Thứ tự phát hành: backend TRƯỚC, frontend S
 ⚠️ Đo sau deploy thứ hai (08/12): 404 nay đúng mã nhưng **không được cache** - `writeCache` của OpenNext gặp kết quả
 `notFound` (null) thì XOÁ khoá, nên `revalidate` của nhánh `notFound` vô tác dụng trên nền này (ba lượt cùng slug cách 8 giây
 đều `x-nextjs-cache: MISS`). Mô phỏng: không cache 404 ≈ 123 CU-giờ/tháng, vẫn vượt. Vá: `apps/frontend-main/worker.js` bọc
-worker OpenNext, `lib/slug404Cache.ts` giữ phản hồi 404 của `/blog|docs|projects/<slug>` 7 ngày ở Cache API (bỏ qua lượt dựng
+worker OpenNext, `lib/slug404Cache.ts` giữ phản hồi 404 của `/projects/<slug>` (tới 24/12/2026 còn có `/blog`, `/docs`, đã gỡ) 7 ngày ở Cache API (bỏ qua lượt dựng
 lại nội bộ và request có cookie phiên); CHỈ bài hẹn giờ (`SCHEDULED`) trả 503 để không kẹt 404 - lưu trữ/nháp/bỏ công bố PHẢI là `NOT_FOUND`: ném thì ISR giữ
 bản 200 cũ và bài đã gỡ hiện công khai mãi (rà độc lập PR #530 bắt được). `wrangler.jsonc` `main` nay là `worker.js`.
 
@@ -278,9 +278,8 @@ Endpoint (`apps/frontend-main/pages/api/revalidate.ts`) chỉ nhận đường t
 bản 404 đã cache của slug ở trung tâm Cloudflare đang chạy. Neon đang thức vì chính lượt ghi ⇒ gần như không thêm CU-giờ.
 Thiếu secret ở một bên ⇒ bỏ qua im lặng (console) / 503 (endpoint), trang quay về nhịp ISR - kiểm bằng
 `wrangler secret list` cả hai Worker. Tự lưu nháp và bản kê phiên bản không kích hoạt dựng lại. Đo 17/12/2026: `res.revalidate` chạy trên OpenNext
-Cloudflare (`/blog` `STALE` ⇒ `HIT s-maxage=3599` trong 224 ms). Chưa phủ (tự dựng theo nhịp ISR, tối đa 1-24 giờ):
-`/blog/chuyen-muc/<slug>` khi bài đổi/gỡ hoặc khi chuyên mục bị xoá/đổi slug (slug cũ); mục bài/tài liệu liên quan
-trên `/apps/<app>`; bài/tài liệu vượt trần 16 đường của một lượt ẩn hàng loạt.
+Cloudflare (`/blog` `STALE` ⇒ `HIT s-maxage=3599` trong 224 ms). Từ 24/12/2026 chỉ dự án và bản phát hành
+kích hoạt dựng lại: Blog, Tài liệu và trang tìm bài đã gỡ khỏi website.
 
 ## Danh sách cấm - làm là mất "0đ"
 

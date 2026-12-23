@@ -47,8 +47,6 @@ describe('ReportButton / ReportDialog', () => {
     }
   });
   test.each([
-    ['pages/blog/[slug].tsx', 'POST'],
-    ['pages/docs/[slug].tsx', 'DOC'],
     ['pages/projects/[slug].tsx', 'PROJECT'],
     ['pages/apps/[slug].tsx', 'PROJECT'],
   ])('%s gắn ReportButton', (file) => {

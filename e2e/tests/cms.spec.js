@@ -3,12 +3,12 @@ const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 const { signIn } = require('./helpers/login');
 
 // Nghiệm thu P2 (docs/de-xuat-bao-mat-cms-cai-bang-lenh.md): AUTHOR viết bằng trình
-// soạn Tiptap → gửi duyệt → người kiểm duyệt duyệt ở /admin/review → bài hiện ở
-// /blog. Khẳng định NỘI DUNG trên trang công khai, không chỉ mã 200.
+// soạn Tiptap → gửi duyệt → người kiểm duyệt duyệt ở /review. Trang /blog đã gỡ
+// 24/12/2026 nên khẳng định trạng thái bài trong DB, không còn trang công khai để xem.
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
 const CONSOLE = process.env.E2E_CONSOLE_URL || publicUrl(loadTopology(), 'console');
 
-test('AUTHOR viết → gửi duyệt → duyệt → bài hiện ở /blog', async ({ browser }) => {
+test('AUTHOR viết → gửi duyệt → duyệt → bài ở trạng thái đã đăng', async ({ browser }) => {
   const stamp = Date.now();
   const title = `Bài E2E CMS ${stamp}`;
 
@@ -26,10 +26,9 @@ test('AUTHOR viết → gửi duyệt → duyệt → bài hiện ở /blog', as
   await author.getByRole('button', { name: 'Gửi duyệt' }).click();
   await expect(author.getByText('Chờ duyệt', { exact: true }).first()).toBeVisible();
 
-  // Chưa duyệt ⇒ chưa có ở /blog.
-  const anon = await browser.newPage();
-  await anon.goto(`${MAIN}/blog`, { waitUntil: 'networkidle' });
-  await expect(anon.getByText(title)).toHaveCount(0);
+  // Chưa duyệt ⇒ chưa đăng.
+  const { prisma } = require('@tsumind/db');
+  expect((await prisma.post.findFirst({ where: { title } })).published).toBe(false);
 
   const modCtx = await browser.newContext({ ignoreHTTPSErrors: true });
   const mod = await modCtx.newPage();
@@ -40,9 +39,7 @@ test('AUTHOR viết → gửi duyệt → duyệt → bài hiện ở /blog', as
   await row.getByRole('button', { name: 'Duyệt' }).click();
   await expect(mod.getByText(`"${title}": Đã đăng.`)).toBeVisible();
 
-  // ISR ở production; `next dev` dựng mỗi lượt nên bài hiện ngay.
-  await anon.goto(`${MAIN}/blog`, { waitUntil: 'networkidle' });
-  await expect(anon.getByText(title)).toBeVisible();
+  expect((await prisma.post.findFirst({ where: { title } })).published).toBe(true);
 
   await authorCtx.close();
   await modCtx.close();

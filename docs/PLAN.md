@@ -3,6 +3,15 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
+## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026)
+
+- [x] Gỡ `/blog`, `/docs`, `/search`; phần còn giá trị gộp vào `/install` "Hướng dẫn cài đặt" (cảnh báo Windows, Android, tự kiểm tệp).
+      Địa chỉ cũ chuyển hướng 308 vô thời hạn. Dữ liệu trong DB GIỮ NGUYÊN
+- [x] `/feed.xml` thành feed bản phát hành; cổng đếm nội dung (script và Worker cron) đo URL dự án/hồ sơ trong sitemap và `/team`
+- [ ] Sau khi deploy website: `npm run cron:deploy` (bản cron cũ đo `/blog`, `/docs`, `/api/search` nên sẽ báo động sai)
+- [ ] Console: gỡ khu soạn bài, tài liệu, chuyên mục, duyệt bài và lượt xem bài (`lib/luotXem.ts`, `pages/api/views.ts`, cron gộp lượt xem)
+- [ ] `id.`: đóng đăng ký bằng mật khẩu (#775), mật khẩu chỉ còn cho OWNER
+
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)
 
 - [x] `/hop-tac` và `/hop-tac/<id>` cho MỌI ứng dụng, trò chơi trong danh bạ: giới thiệu, nền tảng, nội dung hợp tác, cách làm việc, biểu mẫu. Nút
@@ -15,7 +24,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] Lên production 23/12/2026 (#770, `deploy-2026.12.23.12`, cả `id.` và `console.`): 20/20 trang hợp tác 200, cuộn lặp 5 lượt đều giữ hàng thẻ
 - [ ] Xoá 392 tệp ảnh và danh sách người đóng góp không còn dùng: hai PR, vì công cụ duyệt giới hạn 300 tệp mỗi PR
 - [ ] 👤 Gửi thử một đề nghị thật ở `/hop-tac` rồi xem thư tới `contact@tsumind.com` (agent không qua Turnstile thay người dùng)
-- [ ] 👤 Nội dung DB còn chữ cũ: `/docs/gioi-thieu-he-sinh-thai-tsumind` (`/ung-ho`), `/docs/cai-ung-dung-bang-winget` (lệnh Scoop qua GitHub)
+- [x] (HUỶ 24/12/2026: các trang Tài liệu đã gỡ, Phase BLOG-GO) Nội dung DB còn chữ cũ ở hai tài liệu
 - [ ] 👤 Đăng nhập bằng GitHub ở `id.` còn giữ: gỡ ngay sẽ khoá người chỉ liên kết GitHub, và điều kiện bật hồ sơ công khai dựa vào nó. Muốn gỡ thì: đếm
       tài khoản không có mật khẩu/passkey/Google, báo họ thêm cách đăng nhập, tắt nút, rồi mới bỏ mã và mục tương ứng ở `/privacy`
 - [ ] Lớp máy còn dùng GitHub, người dùng không thấy: updater, đích của `/git/<kho>`, manifest winget. Chỉ đổi khi có nơi chứa thay thế

@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ECOSYSTEM_APPS, ECO_GAMES, Icon } from '@tsumind/ui';
 import type { IconName } from '@tsumind/ui';
-import type { Post } from '../lib/types';
 
 /**
  * Khối "Có thể thứ bạn cần tìm đang ở đây" ở trang chủ (chủ dự án yêu cầu 19/11/2026):
- * bốn thẻ LỚN xếp ZICZAC theo chiều dọc - thẻ lẻ lệch trái, thẻ chẵn lệch phải, phần
+ * ba thẻ LỚN xếp ZICZAC theo chiều dọc - thẻ lẻ lệch trái, thẻ chẵn lệch phải, phần
  * hình minh hoạ đổi bên theo thẻ. Mỗi thẻ mang một sắc riêng (`--sc`, lấy từ token
  * vai trò - không cắm hex) và trượt vào từ phía nó lệch về khi cuộn tới.
  *
@@ -14,7 +13,7 @@ import type { Post } from '../lib/types';
  * (bàn phím và trình đọc màn hình xử lý sai). Nút được nâng `z-10` lên trên lớp phủ.
  */
 
-type Tone = 'apps' | 'docs' | 'blog' | 'games';
+type Tone = 'apps' | 'docs' | 'games';
 
 type Item = {
   tone: Tone;
@@ -36,19 +35,11 @@ const ITEMS: Item[] = [
   },
   {
     tone: 'docs',
-    title: 'Tài liệu',
-    desc: 'Hướng dẫn cài đặt, nhật ký thay đổi và cách xử lý sự cố của từng app - kèm cách tự kiểm SHA-256 và chữ ký.',
-    href: '/docs',
-    cta: 'Đọc tài liệu',
+    title: 'Hướng dẫn cài đặt',
+    desc: 'Cài bằng một lệnh, xử lý cảnh báo của Windows và Android, tự kiểm SHA-256 của tệp tải về trước khi chạy.',
+    href: '/install',
+    cta: 'Xem hướng dẫn',
     icon: 'book',
-  },
-  {
-    tone: 'blog',
-    title: 'Blog',
-    desc: 'Bài viết kỹ thuật, hướng dẫn và góc nhìn công nghệ - viết bằng tiếng Việt, cho người dùng thật.',
-    href: '/blog',
-    cta: 'Đọc blog',
-    icon: 'list',
   },
   {
     tone: 'games',
@@ -287,29 +278,7 @@ function DocsVisual() {
   );
 }
 
-function BlogVisual({ posts }: { posts: Post[] }) {
-  // Luôn ba thẻ xếp chồng: thiếu bài thì lấp bằng nhãn chung để hình không trơ một thẻ.
-  const fill = ['Hướng dẫn cài đặt', 'Ghi chép kỹ thuật', 'Nhật ký phát hành'];
-  const titles = [...posts.slice(0, 3).map((p) => p.title), ...fill].slice(0, 3);
-  return (
-    <div className="flex h-full min-h-72 items-center justify-center p-8" aria-hidden="true">
-      <div className="relative h-52 w-full max-w-sm">
-        {titles.map((t, k) => (
-          <div
-            key={t + k}
-            className="tsu-sc-stack absolute inset-x-0 rounded-xl border border-line-strong bg-surface p-4 shadow-lg"
-            style={{ top: `${k * 3.25}rem`, zIndex: 3 - k, ['--k' as string]: k }}
-          >
-            <p className="line-clamp-1 text-sm font-semibold text-fg">{t}</p>
-            <div className="mt-2 h-2 w-4/5 rounded bg-fg/10" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function HomeShowcase({ posts }: { posts: Post[] }) {
+export default function HomeShowcase() {
   return (
     // `overflow-x-clip`: thẻ lệch phải trượt vào từ +40px (từ 768px) - trước khi hiện, nó nhô ra khỏi mép khung và
     // đẩy bề rộng tài liệu ⇒ cuộn ngang 24 px ở khổ 1024 (đo 04/12/2026, UX3-a 5.2a). `clip` không tạo vùng cuộn
@@ -359,10 +328,8 @@ export default function HomeShowcase({ posts }: { posts: Post[] }) {
                   <GameCarousel />
                 ) : it.tone === 'apps' ? (
                   <AppsVisual />
-                ) : it.tone === 'docs' ? (
-                  <DocsVisual />
                 ) : (
-                  <BlogVisual posts={posts} />
+                  <DocsVisual />
                 )}
               </div>
             </div>

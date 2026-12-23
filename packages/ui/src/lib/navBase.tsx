@@ -4,7 +4,7 @@ import React, { createContext, useContext } from 'react';
  * Gốc URL cho điều hướng CÔNG KHAI của header/footer dùng chung (phiếu 20261203-LO1).
  *
  * `frontend-main` để trống ⇒ href tương đối (một origin, như trước). App ở origin KHÁC dùng lại header/footer (cổng
- * `id.`) bọc `NavBaseProvider base={MAIN_URL}` ⇒ logo, Trang chủ/Ứng dụng/Blog/Tài liệu, "Tải ứng dụng", `/search` và
+ * `id.`) bọc `NavBaseProvider base={MAIN_URL}` ⇒ logo, Trang chủ/Giới thiệu/Hướng dẫn cài đặt và
  * mọi liên kết tương đối của chân trang thành URL tuyệt đối tới site chính. Thiếu nó thì "Trang chủ" (`/`) ở cổng id
  * ở lại cổng và rơi vào `/settings/security` (`/` là trang vào cổng hợp lệ, KHÔNG bỏ khỏi `GATE_PATHS`), còn các mục
  * khác chỉ tới được site chính nhờ một vòng 307 của `proxy.ts`.

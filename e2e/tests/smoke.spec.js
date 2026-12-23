@@ -28,25 +28,27 @@ test('trang chủ dựng được và mang thương hiệu TsuMIND', async ({ pa
   await expect(page).toHaveTitle(/tsumind/i);
 });
 
-test('blog: danh sách có bài thật và mở được bài chi tiết', async ({ page }) => {
-  await page.goto(`${MAIN}/blog`, { waitUntil: 'networkidle' });
-  // Nội dung từ content-service qua getServerSideProps. Rỗng = service chết
-  // hoặc route /api/posts đã bị gỡ nhầm.
-  const first = page.locator('a[href^="/blog/"]').first();
-  await expect(first).toBeVisible();
-
-  // Khẳng định ĐÚNG tiêu đề lấy từ DB, không phải "có một thẻ h1 nào đó" -
-  // trang lỗi vẫn có h1. (Bài viết render markdown nên có nhiều h1, lấy cái đầu.)
-  await page.goto(`${MAIN}/blog/welcome-to-tsudev`, { waitUntil: 'networkidle' });
-  await expect(page.locator('h1').first()).toHaveText('Chào mừng đến với TsuMIND');
-});
-
-test('tài liệu: danh sách có mục thật và mở được trang chi tiết', async ({ page }) => {
-  await page.goto(`${MAIN}/docs`, { waitUntil: 'networkidle' });
-  await expect(page.locator('a[href^="/docs/"]').first()).toBeVisible();
-
-  await page.goto(`${MAIN}/docs/getting-started`, { waitUntil: 'networkidle' });
-  await expect(page.locator('h1').first()).toHaveText('Bắt đầu nhanh');
+// Blog, Tài liệu và trang tìm bài gỡ 24/12/2026: địa chỉ cũ còn nằm trong app đã cài và website sản phẩm.
+test('địa chỉ cũ của Blog, Tài liệu, Tìm kiếm chuyển hướng tới trang còn sống', async ({
+  page,
+}) => {
+  for (const [from, to] of [
+    ['/blog', '/'],
+    ['/blog/welcome-to-tsudev', '/'],
+    ['/docs', '/install'],
+    ['/docs/getting-started', '/install'],
+    ['/docs/windows-smartscreen', '/install#windows-canh-bao'],
+    ['/docs/kiem-tra-tep-tai-ve-sha256-ed25519', '/install#tu-kiem'],
+    ['/docs/gioi-thieu-he-sinh-thai-tsumind', '/gioi-thieu'],
+    ['/search?q=x', '/apps?q=x'],
+  ]) {
+    const res = await page.request.get(`${MAIN}${from}`, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(308);
+    const loc = new URL(res.headers()['location'], MAIN);
+    expect(loc.pathname + loc.search + loc.hash, from).toBe(to);
+  }
+  await page.goto(`${MAIN}/docs/windows-smartscreen`, { waitUntil: 'networkidle' });
+  await expect(page.locator('#windows-canh-bao')).toBeInViewport();
 });
 
 // Con dấu tín nhiệm đã GỠ 04/11/2026 (docs/refactor-tsudev-2026-q4.md §7). Gỡ
@@ -189,11 +191,6 @@ const PUBLIC_ROUTES = [
   '/install',
   '/projects',
   '/projects/tsudev-trust-crypto',
-  '/blog',
-  '/blog/welcome-to-tsudev',
-  '/docs',
-  '/docs/getting-started',
-  '/search',
   '/team',
   '/gioi-thieu',
   '/toa-soan-ai',
@@ -269,7 +266,7 @@ test('BFF từ chối lượt ghi khác nguồn gốc; SEC-02: cookie phiên h�
 test('/apps/[slug]: mục neo, JSON-LD, slug lạ 404', async ({ page }) => {
   await page.goto('/apps/disk');
   await expect(page.getByRole('heading', { level: 1, name: 'TsuDisk' })).toBeVisible();
-  for (const id of ['tong-quan', 'cai-dat', 'phat-hanh', 'tai-lieu']) {
+  for (const id of ['tong-quan', 'cai-dat', 'phat-hanh']) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1);
   }
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());

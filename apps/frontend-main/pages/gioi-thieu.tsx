@@ -191,6 +191,13 @@ export default function GioiThieuPage() {
               </li>
             ))}
           </ol>
+          <p className="mt-6 text-fg-secondary">
+            Một thử nghiệm đã khép lại trong giai đoạn này là{' '}
+            <a className={link} href="/toa-soan-ai">
+              Toà soạn AI
+            </a>
+            .
+          </p>
         </section>
 
         <section aria-labelledby="ma-nguon-mo">

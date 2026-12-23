@@ -12,7 +12,7 @@ const SECTIONS = [
         <p>
           Chính sách này mô tả cách TsuMIND thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá
           nhân của bạn khi bạn truy cập và sử dụng các dịch vụ tại TsuMIND: trang dự án và tải phần
-          mềm, kho tài liệu, blog và tài khoản người dùng.
+          mềm, hướng dẫn cài đặt và tài khoản người dùng.
         </p>
         <p>
           Bên Kiểm soát dữ liệu cá nhân là <strong>{OPERATOR.legalName}</strong> (mã số{' '}

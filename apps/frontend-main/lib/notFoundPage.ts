@@ -2,8 +2,7 @@
  * Thay 404 thân trần bằng trang 404 thật (PG-13, UX3-c; đo production 17/12/2026).
  *
  * Vì sao cần: trên OpenNext, Next chạy ở chế độ minimal và không có `routerServerContext.render404`, nên
- * `notFound: true` của trang ISR (`/blog/<slug>`, `/docs/<slug>`, `/projects/<slug>`, `/apps/<slug>`,
- * `/blog/chuyen-muc/<slug>`) rơi về `res.end('This page could not be found')`
+ * `notFound: true` của trang ISR (`/projects/<slug>`, `/apps/<slug>`, `/people/<username>`) rơi về `res.end('This page could not be found')`
  * (node_modules/next/dist/server/route-modules/pages/pages-handler.js) - 28 byte chữ trần, KHÔNG
  * `Content-Type`, không ô tìm, không đường về. Đường lạ khác (`/abc`) vẫn ra `pages/404.tsx` đúng.
  *

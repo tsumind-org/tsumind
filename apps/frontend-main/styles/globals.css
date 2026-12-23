@@ -1114,9 +1114,8 @@ html:not([data-auth-author]) .tsu-auth-author {
   --pt-step: 28px;
   --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 27.5h28' stroke='black'/%3E%3C/svg%3E");
 }
-/* vân chữ - sọc chéo mảnh kiểu giấy báo (Blog; dấu ngoặc kép lớn ở .tsu-sc-blog::after) */
-.tsu-pt-quote,
-.tsu-sc-blog.tsu-pt {
+/* vân chữ - sọc chéo mảnh kiểu giấy báo */
+.tsu-pt-quote {
   --pt-color: var(--accent);
   --pt-a: 0.16;
   --pt-step: 12px;
@@ -1217,23 +1216,6 @@ html:not([data-auth-author]) .tsu-auth-author {
 }
 .tsu-sc-docs {
   --sc: var(--success);
-}
-.tsu-sc-blog {
-  --sc: var(--accent);
-}
-.tsu-sc-blog::after {
-  content: '\201C';
-  position: absolute;
-  z-index: -1;
-  top: -0.18em;
-  right: 0.06em;
-  font: 700 15rem/1 var(--font-display, var(--font-family));
-  color: color-mix(in srgb, var(--sc) 10%, transparent);
-  pointer-events: none;
-}
-.tsu-sc[data-side='left'].tsu-sc-blog::after {
-  right: auto;
-  left: 0.06em;
 }
 .tsu-sc-games {
   --sc: var(--warning);

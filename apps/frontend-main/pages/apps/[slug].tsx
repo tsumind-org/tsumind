@@ -33,7 +33,7 @@ import { formatDateVN } from '../../lib/format';
 import { isStoppedRelease } from '../../lib/releasePlatform';
 import { keepStaleOnFailure, notFoundResult } from '../../lib/isr';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
-import type { Project, ProjectRelease, ReleasePlatform, SearchHit } from '../../lib/types';
+import type { Project, ProjectRelease, ReleasePlatform } from '../../lib/types';
 import { appJsonLd } from '../../lib/appJsonLd';
 import { useGuessedTarget } from '../../lib/useGuessedTarget';
 
@@ -54,26 +54,7 @@ const TABS = [
   { id: 'tong-quan', label: 'Tổng quan' },
   { id: 'cai-dat', label: 'Cài đặt' },
   { id: 'phat-hanh', label: 'Phát hành' },
-  { id: 'tai-lieu', label: 'Tài liệu' },
-  { id: 'bai-viet', label: 'Bài viết' },
 ] as const;
-
-// Liên kết bài ↔ app thật chưa có (P7) ⇒ "Tài liệu"/"Bài viết" lọc qua tìm kiếm theo tên app (TDD 7.4).
-const RELATED_LIMIT = 5;
-
-// Một kết quả liên quan, chỉ giữ trường trang cần (props ISR nằm trong R2 - giữ nhỏ).
-type Related = { slug: string; title: string; date: string | null };
-
-function toRelated(hits: SearchHit[], kind: SearchHit['kind']): Related[] {
-  return hits
-    .filter((h) => h.kind === kind)
-    .slice(0, RELATED_LIMIT)
-    .map((h) => ({
-      slug: h.slug,
-      title: h.title,
-      date: (h.kind === 'doc' ? h.updatedAt : (h.publishedAt ?? h.createdAt)) || null,
-    }));
-}
 
 // Đích cài đoán từ UA ⇒ nền tảng bản phát hành tương ứng (APT/DNF đều là bản Linux).
 const RELEASE_PLATFORM_OF: Record<InstallTarget, ReleasePlatform> = {
@@ -88,19 +69,9 @@ type Props = {
   releases: ProjectRelease[];
   failed: boolean;
   html: string;
-  docs: Related[];
-  posts: Related[];
 };
 
-export default function AppDetail({
-  id,
-  project,
-  releases: tatCa,
-  failed,
-  html,
-  docs,
-  posts,
-}: Props) {
+export default function AppDetail({ id, project, releases: tatCa, failed, html }: Props) {
   const retrying = useRecoverBuildPlaceholder(failed);
   const [moTai, setMoTai] = useState(false);
   // `id` luôn có trong danh mục: slug lạ đã 404 ở getStaticProps.
@@ -126,8 +97,6 @@ export default function AppDetail({
       : null;
   // Tổng kiểm của bản được gợi ý, không thì bản niêm phong mới nhất (danh sách đã xếp mới trước).
   const sealed = suggested?.sha256 ? suggested : releases.find((r) => r.sha256);
-  const searchHref = (type: 'doc' | 'post') =>
-    `/search?q=${encodeURIComponent(app.name)}&type=${type}`;
 
   return (
     <Layout active="/apps" bare>
@@ -277,7 +246,7 @@ export default function AppDetail({
             <p className="mt-4 text-sm text-fg-secondary">
               Cài nhiều ứng dụng một lượt hoặc tự kiểm tệp tải về:{' '}
               <a className="text-link underline" href="/install">
-                Hướng dẫn cài bằng lệnh
+                Hướng dẫn cài đặt
               </a>
               .
             </p>
@@ -330,39 +299,6 @@ export default function AppDetail({
               </p>
             )}
           </section>
-
-          <RelatedSection
-            id="tai-lieu"
-            title="Tài liệu"
-            items={docs}
-            hrefOf={(slug) => `/docs/${encodeURIComponent(slug)}`}
-            moreHref={searchHref('doc')}
-            moreLabel={`Tìm thêm tài liệu về ${app.name}`}
-            empty={
-              app.website ? (
-                <>
-                  Chưa có tài liệu về {app.name} trên tsumind.com - xem hướng dẫn trên{' '}
-                  <a className="text-link underline" href={app.website} {...NEW_TAB}>
-                    website sản phẩm
-                    <span className="sr-only"> (mở tab mới)</span>
-                  </a>
-                  .
-                </>
-              ) : (
-                <>Chưa có tài liệu về {app.name}.</>
-              )
-            }
-          />
-
-          <RelatedSection
-            id="bai-viet"
-            title="Bài viết"
-            items={posts}
-            hrefOf={(slug) => `/blog/${encodeURIComponent(slug)}`}
-            moreHref={searchHref('post')}
-            moreLabel={`Tìm thêm bài viết về ${app.name}`}
-            empty={<>Chưa có bài viết nào nhắc tới {app.name}.</>}
-          />
         </div>
 
         <aside className="min-w-0 space-y-4">
@@ -434,54 +370,6 @@ export default function AppDetail({
   );
 }
 
-function RelatedSection({
-  id,
-  title,
-  items,
-  hrefOf,
-  moreHref,
-  moreLabel,
-  empty,
-}: {
-  id: string;
-  title: string;
-  items: Related[];
-  hrefOf: (slug: string) => string;
-  moreHref: string;
-  moreLabel: string;
-  empty: React.ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`h-${id}`} className="scroll-mt-32">
-      <h2 id={`h-${id}`} className="text-xl font-semibold text-fg mb-3">
-        {title}
-      </h2>
-      {items.length > 0 ? (
-        <ul className="divide-y divide-line rounded-lg border border-line">
-          {items.map((it) => (
-            <li key={it.slug} className="flex flex-wrap items-baseline justify-between gap-x-4 p-3">
-              <a
-                className="text-sm text-fg hover:text-primary hover:underline"
-                href={hrefOf(it.slug)}
-              >
-                {it.title}
-              </a>
-              {it.date && <span className="text-xs text-fg-muted">{formatDateVN(it.date)}</span>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-fg-secondary">{empty}</p>
-      )}
-      <p className="mt-3 text-sm">
-        <a className="text-link underline" href={moreHref}>
-          {moreLabel}
-        </a>
-      </p>
-    </section>
-  );
-}
-
 // Dựng trước mọi app trong danh mục lúc build; slug lạ dựng theo yêu cầu rồi 404 (cache 7 ngày).
 export async function getStaticPaths() {
   return { paths: ECOSYSTEM_APPS.map((a) => ({ params: { slug: a.id } })), fallback: 'blocking' };
@@ -491,17 +379,9 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   const slug = routeParam(params, 'slug');
   const app = ECOSYSTEM_APPS.find((a) => a.id === slug);
   if (!app) return notFoundResult(undefined, '/apps/[slug]');
-  const q = (type: 'doc' | 'post') =>
-    new URLSearchParams({ q: app.name, type, page_size: String(RELATED_LIMIT) }).toString();
-  const [r, rRel, rDocs, rPosts] = await Promise.all([
-    api.project(slug),
-    api.projectReleases(slug),
-    api.searchPosts(q('doc')),
-    api.searchPosts(q('post')),
-  ]);
+  const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
   // Không có Project cùng slug là BÌNH THƯỜNG (app phát hành qua website sản phẩm) - không 404.
-  // Tìm kiếm lỗi cũng tính là lỗi: NÉM để giữ bản tốt, đừng cache mục "chưa có" sai 24 giờ.
-  const failed = r.failed || (Boolean(r.data) && rRel.failed) || rDocs.failed || rPosts.failed;
+  const failed = r.failed || (Boolean(r.data) && rRel.failed);
   const revalidate = keepStaleOnFailure(failed, '/apps/[slug]');
   const project = r.data ?? null;
   const html = project?.descriptionMd ? renderMarkdown(project.descriptionMd) : '';
@@ -513,8 +393,6 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
       releases: project ? rRel.data : [],
       failed,
       html,
-      docs: toRelated(rDocs.data.data, 'doc'),
-      posts: toRelated(rPosts.data.data, 'post'),
     },
   };
 }

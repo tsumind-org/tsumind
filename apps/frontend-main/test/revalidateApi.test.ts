@@ -16,29 +16,24 @@ const SECRET = 'test-revalidate-secret-not-real-0123456789';
 const NOW = 1_800_000_000_000;
 
 describe('isRevalidatablePath', () => {
-  test.each([
-    '/',
-    '/blog',
-    '/docs',
-    '/projects',
-    '/changelog',
-    '/blog/bai-moi',
-    '/docs/cai-dat',
-    '/projects/tsufiles',
-    '/apps/tsufiles',
-    '/blog/chuyen-muc/tin-tuc',
-  ])('%s ⇒ được', (p) => expect(isRevalidatablePath(p)).toBe(true));
+  test.each(['/', '/projects', '/changelog', '/projects/tsufiles', '/apps/tsufiles'])(
+    '%s ⇒ được',
+    (p) => expect(isRevalidatablePath(p)).toBe(true)
+  );
 
   test.each([
     '/search',
+    '/blog',
+    '/blog/bai-cu',
+    '/docs/cai-dat',
     '/settings/profile',
     '/api/revalidate',
-    '/blog/',
-    '/blog/a/b',
-    '/blog/Bai',
-    '/blog/../admin',
-    '/blog/a?x=1',
-    'https://evil.example/blog/a',
+    '/projects/',
+    '/projects/a/b',
+    '/projects/Du-An',
+    '/projects/../admin',
+    '/projects/a?x=1',
+    'https://evil.example/projects/a',
     '//evil.example',
     '/people/tsumind',
     42,
@@ -46,18 +41,18 @@ describe('isRevalidatablePath', () => {
 });
 
 describe('parsePaths', () => {
-  test('khử trùng', () => expect(parsePaths(['/', '/', '/blog'])).toEqual(['/', '/blog']));
+  test('khử trùng', () => expect(parsePaths(['/', '/', '/projects'])).toEqual(['/', '/projects']));
   test('rỗng / không phải mảng / có đường lạ / quá trần ⇒ null', () => {
     expect(parsePaths([])).toBeNull();
     expect(parsePaths('/')).toBeNull();
     expect(parsePaths(['/', '/search'])).toBeNull();
-    const many = Array.from({ length: REVALIDATE_MAX_PATHS + 1 }, (_, i) => `/blog/b${i}`);
+    const many = Array.from({ length: REVALIDATE_MAX_PATHS + 1 }, (_, i) => `/projects/b${i}`);
     expect(parsePaths(many)).toBeNull();
   });
 });
 
 describe('chữ ký', () => {
-  const paths = ['/', '/blog/a'];
+  const paths = ['/', '/projects/a'];
   test('đúng ⇒ qua', () => {
     expect(verifyRevalidate(SECRET, signRevalidate(SECRET, paths, NOW), paths, NOW)).toBe(true);
   });
@@ -148,27 +143,30 @@ describe('POST /api/revalidate', () => {
 
   test('đúng chữ ký ⇒ dựng lại từng trang; trang lỗi không chặn trang khác', async () => {
     process.env.REVALIDATE_SECRET = SECRET;
-    const paths = ['/', '/blog/da-go', '/blog'];
-    const res = await call({ paths, sig: signRevalidate(SECRET, paths) }, mockRes(['/blog/da-go']));
+    const paths = ['/', '/projects/da-go', '/projects'];
+    const res = await call(
+      { paths, sig: signRevalidate(SECRET, paths) },
+      mockRes(['/projects/da-go'])
+    );
     expect(res.statusCode).toBe(200);
-    expect(res.revalidated).toEqual(['/', '/blog']);
-    expect(res.body).toEqual({ revalidated: ['/', '/blog'], failed: ['/blog/da-go'] });
+    expect(res.revalidated).toEqual(['/', '/projects']);
+    expect(res.body).toEqual({ revalidated: ['/', '/projects'], failed: ['/projects/da-go'] });
   });
 });
 
 test('dropSlug404 xoá bản 404 của trang slug ở cả apex và www, bỏ qua trang danh sách', async () => {
   const deleted: string[] = [];
-  await dropSlug404(['/', '/blog', '/blog/a', '/docs/b'], {
+  await dropSlug404(['/', '/projects', '/projects/a', '/projects/b'], {
     delete: async (k: Request) => {
       deleted.push(k.url);
       return true;
     },
   });
   expect(deleted.sort()).toEqual([
-    'https://tsumind.com/blog/a',
-    'https://tsumind.com/docs/b',
-    'https://www.tsumind.com/blog/a',
-    'https://www.tsumind.com/docs/b',
+    'https://tsumind.com/projects/a',
+    'https://tsumind.com/projects/b',
+    'https://www.tsumind.com/projects/a',
+    'https://www.tsumind.com/projects/b',
   ]);
-  await expect(dropSlug404(['/blog/a'], undefined)).resolves.toBeUndefined();
+  await expect(dropSlug404(['/projects/a'], undefined)).resolves.toBeUndefined();
 });
