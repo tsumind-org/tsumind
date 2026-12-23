@@ -85,6 +85,12 @@ describe('kiem-khoa.sh (lệnh kiểm Sigstore ở /security)', () => {
     expect(sh).toContain(`--certificate-oidc-issuer '${neo.issuer}'`);
   });
 
+  test('kiểm đúng tệp người dùng đang giữ, không tự tải lại bản khác', () => {
+    const sh = fs.readFileSync(path.join(__dirname, '..', 'public', 'kiem-khoa.sh'), 'utf8');
+    expect(sh).not.toMatch(/curl[^\n]*tsumind\.json" -o/);
+    expect(sh.trimEnd().split('\n').pop()?.trim()).toBe('tsumind.json');
+  });
+
   test('không lệnh kiểm nào trên trang in địa chỉ nguồn (HD-0248)', () => {
     for (const k of KEY_CONTINUITY) expect(k.verify).not.toMatch(/github/i);
   });
