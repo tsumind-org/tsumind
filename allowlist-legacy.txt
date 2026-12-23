@@ -28,11 +28,10 @@ packages/ui/src/lib/appGate.ts:
 [^:]*:[0-9]*:.*tsudev\.allow_
 [^:]*:[0-9]*:.*tsudev_block_hard_delete
 [^:]*:[0-9]*:.*tsudev_trust_audit_hash
-# Khoá localStorage trên trình duyệt người dùng (lựa chọn giao diện, cờ Pro, cỡ trang) - đổi là mất lựa chọn đã lưu.
+# Khoá localStorage trên trình duyệt người dùng (lựa chọn giao diện, cờ Pro) - đổi là mất lựa chọn đã lưu.
 [^:]*:[0-9]*:.*tsudev-theme
 [^:]*:[0-9]*:.*tsudev-pro-theme
 [^:]*:[0-9]*:.*tsudev-pro-ok
-[^:]*:[0-9]*:.*tsudev\.pagesize
 # Mã sản phẩm Google Play + muối obfuscatedAccountId khớp app đã phát hành; tên gói Dart tsudev_ui do app giữ.
 [^:]*:[0-9]*:.*tsudev_pro
 [^:]*:[0-9]*:.*tsudev-pro[|]
