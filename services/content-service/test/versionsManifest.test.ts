@@ -299,15 +299,36 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
       expect((await pre.verifyPreRelease(tag(PRE), PRE, f1)).ok).toBe(true)
       expect(tieuDe(f1)).not.toHaveProperty('authorization')
 
-      process.env.GITHUB_READ_TOKEN = ' token-doc-thu \n'
+      process.env.GITHUB_READ_TOKEN = ' token_doc_thu \n'
       const f2 = gh({ [api(PRE)]: release(PRE) })
       expect((await pre.verifyPreRelease(tag(PRE), PRE, f2)).ok).toBe(true)
-      expect(tieuDe(f2).authorization).toBe('Bearer token-doc-thu')
+      expect(tieuDe(f2).authorization).toBe('Bearer token_doc_thu')
       expect((f2.mock.calls[0] as unknown[])[1]).toMatchObject({ redirect: 'error' })
     })
 
+    test('token dán hỏng ⇒ không gọi mạng, lý do chỉ nêu tên biến', async () => {
+      for (const hong of [
+        'ghx_GIATHU\ndef',
+        'ghx_GIATHU\r\ndef',
+        'ghx_GIATHU def',
+        'ghx_GIATHU\u200bdef',
+      ]) {
+        process.env.GITHUB_READ_TOKEN = hong
+        // Dựng Headers THẬT như fetch: chính bước này ném lỗi kèm nguyên giá trị header.
+        const f = jest.fn(async (_u: string, o: { headers: Record<string, string> }) => {
+          new Headers(o.headers)
+          return release(PRE)
+        })
+        const kq = await pre.verifyPreRelease(tag(PRE), PRE, f)
+        expect(kq.ok).toBe(false)
+        expect(kq.reason).toContain('GITHUB_READ_TOKEN')
+        expect(JSON.stringify([kq, warn.mock.calls])).not.toContain('GIATHU')
+        expect(f).not.toHaveBeenCalled()
+      }
+    })
+
     test('403/429/401 luôn KHÔNG đạt; phân biệt hết lượt với bị chặn; không lộ token', async () => {
-      process.env.GITHUB_READ_TOKEN = 'token-doc-thu'
+      process.env.GITHUB_READ_TOKEN = 'token_doc_thu'
       const het = {
         'x-ratelimit-remaining': '0',
         'x-ratelimit-limit': '60',
@@ -329,7 +350,7 @@ describe('HD-0212: latest_pre (bản thử nghiệm)', () => {
       expect(kq[3].reason).toContain('từ chối (403)')
       expect(kq[4].reason).toContain('GITHUB_READ_TOKEN')
       expect(warn).toHaveBeenCalledTimes(4)
-      expect(JSON.stringify([kq, warn.mock.calls])).not.toContain('token-doc-thu')
+      expect(JSON.stringify([kq, warn.mock.calls])).not.toContain('token_doc_thu')
     })
   })
 

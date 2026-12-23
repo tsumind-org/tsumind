@@ -44,6 +44,10 @@ export async function verifyPreRelease(
   const [chu, repo, the] = [m[1], m[2], `v${m[3]}`].map((x) => encodeURIComponent(x ?? ''))
   const api = `https://api.github.com/repos/${chu}/${repo}/releases/tags/${the}`
   const token = (process.env.GITHUB_READ_TOKEN || '').trim()
+  // Token dán hỏng (xuống dòng ở giữa...) làm fetch ném lỗi CHÉP NGUYÊN giá trị header, mà lý do trả về nằm trong log CI công khai.
+  if (token && !/^[A-Za-z0-9_]+$/.test(token)) {
+    return { ok: false, reason: 'GITHUB_READ_TOKEN ở máy chủ sai định dạng - dán lại token' }
+  }
   let d: {
     tag_name?: unknown
     draft?: unknown
@@ -65,7 +69,7 @@ export async function verifyPreRelease(
       const con = res.headers.get('x-ratelimit-remaining')
       const tran = res.headers.get('x-ratelimit-limit')
       const moLai = Number(res.headers.get('x-ratelimit-reset'))
-      const luc = moLai > 0 ? new Date(moLai * 1000).toISOString() : 'không rõ'
+      const luc = moLai > 0 && moLai < 1e11 ? new Date(moLai * 1000).toISOString() : 'không rõ'
       console.warn(
         `[versions] GitHub API ${res.status}: còn ${con ?? '?'}/${tran ?? '?'} lượt, mở lại ${luc}, token ${token ? 'có' : 'không'}`
       )
