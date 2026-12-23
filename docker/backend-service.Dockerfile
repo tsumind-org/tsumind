@@ -17,7 +17,7 @@
 # tự nhận phiên bản; thiếu nó `prisma generate` chọn sai engine hoặc client chết
 # lúc nạp. Job "Image backend" của ci.yml dựng CHÍNH tệp này rồi khởi động nó
 # với Postgres thật - đổi base image mà job đó đỏ thì đừng merge.
-FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
