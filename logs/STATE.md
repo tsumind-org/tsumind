@@ -18,7 +18,10 @@
 > nội dung không canh nữa (cả script lẫn Worker cron).
 > 578 bài đã xoá mềm CÒN trong DB: trigger `tsudev_block_hard_delete` chặn xoá cứng, chỉ chủ dự án mở (`SET LOCAL tsudev.allow_hard_delete`).
 > Bản sao: `~/.local/share/tsumind/sao-luu-db/website-post-20261223.dump` (đã đối chiếu khớp từng dòng).
-> ✅ Bộ quy ước v13.118.0; hai workflow cổng bản quyền ghim Node 26.15.0 theo mẫu (LO-0064 đóng). HD-0241 chỉ còn chờ mức chuẩn 26.15.1.
+> ✅ Bộ quy ước v13.123.0; hai workflow cổng bản quyền ghim Node 26.15.0 theo mẫu (LO-0064 đóng). ⏰ Từ 24/12: v13.124.0 nâng mức chuẩn Node
+> 26.15.1 ⇒ đồng bộ, đổi hai workflow cổng theo mẫu mới, rồi đóng HD-0241.
+> ✅ HD-0244 (khoá `tsumind.pagesize.<mã-bảng>`, tự chuyển từ khoá cũ) + fast-check 4.11.1: #758, `deploy-2026.12.23.6` (ba app), đã đo.
+> fast-check 5 bị Dependabot bỏ qua có chủ đích (#755): chỉ còn ESM, `fc.assert` bất đồng bộ.
 > ✅ Miễn trừ `.env.production` gia hạn tới 31/12/2027 (#745).
 > 👤 Máy cài lại 22/12: `render.env` đã tạo lại 23/12 (xoay trước 23/03/2027); còn MẤT token `cloudflare-tsumind-workers.env` (nay deploy bằng OAuth `wrangler-tsudev`, đăng
 > nhập với scope hẹp). Neon có lại: `neon-tsumind-agent.env` (AGENTS.md B.1), P7 và TK2c làm được.

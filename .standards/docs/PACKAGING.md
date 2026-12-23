@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.7.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.8.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -79,6 +79,11 @@ repo cũ ở `AGENTS.md` mục 4. Đổi tên gói không bao giờ là "xoá t�
   của gói cũ. Ít nhất: Ubuntu LTS mới nhất, Debian ổn định, Fedora mới nhất, macOS, Windows.
 - Gói tên cũ `MUST` được giữ và tiếp tục nhận bản mới **tối thiểu 12 tháng** sau khi đổi tên; gỡ hẳn sau đó cần đề xuất
   được duyệt và một bản phát hành cuối ghi rõ lệnh chuyển. Tên cũ `MUST NOT` bị dùng lại cho gói khác, kể cả sau khi gỡ.
+- **Báo bên dùng trong cùng đợt** (`MUST`, KN-0017, KN-0023): đổi tên gói, tên tệp phát hành hay khuôn thẻ ⇒ gửi phiếu `HD` cho `scoop-bucket`, `homebrew-tap`,
+  `linux-packages` và mọi repo có CI hay test cắm tên cũ; tìm bằng `grep -rn '<tên-cũ>' .github/ apps/ packages/ scripts/`. `checkver` `SHOULD` nhận cả tên cũ
+  lẫn tên mới. Phép kiểm âm theo tên tệp (`test ! -e <tên-cũ>`) phải đổi cùng đợt, nếu không nó luôn xanh mà không kiểm gì.
+- **Kho gói của nền tảng đang dừng** (KN-0018): giữ kho và bản đã phát hành, chuyển CI sang Ubuntu (`ruby -c`, danh mục khớp nguồn). Công cụ cập nhật `MUST` bỏ qua,
+  không dừng, khi Release mới không còn tệp của nền tảng đó.
 - Trang Tải về và `/apps` (mục 8) chỉ in tên **mới**; tên cũ chỉ xuất hiện trong ghi chú chuyển đổi.
 
 ### 2.3. winget: chuyển `tsudev.*` sang `tsumind.*` (từ v1.5.0, Phase TM9b)

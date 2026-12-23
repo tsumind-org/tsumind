@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.33.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.35.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -200,6 +200,9 @@ mở quá 7 ngày; workflow nhánh mặc định xanh; ruleset đúng mẫu ADR-
    vòng CI), duyệt theo ADR-0005/0011, gộp, đóng PR bot kèm liên kết. MAJOR ⇒ PR nâng cấp riêng + sửa mã.
 3. **Lỗ hổng phụ thuộc bắc cầu** gói cha chưa nâng (vd. `wrangler` → `miniflare` → `ws@8.21.0`, GHSA-37g9-w4hg-h9qr): `overrides`
    (npm) / `resolutions` (yarn/pnpm) / `[patch]` (cargo) lên bản vá, ghi lý do trong PR, `audit` = 0; gỡ ghi đè khi gói cha đã nâng.
+   **`npm audit fix` có thể HẠ cấp gói** (KN-0027): sau khi chạy `MUST` xem diff lockfile từng cặp `-gói@cũ +gói@mới` và từ chối mọi bản lùi. An toàn hơn:
+   `npm update <gói> --package-lock-only --ignore-scripts`. Trước khi đổi một `overrides` có sẵn, tìm lý do ghim bằng `git log -S'"<gói>": "<bản>"'`; ghim cũ để vá có
+   thể nay lại giữ lỗ hổng.
 4. **Code scanning**: sửa nguyên nhân thật - CodeQL; Scorecard Pinned-Dependencies (không `curl | sh/node/python`, kể cả `curl ... |
    node -e` chỉ để đọc JSON: giữ phản hồi trong biến rồi phân tích; action/Docker ghim digest); Token-Permissions (`permissions:`
    tối thiểu từng job). Cảnh báo quy trình KHÔNG sửa được ở mức repo (Maintained < 90 ngày, CII-Best-Practices, Fuzzing với stack
@@ -295,6 +298,18 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
   đã dùng trong project chưa, kích thước có xứng đáng không.
 - `MUST NOT` cài gói có tên gần giống gói phổ biến mà chưa kiểm tra kỹ
   (typosquatting), và `MUST NOT` chạy script cài đặt của gói lạ với quyền cao.
+- **Crate vá qua `[patch]` trỏ đường dẫn** (`MUST`, v3.34.0, phiếu KN-0070): cargo chỉ áp bản vá khi phiên bản khớp; lệch thì **bỏ qua, chỉ cảnh báo**
+  `patch ... was not used in the crate graph`. Dependabot nâng rusqlite từng làm kho dữ liệu dựng bằng SQLite gốc KHÔNG mã hoá.
+  - CI `MUST` khẳng định bản vá được dùng, ở mọi workspace có `[patch]` (gốc và `fuzz/`):
+
+    ```sh
+    out="$(cargo tree -i <crate> --locked --depth 0 --target all)"
+    [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ] && printf '%s\n' "$out" | grep -q '/<thư mục bản vá>)$' || exit 1
+    ```
+
+  - Bản vá mang thuộc tính bảo mật (mã hoá kho) thì ứng dụng `MUST` kiểm lúc chạy và từ chối mở khi không đạt (ví dụ `PRAGMA cipher` khác thuật toán đã chọn).
+  - `MUST NOT` gộp PR Dependabot nâng crate đang vá hay crate kéo theo nó: thay bằng PR riêng chép lại bản vá. Nâng thư viện C đi kèm (`sqlite3mc-src`) thì so
+    danh sách `#ifndef HAVE_CIPHER_*` để tắt thuật toán mới bật mặc định, và giữ bindings cùng bản SQLite thật.
 - `SHOULD` sinh SBOM (`syft`, hoặc `npm sbom`) cho mỗi bản phát hành.
 - **Repo fork/hard fork theo dõi bảo mật của dự án gốc** (`MUST`, từ v3.30.0, phiếu KN-0064, 16/12/2026): mọi repo còn giữ mã của
   dự án khác (có `.standards-upstream`, ADR "fork", hoặc NOTICE ghi bản phái sinh) - kể cả repo đã thôi gộp mã gốc và tự vá - `MUST` có
@@ -593,6 +608,7 @@ thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục n
    trị, quyền tệp, định dạng); liệt kê thư mục bí mật bằng `noleak-inspect.py <thư mục>` (tên mục, loại, kích thước, quyền - không mở
    tệp; v3.25.0, phiếu XD-0027) thay `ls`, luật `deny Read(~/.config/tsumind/**)` giữ nguyên; kiểm tra biến bằng `[ -n "$X" ] && echo "co, dai ${#X}"`; dùng giá trị bằng cách nạp vào
    môi trường (`set -a; . <tệp>; set +a`) hoặc thay thế lệnh (`GH_TOKEN=$(gh auth token) <lệnh>`), không in.
+   Đối chiếu bí mật dùng chung giữa hai máy (KN-0030): so tên khoá và **độ dài** trước khi dùng, không gửi giá trị; độ dài chỉ trao đổi ở kênh riêng tư, không ghi vào repo.
 4. **HARD STOP - dừng ngay và báo chủ dự án** (đường dẫn + tình trạng, không kèm giá trị), không thử cách đọc khác:
 
    | # | Tình huống | Báo gì |
@@ -743,7 +759,8 @@ Mọi sản phẩm chỉ dùng mạng theo danh sách đóng E1-E5 của [ADR-00
 chữ ký, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ (`LOCAL_SYNC.md`), ngoại lệ chức năng chính có ADR repo + chủ dự án duyệt. Không tài
 khoản, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK bên thứ ba có mạng, phông/CDN lúc chạy. Thi hành: `network-egress.json` +
 `check-network-egress.sh` (cổng `check-standards.sh` 5f) + test chế độ máy bay + đo proxy trước phát hành. Agent thấy mã/PR thêm đường
-mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4).
+mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4). Ngoại lệ đích danh cho tài khoản và đẩy đánh thức FCM: app có tên ở mục 4
+[ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md), theo đúng điều kiện W1-W8; telemetry và SDK khác vẫn cấm với app đó.
 
 ### 12.9. Quyền của agent: chỉ chủ dự án cấp, agent không tự sửa (MUST - chủ dự án 03/12/2026, ADR-0014, v3.9.0)
 

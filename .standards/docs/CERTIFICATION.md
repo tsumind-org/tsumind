@@ -1,4 +1,4 @@
-# HUY HIỆU, CHỨNG NHẬN, NHÃN HIỆU, BẢN QUYỀN - KẾ HOẠCH VÀ QUY TRÌNH ĐĂNG KÝ (v1.1.0)
+# HUY HIỆU, CHỨNG NHẬN, NHÃN HIỆU, BẢN QUYỀN - KẾ HOẠCH VÀ QUY TRÌNH ĐĂNG KÝ (v1.1.1)
 
 > Quyết định: [ADR-0012](adr/0012-chuong-trinh-huy-hieu-chung-nhan.md) (chủ dự án 03/12/2026, Phase HH1; bổ sung mục 2.8 - chi phí 0,
 > C4/C9/C10/C11, phiếu `20261203-HD4`). Áp MỌI repo/sản phẩm hệ
@@ -99,6 +99,7 @@ Trạng thái: `chưa` / `đang soạn` / `đã nộp <ngày>` / `đạt <mức>
 - Phát hành MAJOR, bỏ/đổi CI, bỏ test, đổi giấy phép ⇒ rà lại hồ sơ C1 (câu trả lời còn đúng?) trong cùng PR.
 - Đổi tên org/repo/tên miền ⇒ sửa `repo_url`/`homepage_url` mọi hồ sơ trong mục 6 cùng đợt (`bp-url.cjs`); kiểm
   `https://www.bestpractices.dev/projects.json?url=<URL mới>` trả đúng id.
+- Repo không có mã chạy: `dynamic_analysis` và `dynamic_analysis_enable_assertions` không nhận `N/A` trên biểu mẫu ⇒ khai `Unmet` (chỉ là SUGGESTED, vẫn passing).
 - Hồ sơ tự chứng nhận lệch với repo là lỗi `LO` - mở phiếu ở repo đó.
 
 ## 6. Sổ hồ sơ OpenSSF Best Practices (đo 03/12/2026; chủ hồ sơ: bestpractices.dev user 61041 = GitHub `tsumind-tsudev`, đăng nhập OAuth GitHub)
@@ -118,5 +119,6 @@ Trạng thái: `chưa` / `đang soạn` / `đã nộp <ngày>` / `đạt <mức>
 | `sound-db` | 16974 | passing |
 | `homebrew-tap` | 17470 | passing |
 | `linux-packages` | 17474 | passing (04/12/2026) |
+| `.github` | 17469 | passing (04/12/2026) |
 | `scoop-bucket` | 17475 | passing (04/12/2026) |
 | `tsumind-standards` | 17429 | passing (03/12/2026, `docs/certification/openssf-best-practices.md`) |

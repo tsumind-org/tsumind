@@ -1,8 +1,8 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.2.1)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.3.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.2.1 (23/12/2026, bộ quy ước v13.119.1) |
+| **Phiên bản** | 1.3.0 (23/12/2026, bộ quy ước v13.121.0) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
@@ -190,10 +190,32 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 4. Phép kiểm định kỳ của LM: không có dòng `systemd-sleep` mới khi đang cắm điện (`cat /sys/class/power_supply/AC*/online` = 1).
 
+## 18. Toolchain và cấu hình máy sau bước 13 (KN-0071)
+
+Máy và repo đã về chưa có nghĩa là dự án chạy được. Làm đủ các điểm dưới rồi chạy `scripts/kiem-may.sh`. **Xong khi** script báo 0 mục THIẾU và các điểm nó
+không kiểm được (5, 7) đạt dòng Xong khi riêng.
+
+1. **DNS cố định**: `/etc/wsl.conf` đặt `[network] generateResolvConf = false`; `/etc/resolv.conf` là tệp thật (không phải symlink) với `1.1.1.1`, `8.8.8.8`.
+   DNS mặc định của WSL thuộc dải riêng, tường lửa chặn dải riêng của runner làm hỏng phân giải tên mà không báo gì ngoài `Resource temporarily unavailable`.
+   **Xong khi** `sudo runuser -u <tài khoản dịch vụ> -- getent hosts api.github.com` ra địa chỉ.
+2. **Gói apt so với máy cũ** trước khi bật dịch vụ: `kiem-may.sh --apt-luu <danh sách apt-manual đã lưu>`. Công cụ mà dịch vụ hệ thống (runner, timer) gọi
+   `MUST` ở `/usr/bin`: dịch vụ chạy `ProtectHome=yes` không thấy `~/.local/bin` (thiếu `gh` ⇒ CI đỏ mã 127). **Xong khi** script không báo gói vắng.
+3. **apt có thể chưa xong dù màn hình đã ngừng in**: **Xong khi** `pgrep -x apt-get` rỗng và `/var/log/apt/history.log` có `End-Date` mới. Không dùng
+   `kill -0 <pid>` với tiến trình của root: người dùng thường nhận lỗi quyền nên vòng chờ thoát sớm.
+4. **Node**: bản Windows lọt vào PATH (`/mnt/c/...`) gây `node: not found`. Cài bản di động `~/.local/opt/node-v<bản>-linux-x64`, đối chiếu `SHASUMS256.txt`, symlink
+   vào `~/.local/bin`. Bản dùng theo `docs/toolchains.json`; repo cần bản khác thì đặt song song. **Xong khi** `command -v node npm` không nằm dưới `/mnt/`.
+5. **Playwright trên Ubuntu 26.04**: `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 npx playwright install chromium-headless-shell`, cài apt `libnss3 libnspr4
+   libasound2t64`. **Xong khi** `ldd <tệp chạy của trình duyệt> | grep 'not found'` rỗng.
+6. **Danh tính và ký commit đặt toàn cục** (ADR-0032): clone mới làm mất cấu hình git riêng của repo. `user.*`, `gpg.format ssh`, `user.signingkey`,
+   `commit.gpgsign true`, `gpg.ssh.allowedSignersFile` nằm trong `~/.gitconfig`; repo `MUST NOT` đặt `user.*` riêng. **Xong khi** commit thử có `git log --format=%G?` = `G`.
+7. **Bước cần sudo**: agent gom vào một script kèm tệp nhật ký không chứa bí mật, đưa 👤 lệnh với **đường dẫn tuyệt đối** để chạy ở tab Ubuntu riêng. Mã đăng ký
+   runner lấy bằng `gh api` rồi đưa thẳng qua ống dẫn, không in ra. **Xong khi** agent đọc được nhật ký và mã thoát 0.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.3.0 | 23/12/2026 | Mục 18 toolchain và cấu hình máy, script `kiem-may.sh` (KN-0071 từ ubnd) |
 | 1.2.1 | 23/12/2026 | Thay địa chỉ mạng, độ dài mật khẩu, số đo ổ bằng chỗ giữ chỗ vì repo công khai (đề nghị của tsumind) |
 | 1.2.0 | 23/12/2026 | Mục 16 điểm 3-6 (gương trượt phải kêu, timer `Persistent=true`, token `gh`, repo đổi chủ) và mục 17 (LM không được tự ngủ) từ LM-098 |
 | 1.1.0 | 22/12/2026 | Mục 10-16 từ phiếu LM-097 (phần làm trên LM): cứu hộ PXE, chẩn đoán ổ, cài Windows, điều khiển tạm, dựng WSL, tranh số phiếu, kho gương phủ đủ |

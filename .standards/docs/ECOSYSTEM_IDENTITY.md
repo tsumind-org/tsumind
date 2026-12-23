@@ -1,4 +1,4 @@
-# NHẬN DIỆN HỆ SINH THÁI TSUMIND (v4.5.0)
+# NHẬN DIỆN HỆ SINH THÁI TSUMIND (v4.6.0)
 
 > `https://tsumind.com` là nhà chung của mọi dịch vụ, sản phẩm và công cụ trong hệ
 > sinh thái. Tài liệu này quy định mọi project **tự khai mình thuộc về đâu** như
@@ -106,8 +106,10 @@ Siêu dữ liệu bản cài (`Company`, `Product`, `Copyright`, `About`) `MUST`
 ```
 Nhà phát hành:  TsuMIND
 Trang chủ:      https://tsumind.com
-Bản quyền:      Copyright (c) {năm} TsuMIND
+Bản quyền:      Copyright (c) {năm} Nguyễn Trang Tình Sử (TsuMIND)
 ```
+
+Cùng dòng bản quyền đó cho `LICENSE` và `NOTICE`. Trường tác giả, dạng không dấu, repo fork: [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md).
 
 Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chuỗi phiên bản theo
 [`VERSIONING.md`](VERSIONING.md), và liên kết mở được tới `https://tsumind.com`.
@@ -127,7 +129,7 @@ Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chu
 | Định danh máy đọc | `tsumind`, `tsumind-org`, `tsumind-<san-pham>` hoặc tên thương hiệu đã duyệt (`tsuswico`, `tsucwico`, `tsucontact`, `tsufiles`), `com.tsumind.<ten>`; định danh cũ đã công bố (`com.tsudev.<ten>`, `tsudev.cwico`) giữ theo cầu nối | đổi sang chữ hoa |
 | Tên miền | `tsumind.com` | `www.tsumind.com`, `TsuMIND.com`, tên miền cũ `tsudev.com` |
 
-- `TsuMIND` viết đúng như vậy kể cả ở đầu câu. Dòng bản quyền: `© {năm} TsuMIND`.
+- `TsuMIND` viết đúng như vậy kể cả ở đầu câu. Dòng bản quyền ở chân trang website: `© {năm} TsuMIND`; trong giấy phép và bản cài theo mục 2.3.
 - Định danh máy đọc **giữ chữ thường, không đổi**: tên miền, tên repo/org GitHub, tên gói npm/Scoop/winget/APT,
   package name Android, bundle id, khoá cấu hình/localStorage, tên tài khoản. Đổi những thứ này làm gãy updater, kênh
   cài và liên kết cũ (xem quy tắc tên repo cũ bất khả xâm phạm).

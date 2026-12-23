@@ -104,8 +104,9 @@ sinh thái là **một**, ở `tsumind.com` (mục 2).
 > Chủ dự án 27/11/2026. Phạm vi: **mọi sản phẩm TsuMIND** - mọi website `*.tsumind.com` và mọi phần mềm, tool, app, game,
 > tiện ích mang thương hiệu TsuMIND/Tsu (kể cả tên cũ TsuDEV), kể cả repo tạo sau này. Hệ thống của cơ quan/tổ chức khác trên tên miền riêng
 > (vd. `ubnd`, `quansu-xanuicam`) giữ danh tính riêng và `MUST NOT` gửi tài khoản sang `tsumind.com`.
-> Ngoại lệ duy nhất (v13.101.0, chủ dự án 16/12/2026): trang quản trị có tên ở mục 4
+> Ngoại lệ thứ nhất (v13.101.0, chủ dự án 16/12/2026): trang quản trị có tên ở mục 4
 > [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) có đăng nhập riêng cho quản trị viên, sau Cloudflare Access.
+> Ngoại lệ thứ hai (v13.123.0): app có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) dùng tài khoản do tổ chức cấp, theo điều kiện của ADR đó.
 > Mục này thắng mọi câu chữ cũ hơn trong bộ quy ước.
 
 **Cổng** là nơi DUY NHẤT có: đăng nhập, đăng ký, mật khẩu, 2FA, passkey, QR (nhập mã khớp), khôi phục, đổi mật khẩu/
