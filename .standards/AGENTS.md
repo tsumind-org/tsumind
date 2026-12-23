@@ -54,6 +54,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | **Sổ tay thương hiệu TsuMIND**: màu, phông, vùng an toàn, điều cấm | [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) |
 | **Đặt tên** thương hiệu, repo, tệp, biến, hàm, định danh (TsuMIND) | [`docs/NAMING_CONVENTION.md`](docs/NAMING_CONVENTION.md) |
 | **Chuyển đổi TsuDEV → TsuMIND**: tên miền `tsumind.com`, Phase TM1-TM11 | [`docs/TSUMIND_MIGRATION.md`](docs/TSUMIND_MIGRATION.md), [`docs/PLAN.md`](docs/PLAN.md) |
+| **Đường dẫn URL và thuật ngữ giao diện**: bảng trang chuẩn tiếng Anh, 301, nhãn nút (ADR-0045) | [`docs/URL_AND_UI_TERMS.md`](docs/URL_AND_UI_TERMS.md) |
 | tsumind.com, ảnh đại diện, trang hồ sơ | [`docs/ECOSYSTEM_IDENTITY.md`](docs/ECOSYSTEM_IDENTITY.md) |
 | Cấu trúc thư mục | [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md) |
 | Khả năng truy cập | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) |
@@ -323,7 +324,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   [`docs/DATA_TABLE.md`](docs/DATA_TABLE.md).
 - **Dữ liệu tuyệt đối ở thiết bị** (từ `v12.0.0`, [ADR-0008](docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md)): sản phẩm KHÔNG có tài
   khoản/đăng nhập, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK bên thứ ba có mạng; mạng chỉ để kiểm bản kê phiên bản +
-  tải gói đã ký (E1-E5). Không sản phẩm nào được đăng nhập (khuôn
+  tải gói đã ký (E1-E5). Không sản phẩm nào được đăng nhập, trừ app có tên ở mục 4
+  [ADR-0044](docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ TsuTmyLINK, tài khoản do đơn vị cấp) (khuôn
   [ADR-0035](docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) hiện không ai dùng). Riêng TsuTmyLINK được tải danh bạ công khai có chữ ký, sửa từ
   trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.

@@ -75,6 +75,9 @@
 - [ADR-0040](adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md) - **sao lưu sang LM: một chiều bất biến, ba tầng, nhắc chủ dự án khi LM vắng**.
 - [ADR-0041](adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md) - **mức chuẩn công cụ chung** (`toolchains.json`): ghim chính xác, N/N-1, hạn 30 ngày, mức tối thiểu bảo mật; UBND nhận khuyến nghị.
 - [ADR-0042](adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md) - **an toàn dữ liệu toàn máy** (LM-078): SMART hằng ngày, đẩy việc dở <= 30 phút, tối đa 2 phiên cục bộ, RPO/RTO, sổ kiểm kê, BitLocker.
+- [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md) - **danh tính chủ sở hữu**: tên commit `TsuMIND`, dòng bản quyền chỉ ghi `TsuMIND`, email liên hệ (HD-0243).
+- [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) - **ngoại lệ "hệ thống làm việc nhóm của tổ chức"**: TsuTmyLINK có tài khoản đơn vị cấp, máy chủ API riêng, FCM chỉ đánh thức; khối `org_workspace`, `v13.123.0`.
+- [ADR-0045](adr/0045-duong-dan-url-tieng-anh-va-thuat-ngu-giao-dien.md) - **đường dẫn URL tiếng Anh, bảng thuật ngữ giao diện**; chi tiết [`URL_AND_UI_TERMS.md`](URL_AND_UI_TERMS.md), cổng `check-url-terms.py`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

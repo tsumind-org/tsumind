@@ -1,7 +1,10 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.6.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.7.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v7.7.0** (23/12/2026, bộ quy ước v13.123.0, phiếu `XD-0088` từ tsutmylink, [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md)): app có tên ở mục 4 ADR-0044 được có tài khoản do tổ chức
+> cấp và máy chủ giữ dữ liệu công việc của tổ chức đó (N2).
+>
 > **v7.6.0** (16/12/2026, bộ quy ước v13.102.0, phiếu `HD-0227` + `HD-0225`, chủ dự án yêu cầu trực tiếp, [ADR-0038](adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md)): chữ
 > **"Đồng hành"** thay "Ủng hộ" trên bề mặt người dùng thấy (đường dẫn `/ung-ho` giữ nguyên); trang `tsumind.com/ung-ho` thành "Mời tác giả ly
 > cà phê" (mục 3.7.8); ngoại lệ ADR-0036 cho đúng một liên kết GitHub Sponsors trên trang đó (mục 3.10 điểm 6a).
@@ -424,7 +427,7 @@ thử nghiệm trên máy chủ sản phẩm (nếu có).
 | # | Nguyên tắc | Cụ thể |
 | --- | --- | --- |
 | N1 | **Cục bộ trước** | Dữ liệu chính ở thiết bị: SQLite/SQLCipher (app), IndexedDB/OPFS (web), tệp cục bộ (desktop). Mọi thao tác ghi cục bộ rồi cập nhật giao diện ngay. Mục tiêu: phản hồi thao tác < 100 ms, cuộn/hoạt ảnh 60 khung/giây; việc nặng (mật mã, nhập tệp, báo cáo, đồng bộ) chạy ở isolate/worker/luồng nền |
-| N2 | **Dữ liệu tuyệt đối ở thiết bị** (v5.0.0) | Áp cho MỌI người dùng. Mạng chỉ dùng cho danh sách đóng E1-E5 của [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md): kiểm bản kê phiên bản, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ, ngoại lệ chức năng chính có ADR. Riêng app có tên ở mục 4 [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) (hiện chỉ `tsutmylink`) được tải bộ dữ liệu dùng chung, công khai, có chữ ký, không gửi gì đi; app có tên ở mục 4 [ADR-0035](adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) (hiện không có) được đăng nhập với máy chủ của đơn vị chủ quản. `MUST NOT` tài khoản, telemetry, báo lỗi qua mạng, tải dữ liệu/tệp/ảnh/danh bạ/vị trí lên máy chủ TsuMIND hay dịch vụ bên thứ ba (Drive, iCloud, OneDrive, Dropbox, GitHub...). Dữ liệu nhập từ ngoài (gói cấu hình kể cả đã ký, tệp, QR) `MUST NOT` tự bật tính năng có mạng - chỉ gợi ý, người dùng tự chọn (ADR-0008 mục 2.3 điểm 3) |
+| N2 | **Dữ liệu tuyệt đối ở thiết bị** (v5.0.0) | Áp cho MỌI người dùng. Mạng chỉ dùng cho danh sách đóng E1-E5 của [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md): kiểm bản kê phiên bản, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ, ngoại lệ chức năng chính có ADR. Riêng app có tên ở mục 4 [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) (hiện chỉ `tsutmylink`) được tải bộ dữ liệu dùng chung, công khai, có chữ ký, không gửi gì đi; app có tên ở mục 4 [ADR-0035](adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) (hiện không có) được đăng nhập với máy chủ của đơn vị chủ quản; app có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ `tsutmylink`) được đồng bộ dữ liệu công việc của tổ chức qua tài khoản tổ chức cấp. Ngoài đúng các phần vừa nêu, **mọi app kể cả các app đó** `MUST NOT` tài khoản, telemetry, báo lỗi qua mạng, tải dữ liệu/tệp/ảnh/danh bạ/vị trí lên máy chủ TsuMIND hay dịch vụ bên thứ ba (Drive, iCloud, OneDrive, Dropbox, GitHub...). Dữ liệu nhập từ ngoài (gói cấu hình kể cả đã ký, tệp, QR) `MUST NOT` tự bật tính năng có mạng - chỉ gợi ý, người dùng tự chọn (ADR-0008 mục 2.3 điểm 3) |
 | N3 | **Đồng bộ = TsuLink** | Giữa hai thiết bị của người dùng, hai app đang mở, cùng mạng nội bộ; ghép đôi bằng QR/so mã số/BLE; TLS 1.3 hai chiều ghim vân tay (`LOCAL_SYNC.md`). Không máy chủ, không relay |
 | N4 | **Không quyền lợi để kiểm** (v7.0.0, ADR-0030) | Không bán gì nên không còn kiểm quyền lợi (bỏ Play Billing, Microsoft Store add-on, `.tsulic`). Không có gì trên máy chủ để bảo vệ |
 | N5 | **Mang dữ liệu đi tự do** | Xuất/nhập **ra tệp** `.tsubak` (định dạng mở, mã hoá tuỳ chọn - `LOCAL_SYNC.md` mục 9) miễn phí mãi; không khoá dữ liệu của người dùng |
@@ -441,7 +444,7 @@ từ v5.0.0). Nội dung v6.0.0 xem lịch sử git; định danh trên chỉ đ
 
 ### 7.7. (LỊCH SỬ từ v5.0.0) Đăng nhập tài khoản
 
-Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập. Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
+Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập (trừ app có tên ở mục 4 ADR-0044, tài khoản do tổ chức cấp). Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
 tiếp gỡ; dữ liệu tài khoản trên máy chủ xoá theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (thông báo trước, cho xuất nếu người dùng yêu
 cầu, ghi nhật ký xoá - ADR-0008 mục 3). Trang `/privacy` của sản phẩm nêu: không thu thập, không gửi dữ liệu người dùng; mạng chỉ dùng để
 kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Bảng dữ liệu tài khoản v2.0.0 xem lịch sử git.
