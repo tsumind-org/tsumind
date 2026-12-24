@@ -150,7 +150,7 @@ còn `localhost:3000`/`:3001`.
 **Đo được sau giai đoạn 4-6:**
 
 ```
-✓ storage-service LISTEN 127.0.0.1:4002 (trước là 0.0.0.0)
+✓ storage-service (gỡ 24/12/2026) LISTEN 127.0.0.1 (trước là 0.0.0.0)
 ✓ CORS: origin main → cấp header · origin lạ → không cấp + có log · không Origin → 200
 ✓ BFF /api/storage/*: chưa đăng nhập 401 · đã đăng nhập 200 · presign OK
 ✓ presign host = cdn.tsudev.localhost:8080 (trước: host nội bộ của MinIO)

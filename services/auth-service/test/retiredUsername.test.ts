@@ -1,7 +1,7 @@
 // Tên đăng nhập đã bỏ (`tsudev`, đổi thành `tsumind` 15/12/2026) không bao giờ sống lại.
 //
-// Hỏng ở đây thì site vẫn chạy bình thường: cookie phiên cũ mang tên `tsudev` đi qua `resolveUser` (upsert) sẽ lặng lẽ
-// tạo một tài khoản ma, hoặc người lạ đăng ký đúng tên cũ của chủ dự án.
+// Hỏng ở đây thì site vẫn chạy bình thường: cookie phiên cũ mang tên `tsudev` nhận lại quyền nếu DB
+// có dòng mang tên đó, hoặc người lạ đăng ký đúng tên cũ của chủ dự án.
 export {}
 process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
@@ -10,7 +10,7 @@ delete process.env.TURNSTILE_SECRET_KEY
 
 const request = require('supertest')
 const { prisma } = require('@tsumind/db')
-const { isRetiredUsername, resolveUser } = require('@tsumind/auth')
+const { isRetiredUsername, lookupUser } = require('@tsumind/auth')
 const { app } = require('../src/index')
 
 const EMAIL = 'test-ten-da-bo@tsumind.test'
@@ -30,7 +30,17 @@ test('nhận ra tên đã bỏ, không phân biệt hoa thường; tên mới v�
 
 test('phiên cũ mang tên đã bỏ: bị từ chối, KHÔNG sinh tài khoản ma', async () => {
   const before = await countOld()
-  expect(await resolveUser({ user: { sub: 'tsudev', preferred_username: 'tsudev' } })).toBeNull()
+  const tim = jest
+    .spyOn(prisma.user, 'findUnique')
+    .mockResolvedValue({ id: 'x', username: 'tsudev', role: 'OWNER', sessionVersion: 0 })
+  try {
+    // Kể cả khi DB trả về một dòng mang tên cũ, phiên đó vẫn không được nhận.
+    expect(await lookupUser({ user: { sub: 'tsudev', preferred_username: 'tsudev' } })).toBeNull()
+    // Đối chứng: cùng bản giả, tên khác thì tra được - phép chặn đến từ tên đã bỏ.
+    expect(await lookupUser({ user: { sub: 'khac', preferred_username: 'khac' } })).not.toBeNull()
+  } finally {
+    tim.mockRestore()
+  }
   expect(await countOld()).toBe(before)
 })
 

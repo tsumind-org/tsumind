@@ -1915,7 +1915,7 @@ app.post(
       role: user.role,
       hasPassword: passwordUsable(user),
       emailVerified: Boolean(user.emailVerifiedAt),
-      // createdAt để giao diện đếm ngược ân hạn xác minh (emailUsable ở
+      // createdAt để giao diện đếm ngược ân hạn xác minh (emailGraceRemainingMs ở
       // @tsumind/types). Không nhạy cảm - chính chủ đọc hồ sơ của mình.
       createdAt: user.createdAt.toISOString(),
     })

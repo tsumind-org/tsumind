@@ -4,8 +4,8 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
  * Giới hạn tần suất DÙNG CHUNG cho các service backend.
  *
  * Tách ra từ trust-service (nơi nó ra đời để chặn lạm dụng các endpoint CÔNG
- * KHAI của con dấu) để content-service và storage-service dùng lại mà không sao
- * chép. Ba service gộp thành MỘT tiến trình (`services/backend-bundle`), nên bộ
+ * KHAI của con dấu) để content-service và auth-service dùng lại mà không sao
+ * chép. Các service gộp thành MỘT tiến trình (`services/backend-bundle`), nên bộ
  * đếm trong bộ nhớ tiến trình là chia sẻ đúng như giả định dưới đây.
  *
  * VÌ SAO Ở ĐÂY MÀ KHÔNG PHẢI Ở DB

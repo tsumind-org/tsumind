@@ -1,7 +1,7 @@
 # =============================================================================
 # BÍ MẬT - đọc trước khi sửa
 #
-# `docker/e2e-runner.Dockerfile` dùng `COPY . /work`, tức là chép NGUYÊN REPO
+# Một Dockerfile dùng `COPY .` (vd. bộ chạy E2E cũ, gỡ 24/12/2026) là chép NGUYÊN REPO
 # vào image. Trước tệp này, chỉ `.env` bị chặn - nên `backup/`
 # (có production-env-*.txt chứa cả TRUST_SIGNING_KEY), `.env.bak-<timestamp>` và
 # `apps/*/.env.local` đều đi thẳng vào layer của image.

@@ -134,7 +134,7 @@ function managedEnv(topo, env = 'dev') {
     .join(',');
 
   // URL presign trả về cho TRÌNH DUYỆT, nên phải là host công khai. Bỏ trống thì
-  // storage-service rơi về S3_ENDPOINT nội bộ và trình duyệt nhận URL trỏ
+  // content-service rơi về S3_ENDPOINT nội bộ và trình duyệt nhận URL trỏ
   // `http://minio:9000` - đúng cái bẫy S3_ENDPOINT/S3_PUBLIC_ENDPOINT mà
   // CLAUDE.md cảnh báo. Ở dev, cdn.<domain> do dev-proxy chuyển tới MinIO.
   out.S3_PUBLIC_ENDPOINT = publicUrl(topo, 'cdn', env);

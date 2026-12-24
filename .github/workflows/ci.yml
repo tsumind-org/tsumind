@@ -179,7 +179,6 @@ jobs:
       - name: Run service unit tests
         run: |
           npm --workspace services/content-service test
-          npm --workspace services/storage-service test
           npm --workspace services/auth-service test
           # Chế độ gộp là hình trạng CHẠY THẬT trên production. Bỏ dòng này thì
           # bất biến "mỗi tiền tố tới đúng app sở hữu" (gồm JWKS ký bản phát hành,
@@ -233,7 +232,7 @@ jobs:
       # Biến môi trường = những gì render.yaml khai cho tsudev-backend. auth-service
       # CỐ Ý từ chối khởi động ở production khi thiếu NEXT_PUBLIC_MAIN_URL (liên kết
       # trong thư dựng từ nó) - lượt chạy đầu của job này đỏ đúng vì thế. S3 trỏ một
-      # cổng chết: storage chỉ ghi warn khi không tạo được bucket, không chết.
+      # cổng chết: khởi động không được phụ thuộc kho tệp.
       #
       # Bí mật ở đây đều SINH MỚI mỗi lượt, chỉ sống trong job này. Khoá ký bản
       # phát hành phải là Ed25519 thật: thiếu nó thì production CỐ Ý từ chối khởi

@@ -14,7 +14,7 @@
 - [ ] Có migration ⇒ `db:migrate` lên Neon TRƯỚC khi merge (có DROP ⇒ `pg_dump` trước)
 - [ ] Thêm route backend ⇒ tiền tố có trong bảng của `services/backend-bundle/src/index.ts`
 - [ ] Thêm endpoint trình duyệt gọi ⇒ đã mở rộng proxy `apps/*/pages/api/<domain>/[...path]`
-- [ ] Route ghi mới tự gọi `requireAdmin()`/`requireRole()` (không dựa vào middleware)
+- [ ] Route ghi mới tự gọi `requireAdmin()`/`requireModerator()` (không dựa vào middleware)
 - [ ] Sửa `packages/trust-crypto/src/lib.rs` ⇒ đã dựng lại và commit `.wasm`
 - [ ] Đổi token màu ⇒ sửa `tokens/extensions.tsudev-web.json` rồi `npm run tokens:sync`
 - [ ] Xoá service/thư mục ⇒ đã chuyển các test nằm trong nó mà canh thứ ở ngoài

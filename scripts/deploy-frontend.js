@@ -155,9 +155,8 @@ function chayDeploy(cfEnv) {
       // đang chạy dev stack, dữ liệu DEV đi vào bản dựng + cache ISR đẩy lên R2, hoặc
       // build đỏ ("`redirect` can not be returned from getStaticProps", /projects -
       // ISS-20261125-0204, gặp 25/11/2026). Cổng 9 (discard) đóng ⇒ lỗi kết nối ngay,
-      // y như CI. Lúc CHẠY, Worker đọc ba biến này từ `vars` của wrangler.jsonc.
+      // y như CI. Lúc CHẠY, Worker đọc hai biến này từ `vars` của wrangler.jsonc.
       CONTENT_SERVICE_URL: 'http://127.0.0.1:9',
-      STORAGE_SERVICE_URL: 'http://127.0.0.1:9',
       AUTH_SERVICE_URL: 'http://127.0.0.1:9',
       // Hai cờ dev từng được xoá tường minh ở đây làm đai an toàn thứ hai. Cả hai
       // nay đã bị GỠ KHỎI MÃ NGUỒN - không còn dòng nào đọc chúng - nên việc xoá

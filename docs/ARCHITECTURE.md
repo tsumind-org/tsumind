@@ -3,7 +3,7 @@
 Monorepo npm workspaces (`apps/*`, `services/*`, `packages/*`). Không có công cụ
 build monorepo (Turbo/Nx): mọi thứ chạy qua `npm --workspace <path> run <script>`.
 
-**Một app, ba service, một tiến trình ở production.** TsuMIND là website cá nhân
+**Ba app, hai service, một tiến trình ở production.** TsuMIND là website cá nhân
 để **phát hành file cài đặt của các app tự phát triển** (SHA-256 + chữ ký
 Ed25519), kèm dự án/bản quyền, blog và tài liệu. Đã gỡ: diễn đàn, chợ, tin nhắn
 ([refactor-personal-site.md](refactor-personal-site.md)); Toà soạn Agent AI
@@ -19,9 +19,8 @@ apps/
                      production: Cloudflare Workers qua @opennextjs/cloudflare
 services/            Express + CommonJS, mỗi service một tiến trình ở dev
   content-service/   :4001  blog, docs, dự án, bản phát hành (ký + niêm phong)
-  storage-service/   :4002  presign S3/R2, upload phía server, liệt kê file
   auth-service/      :4004  mật khẩu, 2FA, passkey - RANH GIỚI BẢO MẬT
-  backend-bundle/    :4000  production: gộp ba service vào MỘT tiến trình (Render)
+  backend-bundle/    :4000  production: gộp hai service vào MỘT tiến trình (Render)
 infrastructure/
   canh-site-cron/    Worker có lịch: giữ ấm Render, đo nội dung, canh hạn mức Neon
   r2/                cấu hình CORS của bucket
@@ -50,10 +49,10 @@ Worker (Next): trang ISR (getStaticProps + R2 incremental cache)
           •    API route (pages/api/<domain>/[...path].ts)
    │  chuyển tiếp kèm header nội bộ + khẳng định danh tính
    ▼
-backend-bundle (Render) → bảng tiền tố → content / storage / identity
+backend-bundle (Render) → bảng tiền tố → content / identity
    │  jose kiểm khẳng định danh tính do BFF ký (@tsumind/identity-token)
    ▼
-Prisma → PostgreSQL (Neon)   ·   S3/R2 (storage + bản phát hành)
+Prisma → PostgreSQL (Neon)   ·   S3/R2 (bản phát hành)
 ```
 
 **Trình duyệt không bao giờ gọi thẳng cổng service.** Hai đường vào service:
@@ -92,7 +91,6 @@ URL presign, tải về qua URL presign GET - xem [release-signing.md](release-s
 - **content-service** - `/api/projects`, `/api/releases`, `/api/people`,
   `/api/reports`, `/api/projects/:slug/releases*`,
   `/api/admin/*` (ADMIN), `/.well-known/tsudev-release-jwks.json`
-- **storage-service** - `/api/presign`, `/api/upload`, `/api/files`
 - **auth-service** - `/api/identity/*`
 
 Mọi service có `GET /health` (Render dùng làm health check; nó KHÔNG chạm DB).

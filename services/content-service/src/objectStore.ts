@@ -49,7 +49,7 @@ function getClients(): { s3: S3Client; signer: S3Client } {
   const make = (endpoint: string) =>
     new S3Client({
       endpoint,
-      // Cùng giá trị với storage-service: R2 nhận cả 'us-east-1' lẫn 'auto', còn
+      // R2 nhận cả 'us-east-1' lẫn 'auto', còn
       // MinIO ở dev kiểm vùng trong chữ ký và chỉ nhận vùng nó cấu hình.
       region: 'us-east-1',
       credentials: { accessKeyId, secretAccessKey },

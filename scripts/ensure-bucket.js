@@ -2,7 +2,7 @@
 'use strict';
 // Tạo bucket S3 cho local dev nếu chưa có. Idempotent.
 //
-// Dùng chính @aws-sdk/client-s3 mà storage-service dùng thay vì thêm binary
+// Dùng chính @aws-sdk/client-s3 mà content-service dùng thay vì thêm binary
 // `mc`: một phụ thuộc ít hơn phải cài và nhớ cập nhật, và nếu SDK nói chuyện
 // được với MinIO thì service cũng vậy - bước này thành phép thử luôn.
 
@@ -22,7 +22,7 @@ const s3 = new S3Client({
     accessKeyId: process.env.S3_ACCESS_KEY || 'minioadmin',
     secretAccessKey: process.env.S3_SECRET_KEY || 'minioadmin',
   },
-  // Giống storage-service: MinIO không phục vụ kiểu virtual-host.
+  // Giống content-service: MinIO không phục vụ kiểu virtual-host.
   forcePathStyle: true,
 });
 

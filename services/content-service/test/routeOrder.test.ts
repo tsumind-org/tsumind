@@ -50,4 +50,14 @@ describe('content-service - limiter đứng trước mọi route /api', () => {
   it('không route /api nào nằm ngoài tầng giới hạn tần suất', () => {
     expect(unguarded).toEqual([])
   })
+
+  // Cổng vùng điều hành kiểm chữ ký và JWT Access, nên phải có bộ đếm RIÊNG đứng trước, không chỉ bộ đếm chung `/api`.
+  it('/api/admin: bộ đếm riêng đứng ngay trước cổng vùng', () => {
+    const rieng = stack.filter(
+      (l) => !l.route && l.match('/api/admin/x') && !l.match('/api/projects')
+    )
+    expect(rieng).toHaveLength(2)
+    expect(rieng[0]?.name).toBe('rateLimit')
+    expect(rieng[1]?.name).not.toBe('rateLimit')
+  })
 })

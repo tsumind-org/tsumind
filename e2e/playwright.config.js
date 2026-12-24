@@ -152,11 +152,5 @@ module.exports = defineConfig({
       testMatch: /toc-do\.spec\.js/,
       workers: 1,
     },
-    {
-      // Cần MinIO + storage-service ⇒ chỉ chạy khi có full stack
-      // (docker-compose). Không đưa vào CI.
-      name: 'full-stack',
-      testMatch: /upload\.spec\.js/,
-    },
   ],
 });

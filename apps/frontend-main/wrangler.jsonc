@@ -65,7 +65,6 @@
   // phải trang lỗi.
   "vars": {
     "CONTENT_SERVICE_URL": "https://tsudev-backend.onrender.com",
-    "STORAGE_SERVICE_URL": "https://tsudev-backend.onrender.com",
     "AUTH_SERVICE_URL": "https://tsudev-backend.onrender.com",
     "NEXTAUTH_URL": "https://tsumind.com",
     "NEXTAUTH_COOKIE_DOMAIN": ".tsumind.com",

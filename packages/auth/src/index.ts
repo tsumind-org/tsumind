@@ -2,7 +2,6 @@ import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { prisma } from '@tsumind/db';
 import type { User } from '@prisma/client';
-import { hasAtLeastRole } from '@tsumind/types';
 import type { Role } from '@tsumind/types';
 import {
   readSecret,
@@ -133,8 +132,8 @@ export const isReadMethod = (req: Request): boolean =>
 /**
  * Tên đăng nhập ĐÃ BỎ, không ai dùng lại được. 15/12/2026: tài khoản OWNER đổi `tsudev` -> `tsumind`.
  *
- * Hai lý do phải chặn: (1) cookie phiên phát trước lúc đổi vẫn mang tên cũ, mà `resolveUser` tạo tài khoản khi chưa
- * có - sẽ mọc ra một tài khoản ma; (2) người lạ đăng ký lại tên cũ là mạo danh được chủ dự án. GIỮ VÔ THỜI HẠN.
+ * Hai lý do phải chặn: (1) cookie phiên phát trước lúc đổi vẫn mang tên cũ, nên `lookupUser` từ chối
+ * thẳng dù DB có dòng nào mang tên đó; (2) người lạ đăng ký lại tên cũ là mạo danh được chủ dự án. GIỮ VÔ THỜI HẠN.
  */
 const RETIRED_USERNAMES: ReadonlySet<string> = new Set(['tsudev']);
 export const isRetiredUsername = (username: string): boolean =>
@@ -146,34 +145,10 @@ async function isSuspended(username: string): Promise<boolean> {
   return Boolean(u?.suspendedAt);
 }
 
-/**
- * Tài khoản trong DB tương ứng với người gọi, TẠO NẾU CHƯA CÓ.
- *
- * Upsert chứ không phải findUnique: khẳng định đã qua được bước kiểm chữ ký,
- * nên người gọi là người thật, và để họ nhận 401 chỉ vì service chưa từng thấy
- * họ là sai. Vai trò mặc định là MEMBER - mức thấp nhất có danh tính, không
- * phải mức có đặc quyền.
- */
-export async function resolveUser(req: Request): Promise<User | null> {
-  const username = req.user?.preferred_username || req.user?.sub;
-  if (!username || isRetiredUsername(username)) return null;
-  const user = await prisma.user.upsert({
-    where: { username },
-    update: {},
-    create: {
-      username,
-      email: `${username}@tsumind.local`,
-      displayName: username,
-      role: 'MEMBER',
-    },
-  });
-  return sessionIsCurrent(req, user) ? user : null;
-}
-
-/** Chỉ tra cứu, KHÔNG tạo. Dùng cho đường ghi nhạy cảm của trang quản trị. */
+/** Tài khoản trong DB của người gọi. Chỉ tra cứu, KHÔNG tạo: tài khoản chỉ sinh ra ở auth-service. */
 export async function lookupUser(req: Request): Promise<User | null> {
   const username = req.user?.preferred_username || req.user?.sub;
-  if (!username) return null;
+  if (!username || isRetiredUsername(username)) return null;
   const user = await prisma.user.findUnique({ where: { username } });
   if (!user) return null;
   return sessionIsCurrent(req, user) ? user : null;
@@ -197,33 +172,6 @@ function sessionIsCurrent(req: Request, user: User): boolean {
   const sv = req.user?.sv;
   if (sv === undefined) return true;
   return sv === user.sessionVersion;
-}
-
-/**
- * Chặn route nếu người gọi chưa đạt vai trò tối thiểu.
- *
- * FAIL CLOSED, và không có biến môi trường nào tắt được. Bản trước gác sau
- * `REQUIRE_ROLE_ENFORCEMENT` mặc định TẮT, nghĩa là mọi route "được bảo vệ" đều
- * mở ở mọi môi trường - trong khi mã nguồn đọc vào thì trông như đã có bảo vệ.
- *
- * `role` là union `Role` (từ @tsumind/types) chứ không phải string tự do: gõ sai
- * là lỗi biên dịch, không phải một cổng lặng lẽ cho qua.
- */
-export function requireRole(role: Role): RequestHandler {
-  return async (req, res, next) => {
-    try {
-      const user = await resolveUser(req);
-      if (!user) return res.status(401).json({ error: 'Bạn cần đăng nhập' });
-      if (!hasAtLeastRole(user.role, role)) {
-        return res.status(403).json({ error: `Yêu cầu vai trò tối thiểu: ${role}` });
-      }
-      return next();
-    } catch (e) {
-      // Lỗi DB không được biến thành "cho qua".
-      console.error('[auth] requireRole lỗi:', e instanceof Error ? e.message : e);
-      return res.status(503).json({ error: 'Không kiểm tra được quyền' });
-    }
-  };
 }
 
 /** Mã máy đọc được của lỗi "tài khoản quản trị chưa bật 2FA". Frontend bắt mã này. */

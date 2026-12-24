@@ -34,8 +34,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Gác /api của nhánh content và storage. Nhánh trust CỐ Ý đứng ngoài -
-      # huy hiệu, trang xác minh và JWKS phải công khai cho bên thứ ba.
+      # Gác /api của nhánh content và identity. JWKS và OIDC CỐ Ý đứng ngoài `/api`
+      # vì phải công khai cho bên thứ ba.
       - key: INTERNAL_API_TOKEN
         sync: false
       # CP1 (ADR-0005): khoá origin `X-Tsu-Edge` - CÙNG giá trị với secret của Worker frontend + cron.
@@ -59,16 +59,6 @@ services:
       - key: S3_ACCESS_KEY
         sync: false
       - key: S3_SECRET_KEY
-        sync: false
-      # Ảnh bài viết (UX3-e): bucket riêng + khoá S3 HẸP theo bucket đó + miền công khai. Thiếu thì dùng chung
-      # bucket/khoá ở trên (chỉ chấp nhận ở dev).
-      - key: S3_MEDIA_BUCKET
-        value: tsumind-media
-      - key: S3_MEDIA_PUBLIC_URL
-        value: https://media.tsumind.com
-      - key: S3_MEDIA_ACCESS_KEY
-        sync: false
-      - key: S3_MEDIA_SECRET_KEY
         sync: false
       # Khoá ký KHẲNG ĐỊNH DANH TÍNH mà BFF gửi xuống. PHẢI trùng giá trị đặt
       # ở Cloudflare Workers cho frontend - lệch nhau thì mọi đường ghi đã xác

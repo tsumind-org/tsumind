@@ -12,9 +12,5 @@
   // test/ đứng ngoài bản dựng: nó không được đóng gói vào dist/. ts-jest vẫn
   // biên dịch VÀ kiểm kiểu chúng lúc chạy test, dùng chính cấu hình này.
   "include": ["src/**/*"],
-  "references": [
-    { "path": "../content-service" },
-    { "path": "../storage-service" },
-    { "path": "../auth-service" }
-  ]
+  "references": [{ "path": "../content-service" }, { "path": "../auth-service" }]
 }

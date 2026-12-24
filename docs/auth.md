@@ -109,7 +109,6 @@ và Render. Lệch nhau ⇒ mọi đường ghi đã xác thực trả 401.
 - `content-service`: `/api` dùng **xác thực TUỲ CHỌN** - có Bearer thì kiểm, không
   có thì đi tiếp. Dự án và bản phát hành là nội dung công khai và SSR gọi không kèm
   token. Đường ghi nằm dưới `/api/admin` và tự gọi `requireAdmin()`.
-- `storage-service`: `requireRole('MEMBER')` theo từng route.
 - `auth-service`: **không có endpoint công khai nào**; mọi thứ đi qua BFF.
 
 ## 3. Phân quyền
@@ -118,8 +117,8 @@ và Render. Lệch nhau ⇒ mọi đường ghi đã xác thực trả 401.
 `AUTHOR` < `MODERATOR` < `ADMIN` < `OWNER`. `VIP` còn trong enum (Postgres không
 `DROP VALUE`) nhưng không cấp được nữa - nó là vé vào Con dấu tín nhiệm, đã gỡ.
 
-`requireRole(role)` từ `@tsumind/auth` **fail closed**, không có biến môi trường
-nào tắt được. Lỗi DB cho 503, không phải "cho qua". Claim `role` trong khẳng
+Mọi cổng quyền (`requireAdmin`, `requireModerator`, `requireOwner`) **fail closed**, không có biến
+môi trường nào tắt được. Lỗi DB cho 503, không phải "cho qua". Claim `role` trong khẳng
 định KHÔNG nâng được quyền - có test canh.
 
 Muốn dùng lại vai trò từ token của nhà cung cấp bên ngoài thì phải ánh xạ sang
@@ -194,13 +193,13 @@ request có danh tính, không thì IP do BFF đặt (lấy từ `CF-Connecting-
 BFF được miễn giới hạn theo IP (mọi người dùng chung IP egress của Worker) - trước
 đây một tài khoản đã đăng nhập gọi được đường ghi không giới hạn.
 
-| Biến                           | Mặc định  | Phạm vi                                                                             |
-| ------------------------------ | --------- | ----------------------------------------------------------------------------------- |
-| `RATE_LIMIT_IDENTITY_MAX`      | 120       | mọi `/api/identity/*` của auth-service                                              |
-| `RATE_LIMIT_PARTNER_MAX`       | 10/giờ    | biểu mẫu hợp tác, theo người gửi                                                    |
-| `RATE_LIMIT_PARTNER_DAILY_MAX` | 30/ngày   | biểu mẫu hợp tác, TỔNG toàn site (chung hạn mức thư với xác minh, đặt lại mật khẩu) |
-| `RATE_LIMIT_SENSITIVE_MAX`     | 10        | route thắng bằng thử nhiều lần: mã TOTP/email, mật khẩu hiện tại, token đặt lại...  |
-| `RATE_LIMIT_ACCOUNT_MAX`       | 600 / 120 | `/api` của content-service / storage-service, chỉ request CÓ danh tính              |
+| Biến                           | Mặc định | Phạm vi                                                                             |
+| ------------------------------ | -------- | ----------------------------------------------------------------------------------- |
+| `RATE_LIMIT_IDENTITY_MAX`      | 120      | mọi `/api/identity/*` của auth-service                                              |
+| `RATE_LIMIT_PARTNER_MAX`       | 10/giờ   | biểu mẫu hợp tác, theo người gửi                                                    |
+| `RATE_LIMIT_PARTNER_DAILY_MAX` | 30/ngày  | biểu mẫu hợp tác, TỔNG toàn site (chung hạn mức thư với xác minh, đặt lại mật khẩu) |
+| `RATE_LIMIT_SENSITIVE_MAX`     | 10       | route thắng bằng thử nhiều lần: mã TOTP/email, mật khẩu hiện tại, token đặt lại...  |
+| `RATE_LIMIT_ACCOUNT_MAX`       | 600      | `/api` của content-service, chỉ request CÓ danh tính                                |
 
 10 lượt/phút: người thật gõ sai vài lần không chạm tới, máy dò 10^6 mã TOTP cần
 hơn 69 ngày. Danh sách route nhạy cảm là `SENSITIVE` trong
@@ -218,7 +217,7 @@ sánh miễn phí. Kiểm ở BFF sẽ tốn một truy vấn Workers → Neon c
 
 Tài khoản có từ trước khi mật khẩu được giữ trong DB thì không có `passwordHash`. Đường tự phục hồi là
 "quên mật khẩu", nhưng nó chỉ chạy khi tài khoản có email **thật** - mà
-`resolveUser()` tạo tài khoản với `<username>@tsumind.local`, tên miền không nhận
+`resolveUser()` (gỡ 24/12/2026) từng tạo tài khoản với `<username>@tsumind.local`, tên miền không nhận
 được thư.
 
 Cho những tài khoản đó:

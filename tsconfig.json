@@ -12,7 +12,6 @@
     { "path": "packages/search" },
     { "path": "packages/ui" },
     { "path": "services/content-service" },
-    { "path": "services/storage-service" },
     { "path": "services/auth-service" },
     { "path": "services/backend-bundle" }
   ]

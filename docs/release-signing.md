@@ -117,8 +117,8 @@ npm run r2:cors && npm run r2:cors:list
 ```
 
 Cấu hình ở `infrastructure/r2/cors.tsudev.json` (origin hẹp: `tsudev.com`,
-`www.tsudev.com`). `ensureBucket()` của storage-service KHÔNG đặt được CORS trên
-R2 (khoá S3 không có quyền quản trị bucket) và chỉ để lại một dòng cảnh báo.
+`www.tsudev.com`). Backend không tự đặt CORS trên R2
+(khoá S3 không có quyền quản trị bucket).
 
 Đã áp lên bucket `tsudev` production ngày 05/11/2026 (phiên 34). Kiểm không cần
 đăng nhập - preflight trực tiếp vào endpoint S3 của R2:

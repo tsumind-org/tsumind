@@ -27,9 +27,6 @@ chẩn đoán CI.
   đặt. Không còn cờ bypass nào. Playwright KHÔNG tái dùng server đang chạy trừ
   khi `E2E_REUSE_SERVER=1` - mặc định dựng mới để không bao giờ kiểm nhầm một
   tiến trình chạy mã cũ.
-- `E2E_FORCE_FALLBACK=1` là mặc định ổn định (upload qua server). Đường PUT trực
-  tiếp chỉ nghiệm thu được **bên trong** mạng compose, vì chữ ký presign gắn với
-  hostname.
 
 ## Chẩn đoán CI - nguyên nhân thật, không phải triệu chứng
 

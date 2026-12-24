@@ -6,7 +6,6 @@ Mỗi service tự chạy test của mình - **không** có lệnh test ở gố
 
 ```bash
 node scripts/with-env.js npm --workspace services/content-service test
-node scripts/with-env.js npm --workspace services/storage-service test
 node scripts/with-env.js npm --workspace services/auth-service test
 node scripts/with-env.js npm --workspace services/backend-bundle test
 node scripts/with-env.js npm --workspace apps/frontend-main test
@@ -22,7 +21,6 @@ Vài bộ canh đáng biết:
 | --------------------------------------------- | --------------------------------------------------------------------- |
 | `content-service/test/projectRelease.test.ts` | đường ghi bản phát hành, niêm phong sha256, chữ ký, đường tải presign |
 | `content-service/test/releaseSigning.test.ts` | vòng khoá Ed25519, xoay khoá, tên biến `RELEASE_SIGNING_*`            |
-| `content-service/test/authorDocs.test.ts`     | đường ghi tài liệu của AUTHOR                                         |
 | `content-service/test/softDelete.test.ts`     | trigger chặn DELETE cứng                                              |
 | `auth-service/test/useradmin.test.ts`         | trần cấp vai trò (`ASSIGNABLE_ROLES`)                                 |
 | `backend-bundle/test/routing.test.ts`         | bảng tiền tố của tiến trình gộp - thiếu tiền tố là 404 ở production   |
@@ -57,36 +55,6 @@ Hai project, tách theo thứ chúng cần:
 bấm link điều hướng, phải sang đúng trang và **còn phiên**. Bản không cần trình
 duyệt: `node scripts/check-session-sharing.js`.
 
-Kịch bản duy nhất hiện có: `e2e/tests/sso-upload.spec.js` - đăng nhập, presign,
-upload.
-
-## Presign + upload: hai đường và cách chọn
-
-PUT thẳng từ trình duyệt lên MinIO bằng URL presign **hay hỏng** khi host của
-trình duyệt và host trong container khác nhau: chữ ký được ký cho một hostname,
-trình duyệt lại phân giải sang hostname khác.
-
-| Đường                | Cách đi                                              | Dùng khi            |
-| -------------------- | ---------------------------------------------------- | ------------------- |
-| Trực tiếp (thật)     | client xin `/api/presign` → PUT thẳng lên S3/R2      | production          |
-| Dự phòng phía server | client xin `/api/presign` → POST `/api/upload?key=…` | CI, máy dev, Docker |
-
-`E2E_FORCE_FALLBACK=1` ép dùng đường dự phòng. Compose đặt sẵn `=1` cho
-`e2e-runner`. Đây là mặc định của CI vì nó chạy ổn ở mọi môi trường.
-
-Muốn nghiệm thu đường trực tiếp thì chạy runner **bên trong** mạng compose với
-`E2E_FORCE_FALLBACK=0`, khi đó tên host giữa các container mới khớp:
-
-```bash
-docker compose up -d minio postgres redis content-service \
-                     storage-service frontend-main
-docker compose build e2e-runner
-docker compose run --rm -e E2E_FORCE_FALLBACK=0 e2e-runner
-```
-
-Mã liên quan: `e2e/tests/upload.spec.js` (project `full-stack`), và
-`services/storage-service/src/index.js` (`/api/presign`, `/api/upload`).
-
 ## Trước khi đẩy và khi chờ CI (sự cố PR #455, 03/12/2026)
 
 **Chạy đủ test theo đồ thị phụ thuộc, không theo tên.** `npm run test:cham` (cũng chạy trong `.husky/pre-push`) lấy mọi
@@ -115,7 +83,7 @@ dù đã có kết luận (GitHub, 15/12/2026) được tính là xong; PR vẫn
 
 1. **Lint & format** - `npm run format:check` + `npm run lint`.
 2. **Migrate & test services** - dựng Postgres 16, `db:generate`, `db:migrate`
-   (`prisma migrate deploy`), rồi test cả ba service.
+   (`prisma migrate deploy`), rồi test các service.
 3. **Build frontends** - `db:generate` rồi build cả hai app Next.
 
 Ba lỗi CI hay gặp và nguyên nhân thật:
@@ -134,18 +102,15 @@ Ba lỗi CI hay gặp và nguyên nhân thật:
   `packages/trust-crypto/audit.toml` (`[advisories] ignore = ["RUSTSEC-..."]`) KÈM mục RC mới trong
   `docs/THREAT_MODEL.md` mục 5 (lý do + điều kiện mở lại). Không gỡ `--deny warnings` để cho xanh.
 
-E2E chia làm hai project, và chỉ MỘT trong hai chạy trong CI:
+E2E trong CI chạy project `app` (`toc-do` chạy riêng, xem dưới):
 
-| Project      | Tệp              | Cần gì               | Trong CI           |
-| ------------ | ---------------- | -------------------- | ------------------ |
-| `app`        | `smoke.spec.js`  | Postgres + 3 service | ✅ (job `e2e-app`) |
-| `full-stack` | `upload.spec.js` | thêm MinIO           | ❌ chạy tay        |
+| Project | Tệp             | Cần gì               | Trong CI           |
+| ------- | --------------- | -------------------- | ------------------ |
+| `app`   | `smoke.spec.js` | Postgres + 2 service | ✅ (job `e2e-app`) |
 
 Thêm tệp spec mới thì phải khai vào `testMatch` của một project - Playwright
 **không** tự nhặt. Quên là spec đó im lặng không bao giờ chạy, và triệu chứng
 duy nhất là số test không tăng.
-
-Chạy `full-stack` bằng tay trước khi đụng vào luồng upload.
 
 ### Cổng tốc độ - `npm run e2e:toc-do` (ECO-f, 17/12/2026)
 

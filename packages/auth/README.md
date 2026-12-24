@@ -11,7 +11,7 @@ lặng.
 
 Repo từng có **hai** cơ chế song song:
 
-- `requireRole()` đọc vai trò từ **cột `User.role` trong DB**, fail closed.
+- `requireRole()` đọc vai trò từ **claim của token**.
 - `requireAdmin()`/`requireReviewer()` đọc vai trò từ **cột `User.role` trong
   DB**, dùng ở 32 route.
 
@@ -21,8 +21,9 @@ xanh trong test vì test tự tiêm header `x-dev-roles`. Tệ hơn, nó đượ
 `REQUIRE_ROLE_ENFORCEMENT` mặc định tắt - nghĩa là 4 route đó **trông như được
 bảo vệ mà không hề được bảo vệ**, và bật cờ lên thì chúng 403 vĩnh viễn.
 
-Gói này bỏ hẳn nhánh đọc-claim. `requireRole()` nay đọc `User.role` từ DB, **fail
-closed**, không có cờ nào tắt được nó.
+Gói này bỏ hẳn nhánh đọc-claim. Mọi cổng quyền đọc `User.role` từ DB qua `lookupUser()`, **fail
+closed**, không có cờ nào tắt được. `requireRole()` và `resolveUser()` (tự tạo tài khoản) gỡ 24/12/2026 cùng
+storage-service, nơi dùng cuối cùng.
 
 ## Ép 2FA cho quản trị (G6)
 

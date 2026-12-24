@@ -12,7 +12,7 @@
    có lớp khác chặn và có dấu vết để biết. Mỗi hạng mục dưới đây có tiêu chí
    nghiệm thu bằng con số hoặc phép thử, không bằng tính từ.
 2. **Phòng thủ nhiều lớp, quyết định ở máy chủ.** Kiểm tra ở trình duyệt chỉ là
-   trải nghiệm; mọi cổng thật nằm ở service (`requireAdmin`, `requireRole`, đọc vai
+   trải nghiệm; mọi cổng thật nằm ở service (`requireAdmin`, `requireOwner`, đọc vai
    trò từ DB, fail closed).
 3. **Hạ tầng 0 đồng là ràng buộc thật** (`docs/free-tier.md`). Giải pháp tốn phí
    (WAF trả phí, SIEM thương mại, SMS) chỉ được đề xuất kèm lý do và phương án 0đ.
@@ -43,7 +43,7 @@
 | Lưu trữ tệp             | Bucket R2 riêng tư; tải qua presign GET 5 phút; CORS chỉ 2 origin                                                   | preflight 204/403 (phiên 34)                     |
 | Mật khẩu                | Argon2id, chỉ auth-service đọc `passwordHash`                                                                       | `docs/auth.md` §4                                |
 | Đa yếu tố               | TOTP (bí mật mã hoá bằng `TOTP_ENCRYPTION_KEY`) + passkey                                                           | auth-service                                     |
-| Phân quyền              | MỘT nguồn: `User.role` trong DB, fail closed; OWNER chỉ cấp bằng seed                                               | `requireRole`, test useradmin                    |
+| Phân quyền              | MỘT nguồn: `User.role` trong DB, fail closed; OWNER chỉ cấp bằng seed                                               | `requireOwner`, test useradmin                   |
 | Phiên                   | `sessionVersion` thu hồi được mọi phiên                                                                             | `packages/auth`                                  |
 | Ranh giới service       | `INTERNAL_API_TOKEN` + khẳng định danh tính ký HMAC                                                                 | `@tsumind/identity-token`                        |
 | Header                  | CSP băm + nonce (không `unsafe-inline` cho script), HSTS preload, `X-Frame-Options: DENY`, `frame-ancestors 'none'` | `proxy.ts`, `csp.test.ts`                        |
