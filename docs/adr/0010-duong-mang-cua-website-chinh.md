@@ -1,7 +1,7 @@
 # ADR-0010: Đường mạng của website chính tsumind.com
 
 - **Ngày**: 24/12/2026
-- **Trạng thái**: **ĐỀ XUẤT** - chờ chủ dự án duyệt mục "Quyết định"
+- **Trạng thái**: **ĐÃ CHẤP NHẬN** (chủ dự án duyệt 24/12/2026)
 - **Liên quan**: phiếu `20261202-NB1R`, ADR-0008 của bộ quy ước (dữ liệu ở thiết bị), phiếu `XD-0094` gửi `tsumind-standards`
 
 ## Bối cảnh
