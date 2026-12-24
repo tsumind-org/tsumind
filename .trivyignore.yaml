@@ -10,16 +10,14 @@
 misconfigurations:
   # DS-0002: không có USER khác root.
   #
-  # Hai Dockerfile dưới đây KHÔNG được Render dựng (render.yaml chỉ trỏ
+  # Dockerfile dưới đây KHÔNG được Render dựng (render.yaml chỉ trỏ
   # docker/backend-service.Dockerfile, và frontend chạy trên Cloudflare Workers).
-  # Chúng chỉ phục vụ stack dev cũ trong docker-compose.yml.
+  # Nó chỉ phục vụ stack dev cũ trong docker-compose.yml.
   #
-  # Chưa sửa vì đổi USER đổi hành vi lúc chạy (quyền ghi .next/cache, quyền ghi
-  # vào thư mục mount ./:/work của e2e-runner) và phải dựng thử thật trước khi
+  # Chưa sửa vì đổi USER đổi hành vi lúc chạy (quyền ghi .next/cache) và phải dựng thử thật trước khi
   # đổi - máy làm việc khi viết ngoại lệ này không có Docker. Hai Dockerfile
   # hỏng của content/storage đã XOÁ 05/11/2026 (compose dùng image backend).
   - id: DS-0002
     paths:
       - apps/frontend-main/Dockerfile
-      - docker/e2e-runner.Dockerfile
     statement: Dockerfile chỉ dùng cho docker-compose dev, không được Render dựng; xem chú thích ở trên.

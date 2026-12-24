@@ -17,14 +17,12 @@ npm --workspace services/content-service test
 | `/health`             | công khai                                      |
 | `/debug/boom`         | ném 500 có chủ đích - chỉ bật ngoài production |
 
-`app.use('/api', auth)` gắn xác thực cho **toàn bộ** `/api`. Route công khai
-phải đăng ký trước dòng đó.
+`/api` dùng xác thực **tuỳ chọn**: có Bearer thì kiểm, không có thì đi tiếp. Token sai vẫn bị từ chối.
 
 ## Lưu ý
 
 - **Đọc mở, ghi đóng.** `/api/projects` là nội dung công khai và KHÔNG có cổng vai trò.
-  Đường ghi nằm dưới
-  `/api/admin` và kiểm vai trò **lưu trong DB** qua `requireAdmin`. Thêm đường
+  Đường ghi nằm dưới `/api/admin` và kiểm vai trò **lưu trong DB** qua `requireAdmin`. Thêm đường
   ghi mới phải theo đúng khuôn đó, không thì cửa để ngỏ.
 - **`copyrightStatus=REGISTERED` bắt buộc có `copyrightNo`.** PATCH kiểm trên
   giá trị SAU khi ghép, không phải trên phần thân request - gửi mỗi

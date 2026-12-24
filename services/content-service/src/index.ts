@@ -222,8 +222,7 @@ app.use('/api', accountLimit)
 //
 // An toàn vì đường ghi không dựa vào lớp này: mọi route ghi nằm dưới /api/admin
 // và tự gọi requireAdmin(), vốn đọc vai trò TỪ DB và trả 401 khi thiếu req.user
-// - fail closed. Đây cũng là hình mà storage-service (auth theo từng route) và
-// trust-service (auth theo nhánh) vốn đã dùng; content-service là cái lệch.
+// - fail closed.
 //
 // Token SAI vẫn bị từ chối: chỉ bỏ qua khi người gọi không đưa gì cả.
 //

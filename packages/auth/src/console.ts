@@ -21,7 +21,7 @@ import type { AccessResult } from '@tsumind/identity-token';
  *   không gãy trang). Có khoá ⇒ chặn ngay, không cần công tắc thứ hai: khoá chỉ được đặt khi Worker console đã ký.
  * - **L2 JWT Access ở backend**: Worker console chuyển tiếp `Cf-Access-Jwt-Assertion` qua `X-Tsu-Access-Jwt`; kiểm
  *   lại ở đây theo `CF_ACCESS_MODE` (`ghi` mặc định: đếm + log mỗi lý do một lần; `chan`: 403, không tải được JWKS
- *   ⇒ 503). Không tin email trong JWT để phân quyền - vai trò vẫn đọc từ DB ở `requireOwner`/`requireRole`.
+ *   ⇒ 503). Không tin email trong JWT để phân quyền - vai trò vẫn đọc từ DB ở `requireOwner`/`requireAdmin`.
  */
 
 export const CONSOLE_REQUIRED = 'console_required';

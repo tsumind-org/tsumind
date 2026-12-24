@@ -21,7 +21,6 @@ import type { RequestHandler } from 'express'
 // trường "main" của chúng, nên khi mã nguồn chuyển từ src/*.js sang dist/*.js
 // thì ba dòng này không phải sửa lại lần nữa.
 import * as content from 'content-service'
-import * as storage from 'storage-service'
 import * as identity from 'auth-service'
 import { prisma } from '@tsumind/db'
 
@@ -54,11 +53,6 @@ const SERVICES = [
       '/.well-known',
       '/debug',
     ],
-  },
-  {
-    name: 'storage',
-    mod: storage,
-    prefixes: ['/api/files', '/api/presign', '/api/upload'],
   },
   {
     name: 'identity',
@@ -121,17 +115,14 @@ const port = Number(process.env.PORT) || 4000
 const bindHost = process.env.BIND_HOST || '0.0.0.0'
 
 async function startServer() {
-  // Cổng lệch migration TRƯỚC mọi thứ khác: `init()` của storage chạm
+  // Cổng lệch migration TRƯỚC mọi thứ khác: `init()` của identity chạm
   // DB, và một schema lệch làm chúng hỏng theo kiểu khó đọc hơn nhiều so với
   // câu "DB thiếu migration X". Lý do cổng này tồn tại: migrationGate.ts.
   await assertSchemaUpToDate(prisma)
 
-  // Chuẩn bị của từng service: ensureBucket() của storage. Bỏ qua là hỏng âm thầm, không phải hỏng ồn ào.
+  // Chuẩn bị của từng service (vd. nạp khoá OIDC, dọn token hết hạn của identity). Bỏ qua là hỏng âm thầm.
   for (const s of SERVICES) {
-    // `init` là TUỲ CHỌN theo service: storage cần ensureBucket(), content
-    // và identity thì không có gì để hâm nóng. Ép
-    // kiểu ở đây thay vì bắt mọi service phải xuất một hàm rỗng - thêm service
-    // mới không nên kéo theo mã nghi lễ.
+    // `init` là TUỲ CHỌN theo service: ép kiểu ở đây thay vì bắt mọi service phải xuất một hàm rỗng.
     const mod = s.mod as { init?: () => Promise<void> }
     if (typeof mod.init === 'function') await mod.init()
   }

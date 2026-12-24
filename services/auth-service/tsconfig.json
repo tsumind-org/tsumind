@@ -1,8 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // CommonJS có chủ đích, giống ba service kia - xem chú thích ở
-    // services/storage-service/tsconfig.json.
+    // CommonJS có chủ đích, giữ ngữ nghĩa `require()` và bảng tiền tố của
+    // backend-bundle.
     "module": "node16",
     "moduleResolution": "node16",
     "rootDir": "src",

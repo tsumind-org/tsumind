@@ -83,7 +83,7 @@ export type IdentityClaims = {
   sv?: number;
   /**
    * Vai trò lấy từ phiên. CHỈ ĐỂ THAM KHẢO, KHÔNG phải nguồn phân quyền -
-   * `requireRole()` luôn đọc `User.role` từ DB và fail closed. Có claim này để
+   * `requireAdmin()`/`requireOwner()` luôn đọc `User.role` từ DB và fail closed. Có claim này để
    * ghi log và gỡ lỗi được, không phải để tin.
    */
   role?: Role | string;

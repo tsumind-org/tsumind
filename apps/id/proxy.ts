@@ -23,7 +23,7 @@ const SELF = (process.env.NEXT_PUBLIC_ID_URL || 'https://id.tsumind.com').replac
 export const LEGACY_ID_HOSTS = LEGACY_MAIN_URLS.map((u) => `id.${new URL(u).hostname}`);
 export const CF_TURNSTILE = 'https://challenges.cloudflare.com';
 // Tên D-18 (`*.tsudev.com` → `*.tsumind.com`). Đo 03/12/2026: cả `cdn.tsudev.com` lẫn `cdn.tsumind.com` CHƯA có DNS
-// (miền R2 tuỳ chỉnh chưa gắn - xem UX3-e `media.tsumind.com`); đổi tên ở đây để khỏi treo tên cũ (phiếu LO1).
+// (miền R2 tuỳ chỉnh chưa gắn); đổi tên ở đây để khỏi treo tên cũ (phiếu LO1).
 const CDN_SRC = 'https://cdn.tsumind.com';
 
 /** Đường của cổng. Thêm trang vào cổng ⇒ thêm vào đây (test canh hai chiều với `pages/`). */

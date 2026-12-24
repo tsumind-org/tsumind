@@ -31,7 +31,6 @@ Chỉ **một** cổng công khai - phần còn lại nghe loopback và không c
 | http://tsudev.localhost:8080     | frontend-main   | 3000        |
 | http://cdn.tsudev.localhost:8080 | MinIO           | 9000        |
 | _(chỉ SSR/BFF gọi)_              | content-service | 4001        |
-| _(chỉ SSR/BFF gọi)_              | storage-service | 4002        |
 | _(chỉ SSR/BFF gọi)_              | auth-service    | 4004        |
 | _(chỉ service gọi)_              | PostgreSQL      | 5433        |
 
@@ -120,8 +119,7 @@ tail -f ~/.tsudev/minio.log          # log
 
 MinIO chỉ tồn tại để đường ký URL presign có thứ để nói chuyện khi bấm thử
 upload ở local - **production dùng Cloudflare R2**, MinIO không được deploy đi
-đâu cả. Test cũng không cần nó: `storage-service` stub sẵn presign khi
-`NODE_ENV=test`. Hệ quả là MinIO chết thì chỉ upload hỏng, mọi thứ khác vẫn
+đâu cả. Test cũng không cần nó. Hệ quả là MinIO chết thì chỉ upload hỏng, mọi thứ khác vẫn
 chạy - và CI vẫn xanh, nên đừng trông vào CI để biết nó hỏng.
 
 ⚠️ MinIO chấp nhận một số chữ ký mà R2 từ chối, nên "upload chạy ở local" chưa

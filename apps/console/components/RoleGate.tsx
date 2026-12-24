@@ -12,7 +12,7 @@ import Seo from './Seo';
  * (trước đây mỗi trang tự gác, 3/7 trang có màn "Không có quyền" - F-P1-02).
  *
  * Phiên đã có từ máy chủ (lib/ssr.ts) nên không có trạng thái chờ. Đây CHỈ là dọn giao diện: cổng quyền thật là
- * `requireRole`/`requireAdmin` ở backend, đọc `User.role` trong DB, fail closed.
+ * `requireAdmin`/`requireOwner` ở backend, đọc `User.role` trong DB, fail closed.
  */
 export function RoleGate({ pathname, children }: { pathname: string; children: React.ReactNode }) {
   const viewer = useViewer();

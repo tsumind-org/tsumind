@@ -26,7 +26,6 @@
   // callback của hai nhà cung cấp trỏ về cổng. Cookie phiên CP4a vẫn `.tsudev.com` (chung) - CP4b đổi `__Host-`.
   "vars": {
     "CONTENT_SERVICE_URL": "https://tsudev-backend.onrender.com",
-    "STORAGE_SERVICE_URL": "https://tsudev-backend.onrender.com",
     "AUTH_SERVICE_URL": "https://tsudev-backend.onrender.com",
     "NEXTAUTH_URL": "https://id.tsumind.com",
     "NEXTAUTH_COOKIE_DOMAIN": ".tsumind.com",

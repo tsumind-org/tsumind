@@ -13,13 +13,14 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] Console: gỡ khu soạn bài, tài liệu, chuyên mục, duyệt bài và lượt xem bài (`lib/luotXem.ts`, `pages/api/views.ts`, cron gộp lượt xem)
 - [x] Backend: gỡ endpoint không còn ai gọi (`/api/author/*`, `/api/admin/posts|categories|content`, `/api/internal/post-views`, `/api/posts`,
       `/api/docs`). Bảng dữ liệu GIỮ NGUYÊN
-- [ ] Gỡ cả `storage-service`: không giao diện nào còn gọi (PR riêng: topology, bundle, `render.yaml`, CI, `S3_MEDIA_*`)
+- [x] (24/12/2026) Gỡ cả `storage-service`: không giao diện nào còn gọi. Bảng `FileObject` GIỮ NGUYÊN
 - [ ] 👤 Sau khi cron mới lên: D1 `tsudev-luot-xem` và secret `POST_VIEWS_TOKEN` (Cloudflare, Render) không còn ai dùng, xoá tay khi muốn
 - [x] (24/12/2026: chủ dự án đăng nhập thật bằng Google, GitHub và mật khẩu quản trị đều được) `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
 - [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
 - [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
 - [x] `/privacy`: nói rõ bài viết và tệp tác giả còn được lưu, ảnh còn mở được bằng liên kết trực tiếp (#780)
-- [ ] Cùng PR gỡ `storage-service`: đóng miền công khai `media.tsumind.com` khi không còn trang nào dùng ảnh ở đó, rồi sửa câu ở `/privacy`
+- [ ] 👤 Đóng miền công khai `media.tsumind.com` (Cloudflare R2, bucket `tsumind-media`), xoá bốn biến `S3_MEDIA_*` và `STORAGE_SERVICE_URL` ở Render nếu có, thu hồi khoá S3 hẹp; xong thì sửa câu "ảnh có thể vẫn mở được" ở `/privacy`
+- [ ] `CLAUDE.md`: bỏ các dòng nhắc `storage-service`, `requireRole()` (sửa ở cuối phiên)
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
 
 ## Phase WEB-1 - TsuLich 26.12.2305 và Tsu 2015 (phiếu WEB-0047, WEB-0048, nhận 24/12/2026)

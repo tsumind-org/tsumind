@@ -62,49 +62,6 @@ services:
       # backend, nếu không mọi đường ghi đã xác thực trả 401.
       - INTERNAL_IDENTITY_SECRET=${INTERNAL_IDENTITY_SECRET}
 
-  storage-service:
-    build:
-      context: .
-      dockerfile: docker/backend-service.Dockerfile
-    command: ['node', 'services/storage-service/dist/index.js']
-    ports:
-      - '4002:4002'
-    depends_on:
-      - minio
-    environment:
-      - S3_ENDPOINT=http://minio:9000
-      - S3_PUBLIC_ENDPOINT=http://minio:9000
-      - S3_BUCKET=tsudev
-      - S3_ACCESS_KEY=${MINIO_ROOT_USER}
-      - S3_SECRET_KEY=${MINIO_ROOT_PASSWORD}
-      - PORT=4002
-    # Không mount src/: image chạy bản đã biên dịch ở dist/, mount mã .ts vào
-    # không đổi được gì. Lặp nhanh thì dùng `npm run dev:local` ngoài docker.
-
-  e2e-runner:
-    build:
-      context: .
-      dockerfile: docker/e2e-runner.Dockerfile
-    working_dir: /work
-    volumes:
-      - ./:/work:cached
-    environment:
-      - E2E_FRONTEND=http://frontend-main:3000
-      - E2E_STORAGE=http://storage-service:4002
-      - E2E_UPLOAD_PATH=/work/scripts/upload-file.txt
-      - E2E_IN_DOCKER=1
-      # Use server-side presign+PUT fallback by default for reliable E2E runs.
-      - E2E_FORCE_FALLBACK=1
-    depends_on:
-      - frontend-main
-      - storage-service
-    command:
-      [
-        'bash',
-        '-lc',
-        "for i in $(seq 1 120); do if ( (echo > /dev/tcp/frontend-main/3000) >/dev/null 2>&1 ) && ( (echo > /dev/tcp/storage-service/4002) >/dev/null 2>&1 ); then echo 'all services up'; break; fi; echo 'waiting for services...'; sleep 1; done; npx playwright test --config=e2e/playwright.config.js --project=full-stack",
-      ]
-
 volumes:
   postgres_data:
   minio_data:

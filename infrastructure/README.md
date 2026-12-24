@@ -9,7 +9,7 @@ Cloudflare (DNS *.tsudev.com · CDN · WAF · Zero Trust)
         │
         ├─ tsumind.com         → frontend-main   (Next.js, SSR)
                 │  (API qua BFF/proxy)
-                └─ services: user · content · storage
+                └─ services: content · auth (gộp một tiến trình)
                         │
                         ├─ PostgreSQL (dữ liệu quan hệ)
                         ├─ Redis (session/cache/rate-limit)

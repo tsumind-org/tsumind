@@ -4,8 +4,7 @@
 #
 # MinIO ở đây KHÔNG phải kho lưu trữ của production - production dùng
 # Cloudflare R2. Nó chỉ tồn tại để đường ký URL presign có thứ để nói chuyện
-# khi bấm thử upload ở local. Test không cần nó: storage-service stub sẵn
-# presign khi NODE_ENV=test.
+# khi bấm thử upload ở local. Test không cần nó.
 set -e
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -94,7 +93,7 @@ else
   fi
 fi
 
-# Tạo bucket bằng chính @aws-sdk/client-s3 mà storage-service dùng, thay vì
+# Tạo bucket bằng chính @aws-sdk/client-s3 mà content-service dùng, thay vì
 # thêm binary `mc` thứ hai chỉ để gọi một lệnh.
 S3_BUCKET="$S3_BUCKET" \
 S3_ENDPOINT="http://127.0.0.1:$MINIO_PORT" \

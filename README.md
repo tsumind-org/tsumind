@@ -65,7 +65,6 @@ MinIO thật.
 | -------------------------- | --------------------------------------------------- | ---- |
 | `apps/frontend-main`       | Next.js 16 - app duy nhất: dự án, blog, docs, admin | 3000 |
 | `services/content-service` | blog, docs, dự án & bản quyền                       | 4001 |
-| `services/storage-service` | presign S3/R2, upload                               | 4002 |
 | `services/auth-service`    | mật khẩu, 2FA, passkey                              | 4004 |
 | `packages/db`              | schema Prisma, migration, seed                      | -    |
 | `packages/ui`              | design system + Storybook                           | 6006 |

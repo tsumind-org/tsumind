@@ -1,3 +1,4 @@
+import { coGoiCai } from '../lib/goiCai';
 import React from 'react';
 import { Icon, Badge, Logo, ECO_CATEGORY_LABEL, PRODUCT_PRIMARY } from '@tsumind/ui';
 import type { EcoApp } from '@tsumind/ui';
@@ -86,13 +87,15 @@ function accentStyle(id: string): React.CSSProperties | undefined {
 
 export default function EcoAppCard({
   app,
-  selectable,
+  selectable: selectableProp,
   selected,
   onToggle,
   hideInstall,
   eager,
 }: Props) {
   const accent = accentStyle(app.id);
+  // Website thuần (Tsu 2015) không có gói cài nào ⇒ không có gì để "Thêm vào lệnh cài".
+  const selectable = selectableProp && coGoiCai(app);
   return (
     // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài" (jsx-a11y).
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions

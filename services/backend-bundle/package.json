@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node dist/index.js",
-    "dev": "nodemon -L --watch ../content-service/src --watch ../storage-service/src --ext ts,json --exec 'tsc -b ../.. && node dist/index.js'",
+    "dev": "nodemon -L --watch ../content-service/src --ext ts,json --exec 'tsc -b ../.. && node dist/index.js'",
     "test": "NODE_ENV=test jest --runInBand",
     "pretest": "tsc -b ../.."
   },
@@ -12,8 +12,7 @@
     "@tsumind/db": "*",
     "auth-service": "*",
     "content-service": "*",
-    "express": "^5.2.1",
-    "storage-service": "*"
+    "express": "^5.2.1"
   },
   "devDependencies": {
     "jest": "^30.5.2",

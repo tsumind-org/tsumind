@@ -57,7 +57,7 @@ describe('backend-bundle - Con dấu tín nhiệm đã gỡ (04/11/2026)', () =>
   })
 })
 
-describe('backend-bundle - cổng chặn của content và storage vẫn nguyên vẹn', () => {
+describe('backend-bundle - cổng chặn của content vẫn nguyên vẹn', () => {
   test('/api/projects thiếu x-internal-token ⇒ 401', async () => {
     const res = await request(app)
       .get('/api/projects')
@@ -73,11 +73,6 @@ describe('backend-bundle - cổng chặn của content và storage vẫn nguyên
     expect(res.status).not.toBe(401)
   })
 
-  test('/api/presign thiếu x-internal-token ⇒ 401', async () => {
-    const res = await request(app).get('/api/presign')
-    expect(res.status).toBe(401)
-  })
-
   // Thân 401 phải là cổng token của CONTENT: chứng minh request tới đúng app, không phải 404 vì thiếu tiền tố.
   test('/api/admin/projects thiếu token ⇒ dừng ở cổng của CONTENT, không 404', async () => {
     const res = await request(app).get('/api/admin/projects')
@@ -85,20 +80,24 @@ describe('backend-bundle - cổng chặn của content và storage vẫn nguyên
     expect(res.body.error).toBe(CONTENT_GATE)
   })
 
-  test.each(['/api/posts', '/api/docs', '/api/author/posts'])(
-    '%s đã gỡ (24/12/2026) ⇒ 404',
-    async (p) => {
-      const res = await request(app).get(p).set('x-internal-token', 'test-token')
-      expect(res.status).toBe(404)
-    }
-  )
+  test.each([
+    '/api/posts',
+    '/api/docs',
+    '/api/author/posts',
+    '/api/presign',
+    '/api/upload',
+    '/api/files',
+  ])('%s đã gỡ (24/12/2026) ⇒ 404', async (p) => {
+    const res = await request(app).get(p).set('x-internal-token', 'test-token')
+    expect(res.status).toBe(404)
+  })
 })
 
 describe('backend-bundle - điều phối và health', () => {
-  test('/health trả 200 và kể tên đủ ba service', async () => {
+  test('/health trả 200 và kể tên đủ hai service', async () => {
     const res = await request(app).get('/health')
     expect(res.status).toBe(200)
-    expect(res.body.bundled).toEqual(['content', 'storage', 'identity'])
+    expect(res.body.bundled).toEqual(['content', 'identity'])
   })
 
   test('đường dẫn không thuộc bảng sở hữu ⇒ 404, không rơi nhầm vào service nào', async () => {

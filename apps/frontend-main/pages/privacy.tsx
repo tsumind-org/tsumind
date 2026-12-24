@@ -100,9 +100,9 @@ const SECTIONS = [
           ra tệp sao lưu do chính bạn giữ.
         </p>
         <p>
-          Ngoại lệ là những gì bạn chủ động gửi công khai trên website sản phẩm. Sổ lưu bút của Tsu
-          2015 lưu tên hiển thị và lời bạn gửi trên máy chủ, theo chính sách riêng đăng tại website
-          đó.
+          Ngoại lệ là những gì bạn chủ động gửi để đăng công khai trên website sản phẩm. Ví dụ, sổ
+          lưu bút của Tsu 2015 hiện tên và lời bạn gửi qua thư, theo chính sách riêng đăng tại
+          website đó.
         </p>
         <p>
           Đăng nhập tài khoản TsuMIND (trực tiếp hoặc qua Google/GitHub) là tuỳ chọn và chỉ phục vụ:

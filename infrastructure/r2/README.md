@@ -14,10 +14,8 @@ npm run r2:cors:list   # xem quy tắc đang chạy
 Vì sao cấu hình nằm ở đây chứ không trong mã:
 
 - **Đo 05/11/2026: bucket production KHÔNG có quy tắc CORS nào** (`The CORS
-configuration does not exist`). `ensureBucket()` của storage-service có gọi
-  `PutBucketCors` lúc khởi động, nhưng khoá S3 của R2 không có quyền quản trị
-  bucket nên lệnh đó thất bại và chỉ để lại một dòng `console.warn` - không gì
-  đỏ lên. Đừng dựa vào nó cho production.
+configuration does not exist`). Khoá S3 của R2 mà backend
+  dùng không có quyền quản trị bucket, nên mã không đặt được CORS; chỉ lệnh ở trên đặt được.
 - Origin khai HẸP - CHỈ `https://console.tsumind.com` (CP3 27/11/2026 là `console.tsudev.com`; TM5b 03/12 tên cũ 301 sang tên mới nên đổi theo - TM7 B9 04/12), không phải `*`: tải tệp lên chỉ còn ở
   trạm điều hành; `tsumind.com` không còn gọi R2 từ trình duyệt (tải về là điều hướng tới URL presign GET, không
   cần CORS). URL presign vốn đã là quyền ghi, nhưng không có lý do gì cho trang khác đọc được phản hồi.

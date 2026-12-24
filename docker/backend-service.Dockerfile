@@ -1,8 +1,8 @@
-# Dockerfile dùng chung cho các backend service (content/storage/auth/bundle).
+# Dockerfile dùng chung cho các backend service (content/auth/bundle).
 # Build context PHẢI là gốc repo (không phải services/<tên>) vì các service
 # phụ thuộc package nội bộ npm-workspace @tsumind/db, @tsumind/types - không có
 # trên npm registry công khai, npm install cô lập trong services/<tên> sẽ
-# 404. Image dùng CHUNG cho cả 4 service - Render blueprint chọn service
+# 404. Image dùng CHUNG cho mọi service - Render blueprint chọn service
 # bằng cách override dockerCommand mỗi service, không dùng build arg (Render
 # không hỗ trợ build-arg riêng theo từng service trong render.yaml).
 # Node 26 trên Debian 12 bookworm, ghim đúng bản CI chạy (`node-version` ở ci.yml, mức

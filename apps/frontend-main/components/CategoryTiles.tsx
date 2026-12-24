@@ -1,3 +1,4 @@
+import { coGoiCai } from '../lib/goiCai';
 import React from 'react';
 import { Icon, ECOSYSTEM_APPS, ECO_GAMES, ECO_CATEGORY_LABEL } from '@tsumind/ui';
 import type { EcoCategory, IconName } from '@tsumind/ui';
@@ -76,7 +77,7 @@ function tiles(): Tile[] {
     icon: 'play',
     marks: ECO_GAMES,
   });
-  const installable = ECOSYSTEM_APPS.filter((a) => a.winget || a.scoop || a.pkg);
+  const installable = ECOSYSTEM_APPS.filter(coGoiCai);
   out.push({
     key: 'install',
     href: '/install',
