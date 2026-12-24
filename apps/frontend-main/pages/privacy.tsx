@@ -53,8 +53,9 @@ const SECTIONS = [
           </li>
           <li>
             <strong>Nội dung bạn gửi:</strong> báo cáo nội dung. Bài viết, tài liệu và tệp đính kèm
-            mà tài khoản tác giả đã đăng trước ngày 24/12/2026 không còn hiển thị công khai nhưng
-            vẫn được lưu.
+            mà tài khoản tác giả đã đăng trước ngày 24/12/2026 không còn trang nào hiển thị nhưng
+            vẫn được lưu; ảnh trong đó có thể vẫn mở được bằng liên kết trực tiếp. Muốn xoá, hãy gửi
+            thư cho chúng tôi.
           </li>
           <li>
             <strong>Dữ liệu bảo mật tài khoản:</strong> thiết lập xác thực hai lớp, khoá truy cập
@@ -97,6 +98,11 @@ const SECTIONS = [
           dịch vụ lưu trữ của bên thứ ba. Muốn mang dữ liệu sang máy khác, bạn đồng bộ trực tiếp
           giữa hai thiết bị trong cùng mạng Wi-Fi/Bluetooth sau khi ghép đôi bằng mã QR, hoặc xuất
           ra tệp sao lưu do chính bạn giữ.
+        </p>
+        <p>
+          Ngoại lệ là những gì bạn chủ động gửi công khai trên website sản phẩm. Sổ lưu bút của Tsu
+          2015 lưu tên hiển thị và lời bạn gửi trên máy chủ, theo chính sách riêng đăng tại website
+          đó.
         </p>
         <p>
           Đăng nhập tài khoản TsuMIND (trực tiếp hoặc qua Google/GitHub) là tuỳ chọn và chỉ phục vụ:

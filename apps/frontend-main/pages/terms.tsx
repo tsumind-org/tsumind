@@ -80,12 +80,11 @@ const SECTIONS = [
         </p>
         <p>
           Tài khoản được xác thực bằng địa chỉ thư điện tử. TsuMIND không cung cấp dịch vụ mạng xã
-          hội: người dùng không đăng tải hay trao đổi thông tin với nhau, và nội dung công khai chỉ
-          do tác giả được chủ dự án cấp quyền đăng. Vì vậy tài khoản không yêu cầu số điện thoại hay
-          số định danh cá nhân của bạn. Nếu sau này TsuMIND bổ sung tính năng cho phép người dùng
-          đăng tải hoặc trao đổi thông tin công khai, việc xác thực tài khoản sẽ được thực hiện theo
-          điểm e khoản 3 Điều 23 Nghị định số 147/2024/NĐ-CP, và chúng tôi sẽ thông báo trước khi áp
-          dụng.
+          hội: người dùng không đăng tải hay trao đổi thông tin với nhau, và nội dung công khai do
+          TsuMIND đăng. Vì vậy tài khoản không yêu cầu số điện thoại hay số định danh cá nhân của
+          bạn. Nếu sau này TsuMIND bổ sung tính năng cho phép người dùng đăng tải hoặc trao đổi
+          thông tin công khai, việc xác thực tài khoản sẽ được thực hiện theo điểm e khoản 3 Điều 23
+          Nghị định số 147/2024/NĐ-CP, và chúng tôi sẽ thông báo trước khi áp dụng.
         </p>
         <p>
           Bạn chịu trách nhiệm bảo mật thông tin đăng nhập và chịu trách nhiệm với mọi hoạt động
@@ -256,9 +255,8 @@ const SECTIONS = [
           nhưng không cam kết dịch vụ luôn sẵn sàng, không gián đoạn hay không có lỗi.
         </p>
         <p>
-          Bài viết thể hiện quan điểm của tác giả tại thời điểm đăng. Chúng tôi nỗ lực giữ nội dung
-          chính xác và cập nhật, nhưng thông tin kỹ thuật có thể lỗi thời theo thời gian; khi phát
-          hiện sai sót, hãy báo cho chúng tôi để chỉnh sửa.
+          Chúng tôi nỗ lực giữ nội dung chính xác và cập nhật, nhưng thông tin kỹ thuật có thể lỗi
+          thời theo thời gian; khi phát hiện sai sót, hãy báo cho chúng tôi để chỉnh sửa.
         </p>
         <p>
           Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm với thiệt hại gián
