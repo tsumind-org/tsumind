@@ -1,6 +1,6 @@
 // Ranh giới đọc/ghi của content-service.
 //
-// Bản trước kiểm rằng GET /api/posts đòi vai trò `content:read`. Đó chính là
+// Bản trước kiểm rằng GET /api/projects đòi vai trò `content:read`. Đó chính là
 // thứ khiến REQUIRE_ROLE_ENFORCEMENT không bao giờ bật được: bật lên là blog
 // biến mất khỏi site. Cổng đó đã được gỡ - bài viết là nội dung công khai.
 //
@@ -46,14 +46,14 @@ afterAll(async () => {
 })
 
 describe('content-service: đọc công khai, ghi cần quản trị', () => {
-  test('GET /api/posts mở cho người chưa đăng nhập', async () => {
-    const res = await request(app).get('/api/posts')
+  test('GET /api/projects mở cho người chưa đăng nhập', async () => {
+    const res = await request(app).get('/api/projects')
     expect(res.status).toBe(200)
   })
 
-  test('GET /api/posts không đòi vai trò nào kể cả khi đã đăng nhập', async () => {
+  test('GET /api/projects không đòi vai trò nào kể cả khi đã đăng nhập', async () => {
     const res = await request(app)
-      .get('/api/posts')
+      .get('/api/projects')
       .set(await asUser(MEMBER))
     expect(res.status).toBe(200)
   })
@@ -128,7 +128,7 @@ describe('content-service: ép 2FA cho ADMIN', () => {
       .send({ slug: 'test-mfa-khong-duoc', name: 'X', summary: 'Y' })
     expect(ghi.status).toBe(403)
     expect(ghi.body.code).toBe('MFA_REQUIRED')
-    const kd = await request(app).get('/api/admin/content?kind=doc').set(h)
+    const kd = await request(app).get('/api/admin/release-security').set(h)
     expect(kd.status).toBe(403)
     expect(kd.body.code).toBe('MFA_REQUIRED')
   })

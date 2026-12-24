@@ -29,8 +29,7 @@
 > về chuyển hướng 307. Bài học: đo MỘT lượt clone đạt chưa nói gì về độ tin cậy - lặp vài chục lượt và đo riêng từng lượt gọi (GET và POST).
 > 📌 Hai bẫy PowerShell 5.1 chỉ lộ khi chạy THẬT: `irm` giữ BOM (script vỡ dòng đầu, còn `Get-Content` tự bỏ nên CI cũ xanh giả); dòng cảnh báo của
 > git ở stderr thành lỗi dừng khi `$ErrorActionPreference = 'Stop'`. Sau mỗi lần deploy đổi lệnh cài: chạy tay `install-scripts.yml`.
-> ⏳ Bài `/docs/cai-ung-dung-bang-winget` trên production còn in lệnh Scoop cũ (vẫn chạy): cập nhật bằng `don-noi-dung-lac-de.js --chi-noi-dung` khi có
-> kết nối DB production. HD-0248.tsumind còn: địa chỉ `ky-tuyen-bo.yml` ở `/security`, giấy phép AGPL-3.0 (PR riêng, làn C).
+> ⏳ HD-0248.tsumind còn: địa chỉ `ky-tuyen-bo.yml` ở `/security`, giấy phép AGPL-3.0 (PR riêng, làn C).
 > ✅ HD-0244 (khoá `tsumind.pagesize.<mã-bảng>`, tự chuyển từ khoá cũ) + fast-check 4.11.1: #758, `deploy-2026.12.23.6` (ba app), đã đo.
 > fast-check 5 bị Dependabot bỏ qua có chủ đích (#755): chỉ còn ESM, `fc.assert` bất đồng bộ.
 > ✅ XD-0089: `GITHUB_READ_TOKEN` ở Render (#760), lượt nâng `latest_pre` đầu tiên của `tsulich` ĐẠT. ⏰ Token có hạn: hướng dẫn 90 ngày, tức khoảng

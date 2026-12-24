@@ -26,12 +26,11 @@ BANG=(
   "INTERNAL_IDENTITY_SECRET_ID|INTERNAL_IDENTITY_SECRET_ID|tsumind-id:INTERNAL_IDENTITY_SECRET_ID"
   "INTERNAL_IDENTITY_SECRET_CONSOLE|INTERNAL_IDENTITY_SECRET_CONSOLE|tsumind-console:INTERNAL_IDENTITY_SECRET_CONSOLE"
   "INTERNAL_API_TOKEN|INTERNAL_API_TOKEN|tsumind:INTERNAL_API_TOKEN tsumind-canh-site-cron:INTERNAL_API_TOKEN"
-  "POST_VIEWS_TOKEN|POST_VIEWS_TOKEN|tsumind-canh-site-cron:POST_VIEWS_TOKEN"
   "RELEASE_INTEGRITY_TOKEN|RELEASE_INTEGRITY_TOKEN|tsumind-canh-site-cron:RELEASE_INTEGRITY_TOKEN"
   "NEXTAUTH_SECRET|-|tsumind:NEXTAUTH_SECRET tsumind-console:NEXTAUTH_SECRET tsumind-id:NEXTAUTH_SECRET"
 )
 # Secret không còn mã nào đọc (gỡ = xoay, rủi ro 0): Worker:tên
-CHET=("tsudev-newsroom-cron:NEWSROOM_TICK_TOKEN")
+CHET=("tsudev-newsroom-cron:NEWSROOM_TICK_TOKEN" "tsumind-canh-site-cron:POST_VIEWS_TOKEN")
 
 set -a
 . "$HOME/.config/tsumind/cloudflare-tsumind-workers.env"

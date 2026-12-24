@@ -1,29 +1,19 @@
 // Chỉ mục slug (hạn mức Neon 08/12/2026) - module thuần, không DB. Bất biến: chỉ mục được THỪA, không được THIẾU.
-import { createSlugIndex, type SlugSets } from '../src/slugIndex'
+import { createSlugIndex } from '../src/slugIndex'
 
-const sets = (post: string[] = [], doc: string[] = [], project: string[] = []): SlugSets => ({
-  post: new Set(post),
-  doc: new Set(doc),
-  project: new Set(project),
-})
+const sets = (rows: string[] = []) => new Set(rows)
 
-test('slug có trong tập ⇒ true, không có ⇒ false, theo đúng loại', async () => {
-  const idx = createSlugIndex(async () => sets(['a'], ['d']))
-  expect(await idx.mayExist('post', 'a')).toBe(true)
-  expect(await idx.mayExist('post', 'bai-da-go')).toBe(false)
-  expect(await idx.mayExist('doc', 'a')).toBe(false)
-  expect(await idx.mayExist('doc', 'd')).toBe(true)
+test('slug có trong tập ⇒ true, không có ⇒ false', async () => {
+  const idx = createSlugIndex(async () => sets(['a']))
+  expect(await idx.mayExist('a')).toBe(true)
+  expect(await idx.mayExist('du-an-da-go')).toBe(false)
 })
 
 test('nạp một lần cho nhiều lượt đọc, kể cả lượt đồng thời', async () => {
   const load = jest.fn(async () => sets(['a']))
   const idx = createSlugIndex(load)
-  await Promise.all([
-    idx.mayExist('post', 'x'),
-    idx.mayExist('post', 'y'),
-    idx.mayExist('doc', 'z'),
-  ])
-  await idx.mayExist('post', 'a')
+  await Promise.all([idx.mayExist('x'), idx.mayExist('y'), idx.mayExist('z')])
+  await idx.mayExist('a')
   expect(load).toHaveBeenCalledTimes(1)
 })
 
@@ -31,22 +21,22 @@ test('hết TTL ⇒ nạp lại', async () => {
   let t = 0
   const load = jest.fn(async () => sets())
   const idx = createSlugIndex(load, { ttlMs: 1000, now: () => t })
-  await idx.mayExist('post', 'x')
+  await idx.mayExist('x')
   t = 999
-  await idx.mayExist('post', 'x')
+  await idx.mayExist('x')
   expect(load).toHaveBeenCalledTimes(1)
   t = 1000
-  await idx.mayExist('post', 'x')
+  await idx.mayExist('x')
   expect(load).toHaveBeenCalledTimes(2)
 })
 
 test('invalidate ⇒ lượt sau thấy slug mới', async () => {
   let rows = ['a']
   const idx = createSlugIndex(async () => sets(rows))
-  expect(await idx.mayExist('post', 'moi')).toBe(false)
+  expect(await idx.mayExist('moi')).toBe(false)
   rows = ['a', 'moi']
   idx.invalidate()
-  expect(await idx.mayExist('post', 'moi')).toBe(true)
+  expect(await idx.mayExist('moi')).toBe(true)
 })
 
 test('nạp lỗi ⇒ true (hỏi DB như cũ), không cache lỗi', async () => {
@@ -59,10 +49,10 @@ test('nạp lỗi ⇒ true (hỏi DB như cũ), không cache lỗi', async () =>
     },
     { onError }
   )
-  expect(await idx.mayExist('post', 'x')).toBe(true)
+  expect(await idx.mayExist('x')).toBe(true)
   expect(onError).toHaveBeenCalledTimes(1)
   fail = false
-  expect(await idx.mayExist('post', 'x')).toBe(false)
+  expect(await idx.mayExist('x')).toBe(false)
 })
 
 test('🔴 lượt nạp bắt đầu TRƯỚC một lượt ghi không được lưu (có thể thiếu slug vừa thêm)', async () => {
@@ -76,13 +66,13 @@ test('🔴 lượt nạp bắt đầu TRƯỚC một lượt ghi không được
     if (calls === 1) await gate
     return sets(snapshot)
   })
-  const pending = idx.mayExist('post', 'moi')
+  const pending = idx.mayExist('moi')
   rows = ['a', 'moi'] // lượt ghi commit
   idx.invalidate()
   release()
   // Lượt đang chờ không biết gì hơn ⇒ phải trả "có thể có" chứ không 404.
   expect(await pending).toBe(true)
   // Lượt sau nạp mới, thấy slug vừa thêm.
-  expect(await idx.mayExist('post', 'moi')).toBe(true)
+  expect(await idx.mayExist('moi')).toBe(true)
   expect(calls).toBe(2)
 })

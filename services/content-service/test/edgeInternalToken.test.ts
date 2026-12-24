@@ -15,29 +15,29 @@ afterEach(() => {
 
 test('không token, không chữ ký ⇒ 401', async () => {
   process.env.EDGE_SIGNING_KEY_CONSOLE = KEY
-  const r = await request(app).get('/api/posts')
+  const r = await request(app).get('/api/projects')
   expect(r.status).toBe(401)
 })
 
 test('không token nhưng chữ ký biên của console hợp lệ ⇒ qua cổng /api', async () => {
   process.env.EDGE_SIGNING_KEY_CONSOLE = KEY
   const r = await request(app)
-    .get('/api/posts')
-    .set('x-tsu-edge', signEdge(KEY, 'GET', '/api/posts'))
+    .get('/api/projects')
+    .set('x-tsu-edge', signEdge(KEY, 'GET', '/api/projects'))
   expect(r.status).not.toBe(401)
 })
 
 test('chữ ký của path khác (phát lại) ⇒ 401', async () => {
   process.env.EDGE_SIGNING_KEY_CONSOLE = KEY
   const r = await request(app)
-    .get('/api/posts')
-    .set('x-tsu-edge', signEdge(KEY, 'GET', '/api/projects'))
+    .get('/api/projects')
+    .set('x-tsu-edge', signEdge(KEY, 'GET', '/api/people'))
   expect(r.status).toBe(401)
 })
 
 test('token tĩnh vẫn chạy (Worker cũ)', async () => {
   const r = await request(app)
-    .get('/api/posts')
+    .get('/api/projects')
     .set('x-internal-token', 'token-tinh-cho-test-0123456789')
   expect(r.status).not.toBe(401)
 })

@@ -44,7 +44,7 @@ Làm bước 4 **sau** khi bước 1-3 đã đo đạt.
 - Đăng nhập qua Access rồi mở `/accounts` ⇒ danh sách tài khoản.
 - Log Worker/Render: dòng `[access] JWT Access không đạt` phải trống trước khi đặt `CF_ACCESS_MODE=chan` (CP7).
 - `GET /api/admin/edge-stats` có `hasConsoleKey: true`.
-- Không cần phiên ADMIN: GET `<backend>/api/posts` ký `X-Tsu-Edge` bằng khoá console ⇒ 200; không ký hoặc ký sai ⇒ 401
+- Không cần phiên ADMIN: GET `<backend>/api/projects` ký `X-Tsu-Edge` bằng khoá console ⇒ 200; không ký hoặc ký sai ⇒ 401
   (đúng khi cổng `INTERNAL_API_TOKEN` bật). Đo này chỉ chứng minh `EDGE_SIGNING_KEY_CONSOLE`; ba biến còn lại chứng
   minh bằng việc mở `/accounts` và log không có `[access]` / `[console] chưa có`.
 

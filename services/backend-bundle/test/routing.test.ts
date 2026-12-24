@@ -58,16 +58,16 @@ describe('backend-bundle - Con dấu tín nhiệm đã gỡ (04/11/2026)', () =>
 })
 
 describe('backend-bundle - cổng chặn của content và storage vẫn nguyên vẹn', () => {
-  test('/api/posts thiếu x-internal-token ⇒ 401', async () => {
+  test('/api/projects thiếu x-internal-token ⇒ 401', async () => {
     const res = await request(app)
-      .get('/api/posts')
+      .get('/api/projects')
       .set(await asUser('tester'))
     expect(res.status).toBe(401)
   })
 
-  test('/api/posts đúng token ⇒ không còn 401 vì token', async () => {
+  test('/api/projects đúng token ⇒ không còn 401 vì token', async () => {
     const res = await request(app)
-      .get('/api/posts')
+      .get('/api/projects')
       .set('x-internal-token', 'test-token')
       .set(await asUser('tester'))
     expect(res.status).not.toBe(401)
@@ -78,15 +78,20 @@ describe('backend-bundle - cổng chặn của content và storage vẫn nguyên
     expect(res.status).toBe(401)
   })
 
-  // Tiền tố MỚI dễ lọt lưới nhất: '/api/author/*' (đường ghi bài của AUTHOR) là
-  // của content nhưng chỉ sống ở production nếu có trong bảng tiền tố. Thân 401
-  // phải là cổng token của CONTENT - chứng minh request đã tới đúng app, không
-  // phải 404 vì thiếu tiền tố.
-  test('/api/author/posts thiếu token ⇒ dừng ở cổng của CONTENT, không 404', async () => {
-    const res = await request(app).get('/api/author/posts')
+  // Thân 401 phải là cổng token của CONTENT: chứng minh request tới đúng app, không phải 404 vì thiếu tiền tố.
+  test('/api/admin/projects thiếu token ⇒ dừng ở cổng của CONTENT, không 404', async () => {
+    const res = await request(app).get('/api/admin/projects')
     expect(res.status).toBe(401)
     expect(res.body.error).toBe(CONTENT_GATE)
   })
+
+  test.each(['/api/posts', '/api/docs', '/api/author/posts'])(
+    '%s đã gỡ (24/12/2026) ⇒ 404',
+    async (p) => {
+      const res = await request(app).get(p).set('x-internal-token', 'test-token')
+      expect(res.status).toBe(404)
+    }
+  )
 })
 
 describe('backend-bundle - điều phối và health', () => {
@@ -102,10 +107,10 @@ describe('backend-bundle - điều phối và health', () => {
   })
 
   test('tiền tố so khớp theo ranh giới đoạn, không nuốt tên dài hơn', async () => {
-    // '/api/postsomething' KHÔNG được coi là thuộc content chỉ vì bắt đầu bằng
-    // '/api/posts'. Nếu bảng dùng startsWith trần thì đây là 401 (dính cổng
+    // '/api/projectsomething' KHÔNG được coi là thuộc content chỉ vì bắt đầu bằng
+    // '/api/projects'. Nếu bảng dùng startsWith trần thì đây là 401 (dính cổng
     // chặn của content) chứ không phải 404.
-    const res = await request(app).get('/api/postsomething')
+    const res = await request(app).get('/api/projectsomething')
     expect(res.status).toBe(404)
   })
 

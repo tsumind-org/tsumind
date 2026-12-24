@@ -73,12 +73,12 @@ function giaFetch(maTheoDuong: Record<string, number>) {
   }) as unknown as typeof fetch;
 }
 
-test('kiemToken: frontend-main cần r2 + d1; id/console chỉ cần scripts', async () => {
-  expect(CAN['frontend-main']).toEqual(['scripts', 'r2', 'd1']);
-  giaFetch({ '/r2/': 403, '/d1/': 401 });
+test('kiemToken: frontend-main cần r2; id/console chỉ cần scripts', async () => {
+  expect(CAN['frontend-main']).toEqual(['scripts', 'r2']);
+  giaFetch({ '/r2/': 403 });
   const fm = await kiemToken({ token: 't', account: GHIM, app: 'frontend-main' });
   expect(fm.ok).toBe(false);
-  expect(fm.thieu).toEqual(['r2 (HTTP 403)', 'd1 (HTTP 401)']);
+  expect(fm.thieu).toEqual(['r2 (HTTP 403)']);
   expect((await kiemToken({ token: 't', account: GHIM, app: 'id' })).ok).toBe(true);
   giaFetch({ 'tokens/verify': 401 });
   expect((await kiemToken({ token: 't', account: GHIM, app: 'id' })).lyDo).toMatch(

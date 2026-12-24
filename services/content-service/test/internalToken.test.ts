@@ -16,17 +16,17 @@ afterAll(() => {
 
 describe('content-service - cổng chặn x-internal-token', () => {
   test('thiếu header ⇒ 401', async () => {
-    const res = await request(app).get('/api/posts')
+    const res = await request(app).get('/api/projects')
     expect(res.status).toBe(401)
   })
 
   test('sai token ⇒ 401', async () => {
-    const res = await request(app).get('/api/posts').set('x-internal-token', 'sai-be-bet')
+    const res = await request(app).get('/api/projects').set('x-internal-token', 'sai-be-bet')
     expect(res.status).toBe(401)
   })
 
   test('đúng token ⇒ đi tiếp (không còn 401 vì token)', async () => {
-    const res = await request(app).get('/api/posts').set('x-internal-token', 'test-token')
+    const res = await request(app).get('/api/projects').set('x-internal-token', 'test-token')
     expect(res.status).not.toBe(401)
   })
 

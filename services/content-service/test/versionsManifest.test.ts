@@ -610,7 +610,7 @@ describe('POST /api/admin/versions/:product/:channel + GET bản kê', () => {
     expect(r.status).toBe(403)
     expect(r.body.code).toBe('account_suspended')
     // Đường đọc công khai vẫn chạy với danh tính bị tạm khoá.
-    const read = await request(app).get('/api/posts').set('Authorization', bearer)
+    const read = await request(app).get('/api/projects').set('Authorization', bearer)
     expect(read.status).toBe(200)
   })
 
