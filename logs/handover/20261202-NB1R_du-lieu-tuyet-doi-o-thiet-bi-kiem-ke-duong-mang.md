@@ -1,7 +1,7 @@
 # PHIẾU - NB1R: dữ liệu tuyệt đối ở thiết bị - kiểm kê đường mạng, gỡ tài khoản/báo lỗi mạng, khai `network-egress.json`
 
 - **Mã phiếu**: 20261202-NB1R - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsudev`
-- **Trạng thái**: ĐANG LÀM (chờ `XD-0094`) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
+- **Trạng thái**: ĐÓNG (25/12/2026) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
   `PRODUCT_POLICY.md` v5.0.0 mục 7, `APP_INTEGRITY.md` v2.0.0, `SECURITY_BASELINE.md` 12.8
 - **Hạn**: trước bản phát hành kế tiếp của repo (cổng `check-standards.sh` 5f đang LƯU Ý, sẽ TRƯỢT khi có `network-egress.json`)
 
@@ -25,9 +25,9 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
       chứng thực app, phông/CDN, vị trí dữ liệu, `allowBackup`, quyền mạng Android.
 - [x] Lập Phase gỡ trong `docs/PLAN.md` (bản phát hành kế tiếp); sản phẩm đã có tài khoản trên máy chủ ⇒ thông báo trước + cho xuất + xoá
       theo Luật 91/2025/QH15, ghi nhật ký xoá (ADR-0008 mục 3); người đã mua Pro theo tài khoản ⇒ báo chủ dự án cấp `.tsulic`.
-- [ ] Chép `.standards/templates/network-egress.json` ra gốc repo, khai đúng; `.standards/scripts/check-network-egress.sh` đạt.
+- [x] Chép `.standards/templates/network-egress.json` ra gốc repo, khai đúng; `.standards/scripts/check-network-egress.sh` đạt.
 - [ ] Test chế độ máy bay (đủ tính năng trừ kiểm cập nhật) + đo proxy trước phát hành: 0 yêu cầu ngoài E1-E5.
-- [ ] Cần internet cho chức năng chính ⇒ ADR repo theo khuôn E5 (ADR-0008 mục 2.3) + chủ dự án duyệt, khai `exceptions`.
+- [x] Cần internet cho chức năng chính ⇒ ADR repo theo khuôn E5 (ADR-0008 mục 2.3) + chủ dự án duyệt, khai `exceptions`.
 - [ ] `/privacy`: "không thu thập, không gửi dữ liệu người dùng; mạng chỉ để kiểm phiên bản/tải cập nhật".
 - [ ] Điền mục Kết quả, nhắn phiên điều phối.
 
@@ -38,8 +38,7 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 - **Kiểm kê**: bảng đầy đủ ở `docs/adr/0010-duong-mang-cua-website-chinh.md`. Đo lại còn 56 vị trí (trước 94). Không có SDK theo dõi, telemetry, phông CDN;
   năm trang production không nạp Cloudflare Web Analytics.
 - **Đã siết**: CSP `tsumind.com` bỏ `static.cloudflareinsights.com`, `connect-src` từ `https:` trần còn `'self'` + Turnstile, có test canh. Production: `deploy-2026.12.24.12`, Turnstile vẫn chạy, không lỗi CSP.
-- **`network-egress.json`: CHƯA tạo.** Cổng chưa có loại khai đúng cho website có máy chủ; khai mượn loại khác là khai sai. Đã gửi `XD-0094` cho
-  `tsumind-standards`.
+- **`network-egress.json`**: đã tạo ở #806 với loại `hub-web` (`XD-0094`, ADR-0054 của bộ quy ước), 16 đích máy chủ; `check-network-egress.sh` đạt 25/12/2026.
 - **ADR**: ADR-0010 của repo, chủ dự án duyệt 24/12/2026.
 - **Không áp dụng**: `allowBackup`, quyền mạng Android, test chế độ máy bay (website, không có bản cài). Tài khoản là chức năng của `id.` và tuỳ chọn.
 - **`/privacy`**: câu "không thu thập" không đúng với website có tài khoản nên không chép vào. Trang nêu tên từng bên xử lý dữ liệu và bên độc lập

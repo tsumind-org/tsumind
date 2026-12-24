@@ -1,13 +1,13 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. Còn:
-> `network-egress.json` chờ `XD-0094`; `/privacy` nêu tên bên xử lý dữ liệu đã lên production (#805, `deploy-2026.12.25.1`, Worker `90a36652`). Dọn build: 0 (giữ bản dựng cho lần deploy sau).
+> 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. NB1R ĐÓNG:
+> `network-egress.json` đạt cổng (#806); `/privacy` nêu tên bên xử lý dữ liệu đã lên production (#805, `deploy-2026.12.25.1`, Worker `90a36652`). Dọn build: 0 (giữ bản dựng cho lần deploy sau).
 > 24/12/2026 - CTX1 xong: `CLAUDE.md` còn 195 dòng, quy tắc theo vùng mã ở `.claude/rules/` (tự nạp khi dùng Read; đọc bằng Bash thì phải tự mở). Dọn build: 0 (không dựng gì).
 > 24/12/2026 - `deploy-2026.12.24.10` (`tsumind.com`, #797; Render `982d0850`, #796): câu mô tả Tsu 2015 (WEB-0052), trang lỗi OIDC ghi tsumind.com.
 > 24/12/2026 - `deploy-2026.12.24.11` (`tsumind.com` + Render `2bc6376f`, #800): chủ dự án thử báo cáo nội dung và nhật ký IP đều đạt.
 > 24/12/2026 - Nút "Báo cáo nội dung" từng không hiện ở trang nào (đòi có dự án trong DB, Blog đã gỡ): nay có ở mọi trang ứng dụng và hồ sơ, máy chủ nhận mã
 > ứng dụng theo `ECO_APP_NAMES` (`@tsumind/types`). Chủ dự án xác nhận: `/hop-tac` gửi thư được, "Tải dữ liệu" chạy, `TURNSTILE_REQUIRED=1` đã đặt.
-> 📌 BG-0029 xong 24/12/2026: đối chiếu 48 phiếu, còn 10 phiếu MỞ (bảng ở mục 2 của phiếu). NB1R đang làm (CTX1 xong, còn 9). ✅ T20: PAT lộ trong `xanuicam/ubnd` đã hết hiệu lực (API trả 401, 24/12/2026).
+> 📌 BG-0029 xong 24/12/2026: đối chiếu 48 phiếu, còn 10 phiếu MỞ (bảng ở mục 2 của phiếu). CTX1, NB1R xong, còn 8. ✅ T20: PAT lộ trong `xanuicam/ubnd` đã hết hiệu lực (API trả 401, 24/12/2026).
 > 24/12/2026 - Giấy phép đổi từ Apache-2.0 sang AGPL-3.0-only (HD-0248, ADR-0046); bản tới `deploy-2026.12.24.9` vẫn theo Apache-2.0.
 > 24/12/2026 - `deploy-2026.12.24.9` (ba app, `b2c97606`, #793): nhật ký bảo mật ghi IP và trình duyệt thật của người dùng.
 > 24/12/2026 - `deploy-2026.12.24.8` (ba app + Render `ce982220`): tự tải dữ liệu cá nhân ở `id.` (P8), khoá ký TsuTramon ở `/security` (WEB-0051), bộ quy ước
