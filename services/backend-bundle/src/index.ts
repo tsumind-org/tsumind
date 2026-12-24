@@ -16,10 +16,10 @@ process.env.EMBEDDED = '1'
 import express from 'express'
 import type { RequestHandler } from 'express'
 
-// Require theo TÊN PACKAGE, không phải đường dẫn tương đối vào src/. Ba service
+// Require theo TÊN PACKAGE, không phải đường dẫn tương đối vào src/. Các service
 // đã khai là dependency workspace nên npm dựng sẵn symlink; tên package đi qua
 // trường "main" của chúng, nên khi mã nguồn chuyển từ src/*.js sang dist/*.js
-// thì ba dòng này không phải sửa lại lần nữa.
+// thì các dòng này không phải sửa lại lần nữa.
 import * as content from 'content-service'
 import * as identity from 'auth-service'
 import { prisma } from '@tsumind/db'

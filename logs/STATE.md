@@ -1,7 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 24/12/2026 - `deploy-2026.12.24.3`: #781 gộp, backend không còn endpoint Blog/Tài liệu; `id.` và website đã deploy, cron cùng bản. PR gỡ `storage-service`
-> đang mở (nhánh `feat/go-storage-service`); còn việc 👤 ở Cloudflare/Render, xem `docs/PLAN.md` Phase BLOG-GO. Tsu 2015 1.1.0 đã bỏ biểu mẫu lưu bút.
+> 24/12/2026 - `deploy-2026.12.24.4` (ba app + cron): #781 gỡ endpoint Blog/Tài liệu, #782 gỡ `storage-service`; backend còn content + identity. Việc 👤 ở
+> Cloudflare/Render: `docs/PLAN.md` Phase BLOG-GO. Bộ bắt lỗi cấp tiến trình nay ở `backend-bundle/src/processGuards.ts`; `uncaughtException` THOÁT 1 (trước bị
+> nuốt) nên vài ngày đầu xem log Render có dòng `[bundle] uncaughtException` không. Đo `dem-noi-dung-prod.js` ngay sau deploy đỏ giả, đo lại sau 1 phút.
 > 23/12/2026 - `deploy-2026.12.23.1` (ba app). XONG: LO-0063 (OFL cạnh phông, #736), HD-0241 bước 1-2 (#737, #738), phiếu TsuLich + XD-0084 đóng.
 > `deploy-2026.12.23.2` (chỉ `tsumind.com`, Worker `b246802b`): thẻ TsuLich có màu (#739). Image backend lên Node 26.15.0 (#740), Render
 > xong 10:03; `/health`, tìm kiếm, OIDC 200. 👤 Chưa đo: đăng nhập bằng mật khẩu thật (đường chạm argon2 trong image mới).

@@ -47,7 +47,7 @@ describe('/apps/[slug]', () => {
 
   test('dựng trước từ ECOSYSTEM_APPS, slug lạ 404; JSON-LD qua Seo', () => {
     expect(page).toMatch(/paths: ECOSYSTEM_APPS\.map/);
-    expect(page).toContain("if (!app) return notFoundResult(undefined, '/apps/[slug]');");
+    expect(page).toContain('if (!app) return notFoundResult();');
     expect(page).toContain('jsonLd={appJsonLd(app, MAIN_URL');
     expect(src('components/Seo.tsx')).toContain('type="application/ld+json"');
   });

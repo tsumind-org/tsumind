@@ -52,10 +52,9 @@ const SECTIONS = [
             <a href="#lien-he-hop-tac">biểu mẫu liên hệ hợp tác</a>.
           </li>
           <li>
-            <strong>Nội dung bạn gửi:</strong> báo cáo nội dung. Bài viết, tài liệu và tệp đính kèm
-            mà tài khoản tác giả đã đăng trước ngày 24/12/2026 không còn trang nào hiển thị nhưng
-            vẫn được lưu; ảnh trong đó có thể vẫn mở được bằng liên kết trực tiếp. Muốn xoá, hãy gửi
-            thư cho chúng tôi.
+            <strong>Nội dung bạn gửi:</strong> báo cáo nội dung. Bài viết và tài liệu mà tài khoản
+            tác giả đã đăng trước ngày 24/12/2026 không còn trang nào hiển thị nhưng vẫn được lưu.
+            Muốn xoá, hãy gửi thư cho chúng tôi.
           </li>
           <li>
             <strong>Dữ liệu bảo mật tài khoản:</strong> thiết lập xác thực hai lớp, khoá truy cập

@@ -41,8 +41,8 @@ subdomain `*.tsudev.localhost` - cùng hình trạng với `*.tsudev.com`, nên 
 chia sẻ phiên đăng nhập kiểm chứng được ngay ở máy dev.
 Chi tiết và lộ trình: [../docs/refactor-network-topology.md](../docs/refactor-network-topology.md).
 
-`docker-compose.yml` ở gốc dựng full stack (Postgres, Redis, MinIO,
-services, frontends) - dùng cho phát triển và E2E, không phải cho production.
+`docker-compose.yml` ở gốc dựng Postgres, content-service và website - dùng cho phát triển, không phải
+cho production.
 
 `prisma migrate deploy` **không** tự chạy khi service khởi động; phải chạy trước
 khi phát hành phiên bản có migration mới.

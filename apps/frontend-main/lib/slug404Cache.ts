@@ -11,7 +11,6 @@
  * - không phải GET, có query, không phải trang slug của dự án (blog, docs đã gỡ 24/12/2026, nay là chuyển hướng);
  * - lượt dựng lại nội bộ (`x-prerender-revalidate`, gọi qua WORKER_SELF_REFERENCE);
  * - có cookie phiên (tác giả/quản trị xem thử) - bot không có cookie.
- * Bài hẹn giờ trả 503 (không 404) nên không bị kẹt ở đây (`lib/isr.ts` notFoundResult).
  * Đăng/khôi phục một bài trùng slug từng 404 ⇒ vẫn 404 tới 7 ngày ở trung tâm đã ghi. `cache.delete` trong
  * Worker chỉ xoá ở MỘT trung tâm; xoá toàn cục: purge theo URL của zone (runbook ở docs/free-tier.md -
  * theo tài liệu Cloudflare cho Cache API trên tên miền riêng, CHƯA đo).
