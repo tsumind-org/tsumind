@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.38.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.39.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -739,6 +739,8 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
    domain Pages dùng token Pages, bản ghi DNS là nhóm hạ tầng - phiên điều phối tạo.
 6. Chủ dự án tạo gì, ở đâu, để agent tự động thao tác GitHub (App/OAuth/PAT chi tiết), Google Cloud, Cloudflare, Telegram:
    [`API_ACCESS.md`](API_ACCESS.md) (v3.25.0, phiếu KN-0044).
+7. **Lọc IP nguồn** (từ v3.39.0, [ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md), chủ dự án 24/12/2026): token dùng trên máy `MUST` lọc IP khi nền tảng hỗ trợ; token
+   không lọc `MUST` ghi lý do vào sổ hạn (token CI là ngoại lệ thường gặp). `MUST NOT` ghi IP thật ngoài kho, thêm IP mạng di động, hay mở cho mọi IP để chạy tạm.
 
 ### 12.7. Kho bí mật có CLI cho máy agent (MUST - ADR-0007, 02/12/2026, v3.6.0)
 
