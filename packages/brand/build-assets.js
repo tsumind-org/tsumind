@@ -546,9 +546,10 @@ async function main() {
 
   emit('android-chrome-512x512.png', await iconPng(512));
   emit('android-chrome-192x192.png', await iconPng(192));
-  // Maskable: Android xén theo hình dạng máy, vùng an toàn là 80% giữa.
-  emit('android-chrome-maskable-512x512.png', await onSolid(512, 0.8));
-  emit('android-chrome-maskable-192x192.png', await onSolid(192, 0.8));
+  // Maskable: Android chỉ bảo đảm giữ hình tròn bán kính 40% cạnh. Tai cú nằm ở góc, cách tâm 0,62 lần cạnh logo, nên
+  // logo thu còn 64% (0,62 x 0,64 < 0,40). Mức 80% từng làm tai cú bị xén; `scripts/check-brand-assets.js` đo lại.
+  emit('android-chrome-maskable-512x512.png', await onSolid(512, 0.64));
+  emit('android-chrome-maskable-192x192.png', await onSolid(192, 0.64));
   // apple-touch-icon `MUST` nền đặc: iOS tô ĐEN vào chỗ trong suốt và tự bo góc.
   emit('apple-touch-icon.png', await onSolid(180, 0.9));
   emit('favicon-96x96.png', await iconPng(96));

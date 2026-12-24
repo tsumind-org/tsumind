@@ -35,7 +35,7 @@ node scripts/check-brand-assets.js        # cổng kiểm (CI cũng chạy)
 - `favicon.ico` (7 lớp 16-256), `favicon-{16,32,96}.png`, `android-chrome-{192,512}.png` -
   NGUYÊN logo, nền trong suốt.
 - `apple-touch-icon.png`, `android-chrome-maskable-*.png` - logo trên nền đặc `#0A0A0A`
-  (iOS/Android tô nền vào chỗ trong suốt; maskable chừa 20% vùng an toàn).
+  (iOS/Android tô nền vào chỗ trong suốt; maskable thu logo còn 64% cho nằm trọn vòng an toàn bán kính 40%).
 - `site.webmanifest`, `og-image.png` (1200x630, nền tối là hằng thương hiệu).
 - `avatars/*.webp` - 6 tông × 2 mức chi tiết.
 - `eco/<id>.webp` - logo app (128px), từ `build-eco-icons.js`.
