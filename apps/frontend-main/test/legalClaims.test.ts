@@ -91,6 +91,11 @@ describe('/privacy: thời hạn khớp mã và luật hiện hành', () => {
     expect(privacy).toContain('nhật ký bảo mật của tài khoản được lưu 90 ngày');
   });
 
+  test('nêu nhật ký quản trị được lưu lâu dài (TrustAuditLog bị trigger chặn xoá)', () => {
+    expect(privacy).toContain('nhật ký thao tác của quản trị viên');
+    expect(privacy).toContain('lưu lâu dài để làm bằng chứng');
+  });
+
   test('phản hồi 02 ngày làm việc, thực hiện 10, 15, 20 ngày', () => {
     expect(privacy).not.toContain('72 giờ');
     for (const moc of ['trong 02 ngày làm việc', '10 ngày:', '15 ngày:', '20 ngày:']) {

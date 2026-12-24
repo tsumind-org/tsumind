@@ -384,9 +384,11 @@ const SECTIONS = [
         <p>
           Chúng tôi chỉ lưu dữ liệu trong thời gian cần thiết cho mục đích đã nêu. Cụ thể: dữ liệu
           tài khoản được lưu trong suốt thời gian tài khoản còn hoạt động; nhật ký bảo mật của tài
-          khoản được lưu 90 ngày; nhật ký kỹ thuật được lưu tối đa 12 tháng; dữ liệu phục vụ nghĩa
-          vụ pháp lý được lưu theo đúng thời hạn mà pháp luật chuyên ngành yêu cầu. Hết thời hạn, dữ
-          liệu được xóa hoặc ẩn danh hóa.
+          khoản được lưu 90 ngày; nhật ký kỹ thuật được lưu tối đa 12 tháng; nhật ký thao tác của
+          quản trị viên (có thể ghi tên đăng nhập của tài khoản bị tác động, thao tác và lý do)
+          không cho sửa hay xoá nên được lưu lâu dài để làm bằng chứng; dữ liệu phục vụ nghĩa vụ
+          pháp lý được lưu theo đúng thời hạn mà pháp luật chuyên ngành yêu cầu. Các dữ liệu có thời
+          hạn được xóa hoặc ẩn danh hóa khi hết hạn.
         </p>
         <p>
           <strong>Báo cáo nội dung:</strong> khi bạn gửi báo cáo, chúng tôi lưu nội dung báo cáo, lý
