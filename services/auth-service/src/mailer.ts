@@ -158,14 +158,14 @@ export async function sendMail(
     if (!res.ok) {
       const body = await res.text().catch(() => '')
       console.error(`[auth] Resend trả ${res.status}: ${body.slice(0, 300)}`)
-      void reportFailure(kind, subject, `http_${res.status}`, body.slice(0, 300))
+      void reportFailure(kind, `http_${res.status}`, body.slice(0, 300))
       return { ok: false, reason: `http_${res.status}` }
     }
     return { ok: true }
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e)
     console.error('[auth] gửi mail hỏng:', detail)
-    void reportFailure(kind, subject, 'network', detail)
+    void reportFailure(kind, 'network', detail)
     return { ok: false, reason: 'network' }
   }
 }
@@ -173,21 +173,16 @@ export async function sendMail(
 /**
  * Đẩy một lần gửi HỎNG ra kênh cảnh báo.
  *
- * KHÔNG kèm địa chỉ người nhận: cảnh báo đi tới Telegram và email vận hành, nên
+ * KHÔNG kèm địa chỉ người nhận hay tiêu đề thư (có thể mang tên người dùng nhập): cảnh báo đi tới Telegram và email vận hành, nên
  * đưa địa chỉ vào đó là mang dữ liệu cá nhân sang một hệ thống thứ ba chỉ để
  * chẩn đoán. `kind` đủ để biết đường nào hỏng, và log máy chủ giữ phần còn lại.
  */
-async function reportFailure(
-  kind: string,
-  subject: string,
-  reason: string,
-  detail: string
-): Promise<void> {
+async function reportFailure(kind: string, reason: string, detail: string): Promise<void> {
   await notify
     .alert({
       service: 'auth-service',
       level: 'error',
-      message: `Gửi thư hỏng (${reason}): ${subject}`,
+      message: `Gửi thư hỏng (${reason}): ${kind}`,
       context: `mail:${kind}`,
       error: detail,
     })

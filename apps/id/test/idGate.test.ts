@@ -59,6 +59,12 @@ describe('bảng đường của cổng', () => {
 
 describe('CSP', () => {
   const csp = buildIdCsp('abc', false, 'https://tsumind.com', ['https://tsudev.com']);
+  test('connect-src production không có nguồn trần (ADR-0054 mục 2 điểm 5)', () => {
+    const connect = csp.split('; ').find((d) => d.startsWith('connect-src ')) as string;
+    expect(connect.split(' ')).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/^(\*|https?:|wss?:)$/)])
+    );
+  });
   test('nonce + strict-dynamic; ngoại lệ bên thứ ba DUY NHẤT là Turnstile', () => {
     const script = csp.split('; ').find((d) => d.startsWith('script-src ')) as string;
     expect(script).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");

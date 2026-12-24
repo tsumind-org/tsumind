@@ -455,7 +455,7 @@ nuốt lỗi thành `[]` ⇒ `/blog` và `/feed.xml` chỉ TRỐNG chứ không 
 
 `packages/observability`:
 
-- `initSentry.js` - bật khi có `SENTRY_DSN` (cả server lẫn browser).
+- `redact.js` - che email, IP, mã phiên, token trước khi báo động rời máy chủ (ADR-0054 của bộ quy ước).
 - `notify.js` - gửi cảnh báo tới Telegram (`TELEGRAM_BOT_TOKEN`,
   `TELEGRAM_CHAT_ID`) và email (`ALERT_EMAIL_WEBHOOK`, `ALERT_EMAIL_TO`). Chưa
   cấu hình thì chỉ log `would send` - an toàn cho dev.

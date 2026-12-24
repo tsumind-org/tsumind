@@ -19,6 +19,12 @@ const code = ['pages', 'lib', 'components'].flatMap(walk).concat('proxy.ts');
 
 describe('CSP', () => {
   const csp = buildConsoleCsp('abc', false);
+  test('connect-src production không có nguồn trần (ADR-0054 mục 2 điểm 5)', () => {
+    const connect = csp.split('; ').find((d) => d.startsWith('connect-src ')) as string;
+    expect(connect.split(' ')).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/^(\*|https?:|wss?:)$/)])
+    );
+  });
   test('nonce + strict-dynamic, không unsafe-inline/eval cho script, không nguồn bên thứ ba', () => {
     const script = csp.split('; ').find((d) => d.startsWith('script-src ')) as string;
     expect(script).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");

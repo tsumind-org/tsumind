@@ -32,7 +32,7 @@ packages/
   @tsumind/search · @tsumind/ratelimit · @tsumind/types
   @tsumind/ui         design system + tokens.css + Storybook
   brand/             ảnh gốc logo/avatar/favicon + script sinh asset
-  observability/     initSentry.js · notify.js (Telegram/email)
+  observability/     notify.js (Telegram/email) · redact.js (che dữ liệu cá nhân)
 ```
 
 ## Luồng request
@@ -168,3 +168,10 @@ Dự án đang chạy giữ stack (mục 8 điểm 5); bảng dưới chỉ ghi 
 | 4. Cảnh báo = lỗi trong CI                                                                                               | `eslint --max-warnings 0`, `tsc --noEmit` (typecheck)                                                                                                                                                                                                                                            | Đạt (Rust: xem 3) |
 | 5. Kiến trúc bảo mật từ bản đầu                                                                                          | `docs/security-plan.md` + ADR; CSP băm, Argon2id, khẳng định danh tính HMAC, ký phát hành do máy chủ. `docs/THREAT_MODEL.md` STRIDE theo 8 ranh giới tin cậy + rủi ro tồn dư R1-R8 (13/12/2026)                                                                                                  | Đạt               |
 | 6. Định dạng/giao thức mang phiên bản + tên thuật toán                                                                   | Chữ ký phát hành mang `kid` + JWKS `alg: EdDSA`; khẳng định danh tính BFF→service là JWT mang `alg` trong header, bên kiểm ghim `algorithms` (`@tsumind/identity-token`)                                                                                                                         | Đạt               |
+
+## Đường mạng
+
+Website chính khai đường mạng ở `network-egress.json`, loại `hub-web` (ADR-0054 của bộ quy ước): mỗi máy
+chủ ngoài hệ phải có dòng ở bảng duyệt của ADR đó. Đích lấy từ biến môi trường cổng không thấy: cơ sở dữ liệu
+Neon (`DATABASE_URL`), nơi nhận thư báo động (`ALERT_EMAIL_WEBHOOK`). Bảng kiểm kê và dữ liệu gửi đi:
+[`adr/0010-duong-mang-cua-website-chinh.md`](adr/0010-duong-mang-cua-website-chinh.md).

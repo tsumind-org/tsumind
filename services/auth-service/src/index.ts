@@ -5,11 +5,6 @@ require('dotenv').config({ quiet: true })
 if (!process.env.DATABASE_URL) {
   require('dotenv').config({ quiet: true, path: require('path').join(__dirname, '../../../.env') })
 }
-try {
-  require('../../../packages/observability/initSentry').initServer({ service: 'auth-service' })
-} catch (e) {
-  /* observability là tuỳ chọn */
-}
 import { appVersionGate } from './appVersionGate'
 import express from 'express'
 import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express'

@@ -39,6 +39,9 @@ function newNonce(): string {
 const R2_HOST = '9541f44e84433a32b013ec31bae14848.r2.cloudflarestorage.com';
 const UPLOAD_SRC = `https://${R2_HOST} https://*.${R2_HOST}`;
 
+/** Chỉ khi dev: websocket nạp nóng, MinIO cục bộ. Production không có nguồn trần (test canh). */
+const DEV_CONNECT = ' ws: http:';
+
 export function buildConsoleCsp(nonce: string, dev = DEV): string {
   return [
     "default-src 'self'",
@@ -46,8 +49,7 @@ export function buildConsoleCsp(nonce: string, dev = DEV): string {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${dev ? ' http:' : ''}`,
     "font-src 'self'",
-    // Dev: MinIO cục bộ và websocket nạp nóng.
-    `connect-src 'self' ${UPLOAD_SRC}${dev ? ' ws: http:' : ''}`,
+    `connect-src 'self' ${UPLOAD_SRC}${dev ? DEV_CONNECT : ''}`,
     "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'none'",

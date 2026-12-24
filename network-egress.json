@@ -1,0 +1,81 @@
+{
+  "v": 1,
+  "product": "tsumind",
+  "kind": "hub-web",
+  "adr": "docs/adr/0010-duong-mang-cua-website-chinh.md",
+  "update_hosts": ["tsumind.com", "tsudev.com"],
+  "store": [],
+  "local_network": false,
+  "allow_open_in_browser": [],
+  "server_egress": [
+    {
+      "hosts": ["console.neon.tech"],
+      "from": "server",
+      "purpose": "canh-site-cron đọc hạn mức cơ sở dữ liệu"
+    },
+    {
+      "hosts": ["9541f44e84433a32b013ec31bae14848.r2.cloudflarestorage.com"],
+      "from": "server+browser",
+      "purpose": "lưu và tải tệp cài đặt, tệp tải lên"
+    },
+    {
+      "hosts": ["api.resend.com"],
+      "from": "server",
+      "purpose": "thư xác minh, đặt lại mật khẩu, thư hợp tác"
+    },
+    {
+      "hosts": ["challenges.cloudflare.com"],
+      "from": "server+browser",
+      "purpose": "chống bot (Turnstile)"
+    },
+    {
+      "hosts": ["accounts.google.com"],
+      "from": "server+browser",
+      "purpose": "đăng nhập Google do người dùng chọn"
+    },
+    {
+      "hosts": ["oauth2.googleapis.com", "openidconnect.googleapis.com", "www.googleapis.com"],
+      "from": "server",
+      "purpose": "đăng nhập Google: đổi mã, lấy khoá công khai và hồ sơ"
+    },
+    {
+      "hosts": ["github.com"],
+      "from": "server+browser",
+      "purpose": "đăng nhập GitHub do người dùng chọn"
+    },
+    {
+      "hosts": ["api.github.com"],
+      "from": "server",
+      "purpose": "lấy email đã xác minh, đọc bản thử nghiệm"
+    },
+    {
+      "hosts": ["api.pwnedpasswords.com"],
+      "from": "server",
+      "purpose": "kiểm mật khẩu đã lộ, chỉ gửi 5 ký tự đầu mã băm"
+    },
+    {
+      "hosts": ["api.telegram.org"],
+      "from": "server",
+      "purpose": "báo động cho chủ dự án, đã lọc dữ liệu cá nhân",
+      "redaction_test": "apps/frontend-main/test/alertRedaction.test.ts"
+    },
+    {
+      "hosts": ["api.cloudflare.com"],
+      "from": "server",
+      "purpose": "bí danh thư nội bộ"
+    },
+    {
+      "hosts": ["www.virustotal.com"],
+      "from": "server",
+      "purpose": "tra mã băm bản phát hành"
+    },
+    {
+      "hosts": ["www.youtube-nocookie.com", "player.vimeo.com"],
+      "from": "browser",
+      "purpose": "video nhúng trong bài"
+    }
+  ],
+  "exceptions": [],
+  "os_components": [],
+  "scan_exclude": ["scripts/*", "packages/brand/build-*.js", "packages/ui/.storybook/*"]
+}

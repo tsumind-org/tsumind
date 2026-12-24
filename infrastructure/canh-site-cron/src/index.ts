@@ -63,6 +63,7 @@
  * trả lời được đúng lúc database chết, tức đúng lúc cần nhất.
  */
 
+import { baoDong } from './baoDong';
 import { doNoiDung, thanhDong } from './demNoiDung';
 import { fetchCoKy } from './edge';
 import { danhGiaNeon, type NeonProject } from './hanMuc';
@@ -124,50 +125,6 @@ async function keepWarm(env: Env): Promise<void> {
     console.log(`[cron] giữ ấm → ${res.status}`);
   } catch (err) {
     console.error('[cron] giữ ấm thất bại:', err instanceof Error ? err.message : String(err));
-  }
-}
-
-/**
- * Gửi báo động, và SUY GIẢM ỒN ÀO khi chưa cấu hình.
- *
- * ⚠️ Kênh báo động của repo hiện CHƯA được cấu hình ở đâu cả: `notify.js` hỗ trợ
- * Telegram và email webhook, nhưng `TELEGRAM_BOT_TOKEN` không được khai trong
- * `render.yaml` lẫn `.env.example` - nghĩa là báo động của `migrationGate` cũng
- * đang đi vào hư không. Đặt hai secret dưới đây bằng `npm run cron:secret-telegram`.
- *
- * Khi chưa có secret thì hàm này `console.error` toàn bộ nội dung, nên
- * `npm run cron:tail` vẫn đọc được. Im lặng là thứ duy nhất không được phép:
- * một cổng canh mà hỏng đường báo cũng im lặng thì nó chỉ là một cổng chết đang
- * chạy - đúng điều đợt này ra đời để chấm dứt.
- */
-async function baoDong(env: Env, tieuDe: string, than: string): Promise<void> {
-  const text = `🚨 *TsuMIND* - ${tieuDe}\n\n${than}`;
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
-    console.error('[cron] CHƯA cấu hình Telegram - báo động chỉ nằm ở log này:\n' + text);
-    return;
-  }
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text,
-        parse_mode: 'Markdown',
-        disable_web_page_preview: true,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    // Log CẢ KHI thành công: không có nó thì không phân biệt được "đã gửi" với
-    // "chưa bao giờ chạy tới đây".
-    console.log(`[cron] báo động → Telegram ${res.status}`);
-    if (!res.ok) console.error('[cron] Telegram từ chối:\n' + text);
-  } catch (err) {
-    console.error(
-      '[cron] gửi báo động thất bại:',
-      err instanceof Error ? err.message : String(err),
-      '\n' + text
-    );
   }
 }
 
