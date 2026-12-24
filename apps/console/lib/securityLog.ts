@@ -55,6 +55,7 @@ const TONES: Record<string, Tone> = {
   verify_code_wrong: 'warning',
   account_deactivated: 'warning',
   account_deletion_scheduled: 'warning',
+  data_exported: 'warning',
   // Thêm lớp bảo vệ / hoàn tất
   totp_enabled: 'success',
   passkey_added: 'success',

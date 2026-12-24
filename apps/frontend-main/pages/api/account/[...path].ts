@@ -43,6 +43,8 @@ const ALLOWED = new Set([
   // Vòng đời tài khoản tự phục vụ (đòi mật khẩu).
   'account/deactivate',
   'account/delete',
+  // Tải dữ liệu của mình (cùng mức xác nhận với xoá).
+  'account/export',
   'totp/setup',
   'totp/confirm',
   'totp/disable',
@@ -114,6 +116,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       body: JSON.stringify(req.body || {}),
     });
     const data = await upstream.json().catch(() => ({}));
+    if (action === 'account/export') res.setHeader('Cache-Control', 'no-store');
     if (action === 'profile/update' && upstream.ok) await revalidateProfile(res, data);
     return res.status(upstream.status).json(data);
   } catch (e) {

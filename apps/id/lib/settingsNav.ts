@@ -36,7 +36,7 @@ export const SETTINGS_ITEMS: readonly SettingsItem[] = [
   { key: 'security', label: 'Bảo mật', hint: 'Mật khẩu, passkey, xác thực hai bước' },
   { key: 'sessions', label: 'Phiên & thiết bị', hint: 'Đăng xuất khỏi mọi thiết bị khác' },
   { key: 'notifications', label: 'Thông báo', hint: 'Thư và thông báo bạn nhận', soon: true },
-  { key: 'privacy', label: 'Quyền riêng tư', hint: 'Vô hiệu hoá hoặc xoá tài khoản' },
+  { key: 'privacy', label: 'Quyền riêng tư', hint: 'Tải dữ liệu, vô hiệu hoá hoặc xoá tài khoản' },
   { key: 'activity', label: 'Hoạt động', hint: 'Nhật ký sự kiện bảo mật của bạn' },
   { key: 'connected', label: 'Ứng dụng kết nối', hint: 'Ứng dụng đã được bạn cấp quyền' },
 ];

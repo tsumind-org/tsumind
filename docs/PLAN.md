@@ -497,7 +497,10 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
       KHOÁ + HẠ TẦNG XONG 18/12: khoá S3 hẹp (Object R/W chỉ bucket `tsumind-media`, hạn 17/03/2027) tạo bằng token gốc chủ dự án đưa qua clipboard, đã đặt
       `S3_MEDIA_*` ở Render, thử PUT/DELETE bucket media OK và bucket khác bị AccessDenied; Transform Rule `nosniff` cho `media.tsumind.com` đã thêm.
       Token gốc tạm đã thu hồi sau khi xong. Sổ hạn: khoá media 17/03/2027 (xoay trước hạn).
-- [ ] P7 (CÓ migration, Neon TRƯỚC merge) → P8 (báo cáo nội dung, xuất dữ liệu, nhật ký) → P9 (header A+, CSP nonce, uptime) theo phiếu 65
+- [x] (HUỶ 24/12/2026) P7 quy trình duyệt bài: Blog đã gỡ (Phase BLOG-GO), không còn bài để duyệt
+- [x] (24/12/2026) P8: báo cáo nội dung xong ở Phase BCND; "Tải dữ liệu của tôi" ở `id.` cài đặt, mục Quyền riêng tư (`POST /api/identity/account/export`,
+      xác nhận như xoá tài khoản, có nhật ký và thư báo); xoá tài khoản chờ 30 ngày đã có
+- [x] (đo production 24/12/2026) P9: CSP nonce ở cả ba tên miền (`console.` nằm sau Access), HSTS, `security.txt`, cron canh site, axe trong E2E
 - [x] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đóng 17/12/2026: minimatch hết trong `npm audit`, bỏ Ấm đã sync; UX2-b thay bằng cổng `e2e:toc-do` LCP/CLS của ECO-f)
 
 Nghiệm thu mỗi mục: tiêu chí ở phiếu 65 / TDD 23 + `budget:js` + axe 0 critical/serious hai chế độ + 390 px không cuộn ngang.

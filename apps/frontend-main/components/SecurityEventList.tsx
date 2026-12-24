@@ -45,6 +45,7 @@ export const SECURITY_EVENT_LABELS: Record<string, string> = {
   account_deactivated: 'Vô hiệu hoá tài khoản',
   account_reactivated: 'Khôi phục tài khoản',
   account_deletion_scheduled: 'Hẹn xoá tài khoản',
+  data_exported: 'Tải dữ liệu tài khoản',
   backup_codes_regenerated: 'Tạo lại mã dự phòng',
   new_device_alert: 'Cảnh báo đăng nhập từ thiết bị mới',
   step_up: 'Xác thực lại cho thao tác nhạy cảm',
