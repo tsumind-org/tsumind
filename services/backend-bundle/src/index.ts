@@ -1,5 +1,5 @@
 'use strict'
-// Một tiến trình, ba service. KHÔNG phải API gateway: không định tuyến lại,
+// Một tiến trình, hai service (content, identity). KHÔNG phải API gateway: không định tuyến lại,
 // không đổi đường dẫn, không thêm lớp xác thực nào. Mỗi app con giữ nguyên
 // middleware, cổng chặn và quy tắc auth của chính nó.
 //
@@ -9,7 +9,7 @@
 // 720 giờ - vừa đủ để ping giữ ấm. Lợi thêm: một pool kết nối Prisma thay vì
 // ba, đáng kể với giới hạn kết nối của Neon free.
 //
-// Đặt TRƯỚC mọi require: ba service tự mở cổng riêng lúc nạp module nếu không
+// Đặt TRƯỚC mọi require: các service tự mở cổng riêng lúc nạp module nếu không
 // thấy cờ này, và sẽ tranh cổng với tiến trình cha.
 process.env.EMBEDDED = '1'
 
@@ -25,8 +25,9 @@ import * as identity from 'auth-service'
 import { prisma } from '@tsumind/db'
 
 import { assertSchemaUpToDate } from './migrationGate'
+import { installProcessGuards } from './processGuards'
 
-// BẢNG SỞ HỮU ĐƯỜNG DẪN - cũng là tài liệu sống về ranh giới ba service.
+// BẢNG SỞ HỮU ĐƯỜNG DẪN - cũng là tài liệu sống về ranh giới các service.
 // Thêm route mới vào service nào mà tiền tố chưa có ở đây thì route đó KHÔNG
 // bao giờ được gọi tới ở chế độ gộp: nó rơi thẳng xuống 404. Sửa bảng này cùng
 // lúc với việc thêm route.
@@ -138,6 +139,7 @@ async function startServer() {
 }
 
 if (process.env.NODE_ENV !== 'test') {
+  installProcessGuards()
   startServer().catch((err) => {
     console.error('[bundle] failed to start', err && (err.stack || err))
     process.exit(1)

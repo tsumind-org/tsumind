@@ -34,8 +34,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Gác /api của nhánh content và storage. Nhánh trust CỐ Ý đứng ngoài -
-      # huy hiệu, trang xác minh và JWKS phải công khai cho bên thứ ba.
+      # Gác /api của nhánh content và identity. JWKS và OIDC CỐ Ý đứng ngoài `/api`
+      # vì phải công khai cho bên thứ ba.
       - key: INTERNAL_API_TOKEN
         sync: false
       # CP1 (ADR-0005): khoá origin `X-Tsu-Edge` - CÙNG giá trị với secret của Worker frontend + cron.

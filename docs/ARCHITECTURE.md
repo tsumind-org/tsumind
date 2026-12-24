@@ -3,7 +3,7 @@
 Monorepo npm workspaces (`apps/*`, `services/*`, `packages/*`). Không có công cụ
 build monorepo (Turbo/Nx): mọi thứ chạy qua `npm --workspace <path> run <script>`.
 
-**Một app, ba service, một tiến trình ở production.** TsuMIND là website cá nhân
+**Ba app, hai service, một tiến trình ở production.** TsuMIND là website cá nhân
 để **phát hành file cài đặt của các app tự phát triển** (SHA-256 + chữ ký
 Ed25519), kèm dự án/bản quyền, blog và tài liệu. Đã gỡ: diễn đàn, chợ, tin nhắn
 ([refactor-personal-site.md](refactor-personal-site.md)); Toà soạn Agent AI
@@ -49,10 +49,10 @@ Worker (Next): trang ISR (getStaticProps + R2 incremental cache)
           •    API route (pages/api/<domain>/[...path].ts)
    │  chuyển tiếp kèm header nội bộ + khẳng định danh tính
    ▼
-backend-bundle (Render) → bảng tiền tố → content / storage / identity
+backend-bundle (Render) → bảng tiền tố → content / identity
    │  jose kiểm khẳng định danh tính do BFF ký (@tsumind/identity-token)
    ▼
-Prisma → PostgreSQL (Neon)   ·   S3/R2 (storage + bản phát hành)
+Prisma → PostgreSQL (Neon)   ·   S3/R2 (bản phát hành)
 ```
 
 **Trình duyệt không bao giờ gọi thẳng cổng service.** Hai đường vào service:

@@ -188,10 +188,5 @@ npm --workspace services/<tên> test    # service nào sửa thì chạy service
 
 ## Docker (tuỳ chọn)
 
-`docker-compose.yml` ở gốc dựng full stack gồm MinIO, Redis. Từ khi có
-`npm run minio:up` thì **không cần Docker cho MinIO nữa**; phần compose còn lại
-chỉ dùng khi kiểm thử Redis. Chạy riêng hạ tầng:
-
-```bash
-docker compose up redis
-```
+`docker-compose.yml` ở gốc chỉ dựng Postgres, content-service và website. MinIO chạy bằng `npm run minio:up`,
+không qua Docker.

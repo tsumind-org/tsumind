@@ -154,7 +154,7 @@ song](#chạy-song-song) bên dưới.
 
 | Agent             | Sở hữu đường dẫn                                                                                                                     | Thế mạnh                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `backend-api`     | `services/{content,storage,auth}-service/` (trừ phần của release-signing)                                                            | route Express, truy vấn Prisma, hợp đồng API |
+| `backend-api`     | `services/{content,auth}-service/` (trừ phần của release-signing)                                                                    | route Express, truy vấn Prisma, hợp đồng API |
 | `release-signing` | `content-service/src/{releaseSigning,objectStore}.ts` + route `/api/admin/releases*`, `packages/trust-crypto/`, `infrastructure/r2/` | ký Ed25519, vòng khoá, niêm phong sha256, R2 |
 | `frontend-web`    | `apps/frontend-main/`                                                                                                                | trang Next, route proxy, NextAuth            |
 | `design-system`   | `packages/ui/`, `packages/brand/`, `tokens/`                                                                                         | token, component dùng chung, a11y, Storybook |
@@ -176,7 +176,7 @@ song](#chạy-song-song) bên dưới.
 > dòng của mình, đừng viết lại cả file.
 
 > **`services/backend-bundle/` là vùng giáp ranh nguy hiểm.** Nó không chứa
-> logic nghiệp vụ nào - chỉ mount ba app Express (content, storage, identity)
+> logic nghiệp vụ nào - chỉ mount hai app Express (content, identity)
 > vào một tiến trình, điều phối theo **bảng tiền tố đường dẫn**.
 > Thêm route mới có tiền tố chưa nằm trong bảng đó ⇒ route sống khi chạy service
 > riêng, nhưng **404 ở production** (nơi chạy chế độ gộp). Sửa route thì sửa

@@ -23,8 +23,8 @@ route, rồi `sed -n 'X,Yp'` đúng đoạn.
 - CommonJS, **không dấu chấm phẩy** (`.prettierrc.json` ghi đè `semi: false` cho
   `services/**`). Viết có chấm phẩy là prettier đỏ ở CI.
 - Truy cập DB **chỉ** qua `@tsumind/db`. Không mở kết nối riêng.
-- `app.use('/api', auth)` bảo vệ toàn bộ `/api` ở ba service này. Route công khai
-  mới phải đăng ký **trước** dòng đó.
+- `/api` của content-service dùng xác thực TUỲ CHỌN: đường ghi mới phải nằm dưới
+  `/api/admin` và tự gọi `requireAdmin()`/`requireModerator()`.
 - Giữ nguyên `app` và `startServer` được export riêng - test phụ thuộc vào việc
   gọi được `app` mà không mở cổng.
 - Thêm endpoint mà trình duyệt cần gọi ⇒ phải mở rộng route proxy tương ứng

@@ -54,8 +54,8 @@ Các lần sau chỉ cần `npm run dev:local` (DB đã có sẵn).
   ĐÚNG đường mà người dùng thật đi. Không còn "bất kỳ username nào + devpass".
   `tsumind` = OWNER (xem `/admin`), `alice` = MEMBER, `bob` = AUTHOR.
 
-Không cần Docker cho việc thường ngày. `docker-compose.yml` chỉ dùng khi cần
-MinIO thật.
+Không cần Docker cho việc thường ngày. `docker-compose.yml` chỉ dựng Postgres,
+content-service và website; MinIO chạy bằng `npm run minio:up`.
 
 **Chi tiết, gỡ lỗi khởi động, đổi cổng → [docs/development.md](docs/development.md).**
 
