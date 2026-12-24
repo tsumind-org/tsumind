@@ -318,4 +318,4 @@ nào thay được:
   tiên; mọi thứ khác còn xa hạn mức hơn nó.
 - **Render** - giờ instance đã tiêu của workspace, và **số service đang tồn tại**.
 - **Cloudflare** - dung lượng R2 (tệp phát hành tích luỹ; trần 10 GB-tháng) và
-  Class A/B ops của bucket `tsudev-next-cache` (ISR). Bucket `tsumind-media` không còn mã nào dùng từ 24/12/2026.
+  Class A/B ops của bucket `tsudev-next-cache` (ISR). Bucket `tsumind-media` đã xoá 24/12/2026.
