@@ -310,6 +310,23 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       icon: 'M4 13 6 5h12l2 8M4 13h16v6H4zM8 16h5M16.5 16h.01',
     },
     {
+      id: 'guard',
+      // Bản đầu 26.12.2401 (phiếu WEB-0050, WEB-0049, repo tsumind-org/tsuguard). Đo 24/12/2026: guard.tsumind.com 200,
+      // bộ cài .exe ở #tai-ve, gói Scoop `tsuguard` tự lấy từ catalog. winget CHƯA có, đừng khai trước khi gói vào kho.
+      name: 'Tsu Guard',
+      tagline:
+        'Chặn khoá API, token và khoá riêng trước khi chúng rời máy bạn qua commit, push, phát hành hay agent AI. Chạy trên máy, không tài khoản.',
+      category: 'system',
+      platforms: ['windows'],
+      website: 'https://guard.tsumind.com',
+      releases: 'https://guard.tsumind.com/#tai-ve',
+      repo: 'tsumind-org/tsuguard', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
+      logo: '/eco/guard.svg',
+      logoLight: '/eco/guard-light.svg',
+      tint: ['#4e5ecc', '#2b3580'],
+      icon: 'M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6zM9.5 11.5h5v4h-5zM10.5 11.5V10a1.5 1.5 0 0 1 3 0v1.5',
+    },
+    {
       id: 'tmylink',
       // Ra mắt website 03/12/2026 (phiếu 20261203-WEB1 dựng mới, 20261203-WEB2 ra mắt; đo tmylink.tsumind.com 200,
       // /en/ 200). Repo ở tổ chức RIÊNG `TsuTmyLINK` (ngoài tsumind-org), công khai. Release đầu v26.12.0401 (03/12/2026)

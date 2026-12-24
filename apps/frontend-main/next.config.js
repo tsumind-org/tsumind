@@ -109,6 +109,7 @@ const nextConfig = {
       { source: '/:he(win|linux)', destination: '/install', permanent: false },
       // Mã sản phẩm là `lich`; phiếu và bản kê gọi là `tsulich` (WEB-0047).
       { source: '/apps/tsulich', destination: '/apps/lich', permanent: false },
+      { source: '/apps/tsuguard', destination: '/apps/guard', permanent: false },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
       { source: '/about', destination: '/gioi-thieu', permanent: true },
       // Trang ủng hộ gỡ 23/12/2026, Pro gỡ 10/12/2026 (chủ dự án): bản app đã cài và liên kết cũ về trang chủ. GIỮ VÔ THỜI HẠN.

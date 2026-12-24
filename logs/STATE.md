@@ -1,5 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 24/12/2026 - WEB-0050 + WEB-0049 (tsuguard): thẻ Tsu Guard ở `/apps`, có trên Windows, lệnh Scoop tự lấy từ catalog; chưa có winget.
 > 24/12/2026 - `deploy-2026.12.24.6` (ba app + Render `5a43a614`): #787 hạn nhận 7 ngày cho tài khoản OWNER cấp. Phase BLOG-GO XONG: chủ dự án đã xoá
 > bucket `tsumind-media`, khoá S3 của nó và D1 `tsudev-luot-xem` (đều trống). Máy cài lại 22/12 thiếu `bws`, khoá truy cập kho bí mật, tệp token
 > `cloudflare-tsumind-workers.env` và `.env` dev (test auth cần truyền `DATABASE_URL`). `pre-push` từng chặn nhầm thẻ deploy (so sha đối tượng
