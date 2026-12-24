@@ -63,6 +63,14 @@ describe('content-service: route điều hành chỉ nhận vùng console', () =
     expect(leaks).toEqual([])
   }, 60000)
 
+  // Router con (reports.ts) không hiện trong danh sách trên; đây là đường quản trị duy nhất mở cho MODERATOR.
+  test('/api/admin/reports: vùng main ⇒ 403 console_required', async () => {
+    const r = await request(app)
+      .get('/api/admin/reports')
+      .set(await bearer(MAIN, 'main'))
+    expect([r.status, r.body.code]).toEqual([403, 'console_required'])
+  })
+
   test('ẩn danh cũng bị cổng vùng chặn', async () => {
     const r = await request(app).get('/api/admin/projects')
     expect(r.status).toBe(403)

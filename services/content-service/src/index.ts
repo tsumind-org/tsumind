@@ -286,8 +286,8 @@ async function requireAdmin(req: Request, res: Response): Promise<User | null> {
 }
 
 /**
- * P2.2: như requireAdmin nhưng ngưỡng MODERATOR - duyệt bài, ghim, chuyên mục.
- * Cùng cổng 2FA: người duyệt bị chiếm tài khoản là trang công khai bị đăng hộ.
+ * P2.2: như requireAdmin nhưng ngưỡng MODERATOR - xem và xử lý báo cáo nội dung.
+ * Cùng cổng 2FA: báo cáo chứa lời người gửi, không để lộ khi tài khoản bị chiếm.
  */
 async function requireModerator(req: Request, res: Response): Promise<User | null> {
   const user = await lookupUser(req)
@@ -541,7 +541,8 @@ app.get(
     if (!(await slugMayExist(req.params.slug)))
       return res.status(404).json({ error: 'Không tìm thấy dự án', code: 'NOT_FOUND' })
     const project = await prisma.project.findUnique({ where: { slug: req.params.slug } })
-    // Bỏ công bố = gỡ ⇒ NOT_FOUND (không có lịch hẹn cho dự án) - xem chú thích ở route bài.
+    // `code` là HỢP ĐỒNG với BFF (apps/frontend-main/lib/api.ts): 404 có mã ⇒ trang ISR trả `notFound`; 404 KHÔNG mã
+    // ⇒ BFF coi là lỗi và ISR giữ bản 200 cũ, dự án đã gỡ hiện công khai mãi (rà độc lập PR #530).
     if (!project || project.deletedAt || !project.published)
       return res.status(404).json({ error: 'Không tìm thấy dự án', code: 'NOT_FOUND' })
     res.json(project)

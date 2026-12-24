@@ -108,8 +108,7 @@ test('tài khoản mới ⇒ tạo MEMBER, CHƯA xác minh, username sinh ra', a
   // được ngay bây giờ" mới là thứ mọi đường khôi phục tài khoản dựa vào.
   // Người dùng tự bấm "Xác minh tài khoản" ở /settings/profile và gõ mã.
   //
-  // Không phải hàng rào chặn: `emailUsable()` cho ân hạn 7 ngày kể từ lúc tạo
-  // tài khoản, nên người mới đăng nhập vẫn dùng được site ngay.
+  // Không phải hàng rào chặn: chưa xác minh vẫn đăng nhập và dùng tsumind.com được ngay.
   expect(row.emailVerifiedAt).toBeNull()
   const link = await prisma.oAuthAccount.findUnique({
     where: { provider_providerAccountId: { provider: 'github', providerAccountId: GH_ID } },

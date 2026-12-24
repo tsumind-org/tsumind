@@ -16,6 +16,10 @@ const base = {
 }
 
 describe('accountStatus', () => {
+  it('ngưỡng ân hạn khớp số ngày giao diện đang đếm ngược (@tsumind/types)', () => {
+    expect(VERIFY_GRACE_MS).toBe(require('@tsumind/types').EMAIL_VERIFY_GRACE_MS)
+  })
+
   it('đã xác minh ⇒ active, không lý do', () => {
     expect(accountStatus(base, now)).toEqual({ status: 'active', status_reason: null })
   })

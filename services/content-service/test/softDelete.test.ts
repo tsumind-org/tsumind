@@ -84,6 +84,18 @@ describe('xoá mềm cho dự án (đợt 5)', () => {
     await prisma.project.update({ where: { slug: SLUG }, data: { deletedAt: null } })
   })
 
+  test('bỏ công bố ⇒ 404 NOT_FOUND và không có trong danh sách (ISR không giữ bản cũ)', async () => {
+    await prisma.project.update({ where: { slug: SLUG }, data: { published: false } })
+    try {
+      const r = await withToken(`/api/projects/${SLUG}`)
+      expect([r.status, r.body.code]).toEqual([404, 'NOT_FOUND'])
+      const list = await withToken('/api/projects?limit=100')
+      expect(list.body.map((p: { slug: string }) => p.slug)).not.toContain(SLUG)
+    } finally {
+      await prisma.project.update({ where: { slug: SLUG }, data: { published: true } })
+    }
+  })
+
   test('bản ghi vẫn còn trong DB sau khi xoá mềm - khôi phục được', async () => {
     await prisma.project.update({ where: { slug: SLUG }, data: { deletedAt: new Date() } })
     const still = await prisma.project.findUnique({ where: { slug: SLUG } })

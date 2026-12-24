@@ -30,7 +30,7 @@ Giao diện: CSP nonce + `strict-dynamic`, Trusted Types, `no-store`, `noindex`,
    (từ `~/.config/tsudev/keys/console.env`), `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD_CONSOLE`
    (từ `keys/console-access.env`).
 
-Từ lúc bước 4 có hiệu lực, mọi route điều hành của backend (content `/api/admin` + `/api/author`, useradmin,
+Từ lúc bước 4 có hiệu lực, mọi route điều hành của backend (content `/api/admin`, useradmin,
 payadmin, alias, presign/upload) trả 403 `console_required` với khẳng định vùng main. Từ CP3 (27/11/2026)
 `tsudev.com` không còn trang hay proxy điều hành nào: `/admin*` chuyển 308 sang console; `/studio*`, `/author*` (khu soạn bài, gỡ 24/12/2026) về trang chính của console.
 Làm bước 4 **sau** khi bước 1-3 đã đo đạt.

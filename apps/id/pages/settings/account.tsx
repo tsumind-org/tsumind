@@ -198,8 +198,8 @@ export default function AccountPage() {
               <div className="rounded-md border border-line bg-base p-3">
                 <p className="text-sm text-fg-muted">
                   {graceRemainingMs > 0
-                    ? `Xác minh email trong ${graceDays} ngày tới. Hết ân hạn, một số thao tác (đăng bài, nâng vai trò) sẽ bị tạm khoá tới khi bạn xác minh.`
-                    : 'Quá thời gian ân hạn: một số thao tác (đăng bài, nâng vai trò) đang bị tạm khoá tới khi bạn xác minh email.'}
+                    ? `Xác minh email trong ${graceDays} ngày tới. Hết ân hạn, ứng dụng đăng nhập bằng tài khoản TsuMIND có thể hạn chế tài khoản này tới khi bạn xác minh.`
+                    : 'Quá thời gian ân hạn: ứng dụng đăng nhập bằng tài khoản TsuMIND có thể hạn chế tài khoản này tới khi bạn xác minh email.'}
                 </p>
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <Button onClick={sendVerifyCode} disabled={sendingCode} variant="secondary">

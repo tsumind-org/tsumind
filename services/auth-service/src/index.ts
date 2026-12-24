@@ -722,8 +722,7 @@ app.post(
     //    vào. Nay ai cũng đi qua cùng một cửa: bấm "Xác minh tài khoản" ở
     //    /settings/profile, nhận mã, gõ lại mã.
     //
-    //    Không phải hàng rào chặn: `emailUsable()` cho ân hạn 7 ngày kể từ lúc
-    //    tạo tài khoản, nên người mới đăng nhập vẫn dùng được site ngay.
+    //    Không phải hàng rào chặn: chưa xác minh vẫn đăng nhập và dùng tsumind.com được ngay.
     const username = await generateUsername(email.split('@')[0] || name || provider)
     try {
       const user = await prisma.user.create({
