@@ -1,5 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 24/12/2026 - WEB-0050 + WEB-0049 (tsuguard): thẻ Tsu Guard ở `/apps`, có trên Windows, lệnh Scoop tự lấy từ catalog; chưa có winget.
 > 24/12/2026 - `deploy-2026.12.24.4` (ba app + cron): #781 gỡ endpoint Blog/Tài liệu, #782 gỡ `storage-service`; backend còn content + identity. Việc 👤 ở
 > Cloudflare/Render: `docs/PLAN.md` Phase BLOG-GO. Bộ bắt lỗi cấp tiến trình nay ở `backend-bundle/src/processGuards.ts`; `uncaughtException` THOÁT 1 (trước bị
 > nuốt) nên vài ngày đầu xem log Render có dòng `[bundle] uncaughtException` không. Đo `dem-noi-dung-prod.js` ngay sau deploy đỏ giả, đo lại sau 1 phút.

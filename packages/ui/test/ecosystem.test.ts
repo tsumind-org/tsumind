@@ -125,7 +125,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       ECOSYSTEM_APPS.filter((x) => x.logoLight)
         .map((x) => x.id)
         .sort()
-    ).toEqual(['contact', 'disk', 'lich', 'sounddb', 'tmylink']);
+    ).toEqual(['contact', 'disk', 'guard', 'lich', 'sounddb', 'tmylink']);
   });
 
   it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {
@@ -469,6 +469,15 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(disk.website).toBe('https://disk.tsumind.com');
     expect(disk.platforms).toEqual(['windows']);
     expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'na']]);
+  });
+
+  it('Tsu Guard (WEB-0050, WEB-0049): có trên Windows, Scoop từ catalog, chưa có winget', () => {
+    const t = ECOSYSTEM_APPS.find((a) => a.id === 'guard')!;
+    expect(t.website).toBe('https://guard.tsumind.com');
+    expect(t.platforms).toEqual(['windows']);
+    expect(t.releases).toBe('https://guard.tsumind.com/#tai-ve');
+    expect(t.scoop).toBe('tsuguard');
+    expect(t.winget ?? t.pkg ?? t.otherPlatforms).toBeUndefined();
   });
 
   it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, Scoop từ catalog, không dẫn GitHub Releases (HD-0220)', () => {

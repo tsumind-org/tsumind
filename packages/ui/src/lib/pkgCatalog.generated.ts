@@ -42,7 +42,7 @@ export const PKG_CATALOG = {
       name: 'sound-db',
       version: '26.12.0101',
       arch: ['64bit'],
-      homepage: 'https://sound.tsudev.com',
+      homepage: 'https://sound.tsumind.com',
     },
     {
       name: 'tsucontact',
@@ -64,9 +64,15 @@ export const PKG_CATALOG = {
     },
     {
       name: 'tsufiles',
-      version: '2.4.1-vn.1',
+      version: '26.12.2401',
       arch: ['any'],
       homepage: 'https://files.tsumind.com',
+    },
+    {
+      name: 'tsuguard',
+      version: '26.12.2401',
+      arch: ['64bit'],
+      homepage: 'https://guard.tsumind.com',
     },
     {
       name: 'tsuswico',
@@ -76,7 +82,7 @@ export const PKG_CATALOG = {
     },
     {
       name: 'tsutmylink',
-      version: '26.12.0401',
+      version: '26.12.2301',
       arch: ['64bit'],
       homepage: 'https://tmylink.tsumind.com',
     },

@@ -168,7 +168,7 @@
     },
     "tsuguard": {
       "description": "Tsu Guard - chặn lộ bí mật trên máy dev (Rust, Tauri)",
-      "homepage": "",
+      "homepage": "https://guard.tsumind.com",
       "topics": []
     },
     "app-lich": {
