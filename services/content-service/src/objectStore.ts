@@ -31,7 +31,7 @@ import type { Readable } from 'stream'
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
-const ENDPOINT = process.env.S3_ENDPOINT || process.env.S3_URL || 'http://127.0.0.1:9000'
+const ENDPOINT = process.env.S3_ENDPOINT || process.env.S3_URL || 'http://minio.localhost'
 const PUBLIC_ENDPOINT = process.env.S3_PUBLIC_ENDPOINT || null
 const BUCKET = process.env.S3_BUCKET || 'tsudev'
 
