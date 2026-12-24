@@ -114,6 +114,7 @@ model User {
   backupCodes    BackupCode[]
   authTokens     AuthToken[]
   securityEvents SecurityEvent[]
+  consents       UserConsent[]
 
   emailAliases EmailAlias[]
 
@@ -126,6 +127,23 @@ model User {
   @@index([lastLoginAt])
   @@index([lastLoginCountry])
   @@index([role, createdAt])
+}
+
+/// Bằng chứng chủ tài khoản đã đồng ý Điều khoản và Chính sách quyền riêng tư (AUTH_AND_ACCOUNT 13.4; bên kiểm soát phải
+/// chứng minh được: NĐ 356/2025 Điều 6). Một dòng cho mỗi cặp phiên bản, giữ lượt ĐẦU TIÊN. Trigger chặn UPDATE; dòng
+/// chỉ mất khi tài khoản bị xoá.
+model UserConsent {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ngày cập nhật ghi trên văn bản lúc người dùng bấm đồng ý, dạng YYYY-MM-DD (`apps/frontend-main/lib/legal.ts`).
+  termsVersion   String
+  privacyVersion String
+  /// Lối đăng nhập ngay sau khi đồng ý: 'google' | 'github' | 'passkey' | 'qr' | 'credentials'.
+  method         String
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, termsVersion, privacyVersion])
 }
 
 /// Tài khoản bên thứ ba đã liên kết (GitHub, Google). Một User có thể liên kết

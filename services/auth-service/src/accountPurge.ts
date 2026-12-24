@@ -12,6 +12,12 @@ let lastPurge = 0
 /** Giữ nhật ký bảo mật của tài khoản 90 ngày (`/privacy`). */
 export const SECURITY_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000
 
+/**
+ * Nhật ký thao tác quản trị (TrustAuditLog) giữ 24 tháng (`/privacy`; AUTH_AND_ACCOUNT 9.2 đòi tối thiểu 12). Trigger ở
+ * migration 20261225120000 dùng cùng mốc: đổi ở đây mà không đổi ở đó thì lệnh xoá bị chặn.
+ */
+export const ADMIN_AUDIT_RETENTION_MS = 730 * 24 * 60 * 60 * 1000
+
 const dueAt = (now: Date) => ({
   deletionScheduledAt: { lte: now },
   role: { not: 'OWNER' as const },
@@ -97,6 +103,15 @@ export async function purgeOldSecurityEvents(now: Date = new Date()): Promise<nu
   return count
 }
 
+/** Xoá theo thời gian nên luôn cắt trọn ĐẦU chuỗi băm: phần còn lại vẫn kiểm được (`kiemChuoiNhatKy`). */
+export async function purgeOldAdminAudit(now: Date = new Date()): Promise<number> {
+  const { count } = await prisma.trustAuditLog.deleteMany({
+    where: { createdAt: { lt: new Date(now.getTime() - ADMIN_AUDIT_RETENTION_MS) } },
+  })
+  if (count) console.log(`[tai-khoan] đã xoá ${count} dòng nhật ký quản trị quá 24 tháng`)
+  return count
+}
+
 /** Tối đa một lần mỗi giờ, không chờ. Tắt trong test: các tệp test chạy song song trên cùng một DB. */
 export function purgeAccountsSometimes(now = Date.now()): void {
   if (process.env.NODE_ENV === 'test' || now - lastPurge < PURGE_EVERY_MS) return
@@ -106,5 +121,8 @@ export function purgeAccountsSometimes(now = Date.now()): void {
   )
   purgeOldSecurityEvents().catch((e: unknown) =>
     console.error('[tai-khoan] dọn nhật ký bảo mật hỏng:', e instanceof Error ? e.name : e)
+  )
+  purgeOldAdminAudit().catch((e: unknown) =>
+    console.error('[tai-khoan] dọn nhật ký quản trị hỏng:', e instanceof Error ? e.name : e)
   )
 }

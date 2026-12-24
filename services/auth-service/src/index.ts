@@ -92,6 +92,7 @@ import {
 import { deviceLabel, shouldAlertNewDevice } from './device'
 import { isClientId, listConnectedApps, revokeConnectedApp } from './connectedApps'
 import { buildAccountExport } from './accountExport'
+import { parseConsent, recordConsent } from './consent'
 import { xdAppRouter } from './xdAppRoutes'
 import {
   sendMail,
@@ -972,6 +973,7 @@ const SUSPENDED_MAY_POST = new Set([
   '/api/identity/security/connected',
   '/api/identity/security/connected/revoke',
   '/api/identity/session-state',
+  '/api/identity/consent',
   '/api/identity/alias/list',
   // Tải dữ liệu của mình, và mã xác thực lại mà nó đòi khi đã bật TOTP (thao tác ghi khác cần mã đó vẫn bị chặn ở đây).
   '/api/identity/account/export',
@@ -2101,6 +2103,20 @@ app.post(
 // Trạng thái phiên - cần đăng nhập
 // ---------------------------------------------------------------------------
 app.use('/api/identity/session-state', auth)
+app.use('/api/identity/consent', auth)
+
+/** BFF gọi ngay sau khi đăng nhập thành công, nếu người dùng vừa bấm đồng ý. Thời điểm là giờ của máy chủ. */
+app.post(
+  '/api/identity/consent',
+  asyncHandler(async (req, res) => {
+    const user = await lookupUser(req)
+    if (!user) return res.status(401).json({ error: 'unauthenticated' })
+    const consent = parseConsent(req.body)
+    if (!consent) return res.status(400).json({ error: 'invalid_consent' })
+    await recordConsent(user.id, consent)
+    return res.json({ ok: true })
+  })
+)
 
 /**
  * Vai trò và sessionVersion HIỆN TẠI, đọc từ DB.
@@ -3079,7 +3095,7 @@ app.post(
  * (mục 10); cổng ở `@tsumind/auth` chặn mọi đường ghi bằng 403 `account_suspended`. App nhận
  * `status: suspended` từ userinfo/JWS quyền lợi.
  *
- * Nhật ký: TrustAuditLog (bất biến, chuỗi băm, không bị dọn ⇒ giữ quá 12 tháng) ghi ai, từ
+ * Nhật ký: TrustAuditLog (bất biến, chuỗi băm, giữ 24 tháng) ghi ai, từ
  * trạng thái nào sang trạng thái nào, lý do, IP; thời điểm là `createdAt` do trigger đặt.
  * Đòi step-up: cookie bị đánh cắp không được đủ để khoá hàng loạt tài khoản người khác.
  */

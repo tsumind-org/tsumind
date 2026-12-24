@@ -4,6 +4,7 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 require('dotenv').config();
 import NextAuth from 'next-auth';
+import { saveConsent } from '../../../lib/consentServer';
 import { clientIp } from '../../../lib/clientIp';
 import type { NextAuthOptions } from 'next-auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
@@ -687,6 +688,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     callbacks: {
       ...authOptions.callbacks,
       signIn: (params) => oauthSignIn(params, fwd, link),
+    },
+    events: {
+      signIn: ({ user, account }) => saveConsent(req, res, user, account?.provider ?? ''),
     },
   });
 }

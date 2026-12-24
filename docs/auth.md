@@ -372,3 +372,10 @@ production.
 | `MAIL_FROM` / `MAIL_REPLY_TO` | -                     | `TsuMIND <no-reply@tsumind.com>` / `contact@tsumind.com` (Resend chỉ xác minh tsumind.com) |
 | `GITHUB_*` / `GOOGLE_*`       | -                     | thiếu ⇒ provider không xuất hiện                                                           |
 | `INTERNAL_API_TOKEN`          | -                     | cổng chặn `/api` của content/storage/auth                                                  |
+
+## Bằng chứng đồng ý Điều khoản và Chính sách quyền riêng tư
+
+Bấm một lối vào sau khi đã đồng ý ⇒ cookie `tsu-consent` (30 phút, `lib/consent.ts`) mang phiên bản hai văn bản. Đăng nhập thành
+công ⇒ `events.signIn` của NextAuth gọi `POST /api/identity/consent`, ghi `UserConsent` (giờ máy chủ, mỗi cặp phiên bản một dòng)
+rồi xoá cookie. Không có cookie thì không ghi. Phiên bản = ngày `updated` trong `lib/legal.ts`: **sửa nội dung văn bản thì phải đổi
+ngày đó**, nếu không bằng chứng trỏ nhầm bản. Người đang có phiên sẽ có bản ghi ở lần đăng nhập kế tiếp.

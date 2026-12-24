@@ -133,6 +133,14 @@ const SECTIONS = [
               </tr>
               <tr>
                 <td>
+                  Bằng chứng đồng ý: phiên bản Điều khoản và Chính sách này, thời điểm, cách đăng
+                  nhập
+                </td>
+                <td>(1)</td>
+                <td>Tới khi xoá tài khoản</td>
+              </tr>
+              <tr>
+                <td>
                   Liên kết nhà cung cấp đăng nhập (mã định danh của Google/GitHub, không giữ token
                   truy cập dữ liệu)
                 </td>
@@ -385,10 +393,10 @@ const SECTIONS = [
           Chúng tôi chỉ lưu dữ liệu trong thời gian cần thiết cho mục đích đã nêu. Cụ thể: dữ liệu
           tài khoản được lưu trong suốt thời gian tài khoản còn hoạt động; nhật ký bảo mật của tài
           khoản được lưu 90 ngày; nhật ký kỹ thuật được lưu tối đa 12 tháng; nhật ký thao tác của
-          quản trị viên (có thể ghi tên đăng nhập của tài khoản bị tác động, thao tác và lý do)
-          không cho sửa hay xoá nên được lưu lâu dài để làm bằng chứng; dữ liệu phục vụ nghĩa vụ
-          pháp lý được lưu theo đúng thời hạn mà pháp luật chuyên ngành yêu cầu. Các dữ liệu có thời
-          hạn được xóa hoặc ẩn danh hóa khi hết hạn.
+          quản trị viên (có thể ghi tên đăng nhập của tài khoản bị tác động, thao tác và lý do) được
+          lưu 24 tháng để làm bằng chứng; dữ liệu phục vụ nghĩa vụ pháp lý được lưu theo đúng thời
+          hạn mà pháp luật chuyên ngành yêu cầu. Các dữ liệu có thời hạn được xóa hoặc ẩn danh hóa
+          khi hết hạn.
         </p>
         <p>
           <strong>Báo cáo nội dung:</strong> khi bạn gửi báo cáo, chúng tôi lưu nội dung báo cáo, lý
@@ -430,7 +438,8 @@ const SECTIONS = [
         <ul>
           <li>
             <strong>Cookie thiết yếu:</strong> duy trì phiên đăng nhập và chống giả mạo yêu cầu
-            (CSRF). Không thể tắt vì dịch vụ sẽ không hoạt động.
+            (CSRF); ghi nhớ tối đa 30 phút rằng bạn vừa đồng ý với hai văn bản khi đăng nhập. Không
+            thể tắt vì dịch vụ sẽ không hoạt động.
           </li>
           <li>
             <strong>Cookie tùy chọn giao diện:</strong> ghi nhớ lựa chọn hiển thị của bạn.
