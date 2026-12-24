@@ -83,6 +83,7 @@ Còn MỞ, xếp theo việc agent làm được trước:
 - 👤 Token GitGuardian cấp ngày 15/11/2026: phiếu 20261116-01 yêu cầu thu hồi, chưa có xác nhận.
 - 👤 Gửi một báo cáo nội dung thật rồi xem nó hiện ở console (nghiệm thu Phase BCND).
 - Ba mục còn mở ở Phase TK2c, `docs/PLAN.md` (phiếu 20261203-HD7W, ĐANG LÀM).
+- 👤 Hai việc gia cố chưa thấy ghi nhận đã làm: đặt `TURNSTILE_REQUIRED=1` ở Render (`docs/auth.md`); luật giới hạn tần suất ở Cloudflare cho `/api/auth/*`.
 - 👤 Gửi thử một đề nghị ở `tsumind.com/hop-tac`, xem thư tới `contact@tsumind.com`.
 
 ## 3. Bằng chứng

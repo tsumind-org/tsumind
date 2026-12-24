@@ -89,8 +89,8 @@ Kết quả: `npm audit --omit=dev` = **0 lỗ hổng** (trước: 7, gồm 2 cr
 | G1  | ĐÓNG phần lớn: gitleaks, npm audit prod, Dependabot, CodeQL, pr-gates                                                                                                        | `.github/workflows/`; SAST Semgrep còn ở giai đoạn 3                                      |
 | G2  | ĐÓNG: 13 check bắt buộc + `strict`                                                                                                                                           | branch protection `main`                                                                  |
 | G3  | ĐÓNG                                                                                                                                                                         | `docs/release-signing.md` §Siết tải lên                                                   |
-| G4  | ĐÓNG ở mã; **chờ chủ dự án đặt `VIRUSTOTAL_API_KEY`** ở Render                                                                                                               | thiếu khoá ⇒ `CHUA_QUET`, trang báo rõ "chưa quét mã độc"                                 |
-| G5  | ĐÓNG ở mã; **chờ đặt `RELEASE_INTEGRITY_TOKEN`** ở Render + Worker                                                                                                           | cron `23 1,13` ⇒ `POST /api/internal/releases/integrity`; thiếu token ⇒ cron log "BỎ QUA" |
+| G4  | ĐÓNG; `VIRUSTOTAL_API_KEY` đã đặt ở Render (theo `logs/STATE.md`)                                                                                                            | thiếu khoá ⇒ `CHUA_QUET`, trang báo rõ "chưa quét mã độc"                                 |
+| G5  | ĐÓNG; `RELEASE_INTEGRITY_TOKEN` đã đặt ở Render + Worker (theo `logs/STATE.md`)                                                                                              | cron `23 1,13` ⇒ `POST /api/internal/releases/integrity`; thiếu token ⇒ cron log "BỎ QUA" |
 | G6  | ĐÓNG (chỉ TOTP; passkey chưa tính)                                                                                                                                           | `docs/auth.md` §Khu quản trị bắt buộc TOTP                                                |
 | G7  | ĐÓNG: thu hồi/khôi phục/ký lại bản phát hành; đổi vai trò + xoá tài khoản ở `/admin/accounts`                                                                                | `requireStepUp` (`@tsumind/auth`), `POST /api/identity/step-up`                           |
 | G8  | ĐÓNG                                                                                                                                                                         | migration `20261106120000_an_ninh_phat_hanh`: trigger chỉ-thêm + `prevHash`               |
@@ -239,8 +239,8 @@ báo động; xoá một dòng nhật ký ở DB ⇒ trigger từ chối.
 
 1. Bật **2FA** (ưu tiên passkey/khoá phần cứng) cho tài khoản GitHub, Cloudflare,
    Render, Neon, và tài khoản `tsumind` trên site.
-2. Đổi mật khẩu Neon (đã lộ trong ảnh chụp phiên 33) rồi cập nhật `DATABASE_URL`.
-3. Tạo khoá API VirusTotal (miễn phí) và đặt `VIRUSTOTAL_API_KEY` ở Render
+2. (Xong 03/12/2026, phiếu `20261203-HD7W`) Đổi mật khẩu Neon và cập nhật `DATABASE_URL`.
+3. (Xong) Tạo khoá API VirusTotal (miễn phí) và đặt `VIRUSTOTAL_API_KEY` ở Render
    (giai đoạn 2 đã dựng xong mã, 06/11/2026). Sinh `RELEASE_INTEGRITY_TOKEN`
    (`openssl rand -hex 32`), đặt CÙNG giá trị ở Render và Worker
    (`npm run cron:secret-integrity`).

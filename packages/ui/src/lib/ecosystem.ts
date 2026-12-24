@@ -500,7 +500,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // WEB-0048 (24/12/2026): website chạy trên trình duyệt, không có tệp cài. Chưa có logo riêng (favicon là con cú dùng
       // chung) nên thẻ dùng `icon`.
       name: 'Tsu 2015',
-      tagline: 'Ba website đồ án năm 2015, dựng lại cho hôm nay.',
+      tagline: 'Ba website đồ án năm 2015.',
       category: 'utility',
       platforms: [],
       web: true,
