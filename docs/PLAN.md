@@ -14,12 +14,13 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] Backend: gỡ endpoint không còn ai gọi (`/api/author/*`, `/api/admin/posts|categories|content`, `/api/internal/post-views`, `/api/posts`,
       `/api/docs`). Bảng dữ liệu GIỮ NGUYÊN
 - [x] (24/12/2026) Gỡ cả `storage-service`: không giao diện nào còn gọi. Bảng `FileObject` GIỮ NGUYÊN
-- [ ] 👤 Sau khi cron mới lên: D1 `tsudev-luot-xem` và secret `POST_VIEWS_TOKEN` (Cloudflare, Render) không còn ai dùng, xoá tay khi muốn
+- [ ] 👤 Xoá D1 `tsudev-luot-xem` khi muốn (không còn ai dùng; agent bị chặn quyền xoá D1). Secret `POST_VIEWS_TOKEN` đã gỡ ở Render và Worker cron 24/12/2026
 - [x] (24/12/2026: chủ dự án đăng nhập thật bằng Google, GitHub và mật khẩu quản trị đều được) `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
 - [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
 - [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
 - [x] `/privacy`: nói rõ bài viết và tệp tác giả còn được lưu, ảnh còn mở được bằng liên kết trực tiếp (#780)
-- [ ] 👤 Đóng miền công khai `media.tsumind.com` (Cloudflare R2, bucket `tsumind-media`), xoá bốn biến `S3_MEDIA_*` và `STORAGE_SERVICE_URL` ở Render nếu có, thu hồi khoá S3 hẹp. Đo 24/12/2026: bucket có 0 tệp nên không mất gì; câu ở `/privacy` đã sửa
+- [x] (24/12/2026) Gỡ miền `media.tsumind.com`, xoá `S3_MEDIA_*` và `POST_VIEWS_TOKEN` ở Render (`xoay-bi-mat.sh --don-chet`), backend dựng lại chạy được
+- [ ] 👤 Xoá bucket `tsumind-media` (0 tệp) và thu hồi khoá S3 hẹp của nó (hạn 17/03/2027): agent bị chặn quyền xoá bucket, máy không có token gốc Cloudflare
 - [ ] `CLAUDE.md`: bỏ các dòng nhắc `storage-service`, `requireRole()` (sửa ở cuối phiên)
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
 
