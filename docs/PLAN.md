@@ -3,6 +3,14 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
+## Phase 20261202-NB1R - Đường mạng của website chính (24/12/2026)
+
+- [x] Kiểm kê đường mạng: `docs/adr/0010-duong-mang-cua-website-chinh.md`
+- [x] Siết CSP `tsumind.com` (bỏ Cloudflare Insights, `connect-src` hết `https:` trần) + test
+- [ ] Deploy `tsumind.com`, đo header CSP và Turnstile ở biểu mẫu báo cáo nội dung, `/hop-tac`
+- [ ] 👤 Duyệt ADR-0010; chọn có nêu tên từng bên xử lý dữ liệu ở `/privacy` không
+- [ ] `XD-0094` (tsumind-standards) thêm loại khai cho website chính ⇒ tạo `network-egress.json`, cổng 5f đạt
+
 ## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
 
 - [x] Gỡ `/blog`, `/docs`, `/search`; phần còn giá trị gộp vào `/install` "Hướng dẫn cài đặt" (cảnh báo Windows, Android, tự kiểm tệp).

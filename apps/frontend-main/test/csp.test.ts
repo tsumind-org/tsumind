@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { NextRequest } from 'next/server';
@@ -96,12 +96,13 @@ describe('middleware ép CSP (băm + nonce) ở production', () => {
     expect(res.headers.get('content-security-policy-report-only')).toBeNull();
   });
 
-  test('script-src có self + BĂM THEME_SCRIPT khớp nguồn + nonce + beacon CF, KHÔNG unsafe-inline', () => {
+  test('script-src có self + BĂM THEME_SCRIPT khớp nguồn + nonce, KHÔNG unsafe-inline', () => {
     const dir = scriptSrcOf(cspOf(callOnCanonicalHost()));
     expect(dir).toContain("'self'");
     expect(dir).toContain(`'${independentThemeHash()}'`);
     expect(dir).toMatch(NONCE_RE);
-    expect(dir).toContain('https://static.cloudflareinsights.com');
+    // Không đo lượt truy cập bằng script (NB1R, ADR-0008 của bộ quy ước mục 2.2).
+    expect(dir).not.toContain('cloudflareinsights');
     expect(dir).not.toContain("'unsafe-inline'");
   });
 
@@ -139,10 +140,28 @@ describe('middleware ép CSP (băm + nonce) ở production', () => {
       "base-uri 'self'",
       "form-action 'self'",
       "style-src 'self' 'unsafe-inline'",
-      "connect-src 'self' https:",
     ]) {
       expect(csp).toContain(d);
     }
+  });
+
+  test('NB1R: connect-src đúng danh sách đóng, không nguồn trần (https:, *)', () => {
+    const connect = cspOf(callOnCanonicalHost())
+      .split(';')
+      .map((d) => d.trim())
+      .find((d) => d.startsWith('connect-src'));
+    expect(connect).toBe("connect-src 'self' https://challenges.cloudflare.com");
+  });
+
+  test('NB1R: mã chạy ở trình duyệt chỉ gọi đường cùng origin (nếu không, CSP chặn ở production)', () => {
+    const goiNgoai = /(?:fetch|sendBeacon|new WebSocket|new EventSource)\(\s*['"`](?!\/(?!\/))/;
+    const dirs = [join(DIR, 'components'), join(DIR, '../../packages/ui/src')];
+    const viPham = dirs.flatMap((d) =>
+      readdirSync(d, { recursive: true, encoding: 'utf8' })
+        .filter((f) => /\.tsx?$/.test(f))
+        .filter((f) => goiNgoai.test(readFileSync(join(d, f), 'utf8')))
+    );
+    expect(viPham).toEqual([]);
   });
 
   test('bí danh trong tên miền vẫn 308 (redirect không kèm CSP)', () => {
