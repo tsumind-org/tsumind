@@ -6,6 +6,7 @@
 
 | Thời điểm        | Vi phạm | Tóm tắt                                                                                                         |
 | ---------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| 02:42 25/12/2026 | 1       | `tsumind-org/tsumind wf=0 cs=6 db=0 ss=0 prbot=0(0) audit=0?(0) gitleaks=0 tsuguard=- phieu_cu=8 nhanh_gop=0`   |
 | 14:10 24/12/2026 | 2       | `tsumind-org/tsumind wf=0 cs=6 db=0 ss=0 prbot=0(0) audit=0?(0) gitleaks=1 tsuguard=- phieu_cu=45 nhanh_gop=0`  |
 | 10:01 23/12/2026 | 3       | `tsumind-org/tsumind wf=0 cs=10 db=1 ss=0 prbot=3(1) audit=5?(3) gitleaks=0 tsuguard=- phieu_cu=46 nhanh_gop=0` |
 | 22:20 17/12/2026 | 0       | `tsumind-org/tsumind wf=0 cs=4 db=0 ss=0 prbot=4(0) audit=1(0) gitleaks=0 tsuguard=0 phieu_cu=38 nhanh_gop=0`   |

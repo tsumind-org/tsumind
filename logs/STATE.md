@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - Nhánh `feat/20261225-tsudisk-bo-tai-khoan-va-icon` (gồm cả nội dung #812): ngừng tài khoản TsuDisk từ 25/01/2027 (XD-0017), icon
+> maskable vào vùng an toàn (HD-0171 đóng), kế hoạch huy hiệu (HH1), sửa `text-base` tô chữ màu nền. Sau khi gộp: deploy cả ba app.
+> ⏰ **25/01/2027**: đo việc xoá TsuDisk theo `docs/PLAN.md` Phase TD-NGUNG.
 > 25/12/2026 - `deploy-2026.12.25.4` (`tsumind.com` + Render `3b756bc0`, #810): `/privacy` theo NĐ 356/2025 và 392/2026, xoá nhật ký bảo mật quá 90 ngày. Đã đo.
 > 25/12/2026 - `deploy-2026.12.25.5` (`tsumind.com` `8c6a0fc4`, `id.` `5a9c9754`, Render `2108d3b3`, #811): bằng chứng đồng ý (`UserConsent`), nhật ký quản trị giữ 24 tháng.
 > Đã đo cookie đồng ý ở `id.` thật; CHƯA thấy dòng `UserConsent` từ một lượt Google/GitHub thật. `ci:cho` báo xanh khi CodeQL đỏ (#244): cần sửa công cụ.

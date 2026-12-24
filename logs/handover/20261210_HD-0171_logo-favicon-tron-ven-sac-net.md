@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0171
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, 10/12/2026) - **Đến**: repo sản phẩm này
 - **Thời điểm**: 21:30 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 25/12/2026
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp; làm ở lần phát hành kế hoặc trước khi đổi logo/website/icon
 - **AKB**: không
 
@@ -54,3 +54,11 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
 - **Ghi chú cho phiên gửi**:
 
 > 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: `check-logo-nen.py` báo 9 logo chạm mép hoặc nhỏ hơn 512 px; chưa rà là lỗi thật hay tệp xuất cỡ nhỏ.
+
+> 25/12/2026 - ĐÓNG. Rà từng tệp bị báo:
+>
+> - **Lỗi thật**: icon maskable ra tới 49,7% cạnh (chuẩn 40%) nên Android cắt tai cú. Đã thu logo còn 64%; `scripts/check-brand-assets.js`
+>   (chạy trong CI) nay đo vùng an toàn, thử với ảnh cũ thì trượt đúng.
+> - **Không phải lỗi**: các tệp `brand/`, `eco/`, `avatars/` cỡ nhỏ là bản thu sẵn từ nguồn lớn, hình sát mép tệp nhưng trọn nét. Đã chụp đầu
+>   trang production ở 390 và 1280 px, Sáng và Tối: logo đủ hai tai, không bị cắt. `.tsu-wm-logo::before` là hình chìm trang trí sau thẻ.
+> - Vì vậy không đưa `check-logo-nen.py` vào CI cho cả thư mục: hơn 100 dòng báo là tệp thu nhỏ.

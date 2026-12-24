@@ -59,3 +59,5 @@ Website dùng lớp `tsumind`; ADR-0007 trỏ về `BRAND_GUIDELINES.md` mục 0
 - **Ghi chú cho phiên gửi**:
 
 > 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: `data-product` còn là `tsudev`; PLAN ghi chờ chủ dự án chọn màu.
+
+> 25/12/2026 - Vẫn MỞ, chờ chủ dự án: lớp `tsumind` đổi màu xanh chủ đạo và phông tiêu đề (Exo 2) của cả website nên không tự đổi.

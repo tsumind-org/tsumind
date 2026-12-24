@@ -143,6 +143,20 @@ Mỗi dòng: cảnh báo (công cụ, luật, vị trí) - vì sao không sửa 
 - **Dismiss**: "Won't fix" kèm trích "THREAT_MODEL.md RC-1".
 - **Mở lại khi**: script đọc thêm nguồn dữ liệu ngoài repo, hoặc bỏ/nới `REPO_RE`.
 
+### RC-2 - CodeQL `js/missing-rate-limiting` ở `/api/identity/consent` (cảnh báo #244, #245)
+
+- **Luồng bị báo**: route có kiểm danh tính mà CodeQL không thấy bộ giới hạn lượt gọi.
+- **Vì sao chấp nhận**: báo nhầm. Bộ giới hạn `identity-chung` (`@tsumind/ratelimit`, 120 lượt/phút/tài khoản) đứng trước `auth` cho
+  mọi `/api/identity`; CodeQL chỉ nhận `express-rate-limit`. #245 là #244 báo lại khi quét `main`.
+- **Mở lại khi**: route rời khỏi `/api/identity`, hoặc `identity-chung` bị gỡ hay chuyển xuống sau `auth`.
+
+### RC-3 - Rà sâu định kỳ thiếu `tsuguard` trên máy Linux
+
+- **Vi phạm**: `gh-ra-quet.sh --sau` báo "chưa đủ công cụ (tsuguard=-)".
+- **Vì sao chấp nhận**: bản phát hành duy nhất (`v26.12.2401`) chỉ có tệp cài Windows, không có gì để cài trên Linux. `gitleaks` vẫn quét
+  toàn lịch sử (0 phát hiện, 25/12/2026).
+- **Mở lại khi**: `tsuguard` có tệp cho Linux, hoặc `gitleaks` có phát hiện.
+
 ### Không dismiss
 
 - **Scorecard `Branch-Protection`** (#107): quy trình, không sửa được bằng mã ở repo; ruleset do phiên điều phối áp theo
