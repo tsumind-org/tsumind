@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 24/12/2026 - `deploy-2026.12.24.8` (ba app + Render `ce982220`): tự tải dữ liệu cá nhân ở `id.` (P8), khoá ký TsuTramon ở `/security` (WEB-0051), bộ quy ước
+> v13.145.1. P7 huỷ, P9 xong. 👤 Chưa đo: bấm "Tải dữ liệu" bằng tài khoản thật. Tài khoản chưa bật TOTP chỉ gõ lại tên đăng nhập là tải được (agent chọn, đã báo).
 > 24/12/2026 - Rà sâu: 2 vi phạm, không cái nào là bí mật lộ. (a) gitleaks báo khoá giả của test ở commit `b857995c`, chỉ còn trên nhánh đã gộp
 > `feat/bo-dang-ky-mat-khau` (và `luu-blog` cục bộ); `main` sạch, xoá nhánh là hết. (b) `tsuguard` đã phát hành nhưng không có tệp Linux nên không cài
 > được trên máy này (XD-0082 của bộ quy ước). Đã xoá hai nhánh đó, quét lại sạch.

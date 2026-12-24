@@ -5,7 +5,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import { proxyApp } from '../../../lib/appProxy';
-import { clientIp } from '../../../lib/clientIp';
+import { callerHeaders } from '../../../lib/clientIp';
 import { XD_POLL_COOKIE, XD_TICKET_COOKIE, readCookie, xdCookie } from '../../../lib/crossDevice';
 import { catchAllSegments, identityHeaders } from '../../../lib/identity';
 import { IDENTITY, internalHeaders } from '../../../lib/services';
@@ -18,18 +18,6 @@ type Action = (typeof REQUESTER)[number] | (typeof APPROVER)[number];
 const isApprover = (a: Action) => (APPROVER as readonly string[]).includes(a);
 /** Hành động app gọi bằng access token OIDC (CROSS_DEVICE_LOGIN mục 1, QR2b). */
 const APP_APPROVER = ['scan', 'approve', 'deny'] as const;
-
-function callerHeaders(req: NextApiRequest): Record<string, string> {
-  const ip = clientIp(req.headers, req.socket?.remoteAddress);
-  const cc = req.headers['cf-ipcountry'];
-  const country = (Array.isArray(cc) ? cc[0] : cc)?.trim() || '';
-  const ua = String(req.headers['user-agent'] || '').slice(0, 400);
-  return {
-    ...(ip ? { 'x-forwarded-for': ip } : {}),
-    ...(country ? { 'cf-ipcountry': country } : {}),
-    ...(ua ? { 'user-agent': ua } : {}),
-  };
-}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {

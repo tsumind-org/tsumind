@@ -11,6 +11,7 @@
 // `pages/security.tsx`).
 import type { NextApiRequest, NextApiResponse } from 'next';
 
+import { callerHeaders } from '../../../../frontend-main/lib/clientIp';
 import {
   IDENTITY,
   accessForwardHeaders,
@@ -60,6 +61,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       headers: {
         'Content-Type': 'application/json',
         ...internalHeaders('POST', url),
+        ...callerHeaders(req),
         ...accessForwardHeaders(req.headers),
         ...(await consoleIdentityHeaders(token)),
       },
