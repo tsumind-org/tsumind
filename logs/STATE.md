@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 📌 Phiên kế tiếp đọc phiếu `20261224_BG-0029` (việc 1: giấy phép AGPL-3.0, hạn 31/01/2027).
+> 24/12/2026 - `deploy-2026.12.24.9` (ba app, `b2c97606`, #793): nhật ký bảo mật ghi IP và trình duyệt thật của người dùng.
 > 24/12/2026 - `deploy-2026.12.24.8` (ba app + Render `ce982220`): tự tải dữ liệu cá nhân ở `id.` (P8), khoá ký TsuTramon ở `/security` (WEB-0051), bộ quy ước
 > v13.145.1. P7 huỷ, P9 xong. 👤 Chưa đo: bấm "Tải dữ liệu" bằng tài khoản thật. Tài khoản chưa bật TOTP chỉ gõ lại tên đăng nhập là tải được (agent chọn, đã báo).
 > 24/12/2026 - Rà sâu: 2 vi phạm, không cái nào là bí mật lộ. (a) gitleaks báo khoá giả của test ở commit `b857995c`, chỉ còn trên nhánh đã gộp
