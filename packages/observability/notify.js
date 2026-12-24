@@ -8,6 +8,10 @@
 //   ALERT_EMAIL_WEBHOOK                     (POST endpoint that emails the payload)
 //                                           or ALERT_EMAIL_TO with an SMTP relay.
 
+// Mọi nội dung đi qua `redact.js` trước khi rời máy chủ: Telegram và thư là dịch vụ ngoài
+// (ADR-0054 của bộ quy ước). `test/alertRedaction.test.ts` của frontend-main canh.
+const { redact, shortMessage, redactError } = require('./redact');
+
 const LEVELS = { info: 'ℹ️', warning: '⚠️', error: '🚨', critical: '🔥' };
 
 // Basic per-process rate limit so a crash loop doesn't flood channels.
@@ -20,19 +24,28 @@ function _throttled(key, windowMs = 60000) {
   return false;
 }
 
+/** Bản đã che của báo động - từ đây trở đi không chỗ nào còn dữ liệu gốc. */
+function _clean({ service, level, message, error, context }) {
+  return {
+    service: redact(service || 'unknown'),
+    level: level || 'info',
+    message: shortMessage(message) || '(no message)',
+    context: context
+      ? redact(typeof context === 'string' ? context : JSON.stringify(context))
+      : undefined,
+    error: error ? redactError(error) : undefined,
+  };
+}
+
 function _format({ service, level, message, error, context }) {
   const emoji = LEVELS[level] || 'ℹ️';
   const lines = [
-    `${emoji} *TsuMIND alert* - \`${service || 'unknown'}\``,
-    `*level:* ${level || 'info'}`,
-    `*message:* ${message || '(no message)'}`,
+    `${emoji} *TsuMIND alert* - \`${service}\``,
+    `*level:* ${level}`,
+    `*message:* ${message}`,
   ];
-  if (context)
-    lines.push(`*context:* ${typeof context === 'string' ? context : JSON.stringify(context)}`);
-  if (error) {
-    const stack = (error.stack || String(error)).split('\n').slice(0, 6).join('\n');
-    lines.push('```\n' + stack + '\n```');
-  }
+  if (context) lines.push(`*context:* ${context}`);
+  if (error) lines.push('```\n' + error + '\n```');
   lines.push(`*time:* ${new Date().toISOString()}`);
   return lines.join('\n');
 }
@@ -81,8 +94,9 @@ async function _sendEmail(payload) {
 }
 
 // Fire an alert. Non-blocking-friendly: never throws.
-async function alert(payload) {
+async function alert(raw) {
   try {
+    const payload = _clean(raw);
     const key = `${payload.service}:${payload.message}`.slice(0, 120);
     if ((payload.level === 'error' || payload.level === 'critical') && _throttled(key)) {
       return { throttled: true };

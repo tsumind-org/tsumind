@@ -47,6 +47,30 @@ describe('SEC-11 - /debug/boom chỉ tồn tại ngoài production', () => {
     expect(res.status).toBe(500)
   })
 
+  test('báo động khi máy chủ lỗi, không báo khi phía gọi gửi JSON hỏng', async () => {
+    const goi: string[] = []
+    const cu = global.fetch
+    global.fetch = (async (u: string) => {
+      goi.push(String(u))
+      return new Response('{}')
+    }) as never
+    try {
+      const app = loadApp({ NODE_ENV: 'test' })
+      Object.assign(process.env, { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1' })
+      await request(app)
+        .post('/api/projects')
+        .set('content-type', 'application/json')
+        .send('{"hoTen":Nguyen}')
+      expect(goi).toHaveLength(0)
+      await request(app).get('/debug/boom')
+      expect(goi).toHaveLength(1)
+    } finally {
+      global.fetch = cu
+      delete process.env.TELEGRAM_BOT_TOKEN
+      delete process.env.TELEGRAM_CHAT_ID
+    }
+  })
+
   test('production: route KHÔNG được đăng ký (404)', async () => {
     const app = loadApp({ NODE_ENV: 'production' })
     const res = await request(app).get('/debug/boom')

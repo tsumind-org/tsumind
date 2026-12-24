@@ -6,12 +6,6 @@ require('dotenv').config({ quiet: true })
 if (!process.env.DATABASE_URL) {
   require('dotenv').config({ quiet: true, path: require('path').join(__dirname, '../../../.env') })
 }
-// Initialize optional Sentry instrumentation for server-side
-try {
-  require('../../../packages/observability/initSentry').initServer({ service: 'content-service' })
-} catch (e) {
-  // ignore
-}
 import express from 'express'
 import type { ErrorRequestHandler, NextFunction, Request, RequestHandler, Response } from 'express'
 import { prisma } from '@tsumind/db'
@@ -1702,13 +1696,18 @@ if (process.env.NODE_ENV !== 'production') {
 const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   const message = err instanceof Error ? err.message : String(err)
   console.error('[content] error', err instanceof Error ? err.stack || message : err)
-  notify.alert({
-    service: 'content-service',
-    level: 'error',
-    message,
-    error: err,
-    context: `${req.method} ${req.url}`,
-  })
+  // Lỗi do phía gọi (JSON hỏng, thân quá lớn: body-parser đặt `status` 4xx) không phải sự cố, và thông điệp
+  // của nó chép một đoạn thân yêu cầu. Không báo động, cũng để người ngoài không làm ngập kênh trực.
+  const status = Number((err as { status?: unknown } | null)?.status)
+  if (!(status >= 400 && status < 500))
+    notify.alert({
+      service: 'content-service',
+      level: 'error',
+      message,
+      error: err,
+      // Khuôn route, không phải URL thật: URL mang tên người dùng và tham số truy vấn.
+      context: `${req.method} ${req.baseUrl}${req.route?.path ?? ' (ngoài route)'}`,
+    })
   // Ở production trả chuỗi chung: `err.message` hay mang theo đường dẫn tệp trên
   // máy chủ hoặc tên bảng - thứ giúp người dò tìm dựng bản đồ hệ thống. Chi tiết
   // đã được ghi đầy đủ vào log ở trên.
