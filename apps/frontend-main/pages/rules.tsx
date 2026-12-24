@@ -112,9 +112,9 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Trang dự án và nhiều trang ứng dụng có nút <strong>Báo cáo nội dung</strong>: bấm vào,
-          chọn lý do và mô tả vấn đề. Người kiểm duyệt sẽ xem xét và bạn nhận một mã báo cáo để tra
-          cứu. Cách khác, hoặc khi không dùng được nút này, hãy gửi thư.
+          Trang ứng dụng, dự án và hồ sơ có nút <strong>Báo cáo nội dung</strong>: bấm vào, chọn lý
+          do và mô tả vấn đề. Người kiểm duyệt sẽ xem xét và bạn nhận một mã báo cáo để tra cứu.
+          Cách khác, hoặc khi không dùng được nút này, hãy gửi thư.
         </p>
         <p>
           Gặp nội dung vi phạm hoặc một tệp cài đặt mạo danh TsuMIND, hãy gửi thư tới{' '}

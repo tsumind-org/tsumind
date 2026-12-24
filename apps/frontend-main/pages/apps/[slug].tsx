@@ -215,16 +215,10 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
             ) : (
               <p className="text-fg-secondary">{app.tagline}</p>
             )}
-            {project && (
-              <p className="mt-6 text-sm text-fg-muted">
-                Thấy nội dung sai hoặc vi phạm?{' '}
-                <ReportButton
-                  targetType={project.kind === 'APP' ? 'APP' : 'PROJECT'}
-                  targetSlug={project.slug}
-                  targetTitle={project.name}
-                />
-              </p>
-            )}
+            <p className="mt-6 text-sm text-fg-muted">
+              Thấy nội dung sai hoặc vi phạm?{' '}
+              <ReportButton targetType="APP" targetSlug={app.id} targetTitle={app.name} />
+            </p>
             <PlatformRow platforms={platformsOf(app)} other={app.otherPlatforms} />
           </section>
 

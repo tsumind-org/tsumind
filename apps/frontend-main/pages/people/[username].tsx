@@ -1,5 +1,6 @@
 import React from 'react';
 import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder';
+import ReportButton from '../../components/ReportButton';
 import Seo from '../../components/Seo';
 import { Layout, Card, Avatar, EmptyState, ECOSYSTEM_APPS } from '@tsumind/ui';
 import { api } from '../../lib/api';
@@ -122,10 +123,15 @@ export default function Person({ person, failed, username }: PersonProps) {
             </section>
           )}
         </Card>
-        <p className="mt-6 text-sm">
+        <p className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
           <a className="text-link underline" href="/team">
             Tất cả người đóng góp
           </a>
+          <ReportButton
+            targetType="PROFILE"
+            targetSlug={person.username}
+            targetTitle={person.displayName}
+          />
         </p>
       </div>
     </Layout>

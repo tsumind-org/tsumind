@@ -15,7 +15,7 @@ import { Prisma } from '@prisma/client'
 import type { User } from '@prisma/client'
 import { internalTokenMatches, lookupUser, turnstileBlocks, verifyTurnstile } from '@tsumind/auth'
 import { createRateLimit, peerIp } from '@tsumind/ratelimit'
-import { pageMeta, parsePaging } from '@tsumind/types'
+import { ECO_APP_NAMES, pageMeta, parsePaging } from '@tsumind/types'
 
 export const REPORT_TARGETS = ['POST', 'DOC', 'PROJECT', 'APP', 'PROFILE'] as const
 export const REPORT_REASONS = [
@@ -154,6 +154,9 @@ export async function resolveTarget(
     }
     case 'PROJECT':
     case 'APP': {
+      // Trang `/apps/<mã>` có thật kể cả khi ứng dụng chưa có dự án trong DB.
+      const eco = type === 'APP' ? ECO_APP_NAMES.get(slug) : undefined
+      if (eco) return eco
       const p = await prisma.project.findFirst({
         where: {
           slug,
