@@ -298,9 +298,8 @@ const SECTIONS = [
         <ul>
           <li>
             <strong>Bên Xử lý dữ liệu:</strong> các nhà cung cấp hạ tầng, lưu trữ, gửi thư và giám
-            sát mà chúng tôi thuê. Họ chỉ được xử lý theo đúng chỉ dẫn của chúng tôi, trên cơ sở hợp
-            đồng có điều khoản bảo vệ dữ liệu. Tên từng bên có ở{' '}
-            <a href="#ben-xu-ly">danh sách bên dưới</a>.
+            sát mà chúng tôi dùng để vận hành dịch vụ. Họ xử lý dữ liệu theo điều khoản dịch vụ của
+            họ. Tên từng bên có ở <a href="#ben-xu-ly">danh sách bên dưới</a>.
           </li>
           <li>
             <strong>Nội dung bạn chủ động công khai:</strong> tên hiển thị, ảnh đại diện và phần
@@ -330,10 +329,14 @@ const SECTIONS = [
             cả thông tin bạn điền ở biểu mẫu liên hệ hợp tác.
           </li>
           <li>
-            <strong>Telegram:</strong> chuyển cảnh báo lỗi hệ thống tới người vận hành. Cảnh báo có
-            thể chứa đường dẫn của yêu cầu gây lỗi.
+            <strong>Telegram:</strong> chuyển cảnh báo lỗi hệ thống tới người vận hành. Địa chỉ thư
+            điện tử, địa chỉ IP, số điện thoại và mã đăng nhập được lọc tự động trước khi gửi.
           </li>
         </ul>
+        <p>
+          Cloudflare, Render, Neon và Resend công bố điều khoản xử lý dữ liệu áp dụng cho khách hàng
+          của họ, trong đó có chúng tôi.
+        </p>
         <p>
           Các bên sau hoạt động độc lập theo chính sách riêng của họ: <strong>Google</strong> và{' '}
           <strong>GitHub</strong> khi bạn chọn đăng nhập bằng tài khoản ở đó;{' '}
@@ -342,10 +345,10 @@ const SECTIONS = [
         </p>
         <p>Các bên nêu trên có thể lưu hoặc xử lý dữ liệu ở ngoài lãnh thổ Việt Nam.</p>
         <p>
-          Trường hợp có chuyển dữ liệu cá nhân của công dân Việt Nam ra nước ngoài, chúng tôi thực
-          hiện đánh giá tác động chuyển dữ liệu ra nước ngoài và nộp hồ sơ cho cơ quan có thẩm quyền
-          trong thời hạn 60 ngày kể từ ngày chuyển, theo quy định của Luật Bảo vệ dữ liệu cá nhân
-          2025 và Nghị định số 356/2025/NĐ-CP.
+          Luật Bảo vệ dữ liệu cá nhân 2025 và Nghị định số 356/2025/NĐ-CP yêu cầu bên chuyển dữ liệu
+          cá nhân ra nước ngoài lập hồ sơ đánh giá tác động và nộp cho cơ quan có thẩm quyền trong
+          thời hạn 60 ngày kể từ ngày bắt đầu chuyển. Bạn có thể hỏi chúng tôi về việc thực hiện
+          nghĩa vụ này qua thông tin liên hệ ở cuối trang.
         </p>
       </>
     ),

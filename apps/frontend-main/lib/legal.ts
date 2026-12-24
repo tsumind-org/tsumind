@@ -46,6 +46,7 @@ export const TERMS_DOC_DATES = {
 // /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7
 // (phiếu SYN1, 26/11/2026) - tách khỏi DOC_DATES để /rules không đổi ngày theo.
 // 25/12/2026: nêu tên từng bên xử lý dữ liệu (phiếu NB1R, ADR-0010).
+// 25/12/2026: bỏ hai cam kết chưa có hồ sơ chứng minh (hợp đồng với từng bên, đã nộp hồ sơ chuyển dữ liệu).
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
   updated: '25/12/2026',

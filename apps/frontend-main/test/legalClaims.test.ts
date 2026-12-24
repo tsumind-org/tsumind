@@ -62,3 +62,20 @@ describe('/privacy nêu tên bên nhận dữ liệu mà mã thật sự gọi',
     expect(privacy).toContain(`<strong>${ten}`);
   });
 });
+
+// Chưa có hồ sơ chứng minh thì không được viết như đã làm. Khi chủ dự án đã nộp hồ sơ hoặc ký hợp đồng riêng: sửa văn bản
+// và test này cùng lúc.
+describe('/privacy không cam kết điều chưa có hồ sơ', () => {
+  const privacy = read('apps/frontend-main/pages/privacy.tsx').replace(/\s+/g, ' ');
+  test.each([
+    ['hợp đồng riêng với từng bên', /trên cơ sở hợp đồng|theo đúng chỉ dẫn của chúng tôi/],
+    ['đã nộp hồ sơ chuyển dữ liệu', /chúng tôi (thực hiện đánh giá tác động|đã nộp)/],
+  ])('%s', (_ten, mau) => {
+    expect(privacy).not.toMatch(mau);
+  });
+
+  test('vẫn nêu nghĩa vụ 60 ngày và chỗ lọc cảnh báo có thật', () => {
+    expect(privacy).toContain('trong thời hạn 60 ngày');
+    expect(read('packages/observability/notify.js')).toContain("require('./redact')");
+  });
+});
