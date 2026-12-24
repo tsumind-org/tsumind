@@ -460,23 +460,37 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     },
     {
       id: 'lich',
-      // Sản phẩm mới 16/12/2026 (phiếu WEB-U2KDN, repo tsumind-org/app-lich, MIT). Đo 16/12/2026: lich.tsumind.com 200,
-      // <title> "TsuLich - Lịch âm dương Việt Nam". Lịch chạy ngay trên website (WebAssembly) ⇒ `web`; app Android đang làm,
-      // chưa có bản tải ⇒ "Sắp có". Chưa có gói ở kho nào, chưa có Release. Logo: favicon.svg của website (mẫu D2 chủ dự án
+      // Sản phẩm mới 16/12/2026 (phiếu WEB-U2KDN, repo tsumind-org/app-lich, AGPL-3.0-only từ 26.12.2305). Đo 16/12/2026: lich.tsumind.com 200,
+      // <title> "TsuLich - Lịch âm dương Việt Nam". Lịch chạy ngay trên website (WebAssembly) ⇒ `web`; WEB-0047
+      // (đo 24/12/2026): Android có bản chính thức 26.12.2305 ở lich.tsumind.com/tai-ve. Chưa có gói ở kho nào. Logo: favicon.svg của website (mẫu D2 chủ dự án
       // chọn 12/12/2026), hai bản theo đúng hai màu chính Sáng/Tối của sản phẩm.
       name: 'TsuLich',
       tagline:
         'Lịch âm dương Việt Nam: xem lịch tháng, đổi ngày 1900-2100, can chi, tiết khí, giờ hoàng đạo - tính ngay trên máy bạn.',
       category: 'utility',
-      platforms: [],
+      platforms: ['android'],
       web: true,
-      otherPlatforms: [{ label: 'Android', icons: ['android'], status: 'soon' }],
       website: 'https://lich.tsumind.com',
+      releases: 'https://lich.tsumind.com/tai-ve',
       repo: 'tsumind-org/app-lich', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/lich.svg',
       logoLight: '/eco/lich-light.svg',
       tint: ['#b3261e', '#731712'],
       icon: 'M4 5.5h16v15H4zM4 10h16M8.5 3v4M15.5 3v4M14.5 17.4a3 3 0 1 1-1.6-4.6 2.6 2.6 0 0 0 1.6 4.6z',
+    },
+    {
+      id: 'tsu2015',
+      // WEB-0048 (24/12/2026): website chạy trên trình duyệt, không có tệp cài. Chưa có logo riêng (favicon là con cú dùng
+      // chung) nên thẻ dùng `icon`.
+      name: 'Tsu 2015',
+      tagline: 'Ba website đồ án năm 2015, dựng lại cho hôm nay.',
+      category: 'utility',
+      platforms: [],
+      web: true,
+      website: 'https://2015.tsumind.com',
+      repo: 'tsumind-org/tsu2015', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
+      tint: ['#475569', '#1e293b'],
+      icon: 'M4 5h16v11H4zM4 8.5h16M9 20h6M12 16v4M6.5 6.8h.01M8.5 6.8h.01',
     },
   ] as EcoAppInput[]
 )

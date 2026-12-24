@@ -22,6 +22,14 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
       theo tài khoản (rà độc lập #778).
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
 
+## Phase WEB-1 - TsuLich 26.12.2305 và Tsu 2015 (phiếu WEB-0047, WEB-0048, nhận 24/12/2026)
+
+- [x] Danh bạ: TsuLich có Android và nút tải `/tai-ve`; thêm Tsu 2015; `/apps/tsulich` chuyển hướng về `/apps/lich`
+- [ ] Sau khi deploy: đo `/apps/lich`, `/apps/tsulich`, `/apps/tsu2015`, `/hop-tac/tsu2015` rồi đóng WEB-0047
+- [ ] `console.`: sổ website (`CONTROL_PLANE.md` mục 5 điểm 2), dòng đầu là `2015.tsumind.com`
+- [ ] 👤 Chọn nơi duyệt lưu bút của Tsu 2015: A trong `console.` (đề nghị) hoặc B trang riêng (WEB-0048 mục 3)
+- [ ] Xin token màu `tsu2015` ở bộ quy ước, rồi gỡ ngoại lệ ở `banSacCong.test.ts`
+
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)
 
 - [x] `/hop-tac` và `/hop-tac/<id>` cho MỌI ứng dụng, trò chơi trong danh bạ: giới thiệu, nền tảng, nội dung hợp tác, cách làm việc, biểu mẫu. Nút
