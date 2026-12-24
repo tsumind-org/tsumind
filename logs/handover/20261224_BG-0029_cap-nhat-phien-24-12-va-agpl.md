@@ -10,7 +10,7 @@
 
 Yêu cầu của chủ dự án: làm tiếp các task/phase theo `docs/PLAN.md`, bám sát kế hoạch. Ngày 24/12/2026 chủ dự án uỷ quyền cho agent tự làm các bước cần
 thiết tới khi xong mà không hỏi lại, tự chọn phương án phù hợp nhất, gồm duyệt, gộp PR, deploy và push. Phiên này không sửa quyền hay hook nào: PR đi qua
-`python3 ~/.claude/hooks/duyet-pr.py`, và công cụ đó không cho qua PR chạm giấy phép (`AGENTS.md` B.1b).
+`python3 ~/.claude/hooks/duyet-pr.py`.
 
 Hiện trạng khi viết phiếu: `main` = `b2c97606`, CI xanh, trùng production `deploy-2026.12.24.9` (ba app); backend Render chạy `ce982220` (#793 không
 đổi backend). Không PR nào mở. Phiếu này nằm ở PR riêng, chỉ có tài liệu.
@@ -34,8 +34,10 @@ nhầm: route đã có `directLimit`, `accountLimit`, `consoleRateLimit`, CodeQL
 Chưa bắt đầu. Đã đo:
 
 - Trường `license` chỉ có ở `package.json:124` (`Apache-2.0`); `packages/trust-crypto/Cargo.toml` không khai.
-- `Apache-2.0` còn được nhắc ở `README.md`, `AGENTS.md` (B.1b), `TRADEMARKS.md`, `docs/ban-quyen.md`, `docs/best-practices.md` và `.json`,
-  `packages/ui/src/lib/ecosystem.ts`, `packages/db/prisma/schema.prisma`. Chưa xem từng chỗ là giấy phép của repo này hay của sản phẩm khác.
+- Các chỗ khác nhắc Apache cần xem khi đổi: `README.md`, `CONTRIBUTING.md:26`, `AGENTS.md` (B.1b), `TRADEMARKS.md`, `docs/ban-quyen.md`,
+  `docs/best-practices.md` và `.json`. Không phải giấy phép của repo này: `ecosystem.ts:392` (sound-db), `schema.prisma:676` (chú thích ví dụ).
+- Quy định duyệt đang lệch nhau: `AGENTS.md` B.1b (theo ADR-0023) ghi PR chạm giấy phép phải chủ dự án duyệt tay; ADR-0024 (05/12/2026) thay điều đó,
+  agent duyệt và gộp qua công cụ duyệt với `--da-ra` và `--ra-doc-lap`. B.1b chưa được cập nhật.
 - `config/ban-quyen.json` có dấu hiệu "Licensed under the Apache License"; tệp này và `LICENSE`, `NOTICE`, `TRADEMARKS.md` đều do cổng bản quyền canh.
 - Tác giả commit: các danh tính của chủ dự án và `dependabot[bot]`. `b4djl1h` (9 commit, tháng 8/2026) là tài khoản của hệ, `tsudev-fuji` là máy cũ.
 
@@ -44,7 +46,7 @@ Còn phải làm:
 - [ ] Kiểm phụ thuộc production tương thích AGPL-3.0 và tài sản bên thứ ba (phông OFL giữ giấy phép riêng)
 - [ ] `LICENSE` nguyên văn AGPL-3.0; `NOTICE` theo mẫu của `tsumind-standards` (nội dung bắt buộc ghi ở phiếu HD-0248)
 - [ ] Đổi trường `license` và các chỗ nhắc giấy phép của repo này
-- [ ] Mở PR. Chủ dự án duyệt trên GitHub bằng `nguyentrangtinhsu`
+- [ ] Mở PR, rà độc lập, duyệt và gộp theo ADR-0024; cập nhật B.1b cho khớp
 
 ### Việc 2 - Siêu dữ liệu gói trỏ website (HD-0248)
 
