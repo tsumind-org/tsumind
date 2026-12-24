@@ -61,4 +61,14 @@ export const KEY_CONTINUITY: readonly KeyContinuityEntry[] = [
     verify:
       'base64 -d tsucwico.json.tsucwico-updater.sig > tsucwico.json.minisig && minisign -Vm tsucwico.json -x tsucwico.json.minisig -P RWTO54uGjpcFOowQSuCo3mhc5wj/j74C58tBZUHBGMZ6DecDGV9KMQJQ',
   },
+  {
+    // Phiếu WEB-0051 (tsutramon, 24/12/2026): khoá ký version_signed.xml của trình cập nhật (ECDSA P-256, chữ ký r||s), GIỮ NGUYÊN
+    // từ V1.88-vn (đã đối chiếu với tools/keys/update_signing_pub.pem ở chính thẻ đó). Lệnh kiểm cùng khuôn với tsufiles.
+    product: 'tsutramon',
+    name: 'Tsu Tramon - khoá ký bản cập nhật (PowerShell trên Windows, in True là đạt)',
+    keyId: 'tsutramon-updater',
+    fingerprint: 'sha256:08db05309ff8bcb369d98749104b39c8d857b349a0c392450ac757a0bd61ab2d',
+    verify:
+      "$b=[Convert]::FromBase64String('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2HJcCW+8rCQgQn74uNQN7gm9deoO3TPPbL3ultT2l1IEWogP3r3MQgdrAbLYrLgqtlRXgH+twkGmgCd05WHGhQ=='); $q=New-Object Security.Cryptography.ECPoint; $q.X=[byte[]]$b[27..58]; $q.Y=[byte[]]$b[59..90]; $p=New-Object Security.Cryptography.ECParameters; $p.Curve=[Security.Cryptography.ECCurve]::CreateFromFriendlyName('nistP256'); $p.Q=$q; $k=[Security.Cryptography.ECDsa]::Create($p); $k.VerifyData([IO.File]::ReadAllBytes((Resolve-Path tsutramon.json).ProviderPath),[Convert]::FromBase64String((Get-Content tsutramon.json.tsutramon-updater.sig -Raw).Trim()),[Security.Cryptography.HashAlgorithmName]::SHA256)",
+  },
 ];

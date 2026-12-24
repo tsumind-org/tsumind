@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 24/12/2026 - Rà sâu: 2 vi phạm, không cái nào là bí mật lộ. (a) gitleaks báo khoá giả của test ở commit `b857995c`, chỉ còn trên nhánh đã gộp
+> `feat/bo-dang-ky-mat-khau` (và `luu-blog` cục bộ); `main` sạch, xoá nhánh là hết. (b) `tsuguard` đã phát hành nhưng không có tệp Linux nên không cài
+> được trên máy này (XD-0082 của bộ quy ước). Phase TK1 đo xong, còn tên gói Linux (TK1-b). #789 đã gộp nhưng CHƯA deploy: `/apps/guard` còn 404.
 > 24/12/2026 - WEB-0050 + WEB-0049 (tsuguard): thẻ Tsu Guard ở `/apps`, có trên Windows, lệnh Scoop tự lấy từ catalog; chưa có winget.
 > 24/12/2026 - `deploy-2026.12.24.6` (ba app + Render `5a43a614`): #787 hạn nhận 7 ngày cho tài khoản OWNER cấp. Phase BLOG-GO XONG: chủ dự án đã xoá
 > bucket `tsumind-media`, khoá S3 của nó và D1 `tsudev-luot-xem` (đều trống). Máy cài lại 22/12 thiếu `bws`, khoá truy cập kho bí mật, tệp token
@@ -17,9 +20,8 @@
 > ISR hồi, 404, `no-store` ở `id.`/`console.`, OIDC, tìm kiếm đã đo. Chưa đo: đăng ký/đăng nhập passkey bằng thiết bị thật (SimpleWebAuthn 14.2).
 > Bản thử 0% (`wrangler versions deploy <mới>@0%` + header `Cloudflare-Workers-Version-Overrides`) KHÔNG làm mới được ISR: `WORKER_SELF_REFERENCE` gọi
 > về bản đang chạy, nên trang danh sách kẹt ở bản giữ chỗ (`failed:true`). Đó không phải lỗi của bản mới; đo ISR sau deploy thật.
-> ⏰ Node 26.15.1 nâng TRƯỚC mức chuẩn (`toolchains.json` còn 26.15.0): 6 chỗ ở `ci.yml`, `eco-contributors.yml`, `security-scan.yml` TRƯỢT 5p từ
-> 17/01/2027 nếu `tsumind-standards` chưa nâng chuẩn. Phiên đó đã xếp hàng đợi (ADR-0041 chờ 7 ngày, sớm nhất
-> 24/12); tới 10/01/2027 chưa nâng thì nhắn lại, hoặc hạ về 26.15.0 (cả hai Dockerfile). Lần sau: chờ mức chuẩn nâng RỒI mới gộp Dependabot của Node.
+> ✅ Mức chuẩn Node đã là 26.15.1 (bộ quy ước v13.133.0): cổng công cụ đạt cả 8 chỗ, HD-0241 đóng 24/12. Lần sau: chờ mức chuẩn nâng RỒI mới gộp
+> Dependabot của Node.
 > ✅ Nhánh `luu/20261222-may` đã xoá (8 phiếu đều có bản mới hơn trên `main`).
 > ✅ `/blog` 0 bài là CÓ CHỦ Ý, không phải sự cố: bài công khai cuối (`tsumind-com-giao-dien-moi-va-danh-ba-ung-dung`) được lưu trữ từ console
 > 12:19 17/12/2026 (đọc DB 23/12). Trang `/toa-soan-ai` lên sóng (#745, `deploy-2026.12.23.3`). Blog trống ⇒ `noindex`, không khai sitemap, cổng đếm
