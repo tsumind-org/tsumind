@@ -61,7 +61,7 @@ Còn MỞ, xếp theo việc agent làm được trước:
 
 | Phiếu               | Còn thiếu                                                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 20261126-CTX1       | `CLAUDE.md` 391 dòng, chưa có `.claude/rules/`                                                                               |
+| 20261126-CTX1       | ✅ ĐÓNG 24/12/2026: `CLAUDE.md` 195 dòng, `.claude/rules/` có 7 tệp                                                          |
 | 20261202-NB1R       | chưa có `network-egress.json`                                                                                                |
 | 20261203-HH1-tsudev | chưa có mục Kế hoạch huy hiệu ở `docs/PLAN.md`; hồ sơ OpenSSF 16731 còn ghi `tsudev.com` và Apache-2.0, cần đăng nhập để sửa |
 | 20261203-XD4R       | `data-product` còn là `tsudev`; PLAN ghi chờ chủ dự án chọn màu                                                              |
@@ -78,10 +78,10 @@ Còn MỞ, xếp theo việc agent làm được trước:
   bản đó. Điều kiện họ nêu: lưu lượng đo được về 0.
 - **TK2b, TK2c** (deploy qua CI, tách role Neon): cần chủ dự án tạo token và Environment.
 - **Tên gói Linux** (HD-0217, TK1-b): việc nằm ở repo `linux-packages`.
-- ✅ (24/12/2026) Chủ dự án tải được dữ liệu ở `id.`; tệp đủ các mục, không có trường bí mật nào. 👤 Còn: xem dòng nhật ký bảo mật có đúng IP không.
+- ✅ (24/12/2026) Chủ dự án tải được dữ liệu ở `id.`; tệp đủ các mục, không có trường bí mật nào. Dòng nhật ký bảo mật ghi đúng IP (chủ dự án xem).
 - ✅ T20: PAT GitHub lộ trong lịch sử `xanuicam/ubnd` đã hết hiệu lực (24/12/2026: GitHub API trả 401 "Bad credentials"; chủ dự án cũng không còn thấy mã trong danh sách).
 - ✅ Token GitGuardian cấp ngày 15/11/2026: chủ dự án không thấy trong bảng điều khiển (24/12/2026). Giá trị đưa hôm đó là ID, không phải khoá API (phiếu 20261114-02).
-- 👤 Gửi một báo cáo nội dung thật rồi xem nó hiện ở console (nghiệm thu Phase BCND). Lần thử 24/12/2026 không thấy nút: nút chỉ hiện khi ứng dụng có dự án công khai trong DB, mà chưa có dự án nào. Đã sửa: mọi trang ứng dụng và hồ sơ đều có nút; thử lại sau deploy.
+- ✅ (24/12/2026) Báo cáo nội dung: chủ dự án thử trên production đạt, sau khi sửa nút không hiện (#800, `deploy-2026.12.24.11`). Phase BCND nghiệm thu xong.
 - Ba mục còn mở ở Phase TK2c, `docs/PLAN.md` (phiếu 20261203-HD7W, ĐANG LÀM).
 - ✅ `TURNSTILE_REQUIRED=1` đã đặt ở Render (chủ dự án, 24/12/2026), backend khởi động đạt. 👤 Còn: luật giới hạn tần suất ở Cloudflare cho `/api/auth/*`.
 - ✅ (24/12/2026) Đề nghị gửi ở `tsumind.com/hop-tac` tới được `contact@tsumind.com` (chủ dự án thử).
