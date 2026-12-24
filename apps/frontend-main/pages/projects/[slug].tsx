@@ -238,7 +238,7 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
   const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
   const project = r.data;
   const revalidate = keepStaleOnFailure(r.failed, '/projects/[slug]');
-  if (!r.failed && !project) return notFoundResult(r.absent, '/projects/[slug]');
+  if (!r.failed && !project) return notFoundResult();
   // `rRel.failed` KHÔNG giữ bản cũ: dự án vẫn đọc được thì trang vẫn có giá trị,
   // chỉ thiếu khu tải về. Để nó chặn cả lượt dựng lại là đánh đổi sai.
   // HTML vẽ ở SERVER (ADR-0003, PR 4.2): `marked` chỉ chạy trong getStaticProps nên

@@ -6,7 +6,7 @@
  * "không có bài" thì mọi bài thật bị cache 404 suốt 7 ngày.
  */
 import { api } from '../lib/api';
-import { isUpstreamUnavailable, notFoundResult, REVALIDATE_NOT_FOUND_SECONDS } from '../lib/isr';
+import { notFoundResult, REVALIDATE_NOT_FOUND_SECONDS } from '../lib/isr';
 
 const realFetch = global.fetch;
 afterEach(() => {
@@ -32,11 +32,6 @@ describe('getJSON: 404 có mã ⇒ absent, không phải lỗi', () => {
     });
   });
 
-  test('SCHEDULED ⇒ absent SCHEDULED', async () => {
-    mockFetch(404, JSON.stringify({ error: 'Project not found', code: 'SCHEDULED' }));
-    expect((await api.project('hen-gio')).absent).toBe('SCHEDULED');
-  });
-
   test('404 KHÔNG mã (route hỏng, HTML của Express) ⇒ vẫn failed', async () => {
     mockFetch(404, '<pre>Cannot GET /api/projects/x</pre>', 'text/html');
     expect(await api.project('x')).toEqual({ data: null, failed: true });
@@ -53,18 +48,9 @@ describe('getJSON: 404 có mã ⇒ absent, không phải lỗi', () => {
   });
 });
 
-test('notFoundResult: NOT_FOUND ⇒ 404; CHỈ SCHEDULED ⇒ ném 503 (không mã nào khác - ném thì ISR giữ bản 200 cũ)', () => {
-  expect(notFoundResult('NOT_FOUND', '/projects/[slug]')).toEqual({
+test('notFoundResult trả 404 có nhịp 7 ngày, KHÔNG ném (ném thì ISR giữ bản 200 cũ của dự án đã gỡ)', () => {
+  expect(notFoundResult()).toEqual({
     notFound: true,
     revalidate: REVALIDATE_NOT_FOUND_SECONDS,
   });
-  let err: unknown;
-  try {
-    notFoundResult('SCHEDULED', '/projects/[slug]');
-  } catch (e) {
-    err = e;
-  }
-  expect(isUpstreamUnavailable(err)).toBe(true);
-  // mã lạ/không mã ⇒ 404, KHÔNG ném
-  expect(notFoundResult(undefined, '/projects/[slug]').notFound).toBe(true);
 });

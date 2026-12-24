@@ -19,7 +19,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
 - [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
 - [x] `/privacy`: nói rõ bài viết và tệp tác giả còn được lưu, ảnh còn mở được bằng liên kết trực tiếp (#780)
-- [ ] 👤 Đóng miền công khai `media.tsumind.com` (Cloudflare R2, bucket `tsumind-media`), xoá bốn biến `S3_MEDIA_*` và `STORAGE_SERVICE_URL` ở Render nếu có, thu hồi khoá S3 hẹp; xong thì sửa câu "ảnh có thể vẫn mở được" ở `/privacy`
+- [ ] 👤 Đóng miền công khai `media.tsumind.com` (Cloudflare R2, bucket `tsumind-media`), xoá bốn biến `S3_MEDIA_*` và `STORAGE_SERVICE_URL` ở Render nếu có, thu hồi khoá S3 hẹp. Đo 24/12/2026: bucket có 0 tệp nên không mất gì; câu ở `/privacy` đã sửa
 - [ ] `CLAUDE.md`: bỏ các dòng nhắc `storage-service`, `requireRole()` (sửa ở cuối phiên)
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
 

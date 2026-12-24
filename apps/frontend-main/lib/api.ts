@@ -29,14 +29,14 @@ import type { PublicProfile, Project, ProjectRelease, ProjectWithReleases } from
  * `orThrow()`.
  */
 /**
- * `absent`: backend trả 404 KÈM mã hợp đồng (content-service, route bài/tài liệu/dự án) - nội dung
+ * `absent`: backend trả 404 KÈM mã hợp đồng (content-service, route dự án) - nội dung
  * không có thật sự, KHÔNG phải backend hỏng. `failed` khi đó là false nên trang ISR trả `notFound`
  * và cache nó; 404 không mã (route hỏng, bảng tiền tố backend-bundle thiếu) vẫn là `failed`.
  */
-export type Absent = 'NOT_FOUND' | 'SCHEDULED';
+export type Absent = 'NOT_FOUND';
 export type Fetched<T> = { data: T; failed: boolean; absent?: Absent };
 
-const ABSENT = new Set<string>(['NOT_FOUND', 'SCHEDULED']);
+const ABSENT = new Set<string>(['NOT_FOUND']);
 
 /** Đọc mã hợp đồng của một phản hồi 404; không đọc được ⇒ null (coi là lỗi). */
 async function absentCode(res: Response): Promise<Absent | null> {

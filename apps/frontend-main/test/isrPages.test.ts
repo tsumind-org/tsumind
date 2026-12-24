@@ -119,7 +119,7 @@ describe('slug không tồn tại giữ 404 lâu (hạn mức Neon, 07/12/2026)'
     (p) => {
       const src = read(p);
       // `/apps/[slug]`: slug lạ là app KHÔNG có trong danh mục tĩnh - không có lượt gọi backend nào để lấy `absent`.
-      expect(src).toMatch(/return notFoundResult\((r\.absent|undefined), '/);
+      expect(src).toMatch(/return notFoundResult\(\);/);
       expect(src).not.toMatch(/notFound: true, revalidate }/);
     }
   );

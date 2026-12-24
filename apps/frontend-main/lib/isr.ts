@@ -57,15 +57,10 @@ export const REVALIDATE_NOT_FOUND_SECONDS = 7 * 24 * 60 * 60;
 /**
  * Kết quả cho slug không có. `NOT_FOUND` (không có, đã xoá, lưu trữ, nháp, bỏ công bố) ⇒ 404, được cache
  * 7 ngày ở lớp bọc Worker (lib/slug404Cache.ts; `revalidate` ở đây vô tác dụng trên OpenNext nhưng giữ
- * đúng ngữ nghĩa Next). CHỈ `SCHEDULED` (đã đăng, hẹn giờ tương lai) ⇒ NÉM ⇒ 503 không cache, để bài hẹn
- * giờ không kẹt 404 cả tuần sau giờ đăng. 🔴 Đừng ném cho mã nào khác: ném thì ISR giữ bản 200 cũ, nên
- * bài đã lưu trữ sẽ hiện công khai MÃI (rà độc lập PR #530 bắt đúng lỗi này).
+ * đúng ngữ nghĩa Next). 🔴 Đừng NÉM ở đây: ném thì ISR giữ bản 200 cũ, nên dự án đã gỡ sẽ hiện công khai MÃI
+ * (rà độc lập PR #530 bắt đúng lỗi này).
  */
-export function notFoundResult(
-  absent: string | undefined,
-  page: string
-): { notFound: true; revalidate: number } {
-  if (absent === 'SCHEDULED') throw new NotYetPublishedError(page);
+export function notFoundResult(): { notFound: true; revalidate: number } {
   return { notFound: true, revalidate: REVALIDATE_NOT_FOUND_SECONDS };
 }
 
@@ -103,15 +98,6 @@ export class UpstreamUnavailableError extends Error {
   constructor(page: string) {
     super(`[isr] ${page}: backend không trả lời - giữ bản cache gần nhất, không ghi đè`);
     this.name = 'UpstreamUnavailableError';
-  }
-}
-
-/** Bài hẹn giờ chưa tới giờ: 503 không cache (cùng mã nên `_error.tsx` trả 503 + Retry-After). */
-export class NotYetPublishedError extends Error {
-  readonly code = UPSTREAM_UNAVAILABLE;
-  constructor(page: string) {
-    super(`[isr] ${page}: nội dung chưa đăng - 503 không cache, không ghi 404`);
-    this.name = 'NotYetPublishedError';
   }
 }
 

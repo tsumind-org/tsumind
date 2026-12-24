@@ -378,7 +378,7 @@ export async function getStaticPaths() {
 export async function getStaticProps({ params }: GetStaticPropsContext) {
   const slug = routeParam(params, 'slug');
   const app = ECOSYSTEM_APPS.find((a) => a.id === slug);
-  if (!app) return notFoundResult(undefined, '/apps/[slug]');
+  if (!app) return notFoundResult();
   const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
   // Không có Project cùng slug là BÌNH THƯỜNG (app phát hành qua website sản phẩm) - không 404.
   const failed = r.failed || (Boolean(r.data) && rRel.failed);
