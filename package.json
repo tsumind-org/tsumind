@@ -65,7 +65,7 @@
     "he-sinh-thai:tin-hieu": "node scripts/he-sinh-thai/tin-hieu.mjs",
     "he-sinh-thai:metadata": "node scripts/he-sinh-thai/metadata.mjs",
     "test:cham": "node scripts/test-cham.js",
-    "ci:cho": "bash scripts/cho-ci.sh",
+    "ci:cho": "bash .standards/scripts/ci-cho.sh",
     "eco:logo-kiem": "node scripts/eco-logo-kiem.js"
   },
   "devDependencies": {

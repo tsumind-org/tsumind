@@ -867,7 +867,7 @@ else
 fi
 
 # 5n. Không dẫn tới repo/Org GitHub của hệ trên bề mặt người dùng thấy (PRODUCT_POLICY.md mục 3.10, ADR-0036, HD-0220, chủ dự án
-#     16/12/2026). Giữ URL lớp máy (updater, winget, Scoop) và lệnh cài sao chép được. LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+#     16/12/2026). Giữ URL lớp máy (updater, winget, Scoop) và lệnh cài sao chép được. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (ADR-0046).
 #     Logic + test: scripts/check-lien-ket-github.py, test-check-lien-ket-github.py. Bộ quy ước cũ chưa có cổng ⇒ LƯU Ý.
 echo
 echo "5n. Liên kết GitHub của hệ trên bề mặt người dùng thấy (PRODUCT_POLICY.md mục 3.10)"
@@ -876,7 +876,7 @@ LK_GATE="$STD_DIR/scripts/check-lien-ket-github.py"
 if [[ ! -f "$LK_GATE" ]]; then
   warn "thiếu $LK_GATE - nâng bộ quy ước lên >= 13.99.0 (./scripts/sync-standards.sh)"
 else
-  lk_out="$(python3 -I "$LK_GATE" --root "$ROOT" --han 20270301 2>&1)"; lk_rc=$?
+  lk_out="$(python3 -I "$LK_GATE" --root "$ROOT" --han 20270201 2>&1)"; lk_rc=$?
   lk_mien="$(printf '%s\n' "$lk_out" | sed -n 's/^LƯU Ý //p' | paste -sd ';' - | cut -c1-300)"
   [[ -n "$lk_mien" ]] && warn "liên kết GitHub: $lk_mien"
   if [[ $lk_rc == 0 ]]; then
@@ -886,9 +886,49 @@ else
     lk_tom="$(printf '%s\n' "$lk_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
     [[ -n "$lk_tom" ]] || lk_tom="cổng lỗi: $(printf '%s\n' "$lk_out" | tail -2 | paste -sd ' ' -)"
     if [[ $lk_rc == 3 ]]; then
-      warn "$lk_n dòng còn dẫn tới GitHub của hệ (hạn 01/03/2027, sau đó chặn merge; chạy python3 -I $LK_GATE --root . xem đủ): $lk_tom"
+      warn "$lk_n dòng còn dẫn tới GitHub của hệ (hạn 01/02/2027, sau đó chặn merge; chạy python3 -I $LK_GATE --root . xem đủ): $lk_tom"
     else
       fail "$lk_n dòng còn dẫn tới GitHub của hệ (mục 3.10, đánh dấu GHLINK-MAY nếu là lớp máy): $lk_tom"
+    fi
+  fi
+fi
+
+# 5r. `tsumind/` không phải chủ GitHub của hệ (PACKAGING.md mục 8, HD-0249). Logic + test: scripts/check-chu-github-la.py, test-check-chu-github-la.py.
+echo
+echo "5r. Không dùng tsumind/ làm chủ trên GitHub (PACKAGING.md mục 8)"
+CL_GATE="$STD_DIR/scripts/check-chu-github-la.py"
+[[ $IS_CENTRAL == 1 ]] && CL_GATE="scripts/check-chu-github-la.py"
+if [[ ! -f "$CL_GATE" ]]; then
+  warn "thiếu $CL_GATE - nâng bộ quy ước lên >= 13.127.0 (./scripts/sync-standards.sh)"
+elif cl_out="$(python3 -I "$CL_GATE" --root "$ROOT" 2>&1)"; then
+  pass "không có địa chỉ GitHub, tap hay action thuộc tsumind/ của người khác${cl_out:+ ($cl_out)}"
+else
+  fail "dùng tsumind/ làm chủ GitHub (đúng: tsumind-org/): $(printf '%s\n' "$cl_out" | head -5 | paste -sd ';' -)"
+fi
+
+# 5s. Không donate/ủng hộ/đồng hành (PRODUCT_POLICY.md mục 3.7, ADR-0047, HD-0251). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+#     Logic + test: scripts/check-ung-ho.py, test-check-ung-ho.py. Bộ quy ước trung tâm định nghĩa quy tắc nên không tự quét.
+echo
+echo "5s. Không kêu gọi donate, ủng hộ, đồng hành (PRODUCT_POLICY.md mục 3.7)"
+UH_GATE="$STD_DIR/scripts/check-ung-ho.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "bộ quy ước trung tâm (không quét chính nơi định nghĩa quy tắc)"
+elif [[ ! -f "$UH_GATE" ]]; then
+  warn "thiếu $UH_GATE - nâng bộ quy ước lên >= 13.128.0 (./scripts/sync-standards.sh)"
+else
+  uh_out="$(python3 -I "$UH_GATE" --root "$ROOT" --han 20270201 2>&1)"; uh_rc=$?
+  uh_mien="$(printf '%s\n' "$uh_out" | sed -n 's/^LƯU Ý //p' | head -1)"
+  [[ -n "$uh_mien" ]] && warn "ủng hộ: $uh_mien"
+  if [[ $uh_rc == 0 ]]; then
+    pass "không còn lời kêu gọi, liên kết hay cấu hình donate (check-ung-ho.py)"
+  else
+    uh_n="$(printf '%s\n' "$uh_out" | grep -c '^VI PHẠM' || true)"
+    uh_tom="$(printf '%s\n' "$uh_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$uh_tom" ]] || uh_tom="cổng lỗi: $(printf '%s\n' "$uh_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $uh_rc == 3 ]]; then
+      warn "$uh_n chỗ còn kêu gọi ủng hộ (hạn 01/02/2027, sau đó chặn merge; chạy python3 -I $UH_GATE --root . xem đủ): $uh_tom"
+    else
+      fail "$uh_n chỗ còn kêu gọi ủng hộ (ADR-0047): $uh_tom"
     fi
   fi
 fi
@@ -981,6 +1021,22 @@ else
   done <<< "$gw_out"
   [[ $gw_rc -eq 0 ]] && pass "wrapper Gradle ghim checksum (hoặc repo không có wrapper)"
   if [[ $gw_rc -ne 0 ]] && { [[ $gw_rc -ne 1 ]] || ! grep -q '^TRUOT ' <<< "$gw_out"; }; then fail "cổng wrapper Gradle lỗi: $(printf '%s' "$gw_out" | tail -2 | tr '\n' ' ')"; fi
+fi
+
+# 5t. Vị trí repo trên máy: ~/projects/<owner>/<repo> trùng remote, worktree ở ~/worktrees/<owner>/<repo>/ (PROJECTS_LAYOUT.md, ADR-0049).
+#     Mức LƯU Ý, chỉ khi repo nằm dưới ~/projects hoặc ~/worktrees; CI, submodule và nơi khác bỏ qua.
+vt_goc="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [[ -z "${CI:-}" && -z "$(git rev-parse --show-superproject-working-tree 2>/dev/null)" && ( "$vt_goc" == "$HOME/projects/"* || "$vt_goc" == "$HOME/worktrees/"* ) ]]; then
+  vt_rem="$(git remote get-url origin 2>/dev/null || true)"; vt_rem="${vt_rem%.git}"; vt_rem="${vt_rem#*github.com[:/]}"
+  if [[ ! "$vt_rem" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]]; then
+    warn "vị trí repo: thiếu remote GitHub - tạo repo Private rồi đẩy lên (PROJECTS_LAYOUT.md mục 7.1)"
+  elif [[ -f "$vt_goc/.git" && "$vt_goc" != "$HOME/worktrees/$vt_rem/"* ]]; then
+    warn "vị trí worktree: phải nằm dưới ~/worktrees/$vt_rem/ (PROJECTS_LAYOUT.md mục 3.4)"
+  elif [[ -d "$vt_goc/.git" && "$vt_goc" != "$HOME/projects/$vt_rem" ]]; then
+    warn "vị trí repo: phải là ~/projects/$vt_rem - dời bằng projects-move.py theo PROJECTS_MIGRATION.md, không mv tay"
+  else
+    pass "vị trí repo trên máy đúng bố cục <owner>/<repo>"
+  fi
 fi
 
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.

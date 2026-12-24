@@ -9,8 +9,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
       Địa chỉ cũ chuyển hướng 308 vô thời hạn. Dữ liệu trong DB GIỮ NGUYÊN
 - [x] `/feed.xml` thành feed bản phát hành; cổng đếm nội dung (script và Worker cron) đo URL dự án/hồ sơ trong sitemap và `/team`
 - [x] (24/12/2026, `deploy-2026.12.24.1`) Sau khi deploy website: `npm run cron:deploy` (bản cron cũ đo `/blog`, `/docs`, `/api/search` nên sẽ báo động sai)
-- [ ] (`lib/reportFilters.ts` xong cùng PR gỡ khu soạn bài) Còn lại: chuẩn mực đăng bài ở `/rules`,
-      `scripts/noi-dung-he-sinh-thai.js`
+- [x] `lib/reportFilters.ts` (#779), chuẩn mực đăng bài ở `/rules` và hai script nội dung (#780)
 - [x] Console: gỡ khu soạn bài, tài liệu, chuyên mục, duyệt bài và lượt xem bài (`lib/luotXem.ts`, `pages/api/views.ts`, cron gộp lượt xem)
 - [ ] Backend: gỡ endpoint không còn ai gọi (`/api/author/*`, `/api/admin/posts|categories|content`, `/api/internal/post-views`, `/api/posts`,
       `/api/docs`, ảnh ở storage-service) SAU khi console mới lên production. Bảng dữ liệu GIỮ NGUYÊN
@@ -18,9 +17,16 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (24/12/2026: chủ dự án đăng nhập thật bằng Google, GitHub và mật khẩu quản trị đều được) `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
 - [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
 - [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
-- [ ] `/privacy`: nói rõ tệp tác giả đã tải lên (không chỉ bài viết) còn lại sau khi xoá tài khoản, hoặc dọn `FileObject` + R2
-      theo tài khoản (rà độc lập #778).
+- [x] `/privacy`: nói rõ bài viết và tệp tác giả còn được lưu, ảnh còn mở được bằng liên kết trực tiếp (#780)
+- [ ] Cùng PR backend: đóng miền công khai `media.tsumind.com` khi không còn trang nào dùng ảnh ở đó, rồi sửa câu ở `/privacy`
 - [ ] `id.`: tài khoản do OWNER cấp cần hạn nhận và cảnh báo cho OWNER khi có người nhận
+
+## Phase WEB-1 - TsuLich 26.12.2305 và Tsu 2015 (phiếu WEB-0047, WEB-0048, nhận 24/12/2026)
+
+- [x] Danh bạ: TsuLich có Android và nút tải `/tai-ve`; thêm Tsu 2015; `/apps/tsulich` chuyển hướng về `/apps/lich`
+- [ ] Sau khi deploy: đo `/apps/lich`, `/apps/tsulich`, `/apps/tsu2015`, `/hop-tac/tsu2015` rồi đóng WEB-0047
+- [x] (24/12/2026, chủ dự án quyết) Tsu 2015 độc lập, sửa rồi deploy thẳng: không duyệt lưu bút, không sổ website ở `console.`
+- [ ] Xin token màu `tsu2015` ở bộ quy ước, rồi gỡ ngoại lệ ở `banSacCong.test.ts`
 
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)
 
@@ -156,7 +162,7 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
       giữ có chủ đích + `/gioi-thieu`, `/security`. Chủ dự án quyết đổi CẢ định danh gói (chưa có người dùng) ⇒ phiếu HD-0217 gửi điều phối
 - [x] HD-0217 (phần làm được 15/12): bộ quy ước v13.98.0, `check-ma-goi.py` ĐẠT - mã winget/APT `tsudev` còn thật gom về hằng/trường có
       `TMNC-EXCEPTION` (hạn 31/01/2027), ảnh minh hoạ trang chủ lấy mã winget từ `ecosystem.ts`
-- [ ] HD-0217 còn: đổi `winget`/`pkg` trong `ecosystem.ts` + hằng `WINGET_*`/`APT_*` ở `scripts/noi-dung-he-sinh-thai.js` + `install.ps1`
+- [ ] HD-0217 còn: đổi `winget`/`pkg` trong `ecosystem.ts` + `install.ps1`
       khi kênh `tsumind.*` có thật (phiếu `WEB` từng sản phẩm; hạn ngoại lệ 31/01/2027); bí danh thư console `tsudev.com` ⇒ `tsumind.com`
       (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng, 👤 trong STATE);
       `pkgCatalog.generated.ts` (tệp sinh, theo kho gói) + `.github/workflows/install-scripts.yml` (gọi thẳng `tsudev-luyen-go-phim`).
@@ -320,7 +326,6 @@ Nghiệm thu: CI xanh, hai điều đo ở trên đạt.
 | GI1T     | XONG 03/12: chủ dự án xem - chỉ là mã ⇒ đổi tên `scripts/console-env-sync.sh` + PR                                                                         | -                               |
 | NN1      | XONG 03/12: `docs/architecture.md` → `docs/ARCHITECTURE.md` (cổng 5g đòi đúng tên) + 3 mục; 3 dòng `AGENTS.md` B.1; khoảng trống ⇒ NN1b                    | -                               |
 | TK1-ADR3 | Phase **TK2**: xếp tầng token trong `AGENTS.md` B.1, đích tầng 0 (workflow deploy CI + Environment secret 👤)                                              | sau NN1                         |
-| KN1      | Sau khi bộ quy ước `v12.3.0` được tag: sync, bỏ `scripts/cho-ci.sh` riêng, `npm run ci:cho` gọi `.standards/scripts/ci-cho.sh`                             | sau tag v12.3.0                 |
 | NB1R     | Phase **NB1**: kiểm kê đường mạng của website, khai `network-egress.json` (Turnstile, video nhúng, OAuth là chức năng web - E5 + ADR)                      | sau TK2, trước bản phát hành kế |
 | XD4R     | Sync bộ quy ước `13.5.0` ⇒ `data-product="tsudev"` → `tsumind` + test tương phản; thử Exo 2 cho tiêu đề (đo `size-adjust`); 👤 hỏi số 0 trơn riêng/toàn hệ | cùng TM7b hoặc UX3              |
 | HD4R     | Gộp vào Kế hoạch huy hiệu (HH1): C4/C10/C11, `sitemap.xml`/`robots.txt`; C9 xác minh Domain `tsumind.com` (DNS TXT, 👤 Search Console)                     | hạn 10/12/2026 cùng HH1         |

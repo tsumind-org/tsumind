@@ -101,11 +101,11 @@ khi đang mở nhánh tài liệu thì nó báo "không workspace có test nào 
 
 | Triệu chứng                                                                    | Nguyên nhân thật                                                                                                                     | Cách xử lý                                                                               |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `gh pr checks` báo `no checks reported` ngay sau khi đẩy, `--watch` thoát mã 1 | Bảng check của PR (statusCheckRollup) đến qua webhook; GitHub suy giảm "Webhooks/Pull Requests" thì bảng trống dù workflow ĐANG chạy | `scripts/cho-ci.sh` hỏi Actions API theo SHA (`commits/<sha>/check-runs`)                |
+| `gh pr checks` báo `no checks reported` ngay sau khi đẩy, `--watch` thoát mã 1 | Bảng check của PR (statusCheckRollup) đến qua webhook; GitHub suy giảm "Webhooks/Pull Requests" thì bảng trống dù workflow ĐANG chạy | `.standards/scripts/ci-cho.sh` hỏi Actions API theo SHA (`commits/<sha>/check-runs`)     |
 | Không có run nào sau 10 phút                                                   | Sự cố GitHub Actions (02-03/12/2026: `Actions major_outage`, run trễ) hoặc `on:`/`paths-ignore` không khớp                           | Script tự tra githubstatus.com; có sự cố ⇒ chờ tới trần rồi thoát 3, không sửa workflow  |
 | Check đỏ                                                                       | Test hỏng thật                                                                                                                       | Script in tên job + dòng `FAIL`/`●` từ `--log-failed`; sửa, `npm run test:cham`, đẩy lại |
 
-Mã thoát `cho-ci.sh`: 0 xanh · 1 đỏ · 2 hết trần · 3 không có run và GitHub đang sự cố · 4 PR đã gộp/đóng trong lúc chờ. Check kẹt `in_progress`
+Mã thoát `ci-cho.sh`: 0 xanh · 1 đỏ · 2 hết trần · 3 không có run và GitHub đang sự cố · 4 lỗi dùng/công cụ · 5 xanh nhưng thiếu check bắt buộc · 6 PR đã gộp/đóng trong lúc chờ. Check kẹt `in_progress`
 dù đã có kết luận (GitHub, 15/12/2026) được tính là xong; PR vẫn BLOCKED thì chạy dòng `gh run rerun --job` script in ra.
 
 ## Cổng CI

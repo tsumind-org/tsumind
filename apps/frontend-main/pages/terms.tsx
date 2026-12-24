@@ -80,12 +80,11 @@ const SECTIONS = [
         </p>
         <p>
           Tài khoản được xác thực bằng địa chỉ thư điện tử. TsuMIND không cung cấp dịch vụ mạng xã
-          hội: người dùng không đăng tải hay trao đổi thông tin với nhau, và nội dung công khai chỉ
-          do tác giả được chủ dự án cấp quyền đăng. Vì vậy tài khoản không yêu cầu số điện thoại hay
-          số định danh cá nhân của bạn. Nếu sau này TsuMIND bổ sung tính năng cho phép người dùng
-          đăng tải hoặc trao đổi thông tin công khai, việc xác thực tài khoản sẽ được thực hiện theo
-          điểm e khoản 3 Điều 23 Nghị định số 147/2024/NĐ-CP, và chúng tôi sẽ thông báo trước khi áp
-          dụng.
+          hội: người dùng không đăng tải hay trao đổi thông tin với nhau, và nội dung công khai do
+          TsuMIND đăng. Vì vậy tài khoản không yêu cầu số điện thoại hay số định danh cá nhân của
+          bạn. Nếu sau này TsuMIND bổ sung tính năng cho phép người dùng đăng tải hoặc trao đổi
+          thông tin công khai, việc xác thực tài khoản sẽ được thực hiện theo điểm e khoản 3 Điều 23
+          Nghị định số 147/2024/NĐ-CP, và chúng tôi sẽ thông báo trước khi áp dụng.
         </p>
         <p>
           Bạn chịu trách nhiệm bảo mật thông tin đăng nhập và chịu trách nhiệm với mọi hoạt động
@@ -154,8 +153,8 @@ const SECTIONS = [
           </li>
         </ul>
         <p>
-          Chuẩn mực với nội dung đăng trên TsuMIND được quy định chi tiết tại{' '}
-          <a href="/rules">Nội quy</a>.
+          Chuẩn mực khi dùng tài khoản, gửi thông tin và phân phối lại phần mềm được quy định chi
+          tiết tại <a href="/rules">Nội quy</a>.
         </p>
       </>
     ),
@@ -186,9 +185,9 @@ const SECTIONS = [
         <h3>Báo cáo xâm phạm quyền</h3>
         <p>
           Nếu cho rằng nội dung trên TsuMIND xâm phạm quyền của bạn, hãy gửi thông báo tới{' '}
-          <strong>{OPERATOR.abuseEmail}</strong>, nêu rõ: nội dung bị khiếu nại và đường dẫn; căn cứ
-          xác lập quyền; thông tin liên hệ; và cam kết về tính trung thực của thông báo. Chúng tôi
-          sẽ xem xét và xử lý trong thời hạn pháp luật quy định.
+          <strong>{OPERATOR.email}</strong>, nêu rõ: nội dung bị khiếu nại và đường dẫn; căn cứ xác
+          lập quyền; thông tin liên hệ; và cam kết về tính trung thực của thông báo. Chúng tôi sẽ
+          xem xét và xử lý trong thời hạn pháp luật quy định.
         </p>
       </>
     ),
@@ -241,7 +240,7 @@ const SECTIONS = [
         <p>
           Khi phân phối lại bản đã sửa đổi, bạn không được trình bày nó như bản phát hành chính thức
           của TsuMIND. Phát hiện lỗ hổng bảo mật trong phần mềm hoặc website, vui lòng báo riêng tới{' '}
-          <strong>{OPERATOR.abuseEmail}</strong> trước khi công khai để chúng tôi kịp khắc phục.
+          <strong>{OPERATOR.securityEmail}</strong> trước khi công khai để chúng tôi kịp khắc phục.
         </p>
       </>
     ),
@@ -256,9 +255,8 @@ const SECTIONS = [
           nhưng không cam kết dịch vụ luôn sẵn sàng, không gián đoạn hay không có lỗi.
         </p>
         <p>
-          Bài viết thể hiện quan điểm của tác giả tại thời điểm đăng. Chúng tôi nỗ lực giữ nội dung
-          chính xác và cập nhật, nhưng thông tin kỹ thuật có thể lỗi thời theo thời gian; khi phát
-          hiện sai sót, hãy báo cho chúng tôi để chỉnh sửa.
+          Chúng tôi nỗ lực giữ nội dung chính xác và cập nhật, nhưng thông tin kỹ thuật có thể lỗi
+          thời theo thời gian; khi phát hiện sai sót, hãy báo cho chúng tôi để chỉnh sửa.
         </p>
         <p>
           Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm với thiệt hại gián

@@ -10,6 +10,7 @@ check-action-pins.py
 check-gradle-wrapper.py
 ci-cho.sh
 gh-ra-quet.sh
+check-do-tre-phat-hanh.py
 check-kien-truc-phu.sh
 tsu-phieu.py
 check-phieu.sh
@@ -22,6 +23,9 @@ check-nen-tang-dung.py
 check-url-terms.py
 check-ma-goi.py
 check-lien-ket-github.py
+check-chu-github-la.py
+check-ung-ho.py
+quet-lien-ket-web.py
 check-giao-dien-app.py
 check-install-update.sh
 kiem-lan-a.py

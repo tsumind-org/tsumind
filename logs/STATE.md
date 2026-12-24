@@ -22,8 +22,6 @@
 > chuẩn Node 26.15.1: đồng bộ, đổi hai workflow cổng theo mẫu mới, rồi đóng.
 > ✅ Bản quyền (HD-0246, chủ dự án chốt 23/12): dòng bản quyền chỉ ghi `TsuMIND`; `NOTICE` ở đây đã đúng. Thông tin chủ sở hữu + MST ở trang pháp lý,
 > chân trang và hồ sơ tác giả GIỮ tên thật.
-> ⏳ KN1 (bỏ `scripts/cho-ci.sh`): `ci-cho.sh` của bộ quy ước còn thiếu hai ca - check kẹt `in_progress` dù đã có kết luận, và PR đã gộp/đóng (ca "PR có
-> commit mới" thì ĐÃ có). Chờ LO-0066.
 > ✅ HD-0248/HD-0249: gỡ Sponsors (#763); lệnh cài ngắn `tsumind.com/win/<gói>`, `/linux/<gói>` và kho gói ở `/git/<kho>` (#765,
 > `deploy-2026.12.23.8`); `tsudev-org` tạo lại để giữ tên (Org trống, KHÔNG xoá, KHÔNG tạo repo). Kế hoạch đổi tài khoản: `docs/PLAN.md` Phase TK1.
 > ✅ Phase HT1 (#770, `deploy-2026.12.23.12`, ba app): `/hop-tac`, gỡ ủng hộ + GitHub khỏi giao diện, sửa cuộn trang chủ, ảnh tác giả. Còn lại ở `docs/PLAN.md`.

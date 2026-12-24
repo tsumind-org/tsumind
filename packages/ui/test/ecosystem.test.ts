@@ -489,12 +489,12 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     expect(t.releases).toBe('https://scan.tsumind.com/#tai-ve');
   });
 
-  it('TsuLich (WEB-U2KDN): dùng ngay trên website, Android sắp có, chưa có kênh cài nào', () => {
+  it('TsuLich (WEB-U2KDN, WEB-0047): dùng ngay trên website, Android bản chính thức trỏ trang Tải về', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'lich')!;
     expect(t.website).toBe('https://lich.tsumind.com');
-    expect([t.web, t.platforms]).toEqual([true, []]);
-    expect(t.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'soon']]);
-    expect(t.releases ?? t.winget ?? t.scoop ?? t.pkg).toBeUndefined();
+    expect([t.web, t.platforms]).toEqual([true, ['android']]);
+    expect(t.otherPlatforms ?? t.winget ?? t.scoop ?? t.pkg).toBeUndefined();
+    expect(t.releases).toBe('https://lich.tsumind.com/tai-ve');
   });
 
   it('app không có nền tảng cài đặt nào thì phải chạy được trên trình duyệt (thẻ không trống nền tảng)', () => {
