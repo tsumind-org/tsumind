@@ -1,7 +1,7 @@
 # PHIẾU - NB1R: dữ liệu tuyệt đối ở thiết bị - kiểm kê đường mạng, gỡ tài khoản/báo lỗi mạng, khai `network-egress.json`
 
 - **Mã phiếu**: 20261202-NB1R - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsudev`
-- **Trạng thái**: ĐANG LÀM (chờ `XD-0094` và chủ dự án duyệt ADR-0010) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
+- **Trạng thái**: ĐANG LÀM (chờ `XD-0094`) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
   `PRODUCT_POLICY.md` v5.0.0 mục 7, `APP_INTEGRITY.md` v2.0.0, `SECURITY_BASELINE.md` 12.8
 - **Hạn**: trước bản phát hành kế tiếp của repo (cổng `check-standards.sh` 5f đang LƯU Ý, sẽ TRƯỢT khi có `network-egress.json`)
 
@@ -37,10 +37,10 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 
 - **Kiểm kê**: bảng đầy đủ ở `docs/adr/0010-duong-mang-cua-website-chinh.md`. Đo lại còn 56 vị trí (trước 94). Không có SDK theo dõi, telemetry, phông CDN;
   năm trang production không nạp Cloudflare Web Analytics.
-- **Đã siết**: CSP `tsumind.com` bỏ `static.cloudflareinsights.com`, `connect-src` từ `https:` trần còn `'self'` + Turnstile, có test canh.
+- **Đã siết**: CSP `tsumind.com` bỏ `static.cloudflareinsights.com`, `connect-src` từ `https:` trần còn `'self'` + Turnstile, có test canh. Production: `deploy-2026.12.24.12`, Turnstile vẫn chạy, không lỗi CSP.
 - **`network-egress.json`: CHƯA tạo.** Cổng chưa có loại khai đúng cho website có máy chủ; khai mượn loại khác là khai sai. Đã gửi `XD-0094` cho
   `tsumind-standards`.
-- **ADR**: ADR-0010 của repo ở trạng thái ĐỀ XUẤT, chờ chủ dự án duyệt.
+- **ADR**: ADR-0010 của repo, chủ dự án duyệt 24/12/2026.
 - **Không áp dụng**: `allowBackup`, quyền mạng Android, test chế độ máy bay (website, không có bản cài). Tài khoản là chức năng của `id.` và tuỳ chọn.
 - **`/privacy`**: câu "không thu thập" không đúng với website có tài khoản nên không chép vào. Trang đã nêu nhóm bên xử lý dữ liệu nhưng chưa nêu tên từng bên;
   có nên nêu tên hay không là câu chữ pháp lý, chờ chủ dự án chọn.

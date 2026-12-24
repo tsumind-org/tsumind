@@ -7,8 +7,9 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 
 - [x] Kiểm kê đường mạng: `docs/adr/0010-duong-mang-cua-website-chinh.md`
 - [x] Siết CSP `tsumind.com` (bỏ Cloudflare Insights, `connect-src` hết `https:` trần) + test
-- [ ] Deploy `tsumind.com`, đo header CSP và Turnstile ở biểu mẫu báo cáo nội dung, `/hop-tac`
-- [ ] 👤 Duyệt ADR-0010; chọn có nêu tên từng bên xử lý dữ liệu ở `/privacy` không
+- [x] (24/12/2026, `deploy-2026.12.24.12`) Deploy `tsumind.com`; header CSP mới ở 5 trang, Turnstile hiện ở báo cáo nội dung và `/hop-tac`, 0 lỗi CSP
+- [x] 👤 Duyệt ADR-0010 (24/12/2026)
+- [ ] 👤 Chọn có nêu tên từng bên xử lý dữ liệu ở `/privacy` không
 - [ ] `XD-0094` (tsumind-standards) thêm loại khai cho website chính ⇒ tạo `network-egress.json`, cổng 5f đạt
 
 ## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
