@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0055
 - **Từ**: tsumind-org/tsuguard (phiên `tsuguard-pb`) - **Đến**: phiên điều phối (tsumind-standards / tsumind)
 - **Thời điểm**: 11/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: vừa - trước bản phát hành đầu (cổng 5e TRƯỢT từ 01/01/2027 nếu thiếu `version_raise`; repo đã khai)
 - **AKB**: không
 
@@ -15,8 +15,8 @@ Workflow chỉ chạy khi biến repo `PHAT_HANH_SAN_SANG=true` (ADR-0010: chưa
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Khi sẵn sàng phát hành: `dat-versions-env.sh tsumind-org/tsuguard` (Environment `versions` + secret `TSU_VERSIONS_TOKEN`), rồi `--kiem` ĐẠT
-- [ ] Đặt biến repo `PHAT_HANH_SAN_SANG=true` (hoặc báo tsuguard làm)
+- [x] Khi sẵn sàng phát hành: `dat-versions-env.sh tsumind-org/tsuguard` (Environment `versions` + secret `TSU_VERSIONS_TOKEN`), rồi `--kiem` ĐẠT
+- [x] Đặt biến repo `PHAT_HANH_SAN_SANG=true` (hoặc báo tsuguard làm)
 
 ## 3. Bằng chứng
 
@@ -39,6 +39,6 @@ Workflow chỉ chạy khi biến repo `PHAT_HANH_SAN_SANG=true` (ADR-0010: chưa
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: Environment `versions` (main + `v*`) giữ secret `TSU_VERSIONS_TOKEN` riêng của tsuguard; máy chủ nhận mục `tsuguard` [github, winget, scoop], deploy live; `dat-versions-env.sh --kiem` ĐẠT; đặt `PHAT_HANH_SAN_SANG=true`.
+- **Ngày**: 24/12/2026
+- **Ghi chú cho phiên gửi**: công bố được bản nháp 26.12.2401; kiểm lượt `kenh-phat-hanh.yml` đầu tiên không trả 401.
