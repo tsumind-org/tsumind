@@ -24,7 +24,7 @@ Từ Phase TK2 (ADR-0003): `scripts/deploy-frontend.js` dùng token theo thứ t
 (tầng 0, CI) → `~/.config/tsumind/cloudflare-tsumind-workers.env` (tầng 1) → OAuth `wrangler-tsudev` (dưới đây), sau khi
 kiểm CHỈ ĐỌC token sống, đúng account ghim, đủ quyền cho Worker đó (`scripts/cloudflare-token.js`). Kiểm trước mỗi lần
 deploy: `npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem` (không dựng, không ghi).
-Worker `tsumind` cần thêm R2 (`tsudev-next-cache`) + D1 (`tsudev-luot-xem`); token `workers` hiện chưa có hai quyền đó
+Worker `tsumind` cần thêm R2 (`tsudev-next-cache`); token `workers` hiện chưa có quyền đó
 (đo 03/12/2026) nên Worker này vẫn đi đường OAuth dưới đây tới khi 👤 chủ dự án thêm quyền.
 
 `~/.config/.wrangler` (đăng nhập OAuth của wrangler) dùng CHUNG cho mọi phiên trên máy dev, và phiên của dự án
@@ -115,7 +115,7 @@ cộng lại:
 
 - **Đăng nhập vẫn chạy bình thường.** Đăng nhập không dùng khẳng định danh tính,
   nên nó không chứng minh gì về biến này.
-- **Ba service kia che mất nó.** `/api/posts`, `/api/presign`,
+- **Ba service kia che mất nó.** `/api/projects`, `/api/presign`,
   `/api/admin/projects` dính cổng `INTERNAL_API_TOKEN` TRƯỚC và trả 401, nên
   request không bao giờ tới được tầng danh tính để lộ 503.
 - Không có gì đỏ ở `/health`.

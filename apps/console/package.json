@@ -38,9 +38,6 @@
       "<rootDir>/.next/",
       "<rootDir>/.open-next/"
     ],
-    "moduleNameMapper": {
-      "^marked$": "<rootDir>/../../node_modules/marked/lib/marked.umd.js"
-    },
     "transform": {
       "^.+\\.tsx?$": [
         "ts-jest",

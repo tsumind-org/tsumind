@@ -1,5 +1,5 @@
 // CP3 (ADR-0005, CONTROL_PLANE.md mục 3 L5): mọi route điều hành của content-service chỉ nhận khẳng định vùng
-// `console`. Danh sách route đọc từ CHÍNH router của Express - route /api/admin hay /api/author thêm sau này mà
+// `console`. Danh sách route đọc từ CHÍNH router của Express - route /api/admin thêm sau này mà
 // không nằm sau cổng vùng thì đỏ ở đây.
 export {}
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
@@ -30,7 +30,7 @@ const routes = (): [string, string][] =>
       const methods = Object.keys(l.route!.methods).filter((m) => m !== '_all')
       return paths.flatMap((p) => methods.map((m): [string, string] => [m.toUpperCase(), p]))
     })
-const operational = () => routes().filter(([, p]) => /^\/api\/(admin|author)(\/|$)/.test(p))
+const operational = () => routes().filter(([, p]) => /^\/api\/admin(\/|$)/.test(p))
 const concrete = (p: string) => p.replace(/:([A-Za-z_]+)/g, 'cz-khong-ton-tai')
 
 beforeAll(async () => {
@@ -46,11 +46,11 @@ afterAll(async () => {
 beforeEach(() => __resetConsoleGate())
 
 describe('content-service: route điều hành chỉ nhận vùng console', () => {
-  test('có ít nhất vài chục route điều hành để kiểm', () => {
-    expect(operational().length).toBeGreaterThan(20)
+  test('có đủ route điều hành để kiểm', () => {
+    expect(operational().length).toBeGreaterThan(12)
   })
 
-  test('MỌI route /api/admin + /api/author: vùng main ⇒ 403 console_required', async () => {
+  test('MỌI route /api/admin: vùng main ⇒ 403 console_required', async () => {
     const leaks: string[] = []
     for (const [m, p] of operational()) {
       const call = request(app)[m.toLowerCase()]
@@ -63,21 +63,29 @@ describe('content-service: route điều hành chỉ nhận vùng console', () =
     expect(leaks).toEqual([])
   }, 60000)
 
+  // Router con (reports.ts) không hiện trong danh sách trên; đây là đường quản trị duy nhất mở cho MODERATOR.
+  test('/api/admin/reports: vùng main ⇒ 403 console_required', async () => {
+    const r = await request(app)
+      .get('/api/admin/reports')
+      .set(await bearer(MAIN, 'main'))
+    expect([r.status, r.body.code]).toEqual([403, 'console_required'])
+  })
+
   test('ẩn danh cũng bị cổng vùng chặn', async () => {
-    const r = await request(app).get('/api/author/posts')
+    const r = await request(app).get('/api/admin/projects')
     expect(r.status).toBe(403)
     expect(r.body.code).toBe('console_required')
   })
 
   test('vùng console ⇒ qua cổng vùng', async () => {
     const r = await request(app)
-      .get('/api/author/posts')
+      .get('/api/admin/projects')
       .set(await bearer(CONSOLE, 'console'))
     expect(r.body.code).not.toBe('console_required')
   })
 
   test('đường đọc công khai không bị cổng vùng chạm tới', async () => {
-    const r = await request(app).get('/api/posts')
+    const r = await request(app).get('/api/projects')
     expect(r.body.code).not.toBe('console_required')
   })
 

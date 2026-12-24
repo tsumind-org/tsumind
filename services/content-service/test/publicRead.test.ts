@@ -20,27 +20,14 @@ afterAll(() => {
 })
 
 describe('content-service - đọc công khai không cần JWT', () => {
-  test.each(['/api/posts', '/api/projects'])('GET %s ⇒ 200 kèm mảng', async (p) => {
+  test.each(['/api/projects'])('GET %s ⇒ 200 kèm mảng', async (p) => {
     const res = await withToken(p)
     expect(res.status).toBe(200)
     expect(Array.isArray(res.body)).toBe(true)
   })
 
-  // Mục lục tài liệu trả `{data, meta}` từ 26/08/2026. Tách khỏi bảng trên thay
-  // vì nới lỏng khẳng định cho cả ba: "là mảng HOẶC có khoá data" sẽ xanh cả khi
-  // endpoint trả về hình dạng sai hoàn toàn.
-  test('GET /api/docs ⇒ 200 kèm {data, meta}', async () => {
-    const res = await withToken('/api/docs')
-    expect(res.status).toBe(200)
-    expect(Array.isArray(res.body.data)).toBe(true)
-    expect(res.body.meta.total_pages).toBeGreaterThanOrEqual(1)
-    // Mục lục chỉ mang nhãn (PG-10) - không thân bài, không trường nội bộ.
-    for (const d of res.body.data)
-      expect(Object.keys(d).sort()).toEqual(['category', 'id', 'slug', 'title', 'updatedAt'])
-  })
-
   test('vẫn phải qua cổng x-internal-token', async () => {
-    const res = await request(app).get('/api/posts')
+    const res = await request(app).get('/api/projects')
     expect(res.status).toBe(401)
   })
 })
@@ -60,7 +47,7 @@ describe('content-service - đường ghi vẫn đóng', () => {
   })
 
   test('Bearer token rác vẫn bị từ chối - xác thực tuỳ chọn KHÔNG có nghĩa là bỏ qua', async () => {
-    const res = await withToken('/api/posts').set('authorization', 'Bearer rac-ruoi')
+    const res = await withToken('/api/projects').set('authorization', 'Bearer rac-ruoi')
     expect(res.status).toBe(401)
   })
 })

@@ -89,8 +89,8 @@ URL presign, tải về qua URL presign GET - xem [release-signing.md](release-s
 
 Đầy đủ trong mã (`services/*/src/index.ts`). Nhóm chính:
 
-- **content-service** - `/api/posts`, `/api/docs`, `/api/projects`,
-  `/api/releases`, `/api/projects/:slug/releases*`, `/api/author/*` (AUTHOR),
+- **content-service** - `/api/projects`, `/api/releases`, `/api/people`,
+  `/api/reports`, `/api/projects/:slug/releases*`,
   `/api/admin/*` (ADMIN), `/.well-known/tsudev-release-jwks.json`
 - **storage-service** - `/api/presign`, `/api/upload`, `/api/files`
 - **auth-service** - `/api/identity/*`

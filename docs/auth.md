@@ -107,11 +107,9 @@ và Render. Lệch nhau ⇒ mọi đường ghi đã xác thực trả 401.
 ### Ranh giới của từng service
 
 - `content-service`: `/api` dùng **xác thực TUỲ CHỌN** - có Bearer thì kiểm, không
-  có thì đi tiếp. Blog/tài liệu/dự án là nội dung công khai và SSR gọi không kèm
+  có thì đi tiếp. Dự án và bản phát hành là nội dung công khai và SSR gọi không kèm
   token. Đường ghi nằm dưới `/api/admin` và tự gọi `requireAdmin()`.
 - `storage-service`: `requireRole('MEMBER')` theo từng route.
-- Đường ghi của AUTHOR dưới `/api/author/*` tự gọi `requireAuthor()` (đọc) và
-  `requireVerifiedAuthor()` (ghi - đòi email đã xác minh).
 - `auth-service`: **không có endpoint công khai nào**; mọi thứ đi qua BFF.
 
 ## 3. Phân quyền

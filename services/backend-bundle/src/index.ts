@@ -38,8 +38,6 @@ const SERVICES = [
     // '/.well-known' về content từ 04/11/2026: JWKS ký bản phát hành chuyển từ
     // trust-service (đã gỡ) sang đây. Thiếu dòng này thì JWKS 404 ở production.
     prefixes: [
-      '/api/posts',
-      '/api/docs',
       '/api/projects',
       '/api/people',
       // BCND: báo cáo nội dung công khai (đường quản lý nằm dưới /api/admin).
@@ -53,7 +51,6 @@ const SERVICES = [
       '/api/internal',
       // INT1-a: pipeline phát hành các repo nâng bản kê phiên bản (token riêng).
       '/api/pipeline',
-      '/api/author',
       '/.well-known',
       '/debug',
     ],
@@ -84,8 +81,8 @@ const SERVICES = [
 // tín nhiệm (đã gỡ 04/11/2026): huy hiệu SVG và JWKS - BẮT BUỘC công khai - trả
 // 401 ở production mà không test nào bắt được.
 //
-// So khớp theo ranh giới đoạn đường dẫn, không phải startsWith trần: '/api/post'
-// không được nuốt '/api/postsomething'.
+// So khớp theo ranh giới đoạn đường dẫn, không phải startsWith trần: '/api/projects'
+// không được nuốt '/api/projectsomething'.
 const owns = (prefix: string, pathname: string): boolean =>
   pathname === prefix || pathname.startsWith(prefix + '/')
 

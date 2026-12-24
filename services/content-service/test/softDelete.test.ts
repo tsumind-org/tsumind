@@ -1,7 +1,7 @@
 // Xoá mềm của nội dung - hai bất biến, canh riêng.
 //
-// (1) Bài đã xoá mềm KHÔNG được lọt ra đường đọc công khai. Thêm cột
-//     `deletedAt` mà quên bộ lọc là bài "đã xoá" vẫn hiển thị bình thường, và
+// (1) Dự án đã xoá mềm KHÔNG được lọt ra đường đọc công khai. Thêm cột
+//     `deletedAt` mà quên bộ lọc là dự án "đã xoá" vẫn hiển thị bình thường, và
 //     không có gì báo lỗi - chỉ chủ dự án nhìn thấy mới biết.
 //
 // (2) Xoá CỨNG phải bị chặn ở cấp database. Hai tầng trên (không có route
@@ -17,28 +17,10 @@ const withToken = (path: string) => request(app).get(path).set('x-internal-token
 
 const stamp = Date.now()
 const LIVE = `soft-delete-live-${stamp}`
-const GONE = `soft-delete-gone-${stamp}`
-const DOC_GONE = `soft-delete-doc-${stamp}`
-const DRAFT = `soft-delete-draft-${stamp}`
 
 beforeAll(async () => {
   await prisma.post.create({
     data: { slug: LIVE, title: 'Bài còn sống', contentMd: 'x', published: true },
-  })
-  await prisma.post.create({
-    data: {
-      slug: GONE,
-      title: 'Bài đã xoá mềm',
-      contentMd: 'x',
-      published: true,
-      deletedAt: new Date(),
-    },
-  })
-  await prisma.post.create({
-    data: { slug: DRAFT, title: 'Bản nháp', contentMd: 'x', published: false },
-  })
-  await prisma.doc.create({
-    data: { slug: DOC_GONE, title: 'Tài liệu đã xoá mềm', contentMd: 'x', deletedAt: new Date() },
   })
 })
 
@@ -46,71 +28,10 @@ afterAll(async () => {
   // Dọn bằng đường thoát có chủ đích - chính là đường duy nhất xoá cứng được.
   await prisma.$transaction([
     prisma.$executeRawUnsafe(`SET LOCAL tsudev.allow_hard_delete = 'on'`),
-    prisma.$executeRawUnsafe(`DELETE FROM "Post" WHERE slug IN ($1, $2, $3)`, LIVE, GONE, DRAFT),
-    prisma.$executeRawUnsafe(`DELETE FROM "Doc" WHERE slug = $1`, DOC_GONE),
+    prisma.$executeRawUnsafe(`DELETE FROM "Post" WHERE slug = $1`, LIVE),
   ])
   await prisma.$disconnect()
   delete process.env.INTERNAL_API_TOKEN
-})
-
-describe('xoá mềm không lọt ra đường đọc công khai', () => {
-  test('GET /api/posts bỏ qua bài có deletedAt', async () => {
-    const res = await withToken('/api/posts?limit=50')
-    expect(res.status).toBe(200)
-    const slugs = res.body.map((p: { slug: string }) => p.slug)
-    expect(slugs).toContain(LIVE)
-    expect(slugs).not.toContain(GONE)
-  })
-
-  test('GET /api/posts/:slug của bài đã xoá mềm ⇒ 404', async () => {
-    expect((await withToken(`/api/posts/${GONE}`)).status).toBe(404)
-    expect((await withToken(`/api/posts/${LIVE}`)).status).toBe(200)
-  })
-
-  // Hợp đồng `code` với BFF (lib/api.ts): có mã ⇒ trang ISR cache notFound, không chạm Neon ở
-  // lượt bot kế (hạn mức Neon, 07/12/2026). Thiếu mã ⇒ BFF coi là lỗi ⇒ 503 không cache.
-  test('404 mang mã: đã xoá / không tồn tại / nháp / lưu trữ ⇒ NOT_FOUND', async () => {
-    expect((await withToken(`/api/posts/${GONE}`)).body.code).toBe('NOT_FOUND')
-    expect((await withToken(`/api/posts/khong-ton-tai-${stamp}`)).body.code).toBe('NOT_FOUND')
-    expect((await withToken(`/api/docs/${DOC_GONE}`)).body.code).toBe('NOT_FOUND')
-    // Lưu trữ một bài ĐANG đăng (published ⇒ false) phải ra NOT_FOUND - SCHEDULED ở đây làm BFF ném,
-    // ISR giữ bản 200 cũ và bài đã gỡ hiện công khai mãi (rà độc lập PR #530).
-    const draft = await withToken(`/api/posts/${DRAFT}`)
-    expect(draft.status).toBe(404)
-    expect(draft.body.code).toBe('NOT_FOUND')
-    await prisma.post.update({ where: { slug: LIVE }, data: { published: false } })
-    try {
-      const archived = await withToken(`/api/posts/${LIVE}`)
-      expect(archived.status).toBe(404)
-      expect(archived.body.code).toBe('NOT_FOUND')
-    } finally {
-      await prisma.post.update({ where: { slug: LIVE }, data: { published: true } })
-    }
-  })
-
-  test('bài đã đăng hẹn giờ tương lai ⇒ SCHEDULED (BFF trả 503, không cache 404)', async () => {
-    await prisma.post.update({
-      where: { slug: DRAFT },
-      data: { published: true, publishedAt: new Date(Date.now() + 86_400_000) },
-    })
-    const r = await withToken(`/api/posts/${DRAFT}`)
-    expect(r.status).toBe(404)
-    expect(r.body.code).toBe('SCHEDULED')
-  })
-
-  test('GET /api/docs bỏ qua tài liệu có deletedAt', async () => {
-    // `{data, meta}` từ 26/08/2026 - mục lục tài liệu nay có trần.
-    const res = await withToken('/api/docs')
-    expect(res.status).toBe(200)
-    expect(res.body.data.map((d: { slug: string }) => d.slug)).not.toContain(DOC_GONE)
-    // `total` phải đếm theo CÙNG bộ lọc `deletedAt: null`; đếm cả tài liệu đã
-    // xoá thì mục lục nói có nhiều hơn số nó hiện được.
-    expect(res.body.meta.total).toBe(res.body.data.length)
-  })
-
-  test('GET /api/docs/:slug của tài liệu đã xoá mềm ⇒ 404', async () => {
-    expect((await withToken(`/api/docs/${DOC_GONE}`)).status).toBe(404)
-  })
 })
 
 describe('trigger chặn xoá cứng ở cấp database', () => {
@@ -121,7 +42,7 @@ describe('trigger chặn xoá cứng ở cấp database', () => {
     expect(await prisma.post.findUnique({ where: { slug: LIVE } })).not.toBeNull()
   })
 
-  test('Doc cũng được gác - đường ghi tài liệu nay là /api/author/docs', async () => {
+  test('Doc cũng được gác - bài và tài liệu cũ còn lưu dù không route nào đọc', async () => {
     const doc = await prisma.doc.create({
       data: { slug: `soft-delete-doc-probe-${stamp}`, title: 'probe', contentMd: 'x' },
     })
@@ -161,6 +82,18 @@ describe('xoá mềm cho dự án (đợt 5)', () => {
     expect(list.body.map((p: { slug: string }) => p.slug)).not.toContain(SLUG)
 
     await prisma.project.update({ where: { slug: SLUG }, data: { deletedAt: null } })
+  })
+
+  test('bỏ công bố ⇒ 404 NOT_FOUND và không có trong danh sách (ISR không giữ bản cũ)', async () => {
+    await prisma.project.update({ where: { slug: SLUG }, data: { published: false } })
+    try {
+      const r = await withToken(`/api/projects/${SLUG}`)
+      expect([r.status, r.body.code]).toEqual([404, 'NOT_FOUND'])
+      const list = await withToken('/api/projects?limit=100')
+      expect(list.body.map((p: { slug: string }) => p.slug)).not.toContain(SLUG)
+    } finally {
+      await prisma.project.update({ where: { slug: SLUG }, data: { published: true } })
+    }
   })
 
   test('bản ghi vẫn còn trong DB sau khi xoá mềm - khôi phục được', async () => {

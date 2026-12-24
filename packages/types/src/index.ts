@@ -67,15 +67,10 @@ export function hasAtLeastRole(userRole: unknown, required: Role): boolean {
 // ---------------------------------------------------------------------------
 // Ân hạn xác minh email
 //
-// Tài khoản chưa xác minh email VẪN đăng nhập và đọc được, nhưng sau một thời
-// gian ân hạn thì các hành động nhạy cảm (đăng bài, nâng vai trò tự phục vụ) bị
-// chặn tới khi xác minh. Đây là chặn MỀM: đủ để không biến email thành rào chắn
-// tuyệt đối (nếu Resend hỏng thì cả hệ vẫn dùng được trong cửa sổ ân hạn), vẫn
-// đóng cửa dần với tài khoản không chịu xác minh.
-//
-// Cùng một phép tính chạy ở BA nơi (auth-service, content-service, frontend) nên
-// nó sống ở đây, không nhân bản. Nhân bản là cách hai nơi lệch ngưỡng mà không ai
-// biết.
+// Tài khoản chưa xác minh email VẪN đăng nhập và dùng được tsumind.com. Quá ân hạn thì
+// `accountStatus()` của auth-service báo `restricted` cho ứng dụng đăng nhập qua OIDC, và
+// ứng dụng tự quyết hạn chế gì. Phép tính ở đây chỉ để HIỆN đếm ngược; ngưỡng phải khớp
+// `VERIFY_GRACE_MS` ở services/auth-service/src/accountStatus.ts (test ở đó canh).
 // ---------------------------------------------------------------------------
 
 /** Số ngày ân hạn kể từ khi tạo tài khoản. */
@@ -90,28 +85,8 @@ function toMillis(value: Date | string | null | undefined): number | null {
 }
 
 /**
- * Email của tài khoản có ĐỦ DÙNG cho hành động nhạy cảm không?
- *
- * True nếu đã xác minh, HOẶC chưa xác minh nhưng còn trong cửa sổ ân hạn tính từ
- * `createdAt`. Fail SAFE cho người dùng thật: `createdAt` không đọc được (dữ liệu
- * lạ) thì coi như còn ân hạn - phía service vẫn có `requireRole`/`requireAuthor`
- * chặn thật, hàm này chỉ thêm một lớp, không phải cổng duy nhất.
- */
-export function emailUsable(
-  emailVerifiedAt: Date | string | null | undefined,
-  createdAt: Date | string | null | undefined,
-  now: Date | number = Date.now()
-): boolean {
-  if (toMillis(emailVerifiedAt) != null) return true;
-  const created = toMillis(createdAt);
-  if (created == null) return true;
-  const nowMs = typeof now === 'number' ? now : now.getTime();
-  return nowMs < created + EMAIL_VERIFY_GRACE_MS;
-}
-
-/**
  * Ân hạn còn lại (ms) cho tài khoản CHƯA xác minh; 0 nếu đã xác minh hoặc đã hết
- * hạn. Phục vụ đếm ngược trên giao diện - đừng dùng làm cổng, dùng `emailUsable`.
+ * hạn. Phục vụ đếm ngược trên giao diện - đừng dùng làm cổng.
  */
 export function emailGraceRemainingMs(
   emailVerifiedAt: Date | string | null | undefined,

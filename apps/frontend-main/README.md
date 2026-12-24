@@ -29,11 +29,8 @@ Trình duyệt **không** gọi thẳng cổng service. Mọi lời gọi đi qu
 | Route                  | Chuyển tiếp tới |
 | ---------------------- | --------------- |
 | `/api/content/admin/*` | content-service |
-| `/api/storage/*`       | storage-service |
-| `/api/trust/*`         | trust-service   |
-| `/api/trust/jwks`      | trust-service   |
 
-Đọc công khai (blog, docs, dự án, danh bạ dấu) **không** đi qua proxy - nó chạy
+Đọc công khai (dự án, bản phát hành) **không** đi qua proxy - nó chạy
 trong `getServerSideProps`, phía server, nên không có CORS để vướng. Proxy chỉ
 cần cho đường ghi và đường cần danh tính.
 

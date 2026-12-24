@@ -29,7 +29,7 @@ function docTepEnv(tep) {
 
 // Quyền cần theo Worker (khớp binding trong `apps/<app>/wrangler.jsonc`).
 const CAN = {
-  'frontend-main': ['scripts', 'r2', 'd1'], // r2: cache ISR `tsudev-next-cache`; d1: `tsudev-luot-xem`
+  'frontend-main': ['scripts', 'r2'], // r2: cache ISR `tsudev-next-cache`
   console: ['scripts'],
   id: ['scripts'],
 };
@@ -55,7 +55,6 @@ async function kiemToken({ token, account, app }) {
   const tham = {
     scripts: `accounts/${account}/workers/scripts`,
     r2: `accounts/${account}/r2/buckets/tsudev-next-cache`,
-    d1: `accounts/${account}/d1/database?name=tsudev-luot-xem`,
   };
   for (const q of CAN[app] || ['scripts']) {
     const r = await goi(token, tham[q]);

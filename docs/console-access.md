@@ -30,7 +30,7 @@ Giao diện: CSP nonce + `strict-dynamic`, Trusted Types, `no-store`, `noindex`,
    (từ `~/.config/tsudev/keys/console.env`), `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD_CONSOLE`
    (từ `keys/console-access.env`).
 
-Từ lúc bước 4 có hiệu lực, mọi route điều hành của backend (content `/api/admin` + `/api/author`, useradmin,
+Từ lúc bước 4 có hiệu lực, mọi route điều hành của backend (content `/api/admin`, useradmin,
 payadmin, alias, presign/upload) trả 403 `console_required` với khẳng định vùng main. Từ CP3 (27/11/2026)
 `tsudev.com` không còn trang hay proxy điều hành nào: `/admin*` chuyển 308 sang console; `/studio*`, `/author*` (khu soạn bài, gỡ 24/12/2026) về trang chính của console.
 Làm bước 4 **sau** khi bước 1-3 đã đo đạt.
@@ -44,7 +44,7 @@ Làm bước 4 **sau** khi bước 1-3 đã đo đạt.
 - Đăng nhập qua Access rồi mở `/accounts` ⇒ danh sách tài khoản.
 - Log Worker/Render: dòng `[access] JWT Access không đạt` phải trống trước khi đặt `CF_ACCESS_MODE=chan` (CP7).
 - `GET /api/admin/edge-stats` có `hasConsoleKey: true`.
-- Không cần phiên ADMIN: GET `<backend>/api/posts` ký `X-Tsu-Edge` bằng khoá console ⇒ 200; không ký hoặc ký sai ⇒ 401
+- Không cần phiên ADMIN: GET `<backend>/api/projects` ký `X-Tsu-Edge` bằng khoá console ⇒ 200; không ký hoặc ký sai ⇒ 401
   (đúng khi cổng `INTERNAL_API_TOKEN` bật). Đo này chỉ chứng minh `EDGE_SIGNING_KEY_CONSOLE`; ba biến còn lại chứng
   minh bằng việc mở `/accounts` và log không có `[access]` / `[console] chưa có`.
 

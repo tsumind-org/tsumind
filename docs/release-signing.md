@@ -245,7 +245,7 @@ cả hai, máy chủ vẫn ký bằng khoá hiện hành; phát bản app ghim C
 chuyển khoá cũ vào `..._RETIRED`, bỏ `..._NEXT`.
 
 **Bí mật nội bộ dùng chung Worker ↔ Render** (`INTERNAL_IDENTITY_SECRET(_ID|_CONSOLE)`, `INTERNAL_API_TOKEN`,
-`EDGE_SIGNING_KEY`, `POST_VIEWS_TOKEN`, `RELEASE_INTEGRITY_TOKEN`): bên kiểm (Render) nhận thêm `<TÊN>_PREV`. Thứ tự xoay:
+`EDGE_SIGNING_KEY`, `RELEASE_INTEGRITY_TOKEN`): bên kiểm (Render) nhận thêm `<TÊN>_PREV`. Thứ tự xoay:
 Render đặt `<TÊN>_PREV` = cũ + `<TÊN>` = mới ⇒ Worker đặt `<TÊN>` = mới ⇒ đo ⇒ xoá `_PREV` ở Render. `_PREV` một mình không
 bật được xác thực (test `services/content-service/test/xoayPrev.test.ts`).
 
