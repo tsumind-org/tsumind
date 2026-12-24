@@ -3,7 +3,7 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
-## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026)
+## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
 
 - [x] Gỡ `/blog`, `/docs`, `/search`; phần còn giá trị gộp vào `/install` "Hướng dẫn cài đặt" (cảnh báo Windows, Android, tự kiểm tệp).
       Địa chỉ cũ chuyển hướng 308 vô thời hạn. Dữ liệu trong DB GIỮ NGUYÊN
@@ -14,15 +14,16 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] Backend: gỡ endpoint không còn ai gọi (`/api/author/*`, `/api/admin/posts|categories|content`, `/api/internal/post-views`, `/api/posts`,
       `/api/docs`). Bảng dữ liệu GIỮ NGUYÊN
 - [x] (24/12/2026) Gỡ cả `storage-service`: không giao diện nào còn gọi. Bảng `FileObject` GIỮ NGUYÊN
-- [ ] 👤 Xoá D1 `tsudev-luot-xem` khi muốn (không còn ai dùng; agent bị chặn quyền xoá D1; đo 24/12/2026: bảng `luot_xem` 0 dòng). Secret `POST_VIEWS_TOKEN` đã gỡ ở Render và Worker cron 24/12/2026
+- [x] (24/12/2026, chủ dự án xoá) D1 `tsudev-luot-xem` (0 dòng). Secret `POST_VIEWS_TOKEN` đã gỡ ở Render và Worker cron
 - [x] (24/12/2026: chủ dự án đăng nhập thật bằng Google, GitHub và mật khẩu quản trị đều được) `id.`: đóng đăng ký bằng mật khẩu (#776), mật khẩu chỉ còn cho OWNER
 - [x] `id.`: thông báo riêng khi tài khoản quá hạn vừa bị xoá (`account_deleted`); nay hiện nhầm "email đã có tài khoản đăng nhập bằng cách khác"
 - [x] `id.`: dọn tài khoản quá hạn xoá, đi nhờ lượt đăng nhập, tối đa một lần mỗi giờ (`accountPurge.ts`). Trước chỉ xoá khi người đó đăng nhập lại, trong khi `/privacy` hứa xoá vĩnh viễn khi hết hạn
 - [x] `/privacy`: nói rõ bài viết và tệp tác giả còn được lưu, ảnh còn mở được bằng liên kết trực tiếp (#780)
 - [x] (24/12/2026) Gỡ miền `media.tsumind.com`, xoá `S3_MEDIA_*` và `POST_VIEWS_TOKEN` ở Render (`xoay-bi-mat.sh --don-chet`), backend dựng lại chạy được
-- [ ] 👤 Xoá bucket `tsumind-media` (0 tệp) và thu hồi khoá S3 hẹp của nó (hạn 17/03/2027): agent bị chặn quyền xoá bucket; token gốc Cloudflare chỉ ở kho Bitwarden mà máy (cài lại 22/12) chưa có `bws` và khoá truy cập kho
+- [x] (24/12/2026, chủ dự án xoá) Bucket `tsumind-media` (0 tệp)
+- [x] (24/12/2026, chủ dự án xoá) Khoá S3 hẹp của bucket đó
 - [x] `CLAUDE.md`: bỏ các dòng nhắc Blog, Tài liệu, `storage-service`, `requireRole()`
-- [x] `id.`: tài khoản do OWNER cấp có hạn nhận 7 ngày và thư báo OWNER khi có người nhận (chờ gộp + deploy)
+- [x] (24/12/2026, #787, `deploy-2026.12.24.6`) `id.`: tài khoản do OWNER cấp có hạn nhận 7 ngày và thư báo OWNER khi có người nhận
 
 ## Phase WEB-1 - TsuLich 26.12.2305 và Tsu 2015 (phiếu WEB-0047, WEB-0048, nhận 24/12/2026)
 
@@ -78,7 +79,7 @@ Một mẫu cho mọi app: Windows `irm https://tsumind.com/win/<gói> | iex`, L
 `+`, xem danh sách bằng `list`. Địa chỉ ngắn chỉ gọi `install.ps1`/`install.sh` đã công bố SHA-256.
 
 - [x] Địa chỉ ngắn, `/install`, `/apps`, thẻ app, bài `/docs`; Scoop qua `tsumind.com/git/scoop-bucket`; kho thêm bằng `tsudev-org` được trỏ lại
-- [ ] Deploy, đo production, chạy `install-scripts.yml` bằng tay (Scoop thật trên Windows) rồi báo bộ quy ước (HD-0248 đang chờ)
+- [x] (24/12/2026) Đã deploy và đo: `install-scripts.yml` chạy tay đạt cả 5 máy (lượt 51344940120, Scoop thật trên Windows qua `tsumind.com/git/scoop-bucket`)
 - [ ] Tên gói Linux `tsudev-files`, `tsudev-luyen-go-phim`, `tsudev-sound-db` đổi sang tên sản phẩm ở kho `linux-packages` (HD-0217)
 
 ## Phase XK1 - Xoay khoá ký bản kê + toàn bộ bí mật nhóm A (phiếu XK-0001, chủ dự án uỷ quyền 05/12/2026)
