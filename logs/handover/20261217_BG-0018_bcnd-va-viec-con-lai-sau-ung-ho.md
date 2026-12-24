@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0018
 - **Từ**: phiên `UX3-c` (17/12/2026, ngữ cảnh đã dài) - **Đến**: phiên kế tiếp của repo `tsumind-org/tsumind`
 - **Thời điểm**: 17/12/2026
-- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - Phase BCND xong (#716-#719); việc quét VietQR huỷ cùng trang ủng hộ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - Phase BCND xong (#716-#719), phần gửi một báo cáo thật để nghiệm thu chuyển sang BG-0029; việc quét VietQR huỷ cùng trang ủng hộ
 - **Ưu tiên / hạn**: vừa; việc 1 làm trước, việc 2-3 chen vào khi điều kiện đạt
 - **Uỷ quyền**: chủ dự án (17/12/2026) cho agent TỰ CHỌN phương án chuyên nghiệp, hiện đại, tối ưu và phù hợp nhất; chỉ hỏi về giao diện/bố cục và lựa chọn quan trọng
   (AGENT_PROTOCOL 6.5). Mọi việc dưới đây đã được chủ dự án giao, kể cả deploy.

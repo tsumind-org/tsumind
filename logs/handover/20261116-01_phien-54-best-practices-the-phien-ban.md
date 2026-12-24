@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261116-01
 - **Phiên**: phiên 54, 15-16/11/2026
-- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - khoá Render, Neon đã thay (HD7W, TM10M 12/2026); lượt xem blog hết áp dụng vì đã gỡ Blog. Token Cloudflare/GitGuardian lộ 16/11: không thấy ghi nhận đã thu hồi, chuyển sang BG-0029
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - khoá Render, Neon đã thay (HD7W, TM10M 12/2026); lượt xem blog hết áp dụng vì đã gỡ Blog. token Cloudflare cũ đã thu hồi đợt xoay 29/11 (phiếu TM56); GitGuardian chưa có xác nhận thu hồi, chuyển sang BG-0029
 
 ## 1. Đã xong (merge + deploy + đo production)
 

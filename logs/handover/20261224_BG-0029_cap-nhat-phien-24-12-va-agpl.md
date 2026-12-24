@@ -79,7 +79,10 @@ Còn MỞ, xếp theo việc agent làm được trước:
 - **TK2b, TK2c** (deploy qua CI, tách role Neon): cần chủ dự án tạo token và Environment.
 - **Tên gói Linux** (HD-0217, TK1-b): việc nằm ở repo `linux-packages`.
 - 👤 Bấm "Tải dữ liệu" ở `id.tsumind.com` › Cài đặt › Quyền riêng tư bằng tài khoản thật, rồi xem dòng nhật ký có đúng IP không. Agent mới đo tới 401.
-- 👤 Token Cloudflare và GitGuardian lộ vào nhật ký phiên ngày 16/11/2026: không thấy ghi nhận đã thu hồi, cần xác nhận.
+- 👤 Thu hồi PAT GitHub lộ trong repo riêng tư `xanuicam/ubnd` (việc T20, từ phiếu 20261106-02): chưa có xác nhận đã làm.
+- 👤 Token GitGuardian cấp ngày 15/11/2026: phiếu 20261116-01 yêu cầu thu hồi, chưa có xác nhận.
+- 👤 Gửi một báo cáo nội dung thật rồi xem nó hiện ở console (nghiệm thu Phase BCND).
+- Ba mục còn mở ở Phase TK2c, `docs/PLAN.md` (phiếu 20261203-HD7W, ĐANG LÀM).
 - 👤 Gửi thử một đề nghị ở `tsumind.com/hop-tac`, xem thư tới `contact@tsumind.com`.
 
 ## 3. Bằng chứng
