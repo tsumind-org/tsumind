@@ -26,8 +26,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 
 - [x] Danh bạ: TsuLich có Android và nút tải `/tai-ve`; thêm Tsu 2015; `/apps/tsulich` chuyển hướng về `/apps/lich`
 - [ ] Sau khi deploy: đo `/apps/lich`, `/apps/tsulich`, `/apps/tsu2015`, `/hop-tac/tsu2015` rồi đóng WEB-0047
-- [ ] `console.`: sổ website (`CONTROL_PLANE.md` mục 5 điểm 2), dòng đầu là `2015.tsumind.com`
-- [x] Nơi duyệt lưu bút của Tsu 2015: trang riêng ở `tsu2015` (phương án B, WEB-0048), không làm gì ở `console.`
+- [x] (24/12/2026, chủ dự án quyết) Tsu 2015 độc lập, sửa rồi deploy thẳng: không duyệt lưu bút, không sổ website ở `console.`
 - [ ] Xin token màu `tsu2015` ở bộ quy ước, rồi gỡ ngoại lệ ở `banSacCong.test.ts`
 
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)
