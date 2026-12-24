@@ -12,6 +12,16 @@ export function passwordLoginAllowed(role: string, env: NodeJS.ProcessEnv = proc
   return env.NODE_ENV !== 'production' && env.DEV_PASSWORD_LOGIN_ALL === '1'
 }
 
+/**
+ * Tài khoản do OWNER cấp (chưa ai đăng nhập) chỉ tự nhận được trong 7 ngày kể từ lúc cấp. Không có hạn thì một lời mời gõ
+ * nhầm email hoặc bị quên là một lối vào có quyền, mở vô thời hạn cho ai cầm được hộp thư đó. Cấp lại: xoá rồi tạo mới.
+ */
+export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+
+export function inviteExpired(createdAt: Date, now: number = Date.now()): boolean {
+  return now - createdAt.getTime() > INVITE_TTL_MS
+}
+
 /** Tài khoản có mật khẩu DÙNG ĐƯỢC. Băm còn sót ở tài khoản thường không tính là một lối vào. */
 export function passwordUsable(u: { role: string; passwordHash: string | null }): boolean {
   return !!u.passwordHash && passwordLoginAllowed(u.role)

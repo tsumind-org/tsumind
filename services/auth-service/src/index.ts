@@ -58,7 +58,7 @@ import {
   PARTNER_TOPICS,
   partnerInquiryHtml,
 } from './partnerInquiry'
-import { passwordUsable, passwordLoginAllowed } from './loginGate'
+import { inviteExpired, passwordLoginAllowed, passwordUsable } from './loginGate'
 import { createHash, randomInt } from 'crypto'
 
 import {
@@ -639,6 +639,7 @@ app.post(
         sessionVersion: true,
         passwordHash: true,
         lastLoginAt: true,
+        createdAt: true,
         deactivatedAt: true,
         deletionScheduledAt: true,
       },
@@ -673,6 +674,17 @@ app.post(
         !emailOwner.lastLoginAt &&
         !hasTotp &&
         passkeys + linkedCount === 0
+      // Quá hạn nhận: chỉ chặn vai trò có quyền. MEMBER không mang quyền gì nên vẫn vào như người dùng thường.
+      if (
+        unclaimed &&
+        hasAtLeastRole(emailOwner.role, 'AUTHOR') &&
+        inviteExpired(emailOwner.createdAt)
+      ) {
+        await logSecurity(emailOwner.id, 'oauth_autolink_blocked', req, {
+          note: `${provider}: quá hạn nhận tài khoản`,
+        })
+        return res.status(409).json({ error: 'invite_expired' })
+      }
       if (!unclaimed && (hasAtLeastRole(emailOwner.role, 'AUTHOR') || hasTotp || passkeys > 0)) {
         await logSecurity(emailOwner.id, 'oauth_autolink_blocked', req, { note: provider })
         sendAlert(
@@ -707,6 +719,7 @@ app.post(
       // kết thúc bằng một phiên, nên cả ba đều phải ghi dấu vết. Bỏ sót một
       // nhánh là lại tạo ra đúng cái lỗ vừa vá.
       await recordLogin(emailOwner, req, `oauth:${provider}`)
+      if (unclaimed) void alertOwnersClaimed(emailOwner, provider)
       return res.json(oauthPublicUser(emailOwner))
     }
 
@@ -2215,6 +2228,28 @@ function sendAlert(
     securityAlertHtml(user.displayName || user.username, title, context, notMeUrl),
     'security_alert'
   ).catch((e) => console.error('[auth] sendAlert hỏng:', e instanceof Error ? e.message : e))
+}
+
+/** Báo OWNER khi có người nhận tài khoản họ cấp: nhận nhầm người thì đây là tín hiệu duy nhất. Không chặn đăng nhập. */
+async function alertOwnersClaimed(
+  claimed: { username: string; role: string },
+  provider: string
+): Promise<void> {
+  try {
+    const owners = await prisma.user.findMany({
+      where: { role: 'OWNER' },
+      select: { email: true, displayName: true, username: true },
+    })
+    for (const o of owners) {
+      sendAlert(
+        o,
+        'Tài khoản bạn cấp vừa có người nhận',
+        `Tài khoản: ${claimed.username}. Vai trò: ${claimed.role}. Đăng nhập qua: ${provider}. Nếu không đúng người, hãy thu hồi phiên và hạ vai trò ở trang quản lý tài khoản.`
+      )
+    }
+  } catch (e) {
+    console.error('[auth] alertOwnersClaimed hỏng:', e instanceof Error ? e.message : e)
+  }
 }
 
 /**

@@ -46,6 +46,8 @@ const ERROR_TEXT: Record<string, string> = {
     'Địa chỉ email này đã có tài khoản đăng nhập bằng cách khác. Hãy đăng nhập theo cách đó rồi liên kết trong phần cài đặt.',
   AccountDeleted:
     'Tài khoản này đã quá hạn hẹn xoá nên không đăng nhập được nữa và đang được xoá vĩnh viễn.',
+  InviteExpired:
+    'Tài khoản này được cấp đã quá 7 ngày mà chưa đăng nhập nên không nhận được nữa. Hãy nhờ người cấp tạo lại.',
   SessionRequired: 'Bạn cần đăng nhập để mở trang đó.',
 };
 

@@ -357,6 +357,7 @@ async function upsertOAuthUser(
       sessionVersion: number;
     }
   | 'deleted'
+  | 'invite_expired'
   | null
 > {
   try {
@@ -380,7 +381,8 @@ async function upsertOAuthUser(
     });
     if (!res.ok) {
       const err = (await res.json().catch(() => null)) as { error?: string } | null;
-      return err?.error === 'account_deleted' ? 'deleted' : null;
+      if (err?.error === 'account_deleted') return 'deleted';
+      return err?.error === 'invite_expired' ? 'invite_expired' : null;
     }
     return (await res.json()) as {
       id: string;
@@ -603,6 +605,7 @@ async function oauthSignIn(
     );
     // Từ chối sạch: đẩy về /login với mã lỗi đã có thông điệp tiếng Việt.
     if (linked === 'deleted') return '/login?error=AccountDeleted';
+    if (linked === 'invite_expired') return '/login?error=InviteExpired';
     if (!linked) return '/login?error=OAuthAccountNotLinked';
     // Ghi danh tính CHÍNH TẮC vào `user` để callback jwt bên dưới đọc lại:
     // username thay cho tên hiển thị của bên thứ ba, kèm role + sessionVersion.

@@ -1,7 +1,7 @@
 # CLAUDE.md - tsudev
 
 Website cá nhân để **phát hành file cài đặt của các app tự phát triển** (SHA-256
-do máy chủ tính + chữ ký Ed25519), kèm dự án & bản quyền, blog, tài liệu, xác
+do máy chủ tính + chữ ký Ed25519), kèm dự án & bản quyền, hướng dẫn cài đặt, xác
 thực. Monorepo npm workspaces. Toà soạn Agent AI (gỡ 29/10/2026) và Con dấu tín
 nhiệm (gỡ 04/11/2026, dữ liệu DROP 05/11/2026) KHÔNG còn tồn tại - đừng dựng lại.
 Repo: Public (từ 21/08/2026), `github.com/tsumind-org/tsumind`.
@@ -45,17 +45,17 @@ biệt bằng subdomain, đúng hình trạng production.
 
 | Thành phần                | Địa chỉ dev                        | Cổng nội bộ | Ghi chú                          |
 | ------------------------- | ---------------------------------- | ----------- | -------------------------------- |
-| `apps/frontend-main`      | `tsudev.localhost:8080`            | 3000        | Next 16 · app DUY NHẤT: dự án + tải app, blog, docs, author, admin |
+| `apps/frontend-main`      | `tsudev.localhost:8080`            | 3000        | Next 16 · app DUY NHẤT: dự án + tải app, `/install`. Quản trị ở `apps/console`, đăng nhập ở `apps/id` |
 | MinIO / R2                | `cdn.tsudev.localhost:8080`        | 9000        | đích của URL presign             |
-| `services/content-service`| *(chỉ SSR/BFF)*                    | 4001        | blog, docs, dự án, bản phát hành (ký + niêm phong) |
-| `services/storage-service`| *(chỉ SSR/BFF)*                    | 4002        | presign S3/R2, upload            |
+| `services/content-service`| *(chỉ SSR/BFF)*                    | 4001        | dự án, hồ sơ, bản phát hành (ký + niêm phong) |
 | `services/auth-service`   | *(chỉ SSR/BFF)*                    | 4004        | mật khẩu, 2FA, passkey - RANH GIỚI BẢO MẬT |
 | PostgreSQL                | -                                  | 5433        | cluster user-space, **không** phải 5432 |
 
-⚠️ **Production KHÔNG chạy ba tiến trình như bảng trên.** Ba service backend
+⚠️ **Production KHÔNG chạy hai tiến trình như bảng trên.** Hai service backend
 gộp thành MỘT tiến trình `services/backend-bundle` (cổng 4000, `npm run
 dev:merged`). Render free chỉ cho 750 giờ instance/tháng cho cả tài khoản; nhiều
-tiến trình chạy liên tục thì không giữ ấm được cái nào. Dev vẫn bốn cổng cho dễ lặp.
+tiến trình chạy liên tục thì không giữ ấm được cái nào. Dev vẫn chạy riêng từng cổng cho dễ lặp. Blog, trang
+Tài liệu và `storage-service` đã GỠ 24/12/2026 (dữ liệu trong DB giữ nguyên) - đừng dựng lại.
 
 `packages/`: `@tsumind/db` (Prisma) · `@tsumind/auth` (kiểm danh tính + phân quyền
 dùng chung) · `@tsumind/identity-token` (hợp đồng khẳng định danh tính BFF→service,
@@ -129,9 +129,9 @@ nguồn là hiện trạng; TSD là đích đến.
 - **Backend dựng bằng `tsconfig.services.json`**, không phải `tsconfig.json`
   gốc: image Docker không COPY `apps/`, nên không có `@types/react` để dựng
   `packages/ui`.
-- **DB**: chỉ qua `@tsumind/db`. Một database, một schema, bốn service dùng chung.
+- **DB**: chỉ qua `@tsumind/db`. Một database, một schema, hai service dùng chung.
 - **Trình duyệt KHÔNG gọi thẳng cổng service.** Mọi lời gọi qua route proxy
-  `apps/*/pages/api/<domain>/[...path].js` (kể cả storage: `/api/storage/*`).
+  `apps/*/pages/api/<domain>/[...path].js`.
   Thêm endpoint ⇒ phải mở rộng proxy, nếu không CORS chặn.
 - **Địa chỉ service lấy từ `apps/*/lib/services.js`**, đừng khai lại
   `process.env.X_SERVICE_URL || 'http://…'` trong file mới - `topology:check`
@@ -191,7 +191,7 @@ nguồn là hiện trạng; TSD là đích đến.
   Tạo migration mới.
 - **Đổi `schema.prisma` ⇒ bắt buộc `npm run db:generate`.** Quên là job "Build
   frontends" của CI đỏ dù không ai đụng frontend - nguyên nhân hay bị chẩn nhầm.
-- **`requireRole()` (từ `@tsumind/auth`) đọc `User.role` trong DB và FAIL CLOSED.**
+- **`requireAdmin()` (content-service) và `requireOwner()` (auth-service) đọc `User.role` trong DB và FAIL CLOSED.**
   Không còn biến môi trường nào tắt được nó. `role` là union `Role` nên gõ sai là
   lỗi biên dịch, không phải một cổng lặng lẽ cho qua.
 - **Bản phát hành: chữ ký và sha256 của tệp R2 chỉ do MÁY CHỦ tạo.** Client gửi
@@ -203,8 +203,8 @@ nguồn là hiện trạng; TSD là đích đến.
   Xoay khoá: chuyển khoá cũ vào `RELEASE_SIGNING_KEYS_RETIRED` TRƯỚC. Tên cũ
   `TRUST_SIGNING_*` không còn được đọc. Chi tiết: `docs/release-signing.md`.
 - **Bucket R2 production cần CORS cho PUT từ trình duyệt** -
-  `npm run r2:cors` (`infrastructure/r2/`). `ensureBucket()` của storage-service
-  KHÔNG đặt được nó trên R2 (khoá S3 thiếu quyền) và chỉ để lại một dòng warn.
+  `npm run r2:cors` (`infrastructure/r2/`). Khoá S3 của
+  backend không đủ quyền tự đặt.
 - **`packages/trust-crypto/pkg/trust_crypto.wasm` là artifact ĐƯỢC COMMIT.**
   Render dựng image Docker từ git và image không có Rust, nên không thể dựng lúc
   phát hành. Sửa `src/lib.rs` ⇒ chạy
@@ -221,7 +221,7 @@ nguồn là hiện trạng; TSD là đích đến.
   Phân quyền nay chỉ có MỘT nguồn: cột `User.role` trong DB, qua `@tsumind/auth`.
   Claim `role` trong khẳng định danh tính CHỈ ĐỂ THAM KHẢO và không nâng được
   quyền - có test canh. Đừng dựng lại hệ thứ hai chạy song song.
-- **`INTERNAL_API_TOKEN` gác `/api` của content/storage/identity** khi được đặt
+- **`INTERNAL_API_TOKEN` gác `/api` của content/identity** khi được đặt
   (không đặt = no-op). JWKS phát hành (`/.well-known/...`) nằm ngoài `/api`.
 - **`INTERNAL_IDENTITY_SECRET` phải GIỐNG NHAU ở Cloudflare Workers và Render.**
   BFF ký khẳng định danh tính bằng nó, service kiểm bằng nó. Lệch nhau ⇒ mọi
@@ -293,7 +293,7 @@ nguồn là hiện trạng; TSD là đích đến.
   nằm trong bảng ⇒ route đó **404 ở production** dù chạy service riêng vẫn sống.
   Sửa route thì sửa bảng trong `services/backend-bundle/src/index.ts`.
 - **`/api` của content-service dùng XÁC THỰC TUỲ CHỌN, không phải chặn cứng.**
-  Blog/tài liệu/dự án là nội dung công khai và BFF gọi SSR không mang Bearer
+  Dự án/hồ sơ là nội dung công khai và BFF gọi SSR không mang Bearer
   token. Chặn cứng từng làm production **trống trơn** - `lib/api.js` nuốt 401
   thành `[]` nên triệu chứng là trang trống, không phải trang lỗi, và local
   không lộ ra vì `.env` bật `AUTH_DEV_BYPASS`. Đường ghi an toàn vì nằm dưới
@@ -316,8 +316,8 @@ nguồn là hiện trạng; TSD là đích đến.
   `upload` truyền biến thẳng vào shell qua `scripts/topology/prod-url.js` -
   biến shell thì Next không ghi đè. Bỏ đoạn đó là canonical, ảnh OG và
   `sitemap.xml` của production mang URL dev, **không có gì báo lỗi**.
-- **7 trang đọc công khai là ISR, KHÔNG phải SSR** (`/`, `/blog`, `/docs`,
-  `/projects` + 3 trang slug): `getStaticProps` + `revalidate` (danh sách 1 giờ,
+- **7 trang đọc công khai là ISR, KHÔNG phải SSR** (`/`, `/projects`,
+  `/changelog`, `/team` + 3 trang slug: dự án, app, hồ sơ): `getStaticProps` + `revalidate` (danh sách 1 giờ,
   slug 24 giờ, `notFound` 7 ngày - ĐỪNG hạ về phút: crawler × 300s từng làm Neon
   thức 18 giờ/ngày, `docs/free-tier.md`), cache trong
   R2 (`NEXT_INC_CACHE_R2_BUCKET`). Lỗi upstream lúc chạy ⇒ `keepStaleOnFailure()`
