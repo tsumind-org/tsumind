@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261121-STD43
 - **Từ**: phiên tsudev-standards, 21/11/2026 - **Đến**: phiên kế tiếp của `tsudev`
-- **Trạng thái**: MỞ một phần (mục 1, 2, 4 xong 21/11/2026 - phiên tsudev-10; mục 3 Apple chờ quyết định App Store)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - bộ quy ước nay 13.145.1
 - **Nguồn**: https://github.com/tsudev-org/tsudev-standards/releases/tag/v4.3.0 (PR #66)
 
 ## Việc cần làm

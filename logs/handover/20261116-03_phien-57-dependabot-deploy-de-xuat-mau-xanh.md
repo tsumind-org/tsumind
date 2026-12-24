@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261116-03
 - **Phiên**: phiên 57 (nối tiếp phiên bị tắt đột ngột sau khi merge #288), 16/11/2026
-- **Trạng thái**: MỞ (mục 2)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - như 20261116-02; `tsudev-standards#55` đã qua nhiều bản quy ước
 
 ## 1. Đã xong
 

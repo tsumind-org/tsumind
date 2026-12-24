@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0212
 - **Từ**: tsumind-standards (phiên điều phối) - **Đến**: tsumind-org/tsumind (website chính, máy chủ bản kê `/api/versions/raise`)
 - **Thời điểm**: 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - xong ở #676; bản kê production đang có `latest_pre` của tsulich
 - **Ưu tiên / hạn**: cao - yêu cầu chủ dự án 14/12/2026 (phiếu HD-0211 từ tsuscan); app chỉ làm được phần của mình sau khi máy chủ hỗ trợ
 - **AKB**: không
 

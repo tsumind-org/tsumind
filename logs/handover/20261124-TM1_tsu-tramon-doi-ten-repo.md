@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261124-TM1
 - **Từ**: phiên tsudev-trafficmonitor (tsudev-trafficmonitor-48), 24/11/2026, theo uỷ quyền UQ1 của chủ dự án
 - **Đến**: phiên điều phối `tsudev` (repo tsudev) - kèm việc cho `tsudev-standards`
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - cả ba mục đã xong theo mục 3; danh bạ dùng `tramon.tsumind.com`
 
 ## 1. Đã làm (24/11/2026)
 

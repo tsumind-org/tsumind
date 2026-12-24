@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261130-TM56-tsudev
 - **Từ**: phiên điều phối `tsudev-standards` (phiếu gốc `20261130-TM7R`, quyết định D-14..D-18) - **Đến**: phiên agent repo `tsudev`
 - **Thời điểm**: 02:30 30/11/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - `tsumind.com` và các host con chạy, `tsudev.com/*` trả 301. Phần `/oidc`, `/api` theo HD-0027; Search Console là việc của chủ dự án (HH1)
 - **Nhánh git**: tự tạo từ `main` (mỗi Phase một PR); nhánh `docs/cp4a-ket-qua` đang dở thì chốt nó trước
 - **Đi kèm**: phiếu `20261130-TM7_doi-ten-tsudev-tsumind.md` (đổi tên trong mã repo này) - làm TM7 trước hoặc song song
 

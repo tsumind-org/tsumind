@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261116-02
 - **Phiên**: phiên 55, 16/11/2026
-- **Trạng thái**: MỞ (mục 2)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - lượt xem blog hết áp dụng (đã gỡ Blog); catalog đã đồng bộ nhiều lượt sau đó
 
 ## 1. Đã xong
 

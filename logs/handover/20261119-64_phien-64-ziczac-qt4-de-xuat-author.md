@@ -1,6 +1,6 @@
 # Phiếu bàn giao 20261119-64 - phiên tsudev-64
 
-- **Trạng thái**: MỞ (chờ chủ dự án chốt đề xuất /author)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - trang Viết bài đã gỡ cùng Blog 24/12/2026
 
 ## 1. Đã xong
 

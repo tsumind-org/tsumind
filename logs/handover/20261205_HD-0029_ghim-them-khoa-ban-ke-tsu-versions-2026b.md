@@ -43,3 +43,5 @@ Khoá mới `tsu-versions-2026b` (Ed25519) ĐÃ công bố trong JWKS cạnh kho
 - **Đã làm**:
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: tsudisk, tsutmylink xong; tsucwico chờ phát hành, tsuguard chưa điền kết quả.

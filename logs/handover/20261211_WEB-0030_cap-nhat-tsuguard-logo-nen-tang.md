@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-0030
 - **Từ**: tsumind-org/tsuguard (phiên `tsuguard-pb`) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 11/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - thẻ Tsu Guard đã lên production (#789)
 - **Sự kiện**: đổi thông tin (logo nền trong suốt mới + danh sách nền tảng)
 
 ## 1. Thông tin sản phẩm

@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0029
 - **Từ**: phiên 24/12/2026 (ngữ cảnh đã dài) - **Đến**: phiên kế tiếp của `tsumind-org/tsumind`
 - **Thời điểm**: 24/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026
 - **Ưu tiên / hạn**: việc 1 có hạn 31/01/2027 (HD-0248); các việc sau không có hạn riêng
 
 ## 1. Bối cảnh
@@ -53,10 +53,24 @@ Còn phải làm:
 - [x] `homepage`, `PackageUrl`, `PublisherUrl`, `ReleaseNotesUrl` trỏ website. Đã đo: `scripts/he-sinh-thai/metadata.json` còn trống `homepage` ở
       `tsumind-ui-flutter` và `tsufiles-assets`, các mục khác đã trỏ `tsumind.com` hoặc tên miền con. Tệp này do cổng bản quyền canh.
 
-### Việc 3 - Đối chiếu khoảng 45 phiếu cũ còn ghi MỞ
+### Việc 3 - Đối chiếu phiếu cũ còn ghi MỞ
 
-- [ ] Danh sách: `.standards/scripts/gh-ra-quet.sh --sau` in ra ở mục "phiếu MỞ quá 7 ngày". Nhiều phiếu có vẻ đã xong, phiên này chưa đối chiếu cái nào.
-      BG-0018 là một ví dụ: Phase BCND trong đó đã xong theo `docs/PLAN.md`.
+- [x] (24/12/2026) Đối chiếu 48 phiếu với mã và production: đóng 38, giữ mở 10. Lý do ghi ngay trong từng phiếu.
+
+Còn MỞ, xếp theo việc agent làm được trước:
+
+| Phiếu               | Còn thiếu                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 20261126-CTX1       | `CLAUDE.md` 391 dòng, chưa có `.claude/rules/`                                                                               |
+| 20261202-NB1R       | chưa có `network-egress.json`                                                                                                |
+| 20261203-HH1-tsudev | chưa có mục Kế hoạch huy hiệu ở `docs/PLAN.md`; hồ sơ OpenSSF 16731 còn ghi `tsudev.com` và Apache-2.0, cần đăng nhập để sửa |
+| 20261203-XD4R       | `data-product` còn là `tsudev`; PLAN ghi chờ chủ dự án chọn màu                                                              |
+| 20261204_HD-0007    | theo Phase TM7b ở `docs/PLAN.md`                                                                                             |
+| 20261205_HD-0027    | phiếu con của tsutramon đã đóng; qulythuchi, sound-db, tsucwico, tsuswico còn MỞ                                             |
+| 20261205_HD-0029    | tsudisk, tsutmylink xong; tsucwico chờ phát hành, tsuguard chưa điền kết quả                                                 |
+| 20261205_XD-0017    | máy chủ OIDC vẫn nhận client `tsudisk`; chưa có thông báo ở `/privacy`                                                       |
+| 20261210_HD-0171    | `check-logo-nen.py` báo 9 logo chạm mép hoặc nhỏ hơn 512 px; chưa rà là lỗi thật hay tệp xuất cỡ nhỏ                         |
+| 20261215_HD-0217    | winget chưa có `tsumind.*` (đo 24/12/2026)                                                                                   |
 
 ### Việc đang chờ bên ngoài
 
@@ -65,6 +79,10 @@ Còn phải làm:
 - **TK2b, TK2c** (deploy qua CI, tách role Neon): cần chủ dự án tạo token và Environment.
 - **Tên gói Linux** (HD-0217, TK1-b): việc nằm ở repo `linux-packages`.
 - 👤 Bấm "Tải dữ liệu" ở `id.tsumind.com` › Cài đặt › Quyền riêng tư bằng tài khoản thật, rồi xem dòng nhật ký có đúng IP không. Agent mới đo tới 401.
+- 👤 Thu hồi PAT GitHub lộ trong repo riêng tư `xanuicam/ubnd` (việc T20, từ phiếu 20261106-02): chưa có xác nhận đã làm.
+- 👤 Token GitGuardian cấp ngày 15/11/2026: phiếu 20261116-01 yêu cầu thu hồi, chưa có xác nhận.
+- 👤 Gửi một báo cáo nội dung thật rồi xem nó hiện ở console (nghiệm thu Phase BCND).
+- Ba mục còn mở ở Phase TK2c, `docs/PLAN.md` (phiếu 20261203-HD7W, ĐANG LÀM).
 - 👤 Gửi thử một đề nghị ở `tsumind.com/hop-tac`, xem thư tới `contact@tsumind.com`.
 
 ## 3. Bằng chứng
@@ -100,3 +118,5 @@ Lỗ nhỏ còn lại của tính năng tải dữ liệu (lượt rà xếp m�
 - PR đổi giấy phép đã gộp, HD-0248 đóng; các phiếu cũ đã đối chiếu xong hoặc ghi rõ phần còn lại.
 
 ## 7. Kết quả (phiên nhận điền)
+
+- 24/12/2026: việc 1, 2 xong ở #795; việc 3 xong, 10 phiếu còn mở nêu ở mục 2.

@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261117-04
 - **Phiên**: phiên 58, 17/11/2026 - nối phiếu 20261117-02 (mục 2 của phiếu đó vẫn là hàng đợi gốc)
-- **Trạng thái**: MỞ (mục 2)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - mật khẩu Neon đã đổi (HD7W); quy ước v3.7.0 đã vượt xa
 - **Khoá**: không giữ khoá nào. Không còn tác vụ nền. DB dev (5433) đang chạy - vô hại.
 
 ## 1. Đã xong

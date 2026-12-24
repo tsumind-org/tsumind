@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-FM1-tsudev (`HD` - đổi hợp đồng dùng chung: trường `fontMono` mới trong lớp bản sắc)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsumind` (`~/projects/tsudev`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - Chivo Mono đã tự host kèm OFL; phần `data-product` theo XD4R
 - **Ưu tiên / hạn**: thấp - làm cùng lần sync bộ quy ước `13.6.0` (sau khi chủ dự án duyệt PR phát hành)
 - **Chuẩn**: bộ quy ước `13.6.0` - `docs/DESIGN_SYSTEM.md` v4.4.0 mục 4.1, `tokens/products/tsumind.json` (`"fontMono": "Chivo Mono"`)
 

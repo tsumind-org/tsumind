@@ -1,6 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 📌 Đang làm phiếu `20261224_BG-0029`: việc 1, 2 xong, còn việc 3 (đối chiếu phiếu cũ còn MỞ).
+> 📌 BG-0029 xong 24/12/2026: đối chiếu 48 phiếu, còn 10 phiếu MỞ (bảng ở mục 2 của phiếu). Kế tiếp: CTX1 (thu gọn `CLAUDE.md`), NB1R. 👤 Thu hồi PAT GitHub lộ trong `xanuicam/ubnd` (T20), chưa xác nhận.
 > 24/12/2026 - Giấy phép đổi từ Apache-2.0 sang AGPL-3.0-only (HD-0248, ADR-0046); bản tới `deploy-2026.12.24.9` vẫn theo Apache-2.0.
 > 24/12/2026 - `deploy-2026.12.24.9` (ba app, `b2c97606`, #793): nhật ký bảo mật ghi IP và trình duyệt thật của người dùng.
 > 24/12/2026 - `deploy-2026.12.24.8` (ba app + Render `ce982220`): tự tải dữ liệu cá nhân ở `id.` (P8), khoá ký TsuTramon ở `/security` (WEB-0051), bộ quy ước
@@ -45,7 +45,7 @@
 > về chuyển hướng 307. Bài học: đo MỘT lượt clone đạt chưa nói gì về độ tin cậy - lặp vài chục lượt và đo riêng từng lượt gọi (GET và POST).
 > 📌 Hai bẫy PowerShell 5.1 chỉ lộ khi chạy THẬT: `irm` giữ BOM (script vỡ dòng đầu, còn `Get-Content` tự bỏ nên CI cũ xanh giả); dòng cảnh báo của
 > git ở stderr thành lỗi dừng khi `$ErrorActionPreference = 'Stop'`. Sau mỗi lần deploy đổi lệnh cài: chạy tay `install-scripts.yml`.
-> ⏳ HD-0248.tsumind còn: siêu dữ liệu gói trỏ website, giấy phép AGPL-3.0 (PR riêng, làn C).
+> ✅ HD-0248.tsumind xong 24/12/2026 (#795).
 > ✅ HD-0244 (khoá `tsumind.pagesize.<mã-bảng>`, tự chuyển từ khoá cũ) + fast-check 4.11.1: #758, `deploy-2026.12.23.6` (ba app), đã đo.
 > fast-check 5 bị Dependabot bỏ qua có chủ đích (#755): chỉ còn ESM, `fc.assert` bất đồng bộ.
 > ✅ XD-0089: `GITHUB_READ_TOKEN` ở Render (#760), lượt nâng `latest_pre` đầu tiên của `tsulich` ĐẠT. ⏰ Token có hạn: hướng dẫn 90 ngày, tức khoảng

@@ -2,7 +2,7 @@
 
 > Mẫu theo `AUTH_AND_ACCOUNT.md` mục 2.1. KHÔNG dán giá trị bí mật, token hay dữ liệu tài khoản vào phiếu.
 
-- **Trạng thái**: MỞ - **Bộ quy ước**: v9.0.0 - **Phiên**: tsudev-CP4, 27/11/2026
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - đăng nhập chỉ còn ở `id.tsumind.com`; callback Google/GitHub ở `tsumind.com` là cầu nối có chủ đích; `/privacy#dang-nhap` đã sửa; trang tạo tài khoản của console không còn ô mật khẩu, cổng `check-central-login` chạy trong `check-standards`
 - **Bề mặt**: website (tsudev.com, console.tsudev.com, id.tsudev.com) - **Có tài khoản TsuDEV**: có - repo này CÀI ĐẶT CỔNG
 
 ## 1. Kết quả quét

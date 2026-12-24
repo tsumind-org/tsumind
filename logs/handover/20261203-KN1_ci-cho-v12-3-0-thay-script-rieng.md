@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-KN1 (`KN` kinh nghiệm)
 - **Từ**: `tsumind-org/tsumind-standards` (Phase CI1b, phiếu gốc `20261203-KN4`) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 03:00 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - `scripts/cho-ci.sh` đã bỏ, dùng `npm run ci:cho`; `ci.yml` có `workflow_dispatch` từ 24/12/2026
 - **Ưu tiên / hạn**: vừa - làm khi sync bộ quy ước `v12.3.0` (sau khi tag)
 - **AKB**: `LES-20261203-0217-580e`, `DEC-20261203-0217-e7c3`
 

@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261201-DUY1R
 - **Từ**: phiên điều phối `tsumind-standards` (projects-40) - **Đến**: phiên repo `tsudev`
 - **Thời điểm**: 01/12/2026
-- **Trạng thái**: MỞ - làm SAU khi bộ quy ước `v10.9.0` phát hành
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - cổng khớp bản chuẩn, chỉ lệch chữ "kênh ủng hộ"; `OWNER_LOGINS` theo HD-0249 (tên cũ cố ý không liệt kê)
 - **Nguồn**: ADR-0001 `docs/adr/0001-cong-ban-quyen-mien-tru-doi-ten.md`, `templates/ban-quyen/README.md`, `SECURITY_BASELINE.md` 12.5,
   `AGENT_PROTOCOL.md` 6.2 (bộ quy ước `v10.9.0`)
 

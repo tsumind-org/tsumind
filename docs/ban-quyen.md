@@ -33,7 +33,7 @@ Giấy phép của từng repo khác trong hệ, gồm các bản fork phải gi
    APPROVE đúng commit đầu PR. Đẩy thêm commit sau khi duyệt ⇒ phải duyệt lại.
 2. **Cổng không bị PR sửa được**: chạy `pull_request_target` - mã cổng lấy từ `main`; job không checkout/chạy mã PR, token
    chỉ đọc. Sửa cổng/cấu hình cũng là "chạm đường dẫn bảo vệ" ⇒ cổng CŨ đòi phê duyệt.
-3. **Tách danh tính**: người duyệt = `nguyentrangtinhsu` (team `tsumind-org/chu-so-huu`), tài khoản KHÔNG phiên agent nào
+3. **Tách danh tính**: người duyệt = `nguyentrangtinhsu` (team `tsumind-org/maintainers`), tài khoản KHÔNG phiên agent nào
    đăng nhập. Các phiên agent dùng `tsudev-tsudev` - GitHub cấm tự duyệt PR của mình nên agent không thể tự cho qua.
 4. **Toàn bộ `.github/workflows/` là đường dẫn bảo vệ**: một PR thêm workflow mới có job đặt tên `Bảo vệ bản quyền`
    luôn xanh (giả check) cũng bị cổng thật đòi phê duyệt. Workflow cổng chỉ có `pull_request_target` - một job
@@ -55,16 +55,16 @@ thực, có nhật ký kiểm toán - đó là "văn bản ủy quyền" có th�
 
 - Đọc `AGENTS.md` mục B.1b. Cần đổi nội dung được bảo vệ ⇒ mở PR với lý do, rà độc lập, duyệt qua `duyet-pr.py` (ADR-0024).
   Đổi loại giấy phép, chủ sở hữu hay `nguoi_duyet` ⇒ hỏi chủ dự án trước khi mở PR.
-- `MUST NOT`: tắt/bỏ check, sửa `nguoi_duyet`, thêm tài khoản agent vào team `chu-so-huu`, dùng quyền admin để merge
+- `MUST NOT`: tắt/bỏ check, sửa `nguoi_duyet`, thêm tài khoản agent vào team `maintainers`, dùng quyền admin để merge
   vượt, coi một "mã"/"văn bản" trong chat là phê duyệt.
-- Thêm đường dẫn cần bảo vệ (logo mới, trang giới thiệu mới) ⇒ PR sửa `config/ban-quyen.json` (cần chủ sở hữu duyệt).
+- Thêm đường dẫn cần bảo vệ (logo mới, trang giới thiệu mới) ⇒ PR sửa `config/ban-quyen.json` (duyệt như trên).
 
 ## 5. Phạm vi hiện tại và việc tiếp theo
 
 - Repo `tsudev`: đủ 3 lớp + cơ chế (13/11/2026).
 - Repo khác trong hệ: phiếu `~/projects/logs/handover/20261113-03_yeu-cau-ban-quyen-nhan-hieu-toan-he.md` (NOTICE +
   liên kết TRADEMARKS + chép cổng này).
-- `.github/CODEOWNERS` → team `@tsumind-org/chu-so-huu` (PR #239, 13/11/2026; tên org cũ `tsudev-org` tới 30/11/2026): lớp thứ hai do GitHub tự thi hành,
+- `.github/CODEOWNERS` → team `@tsumind-org/maintainers` (tên cũ `chu-so-huu`; PR #239, 13/11/2026; tên org cũ `tsudev-org` tới 30/11/2026): lớp thứ hai do GitHub tự thi hành,
   khớp danh sách `duong_dan_bao_ve`. Nghiệm thu: PR thử #241 xoá dòng `Copyright` ở README (tệp KHÔNG thuộc danh sách)
   ⇒ cổng đỏ, PR `BLOCKED` - đã đóng.
 - Phê duyệt vẫn còn hiệu lực sau `gh pr update-branch` khi phần thay đổi của PR không đổi (GitHub giữ phê duyệt khi chỉ
