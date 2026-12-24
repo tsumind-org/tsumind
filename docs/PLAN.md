@@ -503,7 +503,7 @@ Mỗi mục dưới một Phase/một PR, theo thứ tự:
 - [x] (HUỶ 24/12/2026) P7 quy trình duyệt bài: Blog đã gỡ (Phase BLOG-GO), không còn bài để duyệt
 - [x] (24/12/2026) P8: báo cáo nội dung xong ở Phase BCND; "Tải dữ liệu của tôi" ở `id.` cài đặt, mục Quyền riêng tư (`POST /api/identity/account/export`,
       xác nhận như xoá tài khoản cộng TOTP nếu đã bật, 3 lượt/ngày, có nhật ký và thư báo); xoá tài khoản chờ 30 ngày đã có
-- [ ] Proxy `account/*` chưa chuyển IP và User-Agent người dùng xuống auth-service, nên nhật ký bảo mật của các thao tác này không có IP thật (rà #792)
+- [x] (24/12/2026) Proxy `account/*` của `id.` và `console.` chuyển IP, quốc gia, trình duyệt thật xuống auth-service (`callerHeaders`); trước đó nhật ký ghi IP của Worker
 - [x] (đo production 24/12/2026) P9: CSP nonce ở cả ba tên miền (`console.` nằm sau Access), HSTS, `security.txt`, cron canh site, axe trong E2E
 - [x] Đóng phiếu cũ còn "MỞ" đã xong thực chất: `20261110-05`, `20261125-UX2` (đóng 17/12/2026: minimatch hết trong `npm audit`, bỏ Ấm đã sync; UX2-b thay bằng cổng `e2e:toc-do` LCP/CLS của ECO-f)
 

@@ -28,3 +28,18 @@ export function clientIp(headers: HeaderBag, socketAddress?: string | null): str
       .pop() || '';
   return (last || socketAddress || '').slice(0, 45);
 }
+
+type CallerRequest = { headers: HeaderBag; socket?: { remoteAddress?: string | null } | null };
+
+// Header mô tả NGƯỜI GỌI THẬT, cho nhật ký bảo mật của auth-service. Thiếu nó thì không gì đỏ lên: cột IP vẫn đầy, nhưng là
+// IP của Worker thay vì của người dùng.
+export function callerHeaders(req: CallerRequest): Record<string, string> {
+  const ip = clientIp(req.headers, req.socket?.remoteAddress);
+  const country = one(req.headers['cf-ipcountry']);
+  const ua = one(req.headers['user-agent']).slice(0, 400);
+  return {
+    ...(ip ? { 'x-forwarded-for': ip } : {}),
+    ...(country ? { 'cf-ipcountry': country } : {}),
+    ...(ua ? { 'user-agent': ua } : {}),
+  };
+}

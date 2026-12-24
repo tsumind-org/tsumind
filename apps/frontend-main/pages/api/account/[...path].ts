@@ -8,6 +8,7 @@
 // route vào nhánh sai - và không có gì báo lỗi.
 import type { NextApiRequest, NextApiResponse } from 'next';
 
+import { callerHeaders } from '../../../lib/clientIp';
 import { IDENTITY, internalHeaders } from '../../../lib/services';
 import { catchAllSegments, identityHeaders } from '../../../lib/identity';
 import { CROSS_ORIGIN_ERROR, isSameOrigin } from '../../../lib/sameOrigin';
@@ -111,6 +112,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       headers: {
         'Content-Type': 'application/json',
         ...internalHeaders('POST', `${IDENTITY}/api/identity/${action}`),
+        ...callerHeaders(req),
         ...(await identityHeaders(token)),
       },
       body: JSON.stringify(req.body || {}),

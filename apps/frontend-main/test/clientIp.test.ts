@@ -3,7 +3,7 @@ export {};
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { clientIp } from '../lib/clientIp';
+import { callerHeaders, clientIp } from '../lib/clientIp';
 
 /**
  * IP chuyển xuống auth-service để giới hạn tần suất đăng nhập phải là IP THẬT.
@@ -24,6 +24,34 @@ describe('clientIp', () => {
 
   test('không header nào ⇒ địa chỉ socket', () => {
     expect(clientIp({}, '127.0.0.1')).toBe('127.0.0.1');
+  });
+});
+
+describe('callerHeaders', () => {
+  test('IP thật, quốc gia, trình duyệt; không chuyển X-Forwarded-For giả', () => {
+    expect(
+      callerHeaders({
+        headers: {
+          'cf-connecting-ip': '203.0.113.7',
+          'x-forwarded-for': '1.2.3.4',
+          'cf-ipcountry': 'VN',
+          'user-agent': 'x'.repeat(500),
+        },
+      })
+    ).toEqual({
+      'x-forwarded-for': '203.0.113.7',
+      'cf-ipcountry': 'VN',
+      'user-agent': 'x'.repeat(400),
+    });
+    expect(callerHeaders({ headers: {} })).toEqual({});
+  });
+
+  test.each([
+    'pages/api/account/[...path].ts',
+    'pages/api/xd/[...path].ts',
+    '../console/pages/api/account/[...path].ts',
+  ])('%s chuyển người gọi thật xuống auth-service', (p) => {
+    expect(readFileSync(join(__dirname, '..', p), 'utf8')).toMatch(/\.\.\.callerHeaders\(req\)/);
   });
 });
 
