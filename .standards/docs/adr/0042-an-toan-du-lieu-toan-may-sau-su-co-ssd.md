@@ -18,7 +18,7 @@
 ## 2. Quyết định
 
 1. **Giám sát sức khoẻ ổ hằng ngày (H1).** Mọi máy giữ dữ liệu TsuMIND kiểm SMART mỗi ngày (Windows: `smartctl` hoặc `Get-StorageReliabilityCounter`; Linux:
-   `smartd`), ghi vào tệp trạng thái đọc được từ máy khác (máy chính: dòng `SMART` trong `SAOLUU_PC.md`): mức mòn %, số lỗi thiết bị, sector tái cấp phát, UNC,
+   `smartd`), ghi vào tệp trạng thái đọc được từ máy khác (máy chính: dòng `SMART` trong `SAOLUU_DELL.md`): mức mòn %, số lỗi thiết bị, sector tái cấp phát, UNC,
    nhiệt độ, tổng ghi. Ngưỡng: mòn **>= 70%** ⇒ phiếu nhắc mua ổ; **>= 90%**, hoặc lỗi thiết bị / UNC / tái cấp phát **tăng dù 1 đơn vị** ⇒ dừng việc nặng, sao lưu
    ngay, phiếu khẩn cho chủ dự án. `MUST NOT` coi `SMART PASSED` là bằng chứng ổ khoẻ.
 2. **Việc chưa đẩy không quá 30 phút (H2).** Agent cục bộ commit + đẩy nhánh làm việc ít nhất 30 phút một lần và sau mỗi bước xong; chưa sẵn PR thì đẩy nhánh nháp
@@ -46,7 +46,7 @@
 
 ## 3. Đã áp dụng ngay trên máy chính (ổ Lexar tạm, LM-078 mục 4)
 
-- 2.1: tác vụ Windows `TsuMIND kiem SMART o SSD` ghi `C:\TsuMIND\smart.log`, báo động khi lỗi tăng hoặc tái cấp phát > 0; dòng `SMART` vào `SAOLUU_PC.md` (LM-082 M4).
+- 2.1: tác vụ Windows `TsuMIND kiem SMART o SSD` ghi `C:\TsuMIND\smart.log`, báo động khi lỗi tăng hoặc tái cấp phát > 0; dòng `SMART` vào `SAOLUU_DELL.md` (LM-082 M4).
 - 2.3: tối đa 2 phiên cục bộ; không build, không cài SDK/`node_modules` nặng cho tới khi có ổ mới. `nang` chặn swap (`13.114.2`, LM-079).
 - 2.2: việc dở của 8 repo đã đẩy lên `cuu/20261222-wip-*` khi khôi phục.
 

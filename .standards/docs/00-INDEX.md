@@ -35,7 +35,7 @@
 - [ADR-0021](adr/0021-chi-tieng-viet-uu-tien-toc-do.md) - **sản phẩm chỉ tiếng Việt** tới khi có người dùng ổn định (bản vi/en gỡ EN
   ở lần phát hành kế, fork giữ bản dịch upstream); **tốc độ xây dựng** là tiêu chí ưu tiên, chỉ cắt lãng phí (04/12/2026, `v13.37.0`)
 - [ADR-0022](adr/0022-quyen-agent-toan-phan-co-rao-chan.md) - **quyền agent toàn phần có rào chắn**: mẫu quyền máy + `autoMode.allow`,
-  agent tự duyệt MỌI Environment (kể cả khoá ký, rà độc lập opus + nhật ký) qua `duyet-moi-truong.py` (04/12/2026, `v13.38.0`)
+  agent tự duyệt Environment deploy qua `duyet-moi-truong.py`; **Environment ký chỉ `nguyentrangtinhsu` duyệt** (mục 2.2.1, 24/12/2026)
 - [ADR-0023](adr/0023-lan-ban-quyen-agent-duyet-co-rao.md) - **làn bản quyền**: agent Approve + gộp PR chỉ đỏ cổng `Bảo vệ bản quyền`
   qua `duyet-pr.py` (rà độc lập opus, tự chạy lại cổng) (05/12/2026, `v13.43.0`; mục 2.2 thay bởi ADR-0024)
 - [ADR-0024](adr/0024-toan-quyen-agent-giu-4-rao-chan.md) - **toàn quyền agent, giữ 4 rào chắn**: tự duyệt + gộp MỌI PR của máy kể cả
@@ -58,7 +58,7 @@
   `AGENT_PROTOCOL.md` 6.7).
 - [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md) - **agent trên cloud có ranh giới - phần cloud TẠM DỪNG từ 18/12/2026, sao lưu vẫn hiệu lực** (chỉ sửa mã + mở PR, GitHub App theo
   repo, không bí mật) và **sao lưu máy agent 3-2-1** (`AGENT_PROTOCOL.md` 7.3, `SECURITY_BASELINE.md` 12.11-12.12; 10/12/2026, `v13.80.0`).
-- [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md) - **màu được trùng giữa các sản phẩm, chỉ bố cục website phải khác**; một chuẩn
+- [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md) - **màu được trùng giữa các sản phẩm**; một chuẩn
   giao diện cho mọi app (kính nhẹ, nút gradient dịu): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
 - [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md) - **tác giả commit là chủ dự án**: máy ghi tác giả noreply `nguyentrangtinhsu`
   (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048); mục 2.4 khoá ký commit riêng đăng ký trên tài khoản của
@@ -82,6 +82,8 @@
 - [ADR-0047](adr/0047-khong-nhan-tien-ung-ho.md) - **không nhận tiền ủng hộ**: gỡ mọi donate, ủng hộ, đồng hành khỏi sản phẩm, bãi bỏ ADR-0038; cổng `check-ung-ho.py`, `v13.128.0`
 - [ADR-0048](adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md) - làm việc trên nhiều máy không xung đột (tiền tố nhánh theo máy, PR nháp làm khoá mềm), kênh phiếu máy chính - LM gần thời gian thực
 - [ADR-0049](adr/0049-bo-cuc-owner-repo-cho-moi-may.md) - **bố cục `~/projects/<owner>/<repo>` cho mọi máy**, trùng remote GitHub; dời bằng `projects-move.py`, chủ dự án duyệt bảng trước
+- [ADR-0050](adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md) - agent tự rà và hoàn thiện **cấu hình phát hành** bằng công cụ khuôn cứng; khoá ký do chủ dự án tạo
+- [ADR-0051](adr/0051-giao-dien-website-dung-chung.md) - **website các sản phẩm được dùng chung một giao diện** (`tokens/web-default.json`), muốn khác thì khai riêng
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

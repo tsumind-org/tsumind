@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.52.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.54.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.54.0** (24/12/2026, bộ quy ước v13.140.0, HD-0247, HD-0257): mục 7.5 - nhắc tạo lại token mỗi ngày một lần, chỉ ở phiên điều phối, từ 3 ngày trước hạn.
 > **v2.53.0** (24/12/2026, ADR-0040 sửa đổi): mục 7.4 - sao lưu và nhắc một lần mỗi ngày trong khung 21 giờ, chỉ phiên điều phối nhắc.
 > **v2.52.0** (24/12/2026, bộ quy ước v13.130.0): mục 7.4 điểm 3 - máy không nối với laptop LM được khai là không áp dụng, do chủ dự án khai.
 > **v2.51.0** (23/12/2026, bộ quy ước v13.127.0, HD-0249): nhãn `gh` cũng đổi thành `tsumind-dev`; mọi lệnh dùng `gh auth token --user tsumind-dev`.
@@ -59,7 +60,7 @@
 > `duyet-pr.py` (cổng `Bảo vệ bản quyền` đỏ ⇒ Approve có rào, tự chạy lại cổng, gộp khi xanh; thoát 3 ⇒ chủ dự án).
 >
 > **v2.29.0** (05/12/2026, bộ quy ước v13.38.0, ADR-0022): mục 6.3.1 điểm 4d (tự `gh run rerun` cổng `pull_request_target` sau Approve),
-> 4e (PR xếp chồng, KN-0024), 4f (agent tự duyệt Environment kể cả khoá ký qua `duyet-moi-truong.py`); việc không tự động được: ADR-0022 mục 2.4.
+> 4e (PR xếp chồng, KN-0024), 4f (agent tự duyệt Environment deploy qua `duyet-moi-truong.py`; Environment ký chỉ chủ dự án duyệt); việc không tự động được: ADR-0022 mục 2.4.
 
 > **v2.28.0** (04/12/2026, bộ quy ước v13.38.0, chủ dự án 04/12/2026): mục 6.5 điểm 4a - hỏi chủ dự án về giao diện/bố cục ⇒ MỘT tệp HTML
 > tạm chứa MỌI mẫu gợi ý, lưu vào Downloads và tự mở trên trình duyệt (`scripts/mau-giao-dien.sh`, khung `templates/mau-giao-dien/`).
@@ -162,6 +163,13 @@ bàn giao -> nhận việc -> khóa file -> mới bắt đầu sửa.
 Phiếu bàn giao gồm cả **phiếu trao đổi liên dự án gửi tới repo này** (mục 7.2): phiếu `MỞ` trong `logs/handover/` mà
 phiên khác để lại `MUST` được đọc, xử lý hoặc xếp vào hàng đợi `STATE.md` ngay trong phiên, và trả lời ở mục
 "Kết quả" của phiếu.
+
+**Bảng lưu ý đầu phiên** (từ `v13.144.0`, Phase UB2): đầu `logs/STATE.md` có bảng giữa `<!-- LUU-Y:DAU -->` và `<!-- LUU-Y:CUOI -->`, tối đa 6 dòng, mỗi dòng 300 ký tự.
+Hook `SessionStart` chèn thẳng bảng này, nên "đọc STATE" nghĩa là đọc bảng và mục hàng đợi, không đọc cả tệp. Chi tiết cũ tìm bằng
+`python3 .standards/scripts/luu-y.py --tim <chữ>` (quét STATE, `STATE_LUU_TRU.md`, PLAN, mọi phiếu).
+
+- Chỉ ghi điều còn hiệu lực mà phiên sau dễ làm sai nếu không biết; hết hiệu lực thì xoá dòng ngay. Không ghi bí mật.
+- STATE quá 60 KB ⇒ chuyển nguyên văn mục cũ sang `logs/STATE_LUU_TRU.md`. Việc chưa xong phải còn ở hàng đợi, PLAN hoặc phiếu trước khi chuyển.
 
 **Hồ sơ bảo mật của repo Public** (MUST, HD-0014; không áp cho repo UBND): trước khi mở Phase mới, kiểm `## Kế hoạch huy hiệu` trong `docs/PLAN.md` và tra
 `https://www.bestpractices.dev/projects.json?url=<URL repo>`. Chưa có hồ sơ hoặc chưa đạt `passing` ⇒ xếp việc và tự làm tới khi nộp theo
@@ -580,10 +588,9 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
 4e. **PR xếp chồng** (v2.29.0, KN-0024): `duyet-pr.py --gop` từ chối PR có nhánh đích khác nhánh mặc định. Gộp PR gốc trước, chờ PR con tự
    đổi đích sang nhánh mặc định + CI chạy lại, rồi mới gộp PR con. `MERGED` không chứng minh mã đã lên `main` - công cụ kiểm commit gộp nằm
    trong nhánh mặc định; tự kiểm tay: `git merge-base --is-ancestor <commit gộp> origin/main`.
-4f. **Duyệt Environment** (v2.29.0, ADR-0022 2.2): lượt chạy chờ Environment (deploy, khoá ký) ⇒ agent tự duyệt CHỈ qua
-   `python3 <thư mục hook máy>/duyet-moi-truong.py --repo <o/r> --run <id> --ly-do "<lý do>" [--ra-doc-lap "<kết luận subagent opus>"]
-   [--input-da-chot "<giá trị + nguồn>"]` (lệnh riêng, `--thu` trước). Environment ký (`packages`, `sign`, `ky`, `updater`, `release`,
-   `publish`) bắt buộc rà độc lập bằng subagent `model: "opus"` đọc workflow + diff đã gộp. Thoát 4 ⇒ lượt chạy của tài khoản ngoài máy,
+4f. **Duyệt Environment** (v2.29.0, ADR-0022 2.2): lượt chạy chờ Environment deploy ⇒ agent tự duyệt CHỈ qua
+   `python3 <thư mục hook máy>/duyet-moi-truong.py --repo <o/r> --run <id> --ly-do "<lý do>" [--input-da-chot "<giá trị + nguồn>"]` (lệnh riêng, `--thu` trước). **Environment ký** (`packages`, `sign`, `ky`, `updater`,
+   `release`, `publish`): agent `MUST NOT` duyệt; báo chủ dự án kèm liên kết lượt chạy để bấm duyệt bằng `nguyentrangtinhsu` (ADR-0022 mục 2.2.1). Thoát 4 ⇒ lượt chạy của tài khoản ngoài máy,
    xử lý như điểm 5. Duyệt xong ghi một dòng STATE `Environment <tên>, run <id>, lý do`. Không thuộc ủy quyền: chạm khoá riêng, tạo/xoay
    khoá ký, sửa cấu hình Environment.
 5. **PR/deploy/push từ tài khoản ngoài máy** (`--pr` thoát 1, deployment/release/tag do login ngoài máy tạo, push lạ lên nhánh mặc
@@ -690,7 +697,7 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    đúng rào chắn ADR-0031 mục 2.3 (stdin, hẹp nhất, có hạn, không leo thang, `verify` trước, sổ hạn + STATE). Mẫu:
    `scripts/kv/README.md` mục 4.
 3. **Chưa có token gốc** ⇒ soạn bảng phạm vi theo `API_ACCESS.md` mục 8, ghi việc 👤 vào STATE kèm phiếu `XD` ở bộ quy ước, làm việc khác.
-4. **Token gốc hết hạn/thiếu quyền** (`verify` lỗi, HTTP 401/403, sổ hạn nhắc) ⇒ báo NGAY chủ dự án đúng: nền tảng, tên token gốc trên
+4. **Token gốc hết hạn/thiếu quyền** (`verify` lỗi, HTTP 401/403, sổ hạn nhắc theo mục 7.5) ⇒ báo NGAY chủ dự án đúng: nền tảng, tên token gốc trên
    dashboard, bó, quyền/hạn cần thêm, việc bị chặn; phiếu `XD` + dòng 👤 STATE; làm việc khác. Chủ dự án cập nhật xong ⇒ `verify`, sửa
    sổ hạn, làm tiếp.
 5. Khoá ký phát hành (nhóm D), tên repo/org bất khả xâm phạm, xoá/đổi tên repo, `--admin`/force-push `main` vẫn ngoài phạm vi.
@@ -799,6 +806,17 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    `wip/<chu-de>` (không mở PR, không `main`, không ép). Đóng phiên: `git status`, `git log --branches --not --remotes`, `git stash list` đều trống.
 7. **Tối đa 2 phiên agent cục bộ** song song trên máy chính (ADR-0042 mục 2.3); build/test nặng qua `nang`. Phần vượt xếp hàng hoặc chờ phần cloud mở lại.
 8. **Sức khoẻ ổ** (ADR-0042 mục 2.1): dòng `SMART` của tệp trạng thái máy báo lỗi tăng hoặc mòn >= 90% ⇒ dừng việc nặng, đẩy mọi nhánh, báo chủ dự án ngay.
+
+### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
+
+1. **Nơi và lúc nhắc**: chỉ phiên điều phối `tsumind-standards`, khi token còn từ 3 ngày trở xuống, mỗi ngày MỘT lần tính chung mọi phiên. Hook `nhac-han.py` đọc sổ hạn và tự chèn lời nhắc
+   ở lượt nhắn đầu tiên trong ngày (giờ Việt Nam). Quá hạn mà chưa thay thì vẫn nhắc mỗi ngày một lần tới khi sửa sổ.
+2. Agent báo chủ dự án ngay trong câu trả lời đó, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay, tài liệu hướng dẫn. Không lặp ở lượt sau hay ở phần tổng kết.
+3. Phiên khác `MUST NOT` nhắc, hỏi hay liệt kê việc xoay hoặc gia hạn khoá, kể cả trong STATE, phiếu, mô tả PR. Ngày hết hạn chỉ ghi ở sổ hạn; token không có hạn thì không nhắc.
+4. **Không phải nhắc hạn, vẫn báo NGAY ở phiên phát hiện**: dấu hiệu cụ thể của nguy cơ lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), và lỗi 401/403 hoặc thiếu quyền đang chặn việc.
+   Phiếu `XK` còn MỞ thì mọi phiên của repo đó vẫn nhắc theo mục 12.3 điểm 2, không bị điểm 3 cấm.
+5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
+6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
