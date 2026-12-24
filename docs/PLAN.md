@@ -10,7 +10,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (24/12/2026, `deploy-2026.12.24.12`) Deploy `tsumind.com`; header CSP mới ở 5 trang, Turnstile hiện ở báo cáo nội dung và `/hop-tac`, 0 lỗi CSP
 - [x] 👤 Duyệt ADR-0010 (24/12/2026)
 - [x] `/privacy` nêu tên từng bên xử lý dữ liệu (chủ dự án giao agent chọn 24/12/2026; chọn nêu tên)
-- [ ] Deploy `tsumind.com`, đo `/privacy#ben-xu-ly`
+- [x] (25/12/2026, `deploy-2026.12.25.1`) Deploy `tsumind.com`, đo `/privacy#ben-xu-ly` đủ tên các bên
 - [ ] `XD-0094` (tsumind-standards) thêm loại khai cho website chính ⇒ tạo `network-egress.json`, cổng 5f đạt
 
 ## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
