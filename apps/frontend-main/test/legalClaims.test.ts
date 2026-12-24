@@ -91,9 +91,16 @@ describe('/privacy: thời hạn khớp mã và luật hiện hành', () => {
     expect(privacy).toContain('nhật ký bảo mật của tài khoản được lưu 90 ngày');
   });
 
-  test('nêu nhật ký quản trị được lưu lâu dài (TrustAuditLog bị trigger chặn xoá)', () => {
+  test('nhật ký quản trị 24 tháng: văn bản, lệnh dọn và trigger cùng một mốc', () => {
+    expect(read('services/auth-service/src/accountPurge.ts')).toContain(
+      'ADMIN_AUDIT_RETENTION_MS = 730 * 24 * 60 * 60 * 1000'
+    );
+    expect(
+      read('packages/db/prisma/migrations/20261225120000_dong_y_va_han_nhat_ky/migration.sql')
+    ).toContain("interval '730 days'");
     expect(privacy).toContain('nhật ký thao tác của quản trị viên');
-    expect(privacy).toContain('lưu lâu dài để làm bằng chứng');
+    expect(privacy).toContain('được lưu 24 tháng để làm bằng chứng');
+    expect(privacy).not.toContain('lưu lâu dài');
   });
 
   test('phản hồi 02 ngày làm việc, thực hiện 10, 15, 20 ngày', () => {

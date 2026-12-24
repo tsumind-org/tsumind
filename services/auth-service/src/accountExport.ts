@@ -35,6 +35,10 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
         oauthAccounts: {
           select: { provider: true, providerAccountId: true, handle: true, createdAt: true },
         },
+        consents: {
+          orderBy: { createdAt: 'desc' },
+          select: { termsVersion: true, privacyVersion: true, method: true, createdAt: true },
+        },
         passkeys: { select: { label: true, createdAt: true, lastUsedAt: true } },
         totp: { select: { confirmedAt: true } },
         // KHÔNG có `destination`: OWNER gõ tuỳ ý, có thể là hộp thư của người khác.
@@ -101,7 +105,8 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
   ])
   if (!user) return null
 
-  const { oauthAccounts, passkeys, totp, emailAliases, appInstallations, ...profile } = user
+  const { oauthAccounts, passkeys, totp, emailAliases, appInstallations, consents, ...profile } =
+    user
   return {
     format: EXPORT_FORMAT,
     version: 1,
@@ -112,6 +117,7 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       passkeys,
       totpEnabledAt: totp?.confirmedAt ?? null,
     },
+    consents,
     emailAliases,
     connectedApps: apps.map((a) => ({
       name: a.name,

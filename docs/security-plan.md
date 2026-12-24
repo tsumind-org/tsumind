@@ -192,6 +192,8 @@ chối, test lệch toàn vẹn tự gỡ công bố).
   xuất từ `INTERNAL_IDENTITY_SECRET`, buộc `sub` + `sessionVersion`, sống 5 phút.
 - **`SecurityEvent` giữ hai đường xoá hợp lệ**: tự dọn quá 90 ngày và cascade khi
   xoá User. Vì thế chuỗi băm của nó theo TỪNG user; `TrustAuditLog` chuỗi toàn bảng.
+- **`TrustAuditLog` giữ 24 tháng** (25/12/2026, migration `20261225120000`): dọn theo thời gian nên chỉ cắt ĐẦU chuỗi, phần còn
+  lại vẫn kiểm được. Mốc nằm ở ba chỗ, `legalClaims.test.ts` canh: trigger, `ADMIN_AUDIT_RETENTION_MS`, `/privacy`.
 - **Giới hạn trung thực của G8**: trigger chặn ứng dụng, không chặn chủ CSDL (DROP
   TRIGGER). Xoá dòng CUỐI chuỗi không lộ - cần neo băm ra ngoài (giai đoạn 3).
 - **Route cron gác bằng `RELEASE_INTEGRITY_TOKEN` riêng**, không bằng

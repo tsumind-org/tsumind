@@ -82,6 +82,9 @@ test('đủ dữ liệu của mình, không có bí mật, không có dữ liệ
     oauthAccounts: {
       create: { provider: 'github', providerAccountId: `${P}-1`, handle: 'tai-khoan-a' },
     },
+    consents: {
+      create: { termsVersion: '2026-12-24', privacyVersion: '2026-12-25', method: 'github' },
+    },
     securityEvents: {
       create: [
         { type: 'login', ip: '203.0.113.7' },
@@ -123,6 +126,8 @@ test('đủ dữ liệu của mình, không có bí mật, không có dữ liệ
   expect(r.body.profile).toMatchObject({ username: `${P}-a`, email: `${P}-a@tsumind.test` })
   expect(r.body.signInMethods.linkedAccounts[0].handle).toBe('tai-khoan-a')
   expect(r.body.signInMethods.passkeys[0].label).toBe('Máy bàn')
+  expect(r.body.consents).toHaveLength(1)
+  expect(r.body.consents[0]).toMatchObject({ privacyVersion: '2026-12-25', method: 'github' })
   const event = (type: string) =>
     r.body.securityEvents.find((e: { type: string }) => e.type === type)
   expect(event('login')).toMatchObject({ ip: '203.0.113.7', byAdmin: false })

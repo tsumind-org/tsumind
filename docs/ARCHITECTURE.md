@@ -104,7 +104,7 @@ microservice về mặt tiến trình, không phải về mặt dữ liệu.
 16 model (sau migration DROP 04/11/2026, 17 bảng của Toà soạn + Con dấu đã xoá):
 nội dung `Post` `Doc` `Project` `ProjectRelease` `FileObject`; danh tính `User`
 `OAuthAccount` `WebAuthnCredential` `WebAuthnChallenge` `TotpCredential`
-`BackupCode` `AuthToken` `LoginAttempt` `EmailAlias` `SecurityEvent`; và
+`BackupCode` `AuthToken` `LoginAttempt` `EmailAlias` `SecurityEvent` `UserConsent`; và
 `TrustAuditLog` - **giữ lại** dù mang tên Con dấu: auth-service dùng nó làm nhật
 ký thao tác quản trị tài khoản.
 

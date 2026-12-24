@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { signIn, useSession } from 'next-auth/react';
+import { rememberConsent } from '../../frontend-main/lib/consent';
 import type { GetServerSideProps } from 'next';
 import { startAuthentication } from '@simplewebauthn/browser';
 import { Button, Input, Icon } from '@tsumind/ui';
@@ -157,14 +158,17 @@ export default function LoginPage({ oauth }: LoginProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const totpRef = useRef<HTMLInputElement>(null);
-  // AUTH_AND_ACCOUNT 13.4: ô đồng ý KHÔNG tích sẵn (Nghị định 13/2023); bấm lối vào khi chưa tích ⇒ bước
+  // AUTH_AND_ACCOUNT 13.4: ô đồng ý KHÔNG tích sẵn (NĐ 356/2025 Điều 6); bấm lối vào khi chưa tích ⇒ bước
   // "Đồng ý và tiếp tục" thay biểu mẫu, rồi chạy tiếp đúng lối vào đã bấm.
   const [agreed, setAgreed] = useState(false);
   const [step, setStep] = useState<Step | null>(null);
   // Passkey gắn tên miền cũ: chỉ mời thử SAU khi lượt passkey thường không thành.
   const [offerOldPasskey, setOfferOldPasskey] = useState(false);
-  const guard = (method: Method, run: () => void) =>
-    agreed ? run() : setStep({ kind: 'consent', method, run });
+  const guard = (method: Method, run: () => void) => {
+    if (!agreed) return setStep({ kind: 'consent', method, run });
+    rememberConsent();
+    run();
+  };
   // Bước đổi ⇒ đưa tiêu điểm vào nội dung mới để bàn phím và trình đọc màn hình không kẹt ở nút đã biến mất.
   const stepRef = useRef<HTMLDivElement>(null);
   const stepKind = step?.kind;
@@ -359,6 +363,7 @@ export default function LoginPage({ oauth }: LoginProps) {
               className="w-full"
               onClick={() => {
                 setAgreed(true);
+                rememberConsent();
                 setStep(null);
                 if (provider) openOAuth(provider);
                 else run?.();
