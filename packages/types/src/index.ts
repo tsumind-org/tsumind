@@ -188,3 +188,26 @@ export function pageMeta(total: number, paging: Paging): PageMeta {
     total_pages: Math.max(1, Math.ceil(total / paging.pageSize)),
   };
 }
+
+/**
+ * Mã và tên ứng dụng có trang `/apps/<mã>`, cho backend kiểm đích của một báo cáo nội dung. Danh bạ đầy đủ là
+ * `ECOSYSTEM_APPS` ở `@tsumind/ui`, backend không nạp được (kéo theo React). `packages/ui/test/ecosystem.test.ts` canh hai
+ * bên khớp nhau.
+ */
+export const ECO_APP_NAMES: ReadonlyMap<string, string> = new Map([
+  ['trafficmonitor', 'TsuTramon'],
+  ['cwico', 'TsuCwico'],
+  ['swico', 'TsuSwico'],
+  ['disk', 'TsuDisk'],
+  ['guard', 'Tsu Guard'],
+  ['tmylink', 'Tsu Tmy LINK'],
+  ['files', 'TsuFiles'],
+  ['lotus', 'Lotus Share'],
+  ['sounddb', 'Sound Db'],
+  ['qulythuchi', 'Quly Thu Chi'],
+  ['compass', 'La bàn'],
+  ['contact', 'TsuContact'],
+  ['scan', 'TsuScan'],
+  ['lich', 'TsuLich'],
+  ['tsu2015', 'Tsu 2015'],
+]);

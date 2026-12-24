@@ -158,6 +158,17 @@ describe('POST /api/reports', () => {
   })
 })
 
+describe('đích là ứng dụng trong danh bạ', () => {
+  it('nhận ứng dụng chưa có dự án trong DB, từ chối mã lạ', async () => {
+    expect(await prisma.project.count({ where: { slug: 'tsu2015' } })).toBe(0)
+    expect(await reports.resolveTarget('APP', 'tsu2015')).toBe('Tsu 2015')
+    expect(await reports.resolveTarget('APP', 'khong-co-that')).toBeNull()
+    expect(await reports.resolveTarget('APP', 'constructor')).toBeNull()
+    // Chỉ đích ỨNG DỤNG đi qua danh bạ; dự án vẫn phải có thật và công khai.
+    expect(await reports.resolveTarget('PROJECT', 'tsu2015')).toBeNull()
+  })
+})
+
 describe('đích đã xoá mềm và header IP giả', () => {
   it('dự án xoá mềm ⇒ 404', async () => {
     const slug = `${PREFIX}du-an-xoa`

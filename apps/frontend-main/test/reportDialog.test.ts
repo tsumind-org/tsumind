@@ -48,11 +48,16 @@ describe('ReportButton / ReportDialog', () => {
       expect(d).toContain(`'${r}'`);
     }
   });
-  test.each([
-    ['pages/projects/[slug].tsx', 'PROJECT'],
-    ['pages/apps/[slug].tsx', 'PROJECT'],
-  ])('%s gắn ReportButton', (file) => {
-    expect(src(file)).toMatch(/<ReportButton/);
+  test.each(['pages/projects/[slug].tsx', 'pages/apps/[slug].tsx', 'pages/people/[username].tsx'])(
+    '%s gắn ReportButton',
+    (file) => {
+      expect(src(file)).toMatch(/<ReportButton/);
+    }
+  );
+  test('trang ứng dụng hiện nút cả khi chưa có dự án trong DB', () => {
+    const s = src('pages/apps/[slug].tsx');
+    expect(s).toMatch(/<ReportButton targetType="APP" targetSlug=\{app\.id\}/);
+    expect(s).not.toMatch(/\{project && \(\s*<p[^>]*>\s*Thấy nội dung sai/);
   });
   test('site key Turnstile có route ở app này', () => {
     expect(src('pages/api/report-site-key.ts')).toMatch(/TURNSTILE_SITE_KEY/);

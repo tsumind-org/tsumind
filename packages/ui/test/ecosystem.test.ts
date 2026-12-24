@@ -1,3 +1,4 @@
+import { ECO_APP_NAMES } from '@tsumind/types';
 import {
   ECOSYSTEM_APPS,
   ECO_GAMES,
@@ -16,6 +17,11 @@ const CONTRIBUTORS: {
   repos: Record<string, number>;
   visibility: Record<string, string>;
 } = CONTRIBUTORS_JSON;
+
+// Lệch ⇒ báo cáo nội dung gửi từ trang `/apps/<mã>` bị máy chủ trả 404.
+test('ECO_APP_NAMES của backend khớp danh bạ ứng dụng', () => {
+  expect(Array.from(ECO_APP_NAMES)).toEqual(ECOSYSTEM_APPS.map((a) => [a.id, a.name]));
+});
 
 describe('lệnh cài từ kho APT/RPM pkg.tsumind.com', () => {
   const lotus = ECOSYSTEM_APPS.find((a) => a.id === 'lotus');

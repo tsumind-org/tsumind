@@ -78,13 +78,13 @@ Còn MỞ, xếp theo việc agent làm được trước:
   bản đó. Điều kiện họ nêu: lưu lượng đo được về 0.
 - **TK2b, TK2c** (deploy qua CI, tách role Neon): cần chủ dự án tạo token và Environment.
 - **Tên gói Linux** (HD-0217, TK1-b): việc nằm ở repo `linux-packages`.
-- 👤 Bấm "Tải dữ liệu" ở `id.tsumind.com` › Cài đặt › Quyền riêng tư bằng tài khoản thật, rồi xem dòng nhật ký có đúng IP không. Agent mới đo tới 401.
+- ✅ (24/12/2026) Chủ dự án tải được dữ liệu ở `id.`; tệp đủ các mục, không có trường bí mật nào. 👤 Còn: xem dòng nhật ký bảo mật có đúng IP không.
 - ✅ T20: PAT GitHub lộ trong lịch sử `xanuicam/ubnd` đã hết hiệu lực (24/12/2026: GitHub API trả 401 "Bad credentials"; chủ dự án cũng không còn thấy mã trong danh sách).
 - ✅ Token GitGuardian cấp ngày 15/11/2026: chủ dự án không thấy trong bảng điều khiển (24/12/2026). Giá trị đưa hôm đó là ID, không phải khoá API (phiếu 20261114-02).
-- 👤 Gửi một báo cáo nội dung thật rồi xem nó hiện ở console (nghiệm thu Phase BCND).
+- 👤 Gửi một báo cáo nội dung thật rồi xem nó hiện ở console (nghiệm thu Phase BCND). Lần thử 24/12/2026 không thấy nút: nút chỉ hiện khi ứng dụng có dự án công khai trong DB, mà chưa có dự án nào. Đã sửa: mọi trang ứng dụng và hồ sơ đều có nút; thử lại sau deploy.
 - Ba mục còn mở ở Phase TK2c, `docs/PLAN.md` (phiếu 20261203-HD7W, ĐANG LÀM).
-- 👤 Hai việc gia cố chưa thấy ghi nhận đã làm: đặt `TURNSTILE_REQUIRED=1` ở Render (`docs/auth.md`); luật giới hạn tần suất ở Cloudflare cho `/api/auth/*`.
-- 👤 Gửi thử một đề nghị ở `tsumind.com/hop-tac`, xem thư tới `contact@tsumind.com`.
+- ✅ `TURNSTILE_REQUIRED=1` đã đặt ở Render (chủ dự án, 24/12/2026), backend khởi động đạt. 👤 Còn: luật giới hạn tần suất ở Cloudflare cho `/api/auth/*`.
+- ✅ (24/12/2026) Đề nghị gửi ở `tsumind.com/hop-tac` tới được `contact@tsumind.com` (chủ dự án thử).
 
 ## 3. Bằng chứng
 
