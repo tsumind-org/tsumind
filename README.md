@@ -13,7 +13,7 @@ blog, kho tài liệu và **xác thực**.
 
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
-Miễn phí, mã nguồn mở (Apache-2.0). Hợp tác, tích hợp, đăng ký bản quyền:
+Miễn phí, mã nguồn mở (AGPL-3.0). Hợp tác, tích hợp, đăng ký bản quyền:
 [tsumind.com/hop-tac](https://tsumind.com/hop-tac).
 
 **Hạng sản phẩm: A - Web có tài khoản** (`.standards/docs/AUTH_AND_ACCOUNT.md`
@@ -27,7 +27,7 @@ Monorepo npm workspaces. Đặc tả gốc: [`documents-tsudev.md`](documents-ts
 tsudev is the source of [tsumind.com](https://tsumind.com), the home of the tsudev open-source ecosystem: an app
 directory with one-command installers (winget, Scoop, Homebrew, APT/DNF), signed downloads (server-computed SHA-256 +
 Ed25519 signatures), a blog, documentation and the shared account system (passwords hashed with Argon2id, TOTP and
-passkey 2FA, OpenID Connect sign-in for ecosystem apps). Licensed under [Apache-2.0](LICENSE).
+passkey 2FA, OpenID Connect sign-in for ecosystem apps). Licensed under [AGPL-3.0-only](LICENSE).
 
 - Contributing, tests and versioning: [`CONTRIBUTING.md`](CONTRIBUTING.md) - issues in English are welcome.
 - Security reports: privately, see [`.github/SECURITY.md`](.github/SECURITY.md).
@@ -136,6 +136,6 @@ Commit theo [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## Giấy phép và nhãn hiệu
 
-Mã nguồn: [Apache License 2.0](LICENSE) - bản sao và bản sửa đổi phải giữ nguyên [`NOTICE`](NOTICE) và mọi thông báo
+Mã nguồn: [GNU AGPL v3](LICENSE) (`AGPL-3.0-only`; bản tới `deploy-2026.12.24.9` vẫn theo Apache-2.0) - bản sao và bản sửa đổi phải giữ nguyên [`NOTICE`](NOTICE) và mọi thông báo
 bản quyền. Tên **TsuMIND** (tên cũ **TsuDEV**), logo và tên sản phẩm là nhãn hiệu, không nằm trong giấy phép:
 [`TRADEMARKS.md`](TRADEMARKS.md). Copyright 2026 TsuMIND (trước 30/11/2026: TsuDEV).

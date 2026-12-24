@@ -121,5 +121,5 @@
     "cross-spawn": "7.1.2",
     "domutils": "4.1.0"
   },
-  "license": "Apache-2.0"
+  "license": "AGPL-3.0-only"
 }

@@ -22,11 +22,11 @@
     ],
     "floss_license": [
       "Met",
-      "Apache License 2.0: https://github.com/tsumind-org/tsumind/blob/main/LICENSE"
+      "GNU AGPL v3 (AGPL-3.0-only): https://github.com/tsumind-org/tsumind/blob/main/LICENSE"
     ],
     "floss_license_osi": [
       "Met",
-      "Apache-2.0 is OSI approved; GitHub detects the license as Apache-2.0."
+      "AGPL-3.0-only is OSI approved; LICENSE is the unmodified AGPL v3 text."
     ],
     "license_location": [
       "Met",

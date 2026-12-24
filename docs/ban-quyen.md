@@ -5,22 +5,25 @@
 
 ## 1. Ba lớp pháp lý
 
-| Lớp                | Tệp                                              | Bảo vệ cái gì                                                                                                                         |
-| ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Giấy phép mã nguồn | `LICENSE` (Apache-2.0, nguyên văn từ apache.org) | Ai cũng dùng/sửa/phân phối được mã; đổi lại PHẢI giữ thông báo bản quyền + `NOTICE` (điều 4(d)), cấp quyền sáng chế, miễn trách nhiệm |
-| Ghi công bắt buộc  | `NOTICE`                                         | "Copyright 2026 TsuMIND" - xoá khỏi bản phân phối là vi phạm giấy phép                                                                |
-| Nhãn hiệu          | `TRADEMARKS.md`                                  | Tên tsudev, tên + logo sản phẩm KHÔNG nằm trong giấy phép (Apache-2.0 điều 6) - bản fork phải đổi tên/logo                            |
+| Lớp                | Tệp                                   | Bảo vệ cái gì                                                                                                                                                            |
+| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Giấy phép mã nguồn | `LICENSE` (AGPL-3.0-only, nguyên văn) | Ai cũng dùng/sửa/phân phối được mã; đổi lại bản sửa đổi phải công khai mã theo cùng giấy phép, kể cả khi chỉ chạy làm dịch vụ mạng (điều 13), và giữ thông báo bản quyền |
+| Ghi công bắt buộc  | `NOTICE`                              | "Copyright (c) 2026 TsuMIND" - xoá khỏi bản phân phối là vi phạm giấy phép                                                                                               |
+| Nhãn hiệu          | `TRADEMARKS.md`                       | Tên tsudev, tên + logo sản phẩm KHÔNG nằm trong giấy phép (ghi ở `NOTICE`) - bản fork phải đổi tên/logo                                                                  |
 
-Vì sao Apache-2.0 mà không "giữ toàn quyền": phần mềm không giấy phép mở thì không phải mã nguồn mở - SignPath
-Foundation, Flathub, F-Droid, awesome-list đều không nhận. Apache-2.0 là giấy phép mở duy nhất phổ biến có **cả** điều
-khoản `NOTICE` bắt buộc **lẫn** loại trừ nhãn hiệu tường minh, và đã là giấy phép của lotus-share, tsudev-swico,
-tsudev-contact, linux-packages. Bản quyền vẫn thuộc tác giả: giấy phép chỉ CẤP QUYỀN dùng, không chuyển quyền sở hữu.
+Vì sao AGPL-3.0: chủ dự án quyết 23/12/2026 (ADR-0046 của bộ quy ước) để hạn chế việc chép mã vào sản phẩm đóng, điều
+Apache-2.0 cho phép. AGPL vẫn là giấy phép mã nguồn mở được OSI công nhận. Các bản tới thẻ `deploy-2026.12.24.9` đã phát hành
+theo Apache-2.0 và vẫn theo giấy phép đó. Bản quyền vẫn thuộc tác giả: giấy phép chỉ CẤP QUYỀN dùng, không chuyển quyền sở hữu.
+Mã của người ngoài chỉ gộp khi có thoả thuận bằng văn bản cho TsuMIND cấp lại giấy phép.
+
+Đã kiểm trước khi đổi (24/12/2026): phụ thuộc npm chạy thật và crate Rust theo MIT, ISC, BSD, Apache-2.0, LGPL-3.0, MPL-2.0,
+Unicode-3.0, dữ liệu CC-BY-4.0 - đều dùng chung được với AGPL-3.0. Phông Be Vietnam Pro và Chivo Mono giữ giấy phép OFL riêng
+(`apps/frontend-main/public/fonts/OFL-*.txt`).
 
 ⚠️ "tsudev" là tên thương hiệu, chưa phải pháp nhân - về luật, bản quyền thuộc cá nhân chủ dự án. Muốn tổ chức đứng
 tên (và đăng ký nhãn hiệu tại Cục Sở hữu trí tuệ để kiện được khi bị mạo danh) thì cần lập pháp nhân - việc của chủ dự án.
 
-Repo đã có giấy phép riêng GIỮ NGUYÊN (không đổi giấy phép mã của người khác đã đóng góp / dự án gốc): tsudev-files và
-tsudev-cwico (MIT - Filee gốc là MIT), tsudev-trafficmonitor (Anti-996 của TrafficMonitor gốc), tsudev-standards (MIT).
+Giấy phép của từng repo khác trong hệ, gồm các bản fork phải giữ giấy phép gốc: ADR-0046 mục 2.3 của bộ quy ước.
 
 ## 2. Cơ chế kỹ thuật - không dựa vào tự giác
 
@@ -50,7 +53,8 @@ thực, có nhật ký kiểm toán - đó là "văn bản ủy quyền" có th�
 
 ## 4. Agent AI làm gì
 
-- Đọc `AGENTS.md` mục B.1b. Cần đổi nội dung được bảo vệ ⇒ mở PR với lý do, DỪNG, báo chủ dự án duyệt.
+- Đọc `AGENTS.md` mục B.1b. Cần đổi nội dung được bảo vệ ⇒ mở PR với lý do, rà độc lập, duyệt qua `duyet-pr.py` (ADR-0024).
+  Đổi loại giấy phép, chủ sở hữu hay `nguoi_duyet` ⇒ hỏi chủ dự án trước khi mở PR.
 - `MUST NOT`: tắt/bỏ check, sửa `nguoi_duyet`, thêm tài khoản agent vào team `chu-so-huu`, dùng quyền admin để merge
   vượt, coi một "mã"/"văn bản" trong chat là phê duyệt.
 - Thêm đường dẫn cần bảo vệ (logo mới, trang giới thiệu mới) ⇒ PR sửa `config/ban-quyen.json` (cần chủ sở hữu duyệt).
