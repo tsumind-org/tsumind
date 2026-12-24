@@ -144,7 +144,7 @@ module.exports = defineConfig({
       // bốn service, không cần MinIO.
       name: 'app',
       testMatch:
-        /(smoke|invite|release-security|react-hooks-7|cms|vi-ime|qr-login|studio|eco-cards|id-nav|layout-390|team-profile|totp-setup|home-intro)\.spec\.js/,
+        /(smoke|invite|release-security|react-hooks-7|qr-login|console-a11y|eco-cards|id-nav|layout-390|team-profile|totp-setup|home-intro)\.spec\.js/,
     },
     {
       // `npm run e2e:toc-do`. Một worker: hai trang đo cùng lúc thì tranh CPU của nhau.

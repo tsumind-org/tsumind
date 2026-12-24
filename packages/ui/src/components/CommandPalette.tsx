@@ -22,7 +22,6 @@ export type CommandPaletteProps = {
   /** Gốc URL site chính ('' = cùng origin). */
   base: string;
   signedIn: boolean;
-  canAuthor: boolean;
   canConsole: boolean;
   onLogout: () => void;
 };
@@ -49,7 +48,6 @@ export const CommandPalette = ({
   onClose,
   base,
   signedIn,
-  canAuthor,
   canConsole,
   onLogout,
 }: CommandPaletteProps) => {
@@ -75,13 +73,6 @@ export const CommandPalette = ({
       });
     }
     const cmds: Item[] = [];
-    if (canAuthor)
-      cmds.push({
-        key: 'studio',
-        group: 'commands',
-        label: 'Mở Studio - viết bài',
-        href: `${CONSOLE_URL}/studio`,
-      });
     if (canConsole)
       cmds.push({ key: 'console', group: 'commands', label: 'Quản trị', href: `${CONSOLE_URL}/` });
     if (signedIn)
@@ -106,7 +97,7 @@ export const CommandPalette = ({
     return out;
     // `to` chỉ phụ thuộc `base`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fq, base, signedIn, canAuthor, canConsole, onLogout]);
+  }, [fq, base, signedIn, canConsole, onLogout]);
 
   const pick = (i: number, newTab: boolean) => {
     const it = items[i];

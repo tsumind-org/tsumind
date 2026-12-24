@@ -257,6 +257,7 @@ export default function ModerationReports() {
 
   const d = dialog?.row;
   const targets = d ? REPORT_STATUSES.filter((s) => s !== d.status) : [];
+  const publicPath = d ? targetPath(d.targetType, d.targetSlug) : null;
 
   return shell(
     <>
@@ -364,19 +365,18 @@ export default function ModerationReports() {
                 {TARGET_LABEL[d.targetType]} bị báo cáo
               </p>
               <p className="font-medium text-fg">{d.targetTitle}</p>
-              <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <a
-                  className="text-link underline"
-                  href={`${MAIN_URL}${targetPath(d.targetType, d.targetSlug)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Mở trang công khai
-                </a>
-                {d.targetType === 'POST' && (
-                  <a className="text-link underline" href="/review?status=PUBLISHED">
-                    Gỡ/lưu trữ bài ở Duyệt bài
+              <p className="mt-1 text-sm">
+                {publicPath ? (
+                  <a
+                    className="text-link underline"
+                    href={`${MAIN_URL}${publicPath}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Mở trang công khai
                   </a>
+                ) : (
+                  <span className="text-fg-muted">Trang này đã gỡ khỏi website.</span>
                 )}
               </p>
             </div>

@@ -26,7 +26,7 @@ const DARK_BASE = '#0a0a0a';
  * định", không phải "trang trắng vì script chết".
  *
  * Cùng lúc, script đọc GỢI Ý PHIÊN `tsu-auth` (packages/ui/src/lib/authHint.ts) và
- * đặt `data-auth="in"` (+ `data-auth-author`, `--tsu-user-name`) lên <html>. Trang
+ * đặt `data-auth="in"` (+ `--tsu-user-name`) lên <html>. Trang
  * công khai là ISR nên HTML luôn dựng ở trạng thái chưa đăng nhập, và `useSession()`
  * chỉ biết phiên SAU một lượt gọi /api/auth/session - trước 13/11/2026 khoảng đó
  * hiện nút "Đăng nhập" rồi mới đổi sang tên người dùng, ở MỌI lần tải trang. Nay
@@ -66,7 +66,6 @@ const THEME_SCRIPT = `
     var h = JSON.parse(localStorage.getItem('tsu-auth') || 'null');
     if (h && typeof h === 'object') {
       d.setAttribute('data-auth', 'in');
-      if (h.a === 1) d.setAttribute('data-auth-author', '');
       if (typeof h.n === 'string' && h.n) d.style.setProperty('--tsu-user-name', JSON.stringify(h.n.slice(0, 40)));
     }
   } catch (e) {}

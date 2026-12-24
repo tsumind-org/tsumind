@@ -21,17 +21,14 @@ describe('gợi ý phiên cho lần vẽ đầu', () => {
     const script = doc.match(/const THEME_SCRIPT = `([\s\S]*?)`;/)?.[1] ?? '';
     expect(script).toContain(`localStorage.getItem('${AUTH_HINT_KEY}')`);
     // Hình dạng: n = tên, a === 1 = tài khoản đăng bài.
-    expect(script).toMatch(/h\.a === 1/);
     expect(script).toMatch(/typeof h\.n === 'string'/);
     expect(script).toContain("setAttribute('data-auth', 'in')");
-    expect(script).toContain("setAttribute('data-auth-author', '')");
     expect(script).toContain("'--tsu-user-name'");
   });
 
   test('CSS ẩn biến thể sai theo đúng thuộc tính script đặt', () => {
     expect(css).toMatch(/html:not\(\[data-auth='in'\]\) \.tsu-auth-in/);
     expect(css).toMatch(/html\[data-auth='in'\] \.tsu-auth-out/);
-    expect(css).toMatch(/html:not\(\[data-auth-author\]\) \.tsu-auth-author/);
     expect(css).toMatch(/\.tsu-user-name::before\s*\{\s*content: var\(--tsu-user-name/);
   });
 
@@ -39,7 +36,6 @@ describe('gợi ý phiên cho lần vẽ đầu', () => {
     expect(header).toContain("status === 'loading'");
     expect(header).toContain('tsu-auth-in');
     expect(header).toContain('tsu-auth-out');
-    expect(header).toContain('tsu-auth-author');
     // Ghi gợi ý khi phiên đã rõ, xoá khi đăng xuất.
     expect(header).toMatch(/status === 'authenticated'\) saveAuthHint\(/);
     expect(header).toMatch(/status === 'unauthenticated'\) saveAuthHint\(null\)/);

@@ -38,22 +38,17 @@ function newNonce(): string {
 // khoản Cloudflare tsudev (không phải bí mật; trùng `CF_ACCOUNT` của scripts/deploy-frontend.js).
 const R2_HOST = '9541f44e84433a32b013ec31bae14848.r2.cloudflarestorage.com';
 const UPLOAD_SRC = `https://${R2_HOST} https://*.${R2_HOST}`;
-// Ảnh trong bản xem trước bài viết; và hai nguồn nhúng video mà `lib/md.ts` sinh ra.
-// Tên D-18 (`*.tsudev.com` → `*.tsumind.com`). Đo 03/12/2026: cả `cdn.tsudev.com` lẫn `cdn.tsumind.com` CHƯA có DNS
-// (miền R2 tuỳ chỉnh chưa gắn - xem UX3-e `media.tsumind.com`); đổi tên ở đây để khỏi treo tên cũ (phiếu LO1).
-const CDN_SRC = 'https://cdn.tsumind.com https://media.tsumind.com';
-const VIDEO_FRAMES = 'https://www.youtube-nocookie.com https://player.vimeo.com';
 
 export function buildConsoleCsp(nonce: string, dev = DEV): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${CDN_SRC}${dev ? ' http:' : ''}`,
+    `img-src 'self' data: blob:${dev ? ' http:' : ''}`,
     "font-src 'self'",
     // Dev: MinIO cục bộ và websocket nạp nóng.
     `connect-src 'self' ${UPLOAD_SRC}${dev ? ' ws: http:' : ''}`,
-    `frame-src ${VIDEO_FRAMES}`,
+    "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",

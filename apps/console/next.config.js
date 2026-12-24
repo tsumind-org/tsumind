@@ -49,6 +49,9 @@ const nextConfig = {
         destination: `${ID}/login?callbackUrl=${encodeURIComponent(`${SELF}/`)}`,
         permanent: false,
       },
+      // Khu soạn bài, duyệt bài và kiểm duyệt nội dung gỡ 24/12/2026 cùng Blog và Tài liệu.
+      { source: '/:khu(studio|review|content)', destination: '/', permanent: false },
+      { source: '/studio/:path*', destination: '/', permanent: false },
     ];
   },
 

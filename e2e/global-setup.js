@@ -37,13 +37,8 @@ const CONSOLE_PATHS = [
   '/accounts',
   '/release-security',
   '/security',
-  '/content',
+  '/moderation',
   '/projects',
-  '/review',
-  '/studio',
-  '/studio/posts',
-  '/studio/docs',
-  '/studio/posts/new',
 ].map((p) => `${CONSOLE}${p}`);
 
 // Route proxy BFF mà trang gọi SAU khi đăng nhập - mỗi tệp `pages/api/*` cũng

@@ -42,8 +42,8 @@ describe('bộ lọc báo cáo trên URL', () => {
     expect(isClosed('DANG_XU_LY')).toBe(false);
   });
   test('đường dẫn công khai theo loại đích, slug được mã hoá', () => {
-    expect(targetPath('POST', 'bai-viet')).toBe('/blog/bai-viet');
-    expect(targetPath('DOC', 'a')).toBe('/docs/a');
+    expect(targetPath('POST', 'bai-viet')).toBeNull();
+    expect(targetPath('DOC', 'a')).toBeNull();
     expect(targetPath('PROJECT', 'p')).toBe('/projects/p');
     expect(targetPath('APP', 'tsufiles')).toBe('/apps/tsufiles');
     expect(targetPath('PROFILE', 'x y')).toBe('/people/x%20y');
@@ -57,10 +57,10 @@ describe('trang /moderation (quét nguồn)', () => {
     expect(s).toMatch(/method: 'PATCH'/);
     expect(s).toMatch(/isClosed\(to\)/);
   });
+  test('đích không còn trang công khai thì không vẽ liên kết', () => {
+    expect(s).toMatch(/publicPath \? \(/);
+  });
   test('liên kết bằng chứng do người ngoài nhập: noopener noreferrer nofollow', () => {
     expect(s).toMatch(/rel="noopener noreferrer nofollow"/);
-  });
-  test('có đường sang Duyệt bài để gỡ/lưu trữ bài', () => {
-    expect(s).toMatch(/href="\/review\?status=PUBLISHED"/);
   });
 });

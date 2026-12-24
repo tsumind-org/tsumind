@@ -20,14 +20,15 @@ describe('thanh bên console', () => {
 
   test('nhóm theo đúng bảng đã chốt', () => {
     const by = (g: string) => AREAS.filter((a) => a.group === g).map((a) => a.href);
-    expect(by('Nội dung')).toEqual(['/studio', '/review', '/moderation', '/content']);
+    expect(by('Nội dung')).toEqual(['/moderation']);
     expect(by('Phát hành')).toEqual(['/projects', '/release-security']);
     expect(by('Tài khoản')).toContain('/accounts');
     expect(by('An ninh')).toEqual(['/security']);
   });
 
   test('gom theo vai trò: nhóm rỗng bị bỏ, giữ thứ tự GROUPS', () => {
-    expect(groupedAreasFor('AUTHOR').map((g) => g.group)).toEqual(['Nội dung']);
+    expect(groupedAreasFor('AUTHOR')).toEqual([]);
+    expect(groupedAreasFor('MODERATOR').map((g) => g.group)).toEqual(['Nội dung']);
     expect(groupedAreasFor('ADMIN').map((g) => g.group)).toEqual(['Nội dung', 'Phát hành']);
     expect(groupedAreasFor('OWNER').map((g) => g.group)).toEqual([...GROUPS]);
     expect(groupedAreasFor(undefined)).toEqual([]);

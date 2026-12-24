@@ -143,11 +143,11 @@ một đường đăng nhập đang chờ tới lượt hỏng.
 
 Tài khoản đã seed:
 
-| Username  | Vai trò | Dùng để thử                               |
-| --------- | ------- | ----------------------------------------- |
-| `tsumind` | OWNER   | console: `/`, `/projects` (bản phát hành) |
-| `alice`   | MEMBER  | luồng người dùng thường                   |
-| `bob`     | AUTHOR  | console: `/studio` - đăng bài và tài liệu |
+| Username  | Vai trò | Dùng để thử                                  |
+| --------- | ------- | -------------------------------------------- |
+| `tsumind` | OWNER   | console: `/`, `/projects` (bản phát hành)    |
+| `alice`   | MEMBER  | luồng người dùng thường                      |
+| `bob`     | AUTHOR  | không còn khu riêng (soạn bài gỡ 24/12/2026) |
 
 Trang điều hành (CP3) ở `http://console.tsudev.localhost:8080` - đăng nhập ở `tsudev.localhost:8080` trước, cookie
 phiên dùng chung miền. Console ký khẳng định bằng `INTERNAL_IDENTITY_SECRET_CONSOLE` (giá trị dev trong

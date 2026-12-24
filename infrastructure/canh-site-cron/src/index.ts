@@ -68,7 +68,6 @@ import { fetchCoKy } from './edge';
 import { danhGiaNeon, type NeonProject } from './hanMuc';
 import { dienGiai, goiKiemToanVen } from './kiemToanVen';
 import { kiemPhienBan } from './kiemPhienBan';
-import { gopLuotXem, type D1Like } from './luotXem';
 
 /** Nhịp ĐO NỘI DUNG. Phải TRÙNG NGUYÊN VĂN một phần tử trong `triggers.crons`. */
 const CRON_DEM_NOI_DUNG = '23 1,13 * * *';
@@ -99,10 +98,6 @@ export interface Env {
   INTERNAL_API_TOKEN?: string;
   /** CP1: khoá chữ ký biên `X-Tsu-Edge` (cùng giá trị với Render) - `wrangler secret put EDGE_SIGNING_KEY`. */
   EDGE_SIGNING_KEY?: string;
-  /** D1 `tsudev-luot-xem` - lượt xem bài chờ gộp (luotXem.ts). */
-  VIEWS_DB?: D1Like;
-  /** Gác `POST /api/internal/post-views`. PHẢI GIỐNG Render. `npm run secret-views`. */
-  POST_VIEWS_TOKEN?: string;
 }
 
 // `NEWSROOM_TICK_TOKEN` đã bị gỡ khỏi đây 29/10/2026. Nó gác đường `/tick`, và
@@ -257,20 +252,6 @@ async function canhHanMucNeon(env: Env): Promise<void> {
   );
 }
 
-/** Gộp lượt xem bài D1 → Neon - chỉ ở nhịp thưa (route chạm database). */
-async function gopLuotXemBai(env: Env): Promise<void> {
-  const kq = await gopLuotXem(
-    env.VIEWS_DB,
-    env.BACKEND_URL,
-    { views: env.POST_VIEWS_TOKEN, internal: env.INTERNAL_API_TOKEN },
-    new Date(),
-    fetchCoKy(env.EDGE_SIGNING_KEY)
-  );
-  if (!kq.chay) console.error(`[cron] lượt xem: BỎ QUA - ${kq.lyDo}`);
-  else if (!kq.ok) console.error(`[cron] lượt xem: HỎNG - ${kq.lyDo} (dòng còn nằm ở D1)`);
-  else console.log(`[cron] lượt xem: ${kq.dong} nhóm, ghi ${kq.ghi}, bỏ qua ${kq.boQua}`);
-}
-
 /** Lượt kiểm toàn vẹn - chỉ ở nhịp thưa (route chạm database + R2). */
 async function kiemToanVenPhatHanh(env: Env): Promise<void> {
   const kq = await goiKiemToanVen(
@@ -315,7 +296,6 @@ export default {
             demNoiDung(env),
             canhHanMucNeon(env),
             kiemToanVenPhatHanh(env),
-            gopLuotXemBai(env),
             canhPhienBan(env),
           ])
         : keepWarm(env)

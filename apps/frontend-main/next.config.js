@@ -114,21 +114,14 @@ const nextConfig = {
       { source: '/pro', destination: '/', permanent: true },
       { source: '/pro/:path*', destination: '/', permanent: true },
       { source: '/chinh-sach-thanh-toan', destination: '/', permanent: true },
-      // CP3 (ADR-0005): điều hành và Studio chỉ còn ở trạm điều hành - Worker này không giữ mã của chúng. 308
+      // CP3 (ADR-0005): điều hành chỉ còn ở trạm điều hành - Worker này không giữ mã của chúng. 308
       // (permanent) giữ query; GIỮ VÔ THỜI HẠN - bookmark và liên kết trong thư cũ trỏ vào đây.
       { source: '/admin', destination: `${CONSOLE_URL}/`, permanent: true },
       { source: '/admin/:path*', destination: `${CONSOLE_URL}/:path*`, permanent: true },
-      { source: '/studio', destination: `${CONSOLE_URL}/studio`, permanent: true },
-      { source: '/studio/:path*', destination: `${CONSOLE_URL}/studio/:path*`, permanent: true },
-      // IA-02 (UX1-a): đường cũ /author. Thẻ Tài liệu cũ (`?tab=docs`) là trang riêng - phải đứng TRƯỚC luật chung.
-      {
-        source: '/author',
-        has: [{ type: 'query', key: 'tab', value: 'docs' }],
-        destination: `${CONSOLE_URL}/studio/docs`,
-        permanent: true,
-      },
-      { source: '/author', destination: `${CONSOLE_URL}/studio`, permanent: true },
-      { source: '/author/:path*', destination: `${CONSOLE_URL}/studio/:path*`, permanent: true },
+      // Studio gỡ 24/12/2026 cùng Blog và Tài liệu: đường cũ về trang chính của trạm. 307 vì 308 cũ còn nằm trong cache
+      // trình duyệt; trạm cũng tự chuyển /studio* của nó về trang chính.
+      { source: '/:khu(studio|author)', destination: `${CONSOLE_URL}/`, permanent: false },
+      { source: '/:khu(studio|author)/:path*', destination: `${CONSOLE_URL}/`, permanent: false },
       // CP4 (ADR-0005, chuẩn "một cổng đăng nhập"): mọi trang đăng nhập/đăng ký/khôi phục/tài khoản chỉ còn ở cổng
       // `id.`. 308 giữ query (`callbackUrl`, `token` trong link thư cũ); GIỮ VÔ THỜI HẠN. `/oidc/interaction/<uid>`
       // cũng sang cổng (luồng đang dở lúc deploy); `/confirm` của nó vẫn ở đây (rewrite bên dưới, cần cookie).

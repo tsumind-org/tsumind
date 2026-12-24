@@ -1,8 +1,8 @@
-// Proxy của trạm điều hành tới content-service (CP3): đường GHI của Studio, duyệt bài, dự án, bản phát hành và an
-// ninh phát hành. Trước CP3 nó nằm ở tsumind.com; nay chỉ có ở đây:
-//  - khẳng định danh tính ký ở VÙNG `console` (L5) - `requireAuthor/Moderator/Admin` từ chối khẳng định vùng main;
+// Proxy của trạm điều hành tới content-service (CP3): đường GHI của báo cáo nội dung, dự án, bản phát hành và
+// an ninh phát hành. Trước CP3 nó nằm ở tsumind.com; nay chỉ có ở đây:
+//  - khẳng định danh tính ký ở VÙNG `console` (L5) - `requireModerator/Admin` từ chối khẳng định vùng main;
 //  - chuyển tiếp JWT Cloudflare Access để backend kiểm lại (L2);
-//  - danh sách trắng nhánh đầu: chỉ `admin` và `author`;
+//  - danh sách trắng nhánh đầu: chỉ `admin`;
 //  - lượt ghi phải cùng origin.
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -21,7 +21,7 @@ import { PROJECT_HINT_HEADER, pathsForWrite } from '../../../lib/revalidate';
 import { scheduleRevalidate } from '../../../lib/revalidateSend';
 
 // Danh sách trắng, không phải danh sách đen: thêm nhánh mới phải khai ở đây.
-export const CONSOLE_CONTENT_PREFIXES = new Set(['admin', 'author']);
+export const CONSOLE_CONTENT_PREFIXES = new Set(['admin']);
 const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

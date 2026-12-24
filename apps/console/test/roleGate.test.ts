@@ -16,7 +16,7 @@ const walk = (dir: string): string[] =>
 
 describe('areaFor', () => {
   test('khớp theo đoạn, tiền tố dài nhất', () => {
-    expect(areaFor('/studio/posts/[slug]/history')?.href).toBe('/studio');
+    expect(areaFor('/projects/[slug]/history')?.href).toBe('/projects');
     expect(areaFor('/accounts?tab=x')?.href).toBe('/accounts');
     expect(areaFor('/securityx')).toBeNull();
     expect(areaFor('/')).toBeNull();
@@ -29,15 +29,13 @@ describe('gateFor', () => {
     expect(gateFor('/accounts', undefined)).toBe('unauthenticated');
     expect(gateFor('/accounts', 'ADMIN')).toBe('forbidden');
     expect(gateFor('/accounts', 'OWNER')).toBe('ok');
-    expect(gateFor('/content', 'AUTHOR')).toBe('forbidden');
-    expect(gateFor('/content', 'ADMIN')).toBe('ok');
-    expect(gateFor('/studio/posts', 'MEMBER')).toBe('forbidden');
-    expect(gateFor('/studio/posts', 'AUTHOR')).toBe('ok');
-    expect(gateFor('/review', 'AUTHOR')).toBe('forbidden');
-    expect(gateFor('/review', 'MODERATOR')).toBe('ok');
+    expect(gateFor('/projects', 'MODERATOR')).toBe('forbidden');
+    expect(gateFor('/projects', 'ADMIN')).toBe('ok');
+    expect(gateFor('/moderation', 'AUTHOR')).toBe('forbidden');
+    expect(gateFor('/moderation', 'MODERATOR')).toBe('ok');
   });
   test('vai trò lạ ⇒ bị chặn (fail closed)', () => {
-    expect(gateFor('/studio', 'SUPERUSER')).toBe('forbidden');
+    expect(gateFor('/moderation', 'SUPERUSER')).toBe('forbidden');
   });
 });
 

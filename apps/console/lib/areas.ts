@@ -20,36 +20,12 @@ export type Area = {
 
 export const AREAS: Area[] = [
   {
-    href: '/studio',
-    label: 'Studio',
-    desc: 'Soạn bài viết và tài liệu, lịch sử phiên bản, gửi duyệt.',
-    min: 'AUTHOR',
-    group: 'Nội dung',
-    icon: 'pen',
-  },
-  {
-    href: '/review',
-    label: 'Duyệt bài',
-    desc: 'Hàng chờ duyệt, xuất bản, trả lại và ghim bài.',
-    min: 'MODERATOR',
-    group: 'Nội dung',
-    icon: 'check-circle',
-  },
-  {
     href: '/moderation',
     label: 'Báo cáo nội dung',
     desc: 'Báo cáo của người đọc: xem, lọc, xử lý và theo dõi lịch sử.',
     min: 'MODERATOR',
     group: 'Nội dung',
     icon: 'flag',
-  },
-  {
-    href: '/content',
-    label: 'Kiểm duyệt nội dung',
-    desc: 'Ẩn hoặc khôi phục hàng loạt bài viết, tài liệu.',
-    min: 'ADMIN',
-    group: 'Nội dung',
-    icon: 'eye-off',
   },
   {
     href: '/projects',
@@ -99,7 +75,7 @@ export const groupedAreasFor = (
 };
 
 /**
- * Khu chứa `pathname` (khớp tiền tố dài nhất theo từng đoạn: `/studio/posts/x` thuộc `/studio`, `/securityx` không
+ * Khu chứa `pathname` (khớp tiền tố dài nhất theo từng đoạn: `/projects/x` thuộc `/projects`, `/securityx` không
  * thuộc `/security`). `/` (Tổng quan) và đường ngoài bảng ⇒ `null` = không gác ở giao diện.
  */
 export function areaFor(pathname: string): Area | null {

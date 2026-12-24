@@ -40,8 +40,6 @@ const NAV: NavItem[] = [
   // và mọi app thật nằm ở /apps. /projects tự chuyển về /apps khi trống.
   // Blog và Tài liệu gỡ 24/12/2026 (chủ dự án): phần còn giá trị gộp vào /install.
   { key: 'install', path: '/install', label: 'Hướng dẫn cài đặt' },
-  // "Viết bài" (/author) RỜI menu công khai từ UX1-a (F-08): lối vào Studio nằm ở
-  // menu tài khoản - xem `canAuthor` bên dưới.
 ];
 
 // Trang truyền `active` theo đường dẫn ('/apps') hoặc theo khoá ('home').
@@ -60,8 +58,7 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
   // ⚠️ Vai trò lấy từ PHIÊN (token.role chỉ ghi ở lần đăng nhập đầu). Chỉ để dọn
   // giao diện, không phải cổng quyền.
   const role = (session?.user as { role?: string } | undefined)?.role;
-  const canAuthor = hasAtLeastRole(role, 'AUTHOR');
-  // Lối vào Trạm điều hành: MODERATOR+ (khu thấp nhất sau Studio là `/review`, MODERATOR - apps/console/lib/areas.ts).
+  // Lối vào Trạm điều hành: MODERATOR+ (khu thấp nhất là `/moderation` - apps/console/lib/areas.ts).
   const canConsole = hasAtLeastRole(role, 'MODERATOR');
   const roleLabel = isRole(role) ? ROLE_LABEL[role] : '';
   // Tên hiển thị = username (callback `session` của next-auth). KHÔNG lùi về email: header không lộ email (TDD 6.4).
@@ -107,9 +104,9 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
 
   // Ghi gợi ý cho lần tải trang SAU, chỉ khi phiên đã rõ (không xoá lúc loading).
   useEffect(() => {
-    if (status === 'authenticated') saveAuthHint({ n: userName, ...(canAuthor ? { a: 1 } : {}) });
+    if (status === 'authenticated') saveAuthHint({ n: userName });
     else if (status === 'unauthenticated') saveAuthHint(null);
-  }, [status, userName, canAuthor]);
+  }, [status, userName]);
 
   const logout = () => {
     saveAuthHint(null);
@@ -192,7 +189,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
               displayName={displayName}
               roleLabel={roleLabel}
               image={session?.user?.image || undefined}
-              canAuthor={canAuthor}
               canConsole={canConsole}
               onLogout={logout}
               base={base}
@@ -239,20 +235,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
           */}
           {(session || pending) && (
             <div className={`mt-1 border-t border-line pt-1${pending ? ' tsu-auth-in' : ''}`}>
-              {/* Studio chỉ cho tài khoản đăng bài (AUTHOR+). Rõ phiên thì lọc thật;
-                  đang loading thì vẽ và để CSS (`tsu-auth-author`, theo gợi ý) quyết
-                  định. Giấu link để không hứa hão - KHÔNG phải bảo mật (cổng thật là
-                  requireAuthor của content-service, đọc DB fail closed). */}
-              {(canAuthor || pending) && (
-                <a
-                  href={`${CONSOLE_URL}/studio`}
-                  className={`block px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle${
-                    pending ? ' tsu-auth-author' : ''
-                  }`}
-                >
-                  Studio - viết bài
-                </a>
-              )}
               {canConsole && (
                 <a
                   href={`${CONSOLE_URL}/`}
@@ -290,7 +272,6 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             onClose={closePalette}
             base={base}
             signedIn={!!session}
-            canAuthor={canAuthor}
             canConsole={canConsole}
             onLogout={logout}
           />
@@ -309,7 +290,6 @@ type UserMenuProps = {
   /** Vai trò bằng chữ (`ROLE_LABEL`). Email KHÔNG hiện ở đây - chỉ ở trang tài khoản (giảm lộ khi chia sẻ màn hình). */
   roleLabel: string;
   image?: string;
-  canAuthor?: boolean;
   canConsole?: boolean;
   onLogout: () => void;
   base: string;
@@ -317,7 +297,7 @@ type UserMenuProps = {
 
 /**
  * Avatar + tên tài khoản là MỘT nút mở menu (chủ dự án yêu cầu 13/11/2026; bố cục TDD v2 mục 6.4 từ UX3-a 5.2a):
- * đầu menu là tên + `@username · vai trò bằng chữ` (KHÔNG email), rồi Studio (AUTHOR+) · Quản trị (MODERATOR+),
+ * đầu menu là tên + `@username · vai trò bằng chữ` (KHÔNG email), rồi Quản trị (MODERATOR+),
  * rồi Hồ sơ · Bảo mật · Giao diện · Huy hiệu, cuối cùng Đăng xuất. Trước 13/11 nút "Đăng xuất" nằm trần cạnh tên,
  * bấm nhầm một lần là mất phiên.
  *
@@ -334,7 +314,6 @@ const UserMenu = ({
   displayName,
   roleLabel,
   image,
-  canAuthor,
   canConsole,
   onLogout,
   base,
@@ -396,13 +375,7 @@ const UserMenu = ({
               )}
             </div>
           </div>
-          {(canAuthor || canConsole) && <div className={sep} />}
-          {canAuthor && (
-            <a href={`${CONSOLE_URL}/studio`} className={item}>
-              <MenuIcon d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" />
-              Studio
-            </a>
-          )}
+          {canConsole && <div className={sep} />}
           {canConsole && (
             <a href={`${CONSOLE_URL}/`} className={item}>
               <MenuIcon d="M4 5h16v10H4zM8 19h8M12 15v4" />

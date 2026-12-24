@@ -9,7 +9,7 @@ const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 // lập" hoặc "Cộng đồng: N người đóng góp" (bấm mở modal người đóng góp, avatar tự host); không còn chữ "Author"/"Contributor".
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
 
-// axe-core nạp từ node_modules (CSP chặn script ngoài) - cùng cách studio.spec.js.
+// axe-core nạp từ node_modules (CSP chặn script ngoài) - cùng cách console-a11y.spec.js.
 const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const useTheme = (ctx, theme) =>
