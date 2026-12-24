@@ -42,5 +42,5 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
   `tsumind-standards`.
 - **ADR**: ADR-0010 của repo, chủ dự án duyệt 24/12/2026.
 - **Không áp dụng**: `allowBackup`, quyền mạng Android, test chế độ máy bay (website, không có bản cài). Tài khoản là chức năng của `id.` và tuỳ chọn.
-- **`/privacy`**: câu "không thu thập" không đúng với website có tài khoản nên không chép vào. Trang đã nêu nhóm bên xử lý dữ liệu nhưng chưa nêu tên từng bên;
-  có nên nêu tên hay không là câu chữ pháp lý, chờ chủ dự án chọn.
+- **`/privacy`**: câu "không thu thập" không đúng với website có tài khoản nên không chép vào. Trang nêu tên từng bên xử lý dữ liệu và bên độc lập
+  (chủ dự án giao agent chọn 24/12/2026), `legalClaims.test.ts` canh.

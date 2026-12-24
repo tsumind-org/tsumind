@@ -299,7 +299,8 @@ const SECTIONS = [
           <li>
             <strong>Bên Xử lý dữ liệu:</strong> các nhà cung cấp hạ tầng, lưu trữ, gửi thư và giám
             sát mà chúng tôi thuê. Họ chỉ được xử lý theo đúng chỉ dẫn của chúng tôi, trên cơ sở hợp
-            đồng có điều khoản bảo vệ dữ liệu.
+            đồng có điều khoản bảo vệ dữ liệu. Tên từng bên có ở{' '}
+            <a href="#ben-xu-ly">danh sách bên dưới</a>.
           </li>
           <li>
             <strong>Nội dung bạn chủ động công khai:</strong> tên hiển thị, ảnh đại diện và phần
@@ -310,6 +311,36 @@ const SECTIONS = [
             <strong>Cơ quan nhà nước có thẩm quyền:</strong> khi có yêu cầu hợp pháp bằng văn bản.
           </li>
         </ul>
+        <h3 id="ben-xu-ly">Các bên xử lý dữ liệu cho chúng tôi</h3>
+        <ul>
+          <li>
+            <strong>Cloudflare:</strong> phân phối trang web, lưu trữ tệp, chống bot (Turnstile) và
+            chuyển tiếp thư. Nhận địa chỉ IP, thông tin trình duyệt và nội dung yêu cầu bạn gửi.
+          </li>
+          <li>
+            <strong>Render:</strong> chạy máy chủ ứng dụng. Xử lý dữ liệu tài khoản và nội dung bạn
+            gửi.
+          </li>
+          <li>
+            <strong>Neon:</strong> cơ sở dữ liệu. Lưu dữ liệu tài khoản, dữ liệu bảo mật tài khoản
+            và báo cáo nội dung.
+          </li>
+          <li>
+            <strong>Resend:</strong> gửi thư điện tử. Nhận địa chỉ người nhận và nội dung thư, gồm
+            cả thông tin bạn điền ở biểu mẫu liên hệ hợp tác.
+          </li>
+          <li>
+            <strong>Telegram:</strong> chuyển cảnh báo lỗi hệ thống tới người vận hành. Cảnh báo có
+            thể chứa đường dẫn của yêu cầu gây lỗi.
+          </li>
+        </ul>
+        <p>
+          Các bên sau hoạt động độc lập theo chính sách riêng của họ: <strong>Google</strong> và{' '}
+          <strong>GitHub</strong> khi bạn chọn đăng nhập bằng tài khoản ở đó;{' '}
+          <strong>YouTube</strong> và <strong>Vimeo</strong> khi trang bạn xem có nhúng video. Ảnh
+          đặt ở máy chủ khác được trình duyệt tải trực tiếp, nên máy chủ đó thấy địa chỉ IP của bạn.
+        </p>
+        <p>Các bên nêu trên có thể lưu hoặc xử lý dữ liệu ở ngoài lãnh thổ Việt Nam.</p>
         <p>
           Trường hợp có chuyển dữ liệu cá nhân của công dân Việt Nam ra nước ngoài, chúng tôi thực
           hiện đánh giá tác động chuyển dữ liệu ra nước ngoài và nộp hồ sơ cho cơ quan có thẩm quyền

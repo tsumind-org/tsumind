@@ -1,7 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
 > 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. Còn:
-> `network-egress.json` chờ `XD-0094`; 👤 chọn có nêu tên bên xử lý dữ liệu ở `/privacy` không. Dọn build: 0 (giữ bản dựng cho lần deploy sau).
+> `network-egress.json` chờ `XD-0094`; `/privacy` nêu tên bên xử lý dữ liệu (chưa deploy). Dọn build: 0 (giữ bản dựng cho lần deploy sau).
 > 24/12/2026 - CTX1 xong: `CLAUDE.md` còn 195 dòng, quy tắc theo vùng mã ở `.claude/rules/` (tự nạp khi dùng Read; đọc bằng Bash thì phải tự mở). Dọn build: 0 (không dựng gì).
 > 24/12/2026 - `deploy-2026.12.24.10` (`tsumind.com`, #797; Render `982d0850`, #796): câu mô tả Tsu 2015 (WEB-0052), trang lỗi OIDC ghi tsumind.com.
 > 24/12/2026 - `deploy-2026.12.24.11` (`tsumind.com` + Render `2bc6376f`, #800): chủ dự án thử báo cáo nội dung và nhật ký IP đều đạt.
