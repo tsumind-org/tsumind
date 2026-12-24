@@ -1,6 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
 > 24/12/2026 - `deploy-2026.12.24.10` (`tsumind.com`, #797; Render `982d0850`, #796): câu mô tả Tsu 2015 (WEB-0052), trang lỗi OIDC ghi tsumind.com.
+> 24/12/2026 - `deploy-2026.12.24.11` (`tsumind.com` + Render `2bc6376f`, #800): chủ dự án thử báo cáo nội dung và nhật ký IP đều đạt.
 > 24/12/2026 - Nút "Báo cáo nội dung" từng không hiện ở trang nào (đòi có dự án trong DB, Blog đã gỡ): nay có ở mọi trang ứng dụng và hồ sơ, máy chủ nhận mã
 > ứng dụng theo `ECO_APP_NAMES` (`@tsumind/types`). Chủ dự án xác nhận: `/hop-tac` gửi thư được, "Tải dữ liệu" chạy, `TURNSTILE_REQUIRED=1` đã đặt.
 > 📌 BG-0029 xong 24/12/2026: đối chiếu 48 phiếu, còn 10 phiếu MỞ (bảng ở mục 2 của phiếu). Kế tiếp: CTX1 (thu gọn `CLAUDE.md`), NB1R. ✅ T20: PAT lộ trong `xanuicam/ubnd` đã hết hiệu lực (API trả 401, 24/12/2026).
