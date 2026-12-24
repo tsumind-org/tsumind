@@ -30,7 +30,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (24/12/2026, `deploy-2026.12.24.2`) Đo `/apps/lich`, `/apps/tsulich`, `/apps/tsu2015`, `/hop-tac/tsu2015`; đóng WEB-0047, WEB-0048
 - [ ] Thẻ app chỉ chạy trên trình duyệt (Tsu 2015) còn nút "Thêm vào lệnh cài" dù không có gì để cài: ẩn nút
 - [x] (24/12/2026, chủ dự án quyết) Tsu 2015 độc lập, sửa rồi deploy thẳng: không duyệt lưu bút, không sổ website ở `console.`
-- [ ] Xin token màu `tsu2015` ở bộ quy ước, rồi gỡ ngoại lệ ở `banSacCong.test.ts`
+- [x] (24/12/2026, không làm) Token màu riêng cho `tsu2015`: chủ dự án quyết sản phẩm KHÔNG cần màu độc quyền; màu, bố cục, giao diện website được dùng chung. Đã chuyển phiên bộ quy ước nới luật "bố cục website phải khác"
 
 ## Phase HT1 - Trang hợp tác, gỡ ủng hộ + GitHub khỏi website, trang chủ (chủ dự án yêu cầu 23/12/2026)
 
