@@ -22,7 +22,9 @@ khac_head=""
 while read -r local_ref local_sha remote_ref remote_sha; do
   # Đẩy nhánh KHÁC nhánh đang mở: test-cham chỉ chạy được trên cây làm việc (HEAD) - 03/12/2026 đẩy
   # fix/lo1-id-dieu-huong khi đang mở nhánh tài liệu ⇒ "không workspace có test nào bị chạm", không test nào chạy.
-  if [ "$local_sha" != "$zero" ] && [ "$local_sha" != "$head_sha" ]; then
+  # Thẻ có chú thích là đối tượng riêng, sha khác commit nó trỏ tới ⇒ so theo commit (24/12/2026: thẻ deploy bị chặn nhầm).
+  local_commit=$(git rev-parse -q --verify "$local_sha^{commit}" 2>/dev/null || echo "$local_sha")
+  if [ "$local_sha" != "$zero" ] && [ "$local_commit" != "$head_sha" ]; then
     khac_head="$khac_head ${local_ref#refs/heads/}"
   fi
   branch=$(echo "$remote_ref" | sed -n 's#^refs/heads/##p')

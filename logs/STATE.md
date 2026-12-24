@@ -1,9 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 24/12/2026 - `deploy-2026.12.24.6` (ba app + Render `5a43a614`): #787 hạn nhận 7 ngày cho tài khoản OWNER cấp. Phase BLOG-GO chỉ còn việc 👤: thu hồi
-> khoá S3 của bucket `tsumind-media`. Bucket đó và D1 `tsudev-luot-xem` chủ dự án đã xoá 24/12/2026 (đều trống). Máy cài lại 22/12 thiếu `bws`, khoá truy cập kho bí mật, tệp token
-> `cloudflare-tsumind-workers.env` và `.env` dev (test auth cần truyền `DATABASE_URL`). `pre-push` chặn đẩy thẻ deploy (so sha đối tượng thẻ với HEAD):
-> đẩy bằng `SKIP_TEST_CHAM=1` khi commit đã qua CI.
+> 24/12/2026 - `deploy-2026.12.24.6` (ba app + Render `5a43a614`): #787 hạn nhận 7 ngày cho tài khoản OWNER cấp. Phase BLOG-GO XONG: chủ dự án đã xoá
+> bucket `tsumind-media`, khoá S3 của nó và D1 `tsudev-luot-xem` (đều trống). Máy cài lại 22/12 thiếu `bws`, khoá truy cập kho bí mật, tệp token
+> `cloudflare-tsumind-workers.env` và `.env` dev (test auth cần truyền `DATABASE_URL`). `pre-push` từng chặn nhầm thẻ deploy (so sha đối tượng
+> thẻ với HEAD), nay so commit mà thẻ trỏ tới.
 > 24/12/2026 - `deploy-2026.12.24.4` (ba app + cron): #781 gỡ endpoint Blog/Tài liệu, #782 gỡ `storage-service`; backend còn content + identity. Việc 👤 ở
 > Cloudflare/Render: `docs/PLAN.md` Phase BLOG-GO. Bộ bắt lỗi cấp tiến trình nay ở `backend-bundle/src/processGuards.ts`; `uncaughtException` THOÁT 1 (trước bị
 > nuốt) nên vài ngày đầu xem log Render có dòng `[bundle] uncaughtException` không. Đo `dem-noi-dung-prod.js` ngay sau deploy đỏ giả, đo lại sau 1 phút.
@@ -36,7 +36,7 @@
 > về chuyển hướng 307. Bài học: đo MỘT lượt clone đạt chưa nói gì về độ tin cậy - lặp vài chục lượt và đo riêng từng lượt gọi (GET và POST).
 > 📌 Hai bẫy PowerShell 5.1 chỉ lộ khi chạy THẬT: `irm` giữ BOM (script vỡ dòng đầu, còn `Get-Content` tự bỏ nên CI cũ xanh giả); dòng cảnh báo của
 > git ở stderr thành lỗi dừng khi `$ErrorActionPreference = 'Stop'`. Sau mỗi lần deploy đổi lệnh cài: chạy tay `install-scripts.yml`.
-> ⏳ HD-0248.tsumind còn: địa chỉ `ky-tuyen-bo.yml` ở `/security`, giấy phép AGPL-3.0 (PR riêng, làn C).
+> ⏳ HD-0248.tsumind còn: siêu dữ liệu gói trỏ website, giấy phép AGPL-3.0 (PR riêng, làn C).
 > ✅ HD-0244 (khoá `tsumind.pagesize.<mã-bảng>`, tự chuyển từ khoá cũ) + fast-check 4.11.1: #758, `deploy-2026.12.23.6` (ba app), đã đo.
 > fast-check 5 bị Dependabot bỏ qua có chủ đích (#755): chỉ còn ESM, `fc.assert` bất đồng bộ.
 > ✅ XD-0089: `GITHUB_READ_TOKEN` ở Render (#760), lượt nâng `latest_pre` đầu tiên của `tsulich` ĐẠT. ⏰ Token có hạn: hướng dẫn 90 ngày, tức khoảng

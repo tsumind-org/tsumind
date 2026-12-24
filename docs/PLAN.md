@@ -3,7 +3,7 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
-## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026)
+## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
 
 - [x] Gỡ `/blog`, `/docs`, `/search`; phần còn giá trị gộp vào `/install` "Hướng dẫn cài đặt" (cảnh báo Windows, Android, tự kiểm tệp).
       Địa chỉ cũ chuyển hướng 308 vô thời hạn. Dữ liệu trong DB GIỮ NGUYÊN
@@ -21,7 +21,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] `/privacy`: nói rõ bài viết và tệp tác giả còn được lưu, ảnh còn mở được bằng liên kết trực tiếp (#780)
 - [x] (24/12/2026) Gỡ miền `media.tsumind.com`, xoá `S3_MEDIA_*` và `POST_VIEWS_TOKEN` ở Render (`xoay-bi-mat.sh --don-chet`), backend dựng lại chạy được
 - [x] (24/12/2026, chủ dự án xoá) Bucket `tsumind-media` (0 tệp)
-- [ ] 👤 Thu hồi khoá S3 hẹp của bucket đó ở Cloudflare › R2 › Manage API Tokens (hạn 17/03/2027). MUST NOT tạo lại bucket trùng tên khi khoá còn sống
+- [x] (24/12/2026, chủ dự án xoá) Khoá S3 hẹp của bucket đó
 - [x] `CLAUDE.md`: bỏ các dòng nhắc Blog, Tài liệu, `storage-service`, `requireRole()`
 - [x] (24/12/2026, #787, `deploy-2026.12.24.6`) `id.`: tài khoản do OWNER cấp có hạn nhận 7 ngày và thư báo OWNER khi có người nhận
 
@@ -79,7 +79,7 @@ Một mẫu cho mọi app: Windows `irm https://tsumind.com/win/<gói> | iex`, L
 `+`, xem danh sách bằng `list`. Địa chỉ ngắn chỉ gọi `install.ps1`/`install.sh` đã công bố SHA-256.
 
 - [x] Địa chỉ ngắn, `/install`, `/apps`, thẻ app, bài `/docs`; Scoop qua `tsumind.com/git/scoop-bucket`; kho thêm bằng `tsudev-org` được trỏ lại
-- [ ] Deploy, đo production, chạy `install-scripts.yml` bằng tay (Scoop thật trên Windows) rồi báo bộ quy ước (HD-0248 đang chờ)
+- [x] (24/12/2026) Đã deploy và đo: `install-scripts.yml` chạy tay đạt cả 5 máy (lượt 51344940120, Scoop thật trên Windows qua `tsumind.com/git/scoop-bucket`)
 - [ ] Tên gói Linux `tsudev-files`, `tsudev-luyen-go-phim`, `tsudev-sound-db` đổi sang tên sản phẩm ở kho `linux-packages` (HD-0217)
 
 ## Phase XK1 - Xoay khoá ký bản kê + toàn bộ bí mật nhóm A (phiếu XK-0001, chủ dự án uỷ quyền 05/12/2026)
