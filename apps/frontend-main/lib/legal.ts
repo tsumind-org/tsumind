@@ -47,6 +47,7 @@ export const TERMS_DOC_DATES = {
 // (phiếu SYN1, 26/11/2026) - tách khỏi DOC_DATES để /rules không đổi ngày theo.
 // 25/12/2026: nêu tên từng bên xử lý dữ liệu (phiếu NB1R, ADR-0010).
 // 25/12/2026: bỏ hai cam kết chưa có hồ sơ chứng minh (hợp đồng với từng bên, đã nộp hồ sơ chuyển dữ liệu).
+// 25/12/2026: thời hạn thực hiện quyền theo Điều 5 NĐ 356 (thay mốc 72 giờ của NĐ 13 đã hết hiệu lực); nhật ký 90 ngày.
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
   updated: '25/12/2026',
@@ -63,6 +64,10 @@ export const LEGAL_BASIS = [
   {
     title: 'Nghị định số 356/2025/NĐ-CP',
     note: 'Ban hành ngày 31/12/2025, hiệu lực từ 01/01/2026, thay thế Nghị định số 13/2023/NĐ-CP.',
+  },
+  {
+    title: 'Nghị định số 392/2026/NĐ-CP',
+    note: 'Ban hành ngày 20/10/2026, sửa đổi Nghị định số 356/2025/NĐ-CP từ 15/11/2026 về thủ tục hồ sơ đánh giá tác động.',
   },
   {
     title: 'Luật An ninh mạng số 116/2025/QH15',
