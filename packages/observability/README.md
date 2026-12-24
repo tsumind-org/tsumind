@@ -3,21 +3,24 @@
 Theo dõi lỗi và cảnh báo. **Thư mục thuần, không phải npm workspace** - không có
 `package.json`, import theo đường dẫn tương đối chứ không phải `@tsumind/...`.
 
-| File            | Việc                                                   |
-| --------------- | ------------------------------------------------------ |
-| `initSentry.js` | bật Sentry khi có `SENTRY_DSN` (cả server lẫn browser) |
-| `notify.js`     | gửi cảnh báo tới Telegram và email                     |
+| File        | Việc                                                 |
+| ----------- | ---------------------------------------------------- |
+| `redact.js` | che dữ liệu cá nhân và bí mật trước khi gửi ra ngoài |
+| `notify.js` | gửi cảnh báo tới Telegram và email                   |
 
 ## Cấu hình
 
 | Biến                                     | Dùng cho          |
 | ---------------------------------------- | ----------------- |
-| `SENTRY_DSN`                             | Sentry            |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | cảnh báo Telegram |
 | `ALERT_EMAIL_WEBHOOK`, `ALERT_EMAIL_TO`  | cảnh báo email    |
 
 Chưa cấu hình thì `notify.js` chỉ log `would send` - an toàn cho dev, không im
 lặng nuốt lỗi.
+
+Mọi nội dung qua `redact.js`: email, IP, mã phiên, token, số điện thoại, tham số truy vấn. Thêm nơi gửi
+mới thì `MUST` đi qua bộ lọc; `apps/frontend-main/test/alertRedaction.test.ts` canh. Không dùng SDK báo
+lỗi qua mạng (Sentry và tương tự, ADR-0008 của bộ quy ước).
 
 ## Điều kiện kích hoạt
 

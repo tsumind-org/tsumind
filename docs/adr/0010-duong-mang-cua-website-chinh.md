@@ -41,7 +41,7 @@ Mọi `fetch` khác của trình duyệt đều cùng origin, qua route proxy.
 | `challenges.cloudflare.com`                  | kiểm mã Turnstile                           | mã Turnstile, IP                          |
 | Google, GitHub, `api.github.com/user/emails` | OAuth, lấy email đã xác minh                | mã uỷ quyền, token tạm                    |
 | `api.pwnedpasswords.com`                     | kiểm mật khẩu đã lộ                         | 5 ký tự đầu của SHA-1, không gửi mật khẩu |
-| `api.telegram.org`                           | báo động cho chủ dự án                      | nội dung lỗi, có thể lẫn ngữ cảnh request |
+| `api.telegram.org`                           | báo động cho chủ dự án                      | nội dung lỗi, đã che dữ liệu cá nhân      |
 | `api.cloudflare.com`                         | bí danh thư nội bộ                          | địa chỉ thư nội bộ                        |
 | `www.virustotal.com`                         | quét bản phát hành                          | không (chỉ SHA-256 của tệp)               |
 | `api.github.com/repos/...`                   | đọc bản thử nghiệm                          | không                                     |
@@ -62,7 +62,10 @@ SDK theo dõi, telemetry, báo lỗi của trình duyệt, phông tải từ CDN
 2. **CSP của `tsumind.com` siết lại** (làm cùng ADR này): bỏ `static.cloudflareinsights.com` khỏi `script-src`; `connect-src` từ `https:` trần còn
    `'self'` và Turnstile. `test/csp.test.ts` canh.
 3. Khung nhúng video và ảnh ngoài hệ giữ lại, vì là chức năng của ADR-0003 (định dạng nội dung).
-4. `network-egress.json` tạo khi bộ quy ước có loại khai cho website chính (phiếu `XD-0094`). Không khai mượn loại khác để qua cổng.
+4. `network-egress.json` khai loại `hub-web` (ADR-0054 của bộ quy ước, `v13.149.0`, phiếu `XD-0094`). Đích mới phải có dòng ở bảng duyệt của
+   ADR-0054 trước. Không khai mượn loại khác để qua cổng.
+5. Báo động gửi Telegram và thư đi qua `packages/observability/redact.js` (che email, IP, mã phiên, token, số điện thoại, tham số truy vấn);
+   `apps/frontend-main/test/alertRedaction.test.ts` canh cả hai nơi gửi. Không dùng Sentry: phần khởi tạo cũ chưa từng chạy, đã gỡ.
 
 ## Phương án đã loại
 
@@ -74,4 +77,4 @@ SDK theo dõi, telemetry, báo lỗi của trình duyệt, phông tải từ CDN
 
 - (+) Script bị chèn vào trang không gửi được dữ liệu tới máy chủ lạ bằng `fetch`. `img-src https:` vẫn là đường rò còn lại.
 - (-) Muốn bật Cloudflare Web Analytics sau này phải sửa ADR và CSP.
-- (-) Tới khi `XD-0094` xong, mục 5f vẫn ở mức LƯU Ý và không có cổng tự động canh đích máy chủ mới.
+- (+) Đích máy chủ mới trong mã làm cổng đỏ. Đích lấy từ biến môi trường (Neon, webhook thư) cổng không thấy, người rà phải xem.

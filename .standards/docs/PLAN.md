@@ -607,7 +607,7 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 
 ## Phase CT5 - Dời theo lô (M4, M5): máy chính, rồi `TSUMIND-DEV`
 
-- [ ] Máy chính (39/44 xong 24/12/2026; còn 4 repo đang có phiên và `tsumind-standards`): thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
+- [x] Laptop DELL (44/44 xong 24/12/2026): thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
 - [ ] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB; hook do chủ dự án áp)
 - [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng
 
@@ -1152,6 +1152,8 @@ Nghiệm thu: số token đầu phiên đo trước/sau giảm, không mất lư
 
 - [x] (`v13.142.0`) `scripts/quet-osv.py`: Python thuần, không tải binary; thêm NuGet và pip; CI của repo này chạy ở mức cảnh báo
 - [x] Thử thật 24/12/2026: `tsuscan` 1073 gói trong 5 giây, 0 cảnh báo mức chặn; bản `tsucwico` trước #198 bị báo đúng hai lỗi High của `domutils`
+- [x] Quét `main` của 27 repo TsuMIND, TsuGameLabs, TsuTmyLINK (24/12/2026): 23 repo không có lỗ hổng mức chặn. Đã vá `tsumind-nuicam3d` #157, `tsumind-luyen-go-phim` #36.
+      `lotus-share` 2 mục chỉ đi qua webrtc đang tắt, đã khai ở `deny.toml`, rà lại 31/03/2027. `tsuswico` 3 mục: bản vá #131 kẹt ở RI2
 - [ ] Repo con thêm bước chạy khi đồng bộ; đổi sang `--chan` khi đã sạch
 
 Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI thêm < 1 phút.

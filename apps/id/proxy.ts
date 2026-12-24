@@ -56,6 +56,9 @@ function newNonce(): string {
   return btoa(s);
 }
 
+/** Chỉ khi dev: websocket nạp nóng, MinIO cục bộ. Production không có nguồn trần (test canh). */
+const DEV_CONNECT = ' ws: http:';
+
 export function buildIdCsp(
   nonce: string,
   dev = DEV,
@@ -68,7 +71,7 @@ export function buildIdCsp(
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: ${CDN_SRC}${dev ? ' http:' : ''}`,
     "font-src 'self'",
-    `connect-src 'self' ${CF_TURNSTILE}${dev ? ' ws: http:' : ''}`,
+    `connect-src 'self' ${CF_TURNSTILE}${dev ? DEV_CONNECT : ''}`,
     `frame-src ${CF_TURNSTILE}`,
     "frame-ancestors 'none'",
     "base-uri 'none'",

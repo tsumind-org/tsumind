@@ -53,8 +53,8 @@ Không hardcode credential (tiêu chí §6.4).
 
 ## 3. Giám sát & cảnh báo (§4)
 
-- **Sentry**: đặt `SENTRY_DSN` → `packages/observability/initSentry` tự bật cho cả server & browser.
-  Cấu hình chi tiết: [../packages/observability/README.md](../packages/observability/README.md).
+- **Sentry**: không dùng (SDK báo lỗi qua mạng bị cấm, ADR-0008 của bộ quy ước).
+  Cấu hình báo động: [../packages/observability/README.md](../packages/observability/README.md).
 - **Alerting**: `packages/observability/notify.js` gửi cảnh báo tới **Telegram** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` → @nguyentrangtinhsu) và **email** (`ALERT_EMAIL_WEBHOOK` / `ALERT_EMAIL_TO=devnguyentrangtinhsu@gmail.com`). Khi chưa cấu hình, hàm log "would send" (an toàn cho dev).
   - Kích hoạt bởi: error rate > 1%, downtime, exception (gọi từ error handler của service).
   - Kiểm thử nhanh: `GET /debug/boom` trên content-service → 500 → dispatch cảnh báo (tiêu chí §6.3).
@@ -68,6 +68,5 @@ Không hardcode credential (tiêu chí §6.4).
 | Cloudflare Workers (frontend-main) | ✅                                               |
 | Prisma migrate trong CI            | ✅                                               |
 | Alerting utility + endpoint thử    | ✅ cần token để gửi thật                         |
-| Sentry / New Relic hooks           | ✅ cần DSN/key                                   |
 | Cloudflare CDN/WAF/R2/Zero Trust   | 📋 quy trình (cần tài khoản Cloudflare + domain) |
 | IaC (Terraform/Ansible)            | 📋 để bổ sung                                    |

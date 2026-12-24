@@ -195,8 +195,8 @@ export default function SecurityPage() {
                     aria-label={`Lệnh kiểm tuyên bố khoá của ${k.name}`}
                     className="mt-2 overflow-x-auto rounded-md border border-line bg-subtle p-3 font-mono text-xs text-fg"
                   >
-                    <code>{`curl -fsSLO https://tsumind.com${file}
-curl -fsSLO https://tsumind.com${sig}
+                    <code>{`curl -fsSLO ${new URL(file, 'https://tsumind.com')}
+curl -fsSLO ${new URL(sig, 'https://tsumind.com')}
 ${k.verify}`}</code>
                   </pre>
                 </li>

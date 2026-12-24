@@ -31,7 +31,7 @@ import type { Readable } from 'stream'
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
-const ENDPOINT = process.env.S3_ENDPOINT || process.env.S3_URL || 'http://minio:9000'
+const ENDPOINT = process.env.S3_ENDPOINT || process.env.S3_URL || 'http://minio.localhost'
 const PUBLIC_ENDPOINT = process.env.S3_PUBLIC_ENDPOINT || null
 const BUCKET = process.env.S3_BUCKET || 'tsudev'
 
@@ -57,7 +57,7 @@ function getClients(): { s3: S3Client; signer: S3Client } {
     })
   const s3 = make(ENDPOINT)
   // URL ký phải mang host mà TRÌNH DUYỆT với tới được: ở dev là
-  // cdn.tsudev.localhost, khác `minio:9000` trong mạng docker.
+  // cdn.tsudev.localhost, khác MinIO cục bộ ở `S3_ENDPOINT`.
   const signer = PUBLIC_ENDPOINT ? make(PUBLIC_ENDPOINT) : s3
   clients = { s3, signer }
   return clients
