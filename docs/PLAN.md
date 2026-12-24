@@ -67,8 +67,9 @@ duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới
       bước 1 xong và không có PR nào đang chờ `duyet-pr.py`.
 - [x] **Bước 4 - Trong cùng phiên**: sửa cột login của dòng `agent` thành `tsumind-dev` (nhãn `gh` giữ nguyên, tên cũ mất vai trò agent), chạy lại
       `duyet-pr.py` trên một PR thật. Đạt thì tạo Org trống `tsumind-tsudev` để giữ tên cũ (xong 23/12/2026, chuyển hướng tên cũ còn nguyên)
-- [ ] **Bước 5 - Đo**: `duyet-pr.py` duyệt được một PR thật, một lượt Environment, 5 PR ở `microsoft/winget-pkgs` còn mở và đứng tên mới, `git push`
-- [ ] **Bước 6 - Cập nhật repo con** ([x] repo này): `CODEOWNERS` của `qlld`; THÊM `tsumind-dev` vào danh sách "tài khoản của hệ" (tsumind, tsufiles, lotus-share,
+- [x] (24/12/2026) **Bước 5 - Đo**: `tsumind-dev` mở, đẩy nhánh và gộp #788, #789 với lượt duyệt của `nguyentrangtinhsu`; lượt Environment của
+      `tsutramon` (51528222497) được duyệt; 5 PR ở `microsoft/winget-pkgs` còn mở và đứng tên mới, tên cũ không còn PR nào
+- [x] (24/12/2026, đo trên nhánh mặc định: cả 6 repo đã có `tsumind-dev`) **Bước 6 - Cập nhật repo con**: `CODEOWNERS` của `qlld`; THÊM `tsumind-dev` vào danh sách "tài khoản của hệ" (tsumind, tsufiles, lotus-share,
       tsutmylink, tsutramon), giữ tên cũ để nhận ra dữ liệu cũ
 
 Quay lui: đổi lại tên cũ được chừng nào chưa ai chiếm nó, nên Org giữ chỗ ở bước 4 chỉ tạo sau khi `duyet-pr.py` đạt.
@@ -195,6 +196,8 @@ Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện
       `https://tsudev.com/oidc` ở `sound-db` (`services/sync-api/wrangler.jsonc`) và `tsusync` (`worker/wrangler.jsonc`, kèm
       `/api/rp/entitlements/status`) - chờ TM5 "issuer theo host"; `tsucwico` ghim bản kê `tsudev.com/.well-known/tsudev/versions.json`
       (`cwico-core/src/integrity/mod.rs`); `tsutramon` chỉ trong `tools/check_urls.py`. Bản ĐÃ CÀI vẫn gọi tên cũ ⇒ giữ miễn trừ
+- [ ] ⛔ CHƯA bật 301 cho `tsudev.com/oidc/*` và `/api/me/entitlements` (phiên tsutramon báo 24/12/2026): TsuTramon v26.12.2402 thôi gọi, nhưng bản
+      26.12.0101 trở về trước còn gọi và Windows 32-bit dừng ở 0101. Chỉ bật khi lưu lượng đo được về 0
 - [ ] Bỏ `LEGACY_EXEMPT` dần theo nhóm khi bên gọi đã chuyển; cuối cùng 301 giữ đường dẫn cho mọi đường TRỪ
       `/.well-known/webauthn` (05/12: passkey rpID `tsudev.com` chỉ dùng được trên tên mới nhờ Related Origin Requests - trình duyệt tải
       tệp này tại CHÍNH rpID cũ; giữ 200 tới khi mọi passkey cũ đã đăng ký lại, đo bằng truy vấn đếm passkey theo rpID)
