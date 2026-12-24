@@ -5,7 +5,7 @@ _Tiếng Việt ở cuối trang._
 The source code of tsudev projects is open source (see each repository's `LICENSE`). **The brand is not.** The names
 **TsuMIND** (formerly **tsudev**), **tsudev**, **Lotus Share**, **Tsu Cwico** (formerly **cwico**), **Tsu Swico** (formerly **tsudev SWICO**), **tsudev-files**, **Tsu Contact** (formerly **tsudev-contact**),
 **tsudev-trafficmonitor**, the tsudev and TsuMIND owl logos and every product logo are trademarks of tsudev. Open-source licenses
-cover copyright, not trademarks (see [`NOTICE`](NOTICE)).
+cover copyright, not trademarks (see each repository's `NOTICE`).
 
 ## You may, without asking
 

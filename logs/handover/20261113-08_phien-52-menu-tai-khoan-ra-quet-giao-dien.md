@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261113-08
 - **Phiên**: phiên 52, 13/11/2026
-- **Trạng thái**: MỞ - #252 chờ chủ sở hữu duyệt; phương án ba hạng mục lớn ĐÃ CHỐT 14/11 (mục 3.2) - phiên 53 làm theo kế hoạch
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - đã thay bằng các phiếu sau; kế hoạch P0-P5 đã đi hết hoặc nằm ở `docs/PLAN.md`
 
 ## 1. Đã làm
 

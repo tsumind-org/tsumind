@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261119-TC1 (phiếu con; phiếu tổng `~/projects/logs/handover/20261119-TC1_ten-goi-rieng-toan-he.md`)
 - **Từ**: phiên tsufiles-3c, 19/11/2026, theo yêu cầu trực tiếp của chủ dự án
 - **Đến**: phiên tsudev kế tiếp
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - thẻ ở `/apps` không còn "Dựa trên"; câu ghi nguồn gốc nay được phép (NAMING_CONVENTION 21.3 điểm 2)
 
 Chủ dự án 19/11: mọi sản phẩm hệ tsudev chỉ dùng tên gọi/nội dung/giao thức của chính nó; nội dung hiển thị không đề
 cập tên gọi cũ (Filee/KnifeLemon, LocalSend/Tien Do Nam, TrafficMonitor). Ngoại lệ pháp lý (LICENSE/NOTICE giữ nguyên):

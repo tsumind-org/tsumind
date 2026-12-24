@@ -25,3 +25,5 @@ Hiện trạng: `CLAUDE.md` 383 dòng/30KB (mục "Gotcha cứng" dòng 187-363 
 
 - [ ] Kiểm chứng: `wc -l CLAUDE.md` < 200; mở phiên mới, `/memory` thấy rules; sửa thử 1 tệp trong vùng thấy rule nạp.
 - [ ] Ghi kết quả vào chính phiếu này, cập nhật STATE.
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: `CLAUDE.md` 391 dòng, chưa có `.claude/rules/`.

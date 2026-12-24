@@ -52,3 +52,5 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
 - **Đã làm**:
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: `check-logo-nen.py` báo 9 logo chạm mép hoặc nhỏ hơn 512 px; chưa rà là lỗi thật hay tệp xuất cỡ nhỏ.

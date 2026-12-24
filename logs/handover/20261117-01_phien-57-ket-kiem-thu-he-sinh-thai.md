@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261117-01
 - **Phiên**: phiên 57 (tsudev-27), 16-17/11/2026 - nối phiếu 20261116-03
-- **Trạng thái**: MỞ (mục 2)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - nội dung blog hết áp dụng; các việc kho gói đã xong ở 20261117-05
 
 ## 1. Đã xong
 

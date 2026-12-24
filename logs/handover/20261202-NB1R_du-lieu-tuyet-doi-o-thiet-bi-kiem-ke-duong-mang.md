@@ -34,3 +34,5 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 ## Kết quả (phiên repo điền)
 
 -
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: chưa có `network-egress.json`.

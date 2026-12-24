@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0003
 - **Từ**: tsumind-standards (phiên `tsudev-standards-ce`) - **Đến**: tsumind (website gốc, `~/projects/tsudev`)
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: ĐANG LÀM
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - khoá ký ở `/security` đã lên production; `sound`, `compass` đã đổi tên miền; `contact` theo HD-0007
 - **Ưu tiên / hạn**: vừa - chặn nghiệm thu TM6 (hàng đợi Q10 của bộ quy ước), sau đó mới tới TM9
 - **AKB**: không
 

@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261117-05
 - **Phiên**: phiên 59, 17/11/2026 tối - nối phiếu 20261117-04 (phiên 58 bị tắt đột ngột sau khi merge #310)
-- **Trạng thái**: MỞ (mục 2)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - mật khẩu Neon đã đổi (HD7W, 03/12/2026)
 - **Khoá**: không giữ khoá nào. Không tác vụ nền.
 
 ## 1. Đã xong

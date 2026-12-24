@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-HD4R-tsudev (`HD` - phiếu con của `20261203-HD4`, chủ dự án 03/12/2026)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsumind` (`~/projects/tsudev`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - gộp vào HH1 (theo `docs/PLAN.md`)
 - **Ưu tiên / hạn**: vừa - gộp vào cùng đợt với phiếu `HH1-tsudev` (hạn 10/12/2026)
 - **Chuẩn**: bộ quy ước `13.5.0` - `docs/CERTIFICATION.md` v1.1.0, ADR-0012 mục 2.8 (trước khi phát hành đọc trên nhánh `hd4-xd4-chi-phi-0-nhan-dien`)
 

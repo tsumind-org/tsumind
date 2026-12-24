@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0056
 - **Từ**: tsumind-org/tsuscan (phiên agent-scan) - **Đến**: phiên điều phối (tsumind-standards / tsumind)
 - **Thời điểm**: 12/12/2026
-- **Trạng thái**: MỞ một phần - còn việc 👤 ruleset thẻ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - tsuscan có ruleset `release-tags` và `PHAT_HANH_SAN_SANG=true` (đo 24/12/2026)
 - **Ưu tiên / hạn**: vừa - trước bản ổn định đầu tiên (cổng 5e TRƯỢT từ 01/01/2027 nếu thiếu `version_raise`; repo đã khai)
 - **AKB**: không
 

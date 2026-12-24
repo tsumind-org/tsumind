@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261117-02
 - **Phiên**: phiên 57 (tsudev-27), 16-17/11/2026 - nối phiếu 20261117-01 (đọc kèm mục 1-3 của phiếu đó)
-- **Trạng thái**: MỞ (mục 2)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - client Sound Db, nội dung Neon xong ở 20261117-04; phần còn lại thuộc repo khác
 - **Khoá**: không giữ khoá nào (`logs/LOCKS.md` trống). Không còn server dev / tác vụ nền.
 
 ## 1. Đã xong (sau phiếu 20261117-01)

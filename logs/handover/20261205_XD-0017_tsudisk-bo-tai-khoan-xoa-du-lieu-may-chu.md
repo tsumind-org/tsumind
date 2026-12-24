@@ -61,3 +61,5 @@ ngoài E1). Phía máy chủ vì vậy còn phiên/refresh token và bản ghi t
 - **Đã làm**:
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: máy chủ OIDC vẫn nhận client `tsudisk`; chưa có thông báo ở `/privacy`.

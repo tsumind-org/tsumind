@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261202-TK1-ADR3 (kèm HT1)
 - **Từ**: phiên điều phối (theo ADR-0003 tsumind-standards, đã chấp nhận 02/12/2026, bộ quy ước v10.11.0) - **Đến**: phiên repo `tsumind`
 - **Thời điểm**: 02/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - phần còn lại (deploy qua CI, Environment) là Phase TK2b ở `docs/PLAN.md`
 - **Nhánh git**: chưa tạo (gợi ý `chore/tk1-token-tang`)
 
 ## 1. Bối cảnh

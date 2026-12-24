@@ -16,6 +16,8 @@ on:
   push:
     branches: [main]
   pull_request: {}
+  # Chạy tay khi GitHub mất sự kiện webhook (GIT_WORKFLOW 4.6); `npm run ci:cho` tự gọi.
+  workflow_dispatch: {}
 
 # Đẩy tiếp lên cùng một nhánh thì huỷ lượt đang chạy dở - kết quả của nó không ai
 # đọc nữa. KHÔNG áp cho `main`: ở đó mỗi commit là một trạng thái đã phát hành,

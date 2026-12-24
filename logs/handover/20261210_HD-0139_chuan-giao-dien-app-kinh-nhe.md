@@ -4,7 +4,7 @@
 - **Loại**: HD (đổi hợp đồng dùng chung)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - token đã đồng bộ; Tsu Tmy LINK đã đổi màu (WEB-0025); `--button-gradient` là SHOULD, không dùng vì giữ giao diện hiện tại
 - **Ưu tiên / hạn**: thấp - lần sửa website kế
 - **Phiếu liên quan**: HD-0136, [ADR-0033](https://github.com/tsumind-org/tsumind-standards/blob/main/docs/adr/0033-mau-duoc-trung-chuan-app-chung.md)
 

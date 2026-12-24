@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261117-V1 (phiếu toàn hệ; bản sao đặt ở `logs/handover/` của từng repo)
 - **Từ**: phiên tsudev-27 (repo tsudev), 17/11/2026, theo yêu cầu trực tiếp của chủ dự án
 - **Đến**: phiên kế tiếp của MỌI repo trên máy (thứ tự ở mục 4)
-- **Trạng thái**: MỞ - mỗi repo ghi "Đã đọc" + PR + thẻ đầu tiên theo khuôn mới vào mục 6 của BẢN SAO trong repo mình
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - thẻ `deploy-YYYY.MM.DD.N` đang dùng; bộ quy ước nay 13.145.1
 
 ## 1. Vấn đề (đo 17/11/2026)
 

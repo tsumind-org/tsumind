@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261114-01
 - **Lập**: phiên 52 của repo `tsudev`, 14/11/2026, theo uỷ quyền của chủ dự án ("tự chọn phương án chuyên nghiệp,
   hiện đại nhất, cập nhật vào kế hoạch để phiên sau làm đến khi hoàn thành 100%")
-- **Trạng thái**: MỞ - mỗi phiên của mỗi repo đọc mục 1 + đúng dòng của repo mình ở mục 3, làm, rồi đánh dấu tiến độ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - kế hoạch tháng 11, thay bằng `docs/PLAN.md` và phiếu HD của bộ quy ước
   ở BẢN SAO phiếu trong repo mình (không sửa bản trung tâm này trừ phiên tsudev)
 - **Chi tiết kỹ thuật + quyết định đã chốt (D1-D9)**: `tsudev/docs/de-xuat-bao-mat-cms-cai-bang-lenh.md`
 

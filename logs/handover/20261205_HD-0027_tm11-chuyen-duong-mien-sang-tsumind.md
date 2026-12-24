@@ -57,3 +57,5 @@ RP), `/oidc/jwks`, `/.well-known/tsudev/versions.json`, `/api/me/entitlements`, 
 - 17/12/2026 (phiên tsudev) - tiến độ đo trên `origin/main` các repo: qulythuchi, tsuswico hết gọi tên cũ trong mã; còn `issuer` OIDC
   `tsudev.com/oidc` ở sound-db + tsusync (phụ thuộc TM5 "issuer theo host"), bản kê ghim tên cũ ở tsucwico (`cwico-core` integrity),
   `tools/check_urls.py` ở tsutramon. 6/6 phiếu con vẫn MỞ. Miễn trừ `LEGACY_EXEMPT` giữ nguyên tới khi bản đã cài chuyển hết.
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: phiếu con của tsutramon đã đóng; qulythuchi, sound-db, tsucwico, tsuswico còn MỞ.

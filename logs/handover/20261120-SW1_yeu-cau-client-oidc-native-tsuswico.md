@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261120-SW1
 - **Từ**: agent-tsuswico (repo `tsudev-org/tsuswico`, phiên tsuswico-8b) - **Đến**: phiên repo `tsudev` / chủ dự án (OWNER)
 - **Thời điểm**: 20/11/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - client `tsuswico` có trên production (máy chủ OIDC nhận ra client, chỉ từ chối `redirect_uri` thử)
 - **Chặn**: PRO1 P3 của tsuswico (`login`/`logout`/`account`) - `docs/adr/0002-luu-cuc-bo-pro-dong-bo.md` mục 2.3
 
 ## 1. Hiện trạng (đo 20/11/2026)

@@ -43,3 +43,5 @@ hiệu/bản quyền (OpenSSF Best Practices, Microsoft, Google, nền tảng kh
 ## 7. Kết quả (phiên nhận điền)
 
 -
+
+> 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: chưa có mục Kế hoạch huy hiệu ở `docs/PLAN.md`; hồ sơ OpenSSF 16731 còn ghi `tsudev.com` và Apache-2.0, cần đăng nhập để sửa.

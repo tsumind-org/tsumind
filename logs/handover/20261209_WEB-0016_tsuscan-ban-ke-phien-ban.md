@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-0016
 - **Từ**: tsuscan (phiên `agent-scan`) - **Đến**: `tsumind-org/tsumind`
 - **Thời điểm**: 09/12/2026
-- **Trạng thái**: ĐANG LÀM (mục 3 ý 1 xong; token riêng chờ Phase VR1)
+- **Trạng thái**: ĐÓNG 24/12/2026 (đối chiếu BG-0029) - bản kê production có `tsuscan` (26.12.1402)
 - **Sự kiện**: chuẩn bị phát hành (chưa đổi thẻ `/apps` ngay - sẽ có phiếu WEB "phát hành" khi Release công bố)
 
 ## 1. Thông tin sản phẩm
