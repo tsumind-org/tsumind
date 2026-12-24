@@ -1,7 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
 > 25/12/2026 - `deploy-2026.12.25.4` (`tsumind.com` + Render `3b756bc0`, #810): `/privacy` theo NĐ 356/2025 và 392/2026, xoá nhật ký bảo mật quá 90 ngày. Đã đo.
-> Đang mở: bằng chứng đồng ý (`UserConsent`) + nhật ký quản trị giữ 24 tháng. Migration `20261225120000` phải lên Neon TRƯỚC khi gộp.
+> 25/12/2026 - `deploy-2026.12.25.5` (`tsumind.com` `8c6a0fc4`, `id.` `5a9c9754`, Render `2108d3b3`, #811): bằng chứng đồng ý (`UserConsent`), nhật ký quản trị giữ 24 tháng.
+> Đã đo cookie đồng ý ở `id.` thật; CHƯA thấy dòng `UserConsent` từ một lượt Google/GitHub thật. `ci:cho` báo xanh khi CodeQL đỏ (#244): cần sửa công cụ.
 > 25/12/2026 - `deploy-2026.12.25.2` (`7f66d8e5`: `tsumind.com` `cc934474`, `id.` `d22ef835`, `console.` `91cf7dad`, cron `20778931`; Render `3c18f953`): #806 lọc dữ liệu
 > cá nhân trong báo động, #807 gỡ `oldWebsites`. Đã đo CSP, Turnstile, OIDC, nội dung. Chưa đo: một báo động thật qua Telegram. Đo `/team` ngay sau deploy đỏ giả, đo lại thì đạt.
 > `test:cham` từng bỏ sót `apps/frontend-main` khi đổi `packages/ui`: nay đọc đồ thị từ mã thật. Còn: `contact.tsumind.com` chưa có DNS, chờ XD-0098 (tsucontact, hạn 01/02/2027).
