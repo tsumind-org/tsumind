@@ -147,7 +147,7 @@ export default function AppsPage() {
             và ô lọc, nên khi cuộn nội dung không còn lộ qua khe hở (lỗi chủ dự án báo
             13/11/2026 - trước đó `top-20` để hở 16px). Cùng màu nền trang nên không tạo dải
             nền khác màu. */}
-        <div className="sticky top-16 z-20 -mx-4 bg-base px-4 pb-3 pt-3">
+        <div className="sticky top-16 z-20 -mx-4 bg-canvas px-4 pb-3 pt-3">
           <form
             role="search"
             onSubmit={(e) => e.preventDefault()}

@@ -45,3 +45,6 @@ hiệu/bản quyền (OpenSSF Best Practices, Microsoft, Google, nền tảng kh
 -
 
 > 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: chưa có mục Kế hoạch huy hiệu ở `docs/PLAN.md`; hồ sơ OpenSSF 16731 còn ghi `tsudev.com` và Apache-2.0, cần đăng nhập để sửa.
+
+> 25/12/2026 - Mục 1, 3, 4 xong: `docs/PLAN.md` có mục "Kế hoạch huy hiệu" (không có hồ sơ cửa hàng). Còn mục 2 và 5: sửa hồ sơ 16731
+> (địa chỉ website, giấy phép AGPL-3.0), cần chủ dự án đăng nhập bestpractices.dev.

@@ -207,7 +207,7 @@ Tailwind không giữ giá trị nào - mọi khoá trỏ về một biến CSS.
 
 | Biến CSS                                        | Class                                                        |
 | ----------------------------------------------- | ------------------------------------------------------------ |
-| `--bg-base` / `-surface` / `-subtle` / `-hover` | `bg-base` / `bg-surface` / `bg-subtle` / `bg-hovered`        |
+| `--bg-base` / `-surface` / `-subtle` / `-hover` | `bg-canvas` / `bg-surface` / `bg-subtle` / `bg-hovered`      |
 | `--text-primary` / `-secondary` / `-muted`      | `text-fg` / `text-fg-secondary` / `text-fg-muted`            |
 | `--text-link`                                   | `text-link`                                                  |
 | `--border` / `-strong` / `-control`             | `border-line` / `border-line-strong` / `border-line-control` |

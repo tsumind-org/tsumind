@@ -198,7 +198,7 @@ export default function ProfileSettings() {
             <p className="mb-3 text-sm font-medium text-fg-secondary">
               Xem trước {form.isPublic ? '(công khai)' : '(đang ẩn)'}
             </p>
-            <div className="flex items-start gap-3 rounded-md border border-line bg-base p-4">
+            <div className="flex items-start gap-3 rounded-md border border-line bg-canvas p-4">
               <Avatar name={username} size={48} />
               <div className="min-w-0">
                 <p className="truncate font-semibold text-fg">{shown || '…'}</p>

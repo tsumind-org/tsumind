@@ -63,3 +63,6 @@ ngoài E1). Phía máy chủ vì vậy còn phiên/refresh token và bản ghi t
 - **Ghi chú cho phiên gửi**:
 
 > 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: máy chủ OIDC vẫn nhận client `tsudisk`; chưa có thông báo ở `/privacy`.
+
+> 25/12/2026 - TsuDisk 26.12.1101 trở đi không còn gọi đăng nhập (đo mã nguồn hai thẻ); Scoop đã ở 26.12.1701. Đã viết thông báo và phần
+> xoá tự động, ngày ngừng 25/01/2027 (`docs/PLAN.md` Phase TD-NGUNG). Mục Pro không còn áp dụng: Pro đã gỡ (ADR-0030). Vẫn MỞ tới khi xoá xong.

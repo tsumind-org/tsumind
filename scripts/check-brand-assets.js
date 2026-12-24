@@ -18,6 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PUB = path.join(__dirname, '..', 'apps', 'frontend-main', 'public');
 
@@ -90,6 +91,81 @@ checkPng('android-chrome-512x512.png', { width: 512, height: 512 });
 checkPng('android-chrome-maskable-192x192.png', { width: 192, height: 192, opaque: true });
 checkPng('android-chrome-maskable-512x512.png', { width: 512, height: 512, opaque: true });
 
+// Android xén icon maskable theo hình dạng máy và chỉ bảo đảm giữ hình tròn bán kính 40% cạnh (BRAND_ASSETS 15.2 điểm 3).
+// Trước 25/12/2026 tai cú ra tới 49% nên bị cắt, mà chỉ kiểm cỡ và nền đặc thì không thấy.
+const SAFE_RADIUS = 0.4;
+
+// Giải mã đủ dùng cho ảnh ĐẶC do build-assets.js sinh: 8 bit, không xen kẽ, RGB hoặc bảng màu.
+function pngPixels(buf) {
+  const info = pngInfo(buf);
+  if (!info || buf[24] !== 8 || buf[28] !== 0 || ![2, 3].includes(info.colorType)) return null;
+  const idat = [];
+  let palette = null;
+  for (let o = 8; o + 8 <= buf.length;) {
+    const len = buf.readUInt32BE(o);
+    const type = buf.toString('ascii', o + 4, o + 8);
+    const data = buf.subarray(o + 8, o + 8 + len);
+    if (type === 'IDAT') idat.push(data);
+    if (type === 'PLTE') palette = data;
+    o += len + 12;
+  }
+  const bpp = info.colorType === 2 ? 3 : 1;
+  if (bpp === 1 && !palette) return null;
+  const stride = info.width * bpp;
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const out = Buffer.alloc(stride * info.height);
+  for (let y = 0; y < info.height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const i = y * stride + x;
+      const a = x >= bpp ? out[i - bpp] : 0;
+      const b = y ? out[i - stride] : 0;
+      const c = y && x >= bpp ? out[i - stride - bpp] : 0;
+      let add = 0;
+      if (filter === 1) add = a;
+      else if (filter === 2) add = b;
+      else if (filter === 3) add = (a + b) >> 1;
+      else if (filter === 4) {
+        const pa = Math.abs(b - c);
+        const pb = Math.abs(a - c);
+        const pc = Math.abs(a + b - 2 * c);
+        add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      }
+      out[i] = raw[y * (stride + 1) + 1 + x] + add;
+    }
+  }
+  return {
+    width: info.width,
+    height: info.height,
+    at: (x, y) => {
+      const i = y * stride + x * bpp;
+      const [src, o] = bpp === 3 ? [out, i] : [palette, out[i] * 3];
+      return [src[o], src[o + 1], src[o + 2]];
+    },
+  };
+}
+
+function checkSafeZone(rel) {
+  const buf = read(rel);
+  if (!buf) return; // checkPng đã báo thiếu
+  const img = pngPixels(buf);
+  if (!img) return fail(`${rel}: không đọc được điểm ảnh (cần PNG 8 bit, không xen kẽ, nền đặc)`);
+  const bg = img.at(0, 0);
+  let far = 0;
+  for (let y = 0; y < img.height; y++)
+    for (let x = 0; x < img.width; x++) {
+      const p = img.at(x, y);
+      if (Math.max(...p.map((v, k) => Math.abs(v - bg[k]))) <= 24) continue;
+      far = Math.max(far, Math.hypot(x + 0.5 - img.width / 2, y + 0.5 - img.height / 2));
+    }
+  const ratio = far / img.width;
+  if (!ratio) fail(`${rel}: ảnh trống, không có logo`);
+  if (ratio > SAFE_RADIUS)
+    fail(`${rel}: logo ra tới ${(ratio * 100).toFixed(1)}% cạnh, vùng an toàn là 40%`);
+}
+checkSafeZone('android-chrome-maskable-192x192.png');
+checkSafeZone('android-chrome-maskable-512x512.png');
+
 // --- 4. Manifest phải KHAI hai loại icon đó, và khai tách bạch.
 const manifestRaw = read('site.webmanifest');
 if (!manifestRaw) {
@@ -134,4 +210,6 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log('Cổng kiểm tài sản nhận diện: ĐẠT (favicon 7 lớp · bộ PNG · PWA any+maskable).');
+console.log(
+  'Cổng kiểm tài sản nhận diện: ĐẠT (favicon 7 lớp · bộ PNG · PWA any+maskable trong vùng an toàn).'
+);

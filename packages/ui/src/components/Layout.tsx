@@ -11,7 +11,7 @@ type LayoutProps = {
 };
 
 export const Layout = ({ children, active = '/', bare = false, navBase }: LayoutProps) => (
-  // KHÔNG đặt bg-base ở đây: nền trang do <body> vẽ (globals.css) - MỘT nền liền
+  // KHÔNG đặt bg-canvas ở đây: nền trang do <body> vẽ (globals.css) - MỘT nền liền
   // mạch từ header tới footer. `.tsu-backdrop` là lưới chấm + lưới kẻ mảnh CỐ ĐỊNH theo
   // khung nhìn (z-index -1, ECO-b), nên nó không tạo ra ranh giới nào khi cuộn.
   // Không dùng z-index dương cho <main>: nó tạo ngữ cảnh xếp chồng và nhốt Modal

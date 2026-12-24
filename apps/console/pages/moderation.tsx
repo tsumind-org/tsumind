@@ -446,7 +446,7 @@ export default function ModerationReports() {
                 }}
                 aria-invalid={Boolean(noteError) || undefined}
                 aria-describedby={noteError ? 'report-note-error' : undefined}
-                className="mt-1.5 w-full rounded-md border border-line-control bg-base px-3 py-2 text-sm text-fg outline-hidden focus:border-primary"
+                className="mt-1.5 w-full rounded-md border border-line-control bg-canvas px-3 py-2 text-sm text-fg outline-hidden focus:border-primary"
               />
               {noteError && (
                 <p id="report-note-error" className="mt-1 text-danger-ink">

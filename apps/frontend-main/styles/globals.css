@@ -74,11 +74,13 @@
      `md:leading-(--text-6xl--line-height)` để giữ đúng dòng của thang ở desktop.
    - Bo góc: none cho khung layout, sm cho badge/checkbox, md cho button/input,
      lg cho card/modal/bảng; `full` chỉ cho avatar và chấm trạng thái.
+   - Tên màu KHÔNG được trùng bậc chữ (xs, sm, base, lg...): `--color-base` từng biến lớp `text-base` thành màu NỀN,
+     số mục ở các trang pháp lý vì thế tàng hình (`test/themeTokens.test.ts` canh). Nền trang là `bg-canvas`.
    - Các biến cùng tên với token (--radius-sm, --shadow-sm, --font-mono) là CỐ Ý:
      chúng tự tham chiếu và chỉ an toàn nhờ dòng `@layer theme, base, …` ở đầu tệp
      - đọc chú thích ở đó trước khi đổi thứ tự import. */
 @theme {
-  --color-base: var(--bg-base);
+  --color-canvas: var(--bg-base);
   --color-surface: var(--bg-surface);
   --color-subtle: var(--bg-subtle);
   --color-hovered: var(--bg-hover);

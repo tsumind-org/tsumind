@@ -4,6 +4,7 @@
 // `/privacy`. Đi nhờ lượt đăng nhập của người khác (Neon đang thức sẵn), không thêm cron chạm DB (docs/free-tier.md).
 import { prisma } from '@tsumind/db'
 import { deleteRule } from './cloudflareEmail'
+import { purgeRetiredClients } from './retiredClients'
 
 const PURGE_EVERY_MS = 60 * 60 * 1000
 const BATCH = 50
@@ -124,5 +125,8 @@ export function purgeAccountsSometimes(now = Date.now()): void {
   )
   purgeOldAdminAudit().catch((e: unknown) =>
     console.error('[tai-khoan] dọn nhật ký quản trị hỏng:', e instanceof Error ? e.name : e)
+  )
+  purgeRetiredClients().catch((e: unknown) =>
+    console.error('[tai-khoan] dọn ứng dụng đã bỏ tài khoản hỏng:', e instanceof Error ? e.name : e)
   )
 }

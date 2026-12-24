@@ -3,6 +3,25 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
+## Phase TD-NGUNG - Ngừng tài khoản của TsuDisk (phiếu XD-0017, 25/12/2026)
+
+- [x] Thông báo ở `/privacy` và trang Ứng dụng kết nối (`lib/retiredApps.ts`); mã khoá đăng nhập và xoá dữ liệu theo ngày (`retiredClients.ts`)
+- [ ] Deploy `tsumind.com` + `id.`, đo thông báo hiện ở cả hai nơi. Deploy sau 26/12/2026 thì dời ngày ngừng cho đủ 30 ngày báo trước
+- [ ] ⏰ 25/01/2027: đo `/oidc/auth?client_id=tsudisk` trả `invalid_client`, nhật ký quản trị có `oauth_client.retire`; rồi gỡ dòng thông báo, đóng XD-0017
+
+## Kế hoạch huy hiệu
+
+Theo `.standards/docs/CERTIFICATION.md` mục 2 (phiếu HH1). Repo này là website, không phát hành tệp cài.
+
+| Mã      | Huy hiệu                 | Trạng thái (đo 25/12/2026)                                                          | Hồ sơ                    | Hạn        | Người làm  |
+| ------- | ------------------------ | ----------------------------------------------------------------------------------- | ------------------------ | ---------- | ---------- |
+| C1      | OpenSSF Best Practices   | đạt passing (16731); còn ghi `tsudev.com` và Apache-2.0, cần sửa thành AGPL-3.0     | `docs/best-practices.md` | 31/01/2027 | 👤 + agent |
+| C2      | OpenSSF Scorecard        | đạt 9,2 (đích >= 7)                                                                 | `docs/THREAT_MODEL.md`   | -          | agent      |
+| C3      | Chữ ký bản phát hành     | không áp dụng: repo không có Release                                                | -                        | -          | -          |
+| C4 - C8 | Cửa hàng và tệp cài      | không áp dụng: website, không phải ứng dụng                                         | -                        | -          | -          |
+| C9      | Search Console, Bing     | `robots.txt` có dòng `Sitemap`; chưa có xác nhận đã xác minh tên miền ở hai công cụ | `robots.txt`             | 31/01/2027 | 👤 + agent |
+| C10, 11 | Nhãn hiệu, quyền tác giả | không áp dụng: có phí (nguyên tắc chi phí 0)                                        | -                        | -          | -          |
+
 ## Phase 20261202-NB1R - Đường mạng của website chính - XONG 25/12/2026
 
 - [x] Kiểm kê đường mạng: `docs/adr/0010-duong-mang-cua-website-chinh.md`

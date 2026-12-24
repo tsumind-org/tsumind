@@ -60,7 +60,7 @@ export const AppGateModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-modal flex items-center justify-center bg-base p-4"
+      className="fixed inset-0 z-modal flex items-center justify-center bg-canvas p-4"
       data-app-gate={kind}
     >
       <div

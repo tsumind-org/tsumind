@@ -3,6 +3,7 @@ import type { Request, Response, RequestHandler } from 'express'
 import { prisma } from '@tsumind/db'
 import type { Prisma } from '@prisma/client'
 import { accountStatus } from './accountStatus'
+import { isRetired } from './retiredClients'
 import { altMainUrls, idUrl, siteUrl } from './siteUrls'
 import { CUSTOM_SCOPES, expandClientScopes } from './scopes'
 
@@ -188,7 +189,7 @@ export function isLoopbackNative(uris: readonly string[]): boolean {
 
 async function clientMetadata(id: string): Promise<Record<string, unknown> | undefined> {
   const c = await prisma.oAuthClient.findUnique({ where: { id } })
-  if (!c || c.disabledAt) return undefined
+  if (!c || c.disabledAt || isRetired(c.id)) return undefined
   return {
     client_id: c.id,
     client_name: c.name,

@@ -177,7 +177,7 @@ export default function GioiThieuPage() {
               <li key={g.name} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[1.8rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-base"
+                  className="absolute -left-[1.8rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-canvas"
                 />
                 <p className="font-medium text-fg">{g.name}</p>
                 <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-[8rem_1fr]">
