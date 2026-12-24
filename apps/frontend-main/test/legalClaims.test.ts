@@ -46,3 +46,19 @@ describe('văn bản pháp lý khớp dữ liệu thật về xác thực tài k
     expect(COLLECTS_PHONE).toBe(false);
   });
 });
+
+// NB1R: đích nhận dữ liệu cá nhân có trong mã thì /privacy phải nêu tên (ADR-0010).
+describe('/privacy nêu tên bên nhận dữ liệu mà mã thật sự gọi', () => {
+  const privacy = read('apps/frontend-main/pages/privacy.tsx');
+  test.each([
+    ['services/auth-service/src/mailer.ts', 'api.resend.com', 'Resend'],
+    ['packages/observability/notify.js', 'api.telegram.org', 'Telegram'],
+    ['packages/auth/src/turnstile.ts', 'challenges.cloudflare.com', 'Cloudflare'],
+    ['render.yaml', 'region:', 'Render'],
+    ['apps/frontend-main/lib/md.ts', 'youtube-nocookie.com', 'YouTube'],
+    ['apps/frontend-main/lib/md.ts', 'player.vimeo.com', 'Vimeo'],
+  ])('%s gọi %s: có tên %s', (tep, dich, ten) => {
+    expect(read(tep)).toContain(dich);
+    expect(privacy).toContain(`<strong>${ten}`);
+  });
+});
