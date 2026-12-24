@@ -61,7 +61,7 @@ Còn MỞ, xếp theo việc agent làm được trước:
 
 | Phiếu               | Còn thiếu                                                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 20261126-CTX1       | `CLAUDE.md` 391 dòng, chưa có `.claude/rules/`                                                                               |
+| 20261126-CTX1       | ✅ ĐÓNG 24/12/2026: `CLAUDE.md` 195 dòng, `.claude/rules/` có 7 tệp                                                          |
 | 20261202-NB1R       | chưa có `network-egress.json`                                                                                                |
 | 20261203-HH1-tsudev | chưa có mục Kế hoạch huy hiệu ở `docs/PLAN.md`; hồ sơ OpenSSF 16731 còn ghi `tsudev.com` và Apache-2.0, cần đăng nhập để sửa |
 | 20261203-XD4R       | `data-product` còn là `tsudev`; PLAN ghi chờ chủ dự án chọn màu                                                              |

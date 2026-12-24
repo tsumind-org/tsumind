@@ -26,6 +26,8 @@ documents-tsudev.md
 # (vd services/** -> services/\*\*) làm sai lệch glob pattern và tên đường dẫn
 # - giữ nguyên văn. AGENTS.md KHÔNG nằm ở đây: nó là văn xuôi bình thường.
 CLAUDE.md
+# Tách từ CLAUDE.md (phiếu 20261126-CTX1), cùng lý do.
+.claude/rules/
 
 # `tokens/` nay CHỈ còn phần mở rộng riêng của web (QU-STD-1, 26/08/2026); bảng
 # dùng chung sống ở `.standards/tokens/` bên dưới. Prettier được phép định dạng
