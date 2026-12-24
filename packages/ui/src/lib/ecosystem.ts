@@ -1,10 +1,10 @@
 /**
- * Danh mục sản phẩm của hệ sinh thái tsudev - các app có WEBSITE RIÊNG (*.tsudev.com)
- * hoặc trang phát hành riêng trên GitHub, nằm NGOÀI cơ sở dữ liệu của tsudev.com.
+ * Danh mục sản phẩm của hệ sinh thái tsudev - các app có WEBSITE RIÊNG (*.tsumind.com)
+ * hoặc trang phát hành riêng trên GitHub, nằm NGOÀI cơ sở dữ liệu của tsumind.com.
  *
  * Vì sao là dữ liệu tĩnh chứ không phải bảng `Project` trong DB:
  *  - Đây là danh bạ ĐIỀU HƯỚNG ra các website khác, không phải bản phát hành do
- *    tsudev.com niêm phong + ký. Bản phát hành có chữ ký vẫn đi qua `/projects`.
+ *    tsumind.com niêm phong + ký. Bản phát hành có chữ ký vẫn đi qua `/projects`.
  *  - SiteFooter (packages/ui) cũng cần danh sách này, mà footer không gọi API.
  *
  * Mọi đường link dưới đây ĐÃ ĐO ngày 10/11/2026 (tên + logo đo lại 13/11/2026) (curl: website 200 kèm <title>
@@ -84,12 +84,6 @@ export type EcoApp = {
   /** Trang sản phẩm riêng - mở tab mới. */
   website?: string;
   /**
-   * Tên miền CŨ của website vẫn sống (chuyển hướng về `website`). Chỉ để ghép gói ở kho
-   * mà bản đã phát hành còn mang `homepage` cũ - kho APT/RPM chỉ dựng lại gói khi app có
-   * phiên bản mới. Không hiện ra giao diện.
-   */
-  oldWebsites?: readonly string[];
-  /**
    * Trang tải bản mới nhất trên miền TsuMIND (website sản phẩm) - mở tab mới. KHÔNG BAO GIỜ trỏ GitHub của hệ
    * (PRODUCT_POLICY 3.10, ADR-0036, HD-0220 - test `ecosystem.test.ts` canh); không có ⇒ trang `/apps/<id>` là trang tải.
    */
@@ -128,8 +122,8 @@ export type EcoApp = {
    */
   contributors?: number;
   /**
-   * LOGO THẬT của app (đường dẫn trên tsudev.com) - chỉ app có logo riêng; tự lưu vì CSP `img-src` của
-   * tsudev.com chỉ cho 'self'. Hai loại:
+   * LOGO THẬT của app (đường dẫn trên tsumind.com) - chỉ app có logo riêng; tự lưu vì CSP `img-src` của
+   * tsumind.com chỉ cho 'self'. Hai loại:
    * - WebP vuông 128px, sinh bằng `packages/brand/build-eco-icons.js` (logo đã trong suốt, đọc được ở cả hai nền);
    * - SVG nền trong suốt cho nền Tối, sinh bằng `packages/brand/build-vector-marks.js` từ logo vẽ trên ô nền
    *   tối (24/11/2026) - LUÔN đi kèm `logoLight`.
@@ -167,15 +161,13 @@ const sameSite = (a?: string, b?: string) =>
 function withCatalog<
   T extends {
     website?: string;
-    oldWebsites?: readonly string[];
     pkg?: string;
     pkgArch?: string;
     scoop?: string;
   },
 >(item: T): T {
-  const sites = [item.website, ...(item.oldWebsites ?? [])];
   const find = (list: readonly { name: string; homepage: string; arch: readonly string[] }[]) =>
-    list.find((p) => sites.some((w) => sameSite(p.homepage, w)));
+    list.find((p) => sameSite(p.homepage, item.website));
   // Homebrew (macOS) không bao giờ hiện: macOS đã dừng (HD-0193). Gói APT/RPM chỉ hiện cho app có Linux đang làm.
   const pkg = ADR0009_CONTINUING[(item as { id?: string }).id ?? '']?.includes('linux')
     ? find(PKG_CATALOG.pkg)
@@ -249,14 +241,13 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'cwico',
       // Tên sản phẩm TsuCwico từ 16/11/2026 (repo tsumind-org/tsucwico, phiếu 20261116-90).
-      // GIỮ: id `cwico`, cwico.tsudev.com, logo. winget `tsudev.cwico` đổi sang `tsumind.TsuCwico` khi gói mới vào kho (HD-0217).
+      // GIỮ: id `cwico`, logo. winget `tsudev.cwico` đổi sang `tsumind.TsuCwico` khi gói mới vào kho (HD-0217).
       name: 'TsuCwico',
       tagline:
         'Rà quét sâu và gỡ phần mềm thừa trên Windows - chặn cứng thành phần hệ thống, tạo điểm khôi phục trước mỗi lần chạy.',
       category: 'system',
       platforms: ['windows'],
-      website: 'https://cwico.tsumind.com', // đo 03/12/2026: cwico.tsudev.com 301 sang đây
-      oldWebsites: ['https://cwico.tsudev.com'],
+      website: 'https://cwico.tsumind.com',
       winget: 'tsudev.cwico', // TMNC-EXCEPTION: tsumind.TsuCwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
       repo: 'tsumind-org/tsucwico', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       // Logo riêng do chủ dự án giao 13/11/2026 (packages/brand/source/eco/) - repo cwico
@@ -268,14 +259,13 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'swico',
       // Tên sản phẩm TsuSwico từ 16/11/2026 (ADR-0001 repo tsumind-org/tsuswico, phiếu 20261116-S1).
-      // GIỮ: id `swico`, swico.tsudev.com, lệnh swico.exe. winget `tsudev.SWICO` đổi sang `tsumind.TsuSwico` khi gói mới vào kho (HD-0217).
+      // GIỮ: id `swico`, lệnh swico.exe. winget `tsudev.SWICO` đổi sang `tsumind.TsuSwico` khi gói mới vào kho (HD-0217).
       name: 'TsuSwico',
       tagline:
         'Kiểm tra bản quyền Windows, Office và thu thập cấu hình phần cứng bằng một tệp .exe - dữ liệu không rời khỏi máy.',
       category: 'system',
       platforms: ['windows'],
-      website: 'https://swico.tsumind.com', // đo 03/12/2026: swico.tsudev.com 301 sang đây
-      oldWebsites: ['https://swico.tsudev.com'],
+      website: 'https://swico.tsumind.com',
       winget: 'tsudev.SWICO', // TMNC-EXCEPTION: tsumind.TsuSwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
       repo: 'tsumind-org/tsuswico', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/swico.webp',
@@ -302,7 +292,6 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         },
       ],
       website: 'https://disk.tsumind.com', // phiếu 20261203-WEB1; tên cũ vẫn 200
-      oldWebsites: ['https://disk.tsudev.com'],
       repo: 'tsumind-org/tsudisk', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/disk.svg',
       logoLight: '/eco/disk-light.svg',
@@ -397,7 +386,6 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['android', 'windows'],
       // Tên miền đổi 20/11/2026 (sound-db ADR-0007, phiếu SDB2); tên cũ giữ vĩnh viễn qua chuyển hướng.
       website: 'https://sound.tsumind.com', // đo 12/12/2026: canonical đã là tên mới; tên cũ vẫn 200
-      oldWebsites: ['https://sound.tsudev.com', 'https://sounddb.tsudev.com'],
       repo: 'tsumind-org/sound-db', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/sounddb.svg',
       logoLight: '/eco/sounddb-light.svg',
@@ -415,8 +403,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         'Quản lý thu chi cá nhân, dữ liệu mã hóa và chỉ ở trên máy: không tài khoản, không máy chủ.',
       category: 'utility',
       platforms: ['android', 'windows'],
-      website: 'https://qulythuchi.tsumind.com', // đo 03/12/2026: qulythuchi.tsudev.com 301 sang đây
-      oldWebsites: ['https://qulythuchi.tsudev.com'],
+      website: 'https://qulythuchi.tsumind.com',
       repo: 'tsumind-org/qulythuchi', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/qulythuchi.webp',
       tint: ['#0369a1', '#0c4a6e'],
@@ -429,8 +416,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         'La bàn thông minh: bắc thực theo mô hình từ trường WMM, toạ độ, độ cao, thước thuỷ - không quảng cáo theo dõi.',
       category: 'utility',
       platforms: ['android'],
-      website: 'https://compass.tsumind.com', // đo 15/12/2026: compass.tsudev.com 301 sang đây
-      oldWebsites: ['https://compass.tsudev.com'],
+      website: 'https://compass.tsumind.com',
       // Repo PUBLIC (đo 25/11/2026) ⇒ OPEN. Giữ nguyên chủ `tsudev-tsudev` - KHÔNG chuyển/đổi tên repo.
       repo: 'tsudev-tsudev/app-la-ban', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/compass.webp',
@@ -447,6 +433,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       category: 'files',
       platforms: ['windows'],
       // Website lên 10/11/2026 (phiếu 20261110-04 của repo tsudev-contact; đo 200 + <title>).
+      // Website CHƯA có tên mới: contact.tsumind.com không có DNS (đo 25/12/2026). Đổi khi tsucontact chuyển xong.
       website: 'https://contact.tsudev.com',
       repo: 'tsumind-org/tsucontact', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/contact.svg',
@@ -535,8 +522,6 @@ export type EcoGame = {
   genre: string;
   tagline: string;
   website: string;
-  /** Như `EcoApp.oldWebsites` - tên miền cũ còn sống, chỉ để ghép gói ở kho. */
-  oldWebsites?: readonly string[];
   openSource: false;
   /**
    * Bản cài máy tính trong kho APT/RPM (Tauri, repo `TsuGameLabs/tsumind-<id>-releases`) -
@@ -545,7 +530,7 @@ export type EcoGame = {
   pkg?: string;
   pkgArch?: string;
   /**
-   * Logo riêng của game (WebP vuông trên tsudev.com) - như `EcoApp.logo`. Sinh bằng
+   * Logo riêng của game (WebP vuông trên tsumind.com) - như `EcoApp.logo`. Sinh bằng
    * `packages/brand/build-eco-icons.js` từ logo chủ dự án giao (13/11/2026). Từ ECO-a0 (10/12/2026) logo
    * KHÔNG còn ô nền: nét trắng/đen của logo có bản đổi màu riêng cho nền Sáng ở `logoLight`.
    */
@@ -567,7 +552,6 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Trò chơi khám phá vùng Núi Cấm (An Giang): ghép các ô cùng cấp trên lưới để nâng dần lên các biểu tượng của Núi Cấm. Phù hợp trẻ em, đồ hoạ tươi sáng, âm thanh nhẹ nhàng.',
       website: 'https://xin-chao-nui-cam.tsumind.com',
-      oldWebsites: ['https://xin-chao-nui-cam.tsudev.com'],
       openSource: false,
       logo: '/eco/game-xin-chao-nui-cam.webp',
       logoLight: '/eco/game-xin-chao-nui-cam-light.webp',
@@ -581,7 +565,6 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.',
       website: 'https://chu-chim-vo-canh.tsumind.com',
-      oldWebsites: ['https://chu-chim-vo-canh.tsudev.com'],
       openSource: false,
       logo: '/eco/game-chu-chim-vo-canh.webp',
       logoLight: '/eco/game-chu-chim-vo-canh-light.webp',
@@ -595,7 +578,6 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Lật thẻ tìm cặp hình giống nhau qua nhiều cấp độ và chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.',
       website: 'https://lat-manh-ghep.tsumind.com',
-      oldWebsites: ['https://lat-manh-ghep.tsudev.com'],
       openSource: false,
       logo: '/eco/game-lat-manh-ghep.webp',
       tint: ['#c026d3', '#701a75'],
@@ -608,7 +590,6 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.',
       website: 'https://noi-hinh-giong-nhau.tsumind.com',
-      oldWebsites: ['https://noi-hinh-giong-nhau.tsudev.com'],
       openSource: false,
       logo: '/eco/game-noi-hinh-giong-nhau.webp',
       tint: ['#0d9488', '#134e4a'],
@@ -623,7 +604,6 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Luyện gõ phím ngoại tuyến: đo WPM, độ chính xác, theo dõi tiến bộ cục bộ. Phát triển từ một dự án theo giấy phép MIT.',
       website: 'https://luyen-go-phim.tsumind.com',
-      oldWebsites: ['https://luyen-go-phim.tsudev.com'],
       openSource: false,
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
@@ -636,9 +616,7 @@ export const ECO_GAMES: EcoGame[] = (
       genre: 'Trò chơi thế giới mở 3D',
       tagline:
         'Tham quan xã Núi Cấm trong thế giới 3D (three.js + Rapier), có studio World Editor riêng.',
-      // Đo 15/12/2026: nuicam3d.tsudev.com 301 sang tên mới, tên mới 200.
       website: 'https://nuicam3d.tsumind.com',
-      oldWebsites: ['https://nuicam3d.tsudev.com'],
       openSource: false,
       logo: '/eco/game-nuicam3d.webp',
       logoLight: '/eco/game-nuicam3d-light.webp',

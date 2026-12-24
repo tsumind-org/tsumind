@@ -40,7 +40,7 @@ export const PKG_CATALOG = {
     },
     {
       name: 'sound-db',
-      version: '26.12.0101',
+      version: '26.12.1101',
       arch: ['64bit'],
       homepage: 'https://sound.tsumind.com',
     },
@@ -58,7 +58,7 @@ export const PKG_CATALOG = {
     },
     {
       name: 'tsudisk',
-      version: '26.11.2702',
+      version: '26.12.1701',
       arch: ['64bit'],
       homepage: 'https://disk.tsumind.com',
     },
@@ -88,8 +88,8 @@ export const PKG_CATALOG = {
     },
     {
       name: 'tsutramon',
-      version: '26.12.0101',
-      arch: ['32bit', '64bit', 'arm64'],
+      version: '26.12.2403',
+      arch: ['64bit'],
       homepage: 'https://tramon.tsumind.com',
     },
   ],

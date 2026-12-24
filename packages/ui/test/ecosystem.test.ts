@@ -51,13 +51,11 @@ describe('lệnh cài từ kho APT/RPM pkg.tsumind.com', () => {
 });
 
 describe('mục Trò chơi (phiếu 20261112-02)', () => {
-  it('sáu game, id duy nhất, website https://<id>.tsumind.com (tên cũ giữ ở oldWebsites để ghép gói)', () => {
+  it('sáu game, id duy nhất, website https://<id>.tsumind.com', () => {
     expect(ECO_GAMES).toHaveLength(6);
     expect(new Set(ECO_GAMES.map((g) => g.id)).size).toBe(ECO_GAMES.length);
-    // Núi Cấm 3D còn khai canonical tên cũ (đo 04/12/2026) ⇒ chưa đổi.
-    for (const g of ECO_GAMES.filter((x) => x.id !== 'nuicam3d')) {
+    for (const g of ECO_GAMES) {
       expect(g.website).toBe(`https://${g.id}.tsumind.com`);
-      expect(g.oldWebsites).toEqual([`https://${g.id}.tsudev.com`]); // TMNC-EXCEPTION: tên miền cũ còn sống
     }
   });
 

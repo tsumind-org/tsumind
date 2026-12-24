@@ -3,15 +3,16 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
-## Phase 20261202-NB1R - Đường mạng của website chính (24/12/2026)
+## Phase 20261202-NB1R - Đường mạng của website chính - XONG 25/12/2026
 
 - [x] Kiểm kê đường mạng: `docs/adr/0010-duong-mang-cua-website-chinh.md`
 - [x] Siết CSP `tsumind.com` (bỏ Cloudflare Insights, `connect-src` hết `https:` trần) + test
 - [x] (24/12/2026, `deploy-2026.12.24.12`) Deploy `tsumind.com`; header CSP mới ở 5 trang, Turnstile hiện ở báo cáo nội dung và `/hop-tac`, 0 lỗi CSP
 - [x] 👤 Duyệt ADR-0010 (24/12/2026)
 - [x] `/privacy` nêu tên từng bên xử lý dữ liệu (chủ dự án giao agent chọn 24/12/2026; chọn nêu tên)
-- [ ] Deploy `tsumind.com`, đo `/privacy#ben-xu-ly`
-- [ ] `XD-0094` (tsumind-standards) thêm loại khai cho website chính ⇒ tạo `network-egress.json`, cổng 5f đạt
+- [x] (25/12/2026, `deploy-2026.12.25.1`) Deploy `tsumind.com`, đo `/privacy#ben-xu-ly` đủ tên các bên
+- [x] (25/12/2026, #806) `XD-0094`: bộ quy ước có loại `hub-web`, `network-egress.json` đã tạo, cổng 5f đạt
+- [ ] Còn theo dõi: bỏ `tsudev.com` khỏi `update_hosts` khi `contact.tsumind.com` có DNS (hạn 01/02/2027)
 
 ## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
 
