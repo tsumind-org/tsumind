@@ -71,10 +71,16 @@ const SECTIONS = [
         </ul>
         <h3>Dữ liệu cá nhân nhạy cảm</h3>
         <p>
-          TsuMIND không chủ động thu thập dữ liệu cá nhân nhạy cảm. Nếu một tính năng cụ thể cần đến
-          loại dữ liệu này, chúng tôi sẽ thông báo riêng và chỉ xử lý sau khi có sự đồng ý rõ ràng,
-          tách bạch của bạn cho đúng mục đích đó. Bạn không nên đăng dữ liệu nhạy cảm của mình hoặc
-          của người khác vào nội dung công khai.
+          Lịch sử đăng nhập và nhật ký bảo mật của tài khoản có thể thuộc nhóm này, vì pháp luật xếp
+          dữ liệu theo dõi hoạt động sử dụng dịch vụ trên không gian mạng là dữ liệu nhạy cảm (điểm
+          l khoản 1 Điều 4 Nghị định số 356/2025/NĐ-CP). Chúng tôi chỉ dùng chúng để bảo vệ tài
+          khoản, giới hạn người được xem và xóa sau 90 ngày.
+        </p>
+        <p>
+          Ngoài ra TsuMIND không chủ động thu thập dữ liệu cá nhân nhạy cảm. Nếu một tính năng cụ
+          thể cần đến loại dữ liệu này, chúng tôi sẽ thông báo riêng và chỉ xử lý sau khi có sự đồng
+          ý rõ ràng, tách bạch của bạn cho đúng mục đích đó. Bạn không nên đăng dữ liệu nhạy cảm của
+          mình hoặc của người khác vào nội dung công khai.
         </p>
         <h3>Dữ liệu của trẻ em</h3>
         <p>
@@ -273,9 +279,26 @@ const SECTIONS = [
           Bạn có thể tự chỉnh sửa phần lớn thông tin ngay trong trang hồ sơ cá nhân, và tự tải dữ
           liệu của mình hoặc xoá tài khoản ở mục Quyền riêng tư trong phần cài đặt tài khoản. Với
           các yêu cầu khác, hãy gửi thư tới <strong>{OPERATOR.privacyEmail}</strong> kèm thông tin
-          đủ để xác minh bạn là chủ tài khoản. Chúng tôi phản hồi và thực hiện yêu cầu{' '}
-          <strong>trong vòng 72 giờ</strong> kể từ khi nhận được yêu cầu hợp lệ, trừ trường hợp pháp
-          luật quy định khác. Nếu từ chối, chúng tôi sẽ nêu rõ lý do bằng văn bản.
+          đủ để xác minh bạn là chủ tài khoản. Chúng tôi phản hồi{' '}
+          <strong>trong 02 ngày làm việc</strong> kể từ khi nhận được yêu cầu hợp lệ và thực hiện
+          trong thời hạn sau:
+        </p>
+        <ul>
+          <li>
+            <strong>10 ngày:</strong> xem, chỉnh sửa hoặc cung cấp dữ liệu (15 ngày nếu cần bên xử
+            lý dữ liệu chỉnh sửa).
+          </li>
+          <li>
+            <strong>15 ngày:</strong> rút lại sự đồng ý, hạn chế hoặc phản đối xử lý (20 ngày nếu
+            cần bên xử lý dữ liệu ngừng xử lý).
+          </li>
+          <li>
+            <strong>20 ngày:</strong> xóa dữ liệu (30 ngày nếu cần bên xử lý dữ liệu xóa).
+          </li>
+        </ul>
+        <p>
+          Yêu cầu phức tạp có thể được gia hạn một lần trong giới hạn pháp luật cho phép; chúng tôi
+          sẽ báo lý do trước. Nếu từ chối, chúng tôi sẽ nêu rõ lý do bằng văn bản.
         </p>
         <p>
           Xin lưu ý: với tài khoản tác giả, việc xóa tài khoản không đương nhiên xóa bài viết, tài
@@ -360,10 +383,12 @@ const SECTIONS = [
       <>
         <p>
           Chúng tôi chỉ lưu dữ liệu trong thời gian cần thiết cho mục đích đã nêu. Cụ thể: dữ liệu
-          tài khoản được lưu trong suốt thời gian tài khoản còn hoạt động; nhật ký kỹ thuật và nhật
-          ký bảo mật được lưu tối đa 12 tháng; dữ liệu phục vụ nghĩa vụ pháp lý được lưu theo đúng
-          thời hạn mà pháp luật chuyên ngành yêu cầu. Hết thời hạn, dữ liệu được xóa hoặc ẩn danh
-          hóa.
+          tài khoản được lưu trong suốt thời gian tài khoản còn hoạt động; nhật ký bảo mật của tài
+          khoản được lưu 90 ngày; nhật ký kỹ thuật được lưu tối đa 12 tháng; nhật ký thao tác của
+          quản trị viên (có thể ghi tên đăng nhập của tài khoản bị tác động, thao tác và lý do)
+          không cho sửa hay xoá nên được lưu lâu dài để làm bằng chứng; dữ liệu phục vụ nghĩa vụ
+          pháp lý được lưu theo đúng thời hạn mà pháp luật chuyên ngành yêu cầu. Các dữ liệu có thời
+          hạn được xóa hoặc ẩn danh hóa khi hết hạn.
         </p>
         <p>
           <strong>Báo cáo nội dung:</strong> khi bạn gửi báo cáo, chúng tôi lưu nội dung báo cáo, lý

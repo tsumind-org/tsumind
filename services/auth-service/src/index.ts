@@ -74,7 +74,11 @@ import {
   MAX_CODE_ATTEMPTS,
 } from './tokens'
 import * as cfMail from './cloudflareEmail'
-import { purgeAccountsSometimes, purgeExpiredAccount } from './accountPurge'
+import {
+  purgeAccountsSometimes,
+  purgeExpiredAccount,
+  SECURITY_EVENT_RETENTION_MS,
+} from './accountPurge'
 import { loginOptions, loginVerify, registerOptions, registerVerify, rp } from './passkey'
 import * as xd from './crossDevice'
 import {
@@ -2193,9 +2197,6 @@ const auditUser = (
       note: note || null,
     },
   })
-
-/** Giữ nhật ký bảo mật 90 ngày. */
-const SECURITY_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000
 
 /**
  * Ghi một sự kiện bảo mật cho tài khoản. FIRE-AND-FORGET: ghi log hỏng KHÔNG

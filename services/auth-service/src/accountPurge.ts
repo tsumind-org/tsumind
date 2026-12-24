@@ -9,6 +9,9 @@ const PURGE_EVERY_MS = 60 * 60 * 1000
 const BATCH = 50
 let lastPurge = 0
 
+/** Giữ nhật ký bảo mật của tài khoản 90 ngày (`/privacy`). */
+export const SECURITY_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000
+
 const dueAt = (now: Date) => ({
   deletionScheduledAt: { lte: now },
   role: { not: 'OWNER' as const },
@@ -82,11 +85,26 @@ export async function purgeExpiredAccounts(now: Date = new Date()): Promise<numb
   return n
 }
 
+/**
+ * Xoá nhật ký bảo mật quá 90 ngày của MỌI tài khoản. `logSecurity` chỉ dọn cho tài khoản vừa có sự kiện, nên trước
+ * 25/12/2026 tài khoản bỏ không thì IP và lịch sử đăng nhập nằm lại vô hạn.
+ */
+export async function purgeOldSecurityEvents(now: Date = new Date()): Promise<number> {
+  const { count } = await prisma.securityEvent.deleteMany({
+    where: { createdAt: { lt: new Date(now.getTime() - SECURITY_EVENT_RETENTION_MS) } },
+  })
+  if (count) console.log(`[tai-khoan] đã xoá ${count} dòng nhật ký bảo mật quá 90 ngày`)
+  return count
+}
+
 /** Tối đa một lần mỗi giờ, không chờ. Tắt trong test: các tệp test chạy song song trên cùng một DB. */
 export function purgeAccountsSometimes(now = Date.now()): void {
   if (process.env.NODE_ENV === 'test' || now - lastPurge < PURGE_EVERY_MS) return
   lastPurge = now
   purgeExpiredAccounts().catch((e: unknown) =>
     console.error('[tai-khoan] dọn tài khoản quá hạn hỏng:', e instanceof Error ? e.name : e)
+  )
+  purgeOldSecurityEvents().catch((e: unknown) =>
+    console.error('[tai-khoan] dọn nhật ký bảo mật hỏng:', e instanceof Error ? e.name : e)
   )
 }

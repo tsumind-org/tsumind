@@ -12,7 +12,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] `/privacy` nêu tên từng bên xử lý dữ liệu (chủ dự án giao agent chọn 24/12/2026; chọn nêu tên)
 - [x] (25/12/2026, `deploy-2026.12.25.1`) Deploy `tsumind.com`, đo `/privacy#ben-xu-ly` đủ tên các bên
 - [x] (25/12/2026, #806) `XD-0094`: bộ quy ước có loại `hub-web`, `network-egress.json` đã tạo, cổng 5f đạt
-- [ ] Còn theo dõi: bỏ `tsudev.com` khỏi `update_hosts` khi `contact.tsumind.com` có DNS (chờ XD-0096, hạn 01/02/2027)
+- [ ] Còn theo dõi: bỏ `tsudev.com` khỏi `update_hosts` khi `contact.tsumind.com` có DNS (chờ XD-0098, hạn 01/02/2027)
 
 ## Phase BLOG-GO - Gỡ Blog, gộp Tài liệu, đóng đăng ký mật khẩu (chủ dự án quyết 24/12/2026) - XONG 24/12/2026
 

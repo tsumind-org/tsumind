@@ -79,3 +79,27 @@ describe('/privacy không cam kết điều chưa có hồ sơ', () => {
     expect(read('packages/observability/notify.js')).toContain("require('./redact')");
   });
 });
+
+// Mốc trong văn bản phải khớp mã và luật đang hiệu lực (Điều 5 NĐ 356/2025; 72 giờ là mốc của NĐ 13 đã hết hiệu lực).
+describe('/privacy: thời hạn khớp mã và luật hiện hành', () => {
+  const privacy = read('apps/frontend-main/pages/privacy.tsx').replace(/\s+/g, ' ');
+
+  test('nhật ký bảo mật 90 ngày', () => {
+    expect(read('services/auth-service/src/accountPurge.ts')).toContain(
+      'SECURITY_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000'
+    );
+    expect(privacy).toContain('nhật ký bảo mật của tài khoản được lưu 90 ngày');
+  });
+
+  test('nêu nhật ký quản trị được lưu lâu dài (TrustAuditLog bị trigger chặn xoá)', () => {
+    expect(privacy).toContain('nhật ký thao tác của quản trị viên');
+    expect(privacy).toContain('lưu lâu dài để làm bằng chứng');
+  });
+
+  test('phản hồi 02 ngày làm việc, thực hiện 10, 15, 20 ngày', () => {
+    expect(privacy).not.toContain('72 giờ');
+    for (const moc of ['trong 02 ngày làm việc', '10 ngày:', '15 ngày:', '20 ngày:']) {
+      expect(privacy).toContain(moc);
+    }
+  });
+});

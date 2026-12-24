@@ -17,6 +17,7 @@ const request = require('supertest')
 const { prisma } = require('@tsumind/db')
 const { signIdentity } = require('@tsumind/identity-token')
 const { app } = require('../src/index')
+const { purgeOldSecurityEvents } = require('../src/accountPurge')
 const { hashPassword } = require('../src/password')
 
 const stamp = Date.now()
@@ -113,5 +114,28 @@ describe('hẹn xoá', () => {
     const res = await authPost('account/delete', OWN, { password: PW })
     expect(res.status).toBe(403)
     expect(res.body.error).toBe('owner_cannot_self_delete')
+  })
+})
+
+// `/privacy` cam kết 90 ngày cho MỌI tài khoản, kể cả tài khoản không còn đăng nhập.
+describe('nhật ký bảo mật của tài khoản bỏ không', () => {
+  test('quá 90 ngày thì bị xoá dù tài khoản không có sự kiện mới, trong hạn thì giữ', async () => {
+    const { id: userId } = await prisma.user.findUnique({ where: { username: U } })
+    const day = 24 * 60 * 60 * 1000
+    const at = (days: number) => new Date(Date.now() - days * day)
+    // Trigger tự đặt createdAt lúc INSERT và chặn UPDATE: lùi ngày bằng cờ dành cho dữ liệu test (migration 20261106120000).
+    const eventAged = async (days: number) => {
+      const { id } = await prisma.securityEvent.create({ data: { userId, type: 'login' } })
+      await prisma.$transaction([
+        prisma.$executeRaw`SET LOCAL tsudev.allow_audit_purge = 'on'`,
+        prisma.securityEvent.update({ where: { id }, data: { createdAt: at(days) } }),
+      ])
+      return id
+    }
+    const recent = await eventAged(89)
+    const old = await eventAged(91)
+    expect(await purgeOldSecurityEvents()).toBeGreaterThanOrEqual(1)
+    expect(await prisma.securityEvent.findUnique({ where: { id: old } })).toBeNull()
+    expect(await prisma.securityEvent.findUnique({ where: { id: recent } })).not.toBeNull()
   })
 })
