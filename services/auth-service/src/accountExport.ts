@@ -37,9 +37,8 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
         },
         passkeys: { select: { label: true, createdAt: true, lastUsedAt: true } },
         totp: { select: { confirmedAt: true } },
-        emailAliases: {
-          select: { localPart: true, destination: true, enabled: true, createdAt: true },
-        },
+        // KHÔNG có `destination`: OWNER gõ tuỳ ý, có thể là hộp thư của người khác.
+        emailAliases: { select: { localPart: true, enabled: true, createdAt: true } },
         appInstallations: {
           select: { clientId: true, platform: true, firstSeenAt: true, lastSeenAt: true },
         },
@@ -66,6 +65,8 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
         title: true,
         excerpt: true,
         contentMd: true,
+        metaDescription: true,
+        references: true,
         tags: true,
         status: true,
         coverImageUrl: true,

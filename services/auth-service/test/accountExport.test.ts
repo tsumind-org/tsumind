@@ -16,10 +16,12 @@ const request = require('supertest')
 const { prisma } = require('@tsumind/db')
 const { signIdentity } = require('@tsumind/identity-token')
 const { issueStepUp } = require('@tsumind/auth')
+const { hashPassword } = require('../src/password')
 const mailer = require('../src/mailer')
 const { app } = require('../src/index')
 
 const P = 'test-xuat'
+const PW = ['gia', 'tri', 'gia', 'chi', 'cho', 'test'].join('-')
 const DAU_BI_MAT = 'dau-vet-khong-duoc-lo'
 const post = async (
   sub: string | null,
@@ -44,6 +46,11 @@ const make = (n: string, extra: Record<string, unknown> = {}) =>
     },
   })
 const clean = async () => {
+  // Trigger chặn xoá cứng bảng Post; chỉ mở trong giao dịch này, cho dữ liệu test của chính tệp này.
+  await prisma.$transaction([
+    prisma.$executeRawUnsafe(`SET LOCAL tsudev.allow_hard_delete = 'on'`),
+    prisma.post.deleteMany({ where: { slug: { startsWith: P } } }),
+  ])
   await prisma.contentReport.deleteMany({ where: { code: { startsWith: P } } })
   await prisma.fileObject.deleteMany({ where: { key: { startsWith: P } } })
   await prisma.user.deleteMany({ where: { username: { startsWith: P } } })
@@ -89,6 +96,14 @@ test('đủ dữ liệu của mình, không có bí mật, không có dữ liệ
       { key: `${P}-b`, fileName: 'cua-b.png', contentType: 'image/png', ownerId: b.id },
     ],
   })
+  await prisma.post.createMany({
+    data: [a, b].map((u, i) => ({
+      slug: `${P}-bai-${i}`,
+      title: `bai-${i}`,
+      contentMd: `than-bai-${i}`,
+      authorId: u.id,
+    })),
+  })
   const report = (code: string, reporterId: string) => ({
     code: `${P}-${code}`,
     targetType: 'APP',
@@ -114,6 +129,8 @@ test('đủ dữ liệu của mình, không có bí mật, không có dữ liệ
   expect(event('role_changed').byAdmin).toBe(true)
   expect(r.body.files.map((f: { fileName: string }) => f.fileName)).toEqual(['cua-a.png'])
   expect(r.body.reports.map((x: { detail: string }) => x.detail)).toEqual(['noi-dung-a'])
+
+  expect(r.body.posts.map((x: { contentMd: string }) => x.contentMd)).toEqual(['than-bai-0'])
 
   const raw = JSON.stringify(r.body)
   expect(raw).not.toContain(DAU_BI_MAT)
@@ -150,4 +167,47 @@ test('bị tạm khoá: vẫn tải được dữ liệu của mình, không t�
   const body = { confirmUsername: `${P}-a` }
   expect((await post(`${P}-a`, body)).status).toBe(200)
   expect((await post(`${P}-a`, body, 'account/delete')).status).toBe(403)
+})
+
+test('bị tạm khoá và đã bật TOTP: lấy được mã xác thực lại để tải, mã đó không mở thao tác ghi khác', async () => {
+  const a = await make('a', {
+    suspendedAt: new Date(),
+    totp: { create: { secretEnc: 'x', confirmedAt: new Date() } },
+  })
+  // Mã sai vẫn phải tới được route (không phải 403 của lớp tạm khoá).
+  const r = await post(`${P}-a`, { code: '000000' }, 'step-up')
+  expect(r.body.error).not.toBe('account_suspended')
+  const stepUp = issueStepUp(a, process.env.INTERNAL_IDENTITY_SECRET).token
+  const body = { confirmUsername: `${P}-a`, stepUp }
+  expect((await post(`${P}-a`, body)).status).toBe(200)
+  for (const path of ['account/delete', 'totp/disable', 'email/change']) {
+    const chan = await post(`${P}-a`, body, path)
+    expect([path, chan.status, chan.body.error]).toEqual([path, 403, 'account_suspended'])
+  }
+})
+
+test('OWNER: đòi đúng mật khẩu, và TOTP nếu đã bật', async () => {
+  const passwordHash = await hashPassword(PW)
+  const a = await make('a', { role: 'OWNER', passwordHash })
+  expect((await post(`${P}-a`, { confirmUsername: `${P}-a` })).status).toBe(401)
+  expect((await post(`${P}-a`, { password: PW })).status).toBe(200)
+  await prisma.totpCredential.create({
+    data: { userId: a.id, secretEnc: 'x', confirmedAt: new Date() },
+  })
+  expect((await post(`${P}-a`, { password: PW })).status).not.toBe(200)
+  const stepUp = issueStepUp(a, process.env.INTERNAL_IDENTITY_SECRET).token
+  expect((await post(`${P}-a`, { password: PW, stepUp })).status).toBe(200)
+})
+
+test('quá 3 lượt trong ngày ⇒ 429 và không gửi thêm thư', async () => {
+  await make('a')
+  const spy = jest.spyOn(mailer, 'sendMail').mockResolvedValue(undefined)
+  const codes = []
+  for (let i = 0; i < 5; i++)
+    codes.push((await post(`${P}-a`, { confirmUsername: `${P}-a` })).status)
+  await new Promise((r) => setTimeout(r, 200))
+  const sent = spy.mock.calls.length
+  spy.mockRestore()
+  expect(codes).toEqual([200, 200, 200, 429, 429])
+  expect(sent).toBe(3)
 })

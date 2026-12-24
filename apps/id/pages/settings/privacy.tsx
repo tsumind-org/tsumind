@@ -58,21 +58,36 @@ export default function PrivacyPage() {
   const exportData = async () => {
     setBusy(true);
     setMsg(null);
-    const r = await stepUp.run('Tải dữ liệu của tôi', (token) =>
-      post(
-        'account/export',
-        hasPassword
-          ? { password: exportConfirm }
-          : { confirmUsername: exportConfirm, stepUp: token }
+    const r = await stepUp
+      .run('Tải dữ liệu của tôi', (token) =>
+        post('account/export', {
+          ...(hasPassword ? { password: exportConfirm } : { confirmUsername: exportConfirm }),
+          stepUp: token,
+        })
       )
-    );
-    setBusy(false);
+      .catch(() => 'offline' as const)
+      .finally(() => setBusy(false));
     if (!r) return;
+    if (r === 'offline') {
+      setMsg({ kind: 'error', text: 'Không kết nối được. Hãy kiểm tra mạng rồi thử lại.' });
+      return;
+    }
     if (r.status === 429) {
-      setMsg({ kind: 'error', text: 'Bạn thao tác quá nhanh. Hãy thử lại sau một phút.' });
+      const daily = r.data.error === 'export_daily_limit';
+      setMsg({
+        kind: 'error',
+        text: daily
+          ? 'Mỗi ngày chỉ tải được 3 lần. Hãy thử lại vào ngày mai.'
+          : 'Bạn thao tác quá nhanh. Hãy thử lại sau một phút.',
+      });
       return;
     }
     if (!r.ok) return fail(r.data.error);
+    // `post()` đổi JSON hỏng thành {}: không kiểm thì người dùng nhận tệp rỗng mà tưởng đã có bản sao.
+    if (r.data.format !== 'tsumind-account-export') {
+      setMsg({ kind: 'error', text: 'Tệp tải về không đầy đủ. Hãy thử lại.' });
+      return;
+    }
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' })
     );
