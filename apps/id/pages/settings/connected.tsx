@@ -4,6 +4,7 @@ import { Button } from '@tsumind/ui';
 
 import { Notice } from '../../../frontend-main/components/AuthShell';
 import { formatDateTimeVN } from '../../../frontend-main/lib/format';
+import { RETIRED_APPS, retiredAppNotice } from '../../../frontend-main/lib/retiredApps';
 import { useLoader } from '../../../frontend-main/lib/useLoader';
 import SettingsLayout, { Section } from '../../components/SettingsLayout';
 import { post, SESSION_EXPIRED, type Msg } from '../../lib/accountApi';
@@ -104,6 +105,11 @@ export default function ConnectedPage() {
                         Cho phép lần cuối {formatDateTimeVN(a.lastGrantedAt)}
                       </div>
                     )}
+                    {RETIRED_APPS.filter((r) => r.clientId === a.clientId).map((r) => (
+                      <p key={r.clientId} className="mt-1 text-xs text-fg-secondary">
+                        {retiredAppNotice(r)}
+                      </p>
+                    ))}
                   </div>
                   <Button variant="secondary" onClick={() => revoke(a)}>
                     Thu hồi

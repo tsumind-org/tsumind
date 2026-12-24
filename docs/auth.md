@@ -327,6 +327,7 @@ trong `next.config.js`, `test/oidcRewrites.test.ts` canh). Trang đồng ý: `pa
 | Refresh token xoay vòng; dùng lại token đã xoay ⇒ thu hồi cả grant                      | như trên                              |
 | Đổi `sessionVersion` ⇒ mọi trạng thái OIDC của người đó bị xoá (trigger Postgres)       | như trên + migration `20261114140000` |
 | Khoá ký ES256 riêng `OIDC_SIGNING_JWK`; thiếu ⇒ `/oidc` trả 503, KHÔNG chặn khởi động   | `src/oidc.ts`                         |
+| Ứng dụng đã bỏ tài khoản: đến `retireAt` thì ngừng nhận, xoá quyền, token, mã cài đặt   | `test/retiredClients.test.ts`         |
 
 **Trạng thái tài khoản cho app (LG3-a, chuẩn `AUTH_AND_ACCOUNT` 9.2/10/14.4.4).** Userinfo/ID token (scope
 `openid`) (JWS quyền lợi của Pro đã gỡ ở ECO-e) mang `status` + `status_reason`, suy ra ở MỘT chỗ

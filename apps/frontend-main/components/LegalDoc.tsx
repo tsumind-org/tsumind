@@ -21,6 +21,8 @@ type LegalDocProps = {
   effective?: React.ReactNode;
   sections: LegalSection[];
   note?: React.ReactNode;
+  /** Thông báo có thời hạn, đứng trước văn bản. Không thuộc nội dung chính sách nên không đổi ngày cập nhật. */
+  notice?: React.ReactNode;
   active?: string;
 };
 
@@ -32,6 +34,7 @@ export const LegalDoc = ({
   effective,
   sections,
   note,
+  notice,
   active,
 }: LegalDocProps) => (
   <Layout active={active} bare>
@@ -58,6 +61,14 @@ export const LegalDoc = ({
     <div className="max-w-6xl mx-auto px-4 pb-12">
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
         <div className="prose-tsu max-w-3xl order-2 lg:order-1">
+          {notice && (
+            <aside
+              aria-label="Thông báo"
+              className="mb-8 rounded-lg border border-line-strong bg-surface px-4 py-3 text-sm"
+            >
+              {notice}
+            </aside>
+          )}
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} className="scroll-mt-24">
               <h2 className="flex items-baseline gap-3">

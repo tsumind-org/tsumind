@@ -2,6 +2,7 @@ import React from 'react';
 import { LegalDoc } from '../components/LegalDoc';
 import { ID_URL } from '@tsumind/ui';
 import { OPERATOR, PRIVACY_DOC_DATES, LEGAL_BASIS } from '../lib/legal';
+import { RETIRED_APPS, retiredAppNotice } from '../lib/retiredApps';
 
 const SECTIONS = [
   {
@@ -495,6 +496,20 @@ export default function PrivacyPage() {
       effective={PRIVACY_DOC_DATES.effective}
       updated={PRIVACY_DOC_DATES.updated}
       sections={SECTIONS}
+      notice={
+        RETIRED_APPS.length > 0 && (
+          <>
+            {RETIRED_APPS.map((a) => (
+              <p key={a.clientId}>{retiredAppNotice(a)}</p>
+            ))}
+            <p>
+              Trước ngày đó, bạn có thể tải dữ liệu của mình ở mục{' '}
+              <a href={`${ID_URL}/settings/privacy`}>Quyền riêng tư</a> trong phần cài đặt tài
+              khoản.
+            </p>
+          </>
+        )
+      }
       note={
         <>
           Văn bản này được soạn theo pháp luật Việt Nam hiện hành tại thời điểm cập nhật. Bản tiếng
