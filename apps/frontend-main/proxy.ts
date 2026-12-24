@@ -51,7 +51,6 @@ import { LEGACY_MAIN_URLS } from '../../packages/ui/src/lib/siteUrls';
 // lệch (giống cách themeTokens.test.ts canh màu chép ra ngoài).
 // ---------------------------------------------------------------------------
 const THEME_SCRIPT_HASH = 'sha256-e53tveDB/KY19NfaDRP1iT0uxmDeKQYRP4+uzDo1Lh0=';
-const CF_INSIGHTS = 'https://static.cloudflareinsights.com';
 // P1.7 Turnstile: script widget + iframe thử thách đều ở origin này.
 const CF_TURNSTILE = 'https://challenges.cloudflare.com';
 // SEC-07 (ADR-0003): khung nhúng video trong bài. `lib/md.ts` chỉ sinh iframe
@@ -70,12 +69,14 @@ function newNonce(): string {
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' '${THEME_SCRIPT_HASH}' 'nonce-${nonce}' ${CF_INSIGHTS} ${CF_TURNSTILE}`,
+    `script-src 'self' '${THEME_SCRIPT_HASH}' 'nonce-${nonce}' ${CF_TURNSTILE}`,
     `frame-src ${CF_TURNSTILE} ${VIDEO_FRAMES}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https:",
+    // NB1R: mọi `fetch` của trình duyệt đi qua BFF cùng origin; chỉ Turnstile gọi ra ngoài. `https:` trần từng cho
+    // script chèn gửi dữ liệu tới máy chủ bất kỳ.
+    `connect-src 'self' ${CF_TURNSTILE}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
