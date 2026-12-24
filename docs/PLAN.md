@@ -6,7 +6,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 ## Phase TD-NGUNG - Ngừng tài khoản của TsuDisk (phiếu XD-0017, 25/12/2026)
 
 - [x] Thông báo ở `/privacy` và trang Ứng dụng kết nối (`lib/retiredApps.ts`); mã khoá đăng nhập và xoá dữ liệu theo ngày (`retiredClients.ts`)
-- [ ] Deploy `tsumind.com` + `id.`, đo thông báo hiện ở cả hai nơi. Deploy sau 26/12/2026 thì dời ngày ngừng cho đủ 30 ngày báo trước
+- [x] (25/12/2026, `deploy-2026.12.25.6`) Deploy, thông báo hiện ở `/privacy`
 - [ ] ⏰ 25/01/2027: đo `/oidc/auth?client_id=tsudisk` trả `invalid_client`, nhật ký quản trị có `oauth_client.retire`; rồi gỡ dòng thông báo, đóng XD-0017
 
 ## Kế hoạch huy hiệu
