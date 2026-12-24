@@ -38,6 +38,18 @@ function baseOf(selector: string): string {
   return (m[1] as string).trim().toLowerCase();
 }
 
+// Tailwind 4 sinh `text-<tên>` cho CẢ cỡ chữ lẫn màu. Trùng tên thì lớp cỡ chữ thành lớp màu, không báo lỗi: trước
+// 25/12/2026 `text-base` tô chữ đúng màu nền, số mục ở /privacy, /terms, /rules tàng hình trên production.
+test('không tên màu nào trùng tên một bậc chữ', () => {
+  const theme = read('styles', 'globals.css');
+  const names = (re: RegExp) => Array.from(theme.matchAll(re), (m) => m[1] as string);
+  const sizes = new Set(names(/^\s*--text-([a-z0-9]+):/gm));
+  const colors = names(/^\s*--color-([a-z0-9-]+):/gm);
+  expect(sizes.has('base')).toBe(true);
+  expect(colors.length).toBeGreaterThan(20);
+  expect(colors.filter((c) => sizes.has(c))).toEqual([]);
+});
+
 describe('màu nền chép ra ngoài tokens.css phải khớp nguồn', () => {
   const light = baseOf(":root[data-theme='light'] {");
   const dark = baseOf(":root,\n:root[data-theme='dark'] {");

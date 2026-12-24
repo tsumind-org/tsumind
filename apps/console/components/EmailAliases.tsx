@@ -35,7 +35,7 @@ type SyncReport = {
 };
 
 const inputCls =
-  'w-full rounded-md border border-line bg-base px-3 py-2 text-sm text-fg ' +
+  'w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-fg ' +
   'placeholder:text-fg-muted focus:border-primary outline-hidden';
 const labelCls = 'block text-sm font-medium text-fg-secondary mb-1.5';
 

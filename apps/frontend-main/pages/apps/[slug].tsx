@@ -188,7 +188,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
       {/* Tab là liên kết neo trong MỘT trang (TDD 7.4) - không tải lại, không trạng thái ẩn. */}
       <nav
         aria-label={`Các mục của ${app.name}`}
-        className="sticky top-16 z-10 border-b border-line bg-base"
+        className="sticky top-16 z-10 border-b border-line bg-canvas"
       >
         <ul className="max-w-6xl mx-auto flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
           {TABS.map((t) => (

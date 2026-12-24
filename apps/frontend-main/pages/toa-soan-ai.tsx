@@ -132,7 +132,7 @@ export default function ToaSoanAiPage() {
               <li key={t.iso} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[1.8rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-base"
+                  className="absolute -left-[1.8rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-canvas"
                 />
                 <time dateTime={t.iso} className="font-mono text-sm text-fg-muted">
                   {t.time}

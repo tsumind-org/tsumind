@@ -255,7 +255,7 @@ const DEMO_WINGET = ECOSYSTEM_APPS.find((a) => a.winget)?.winget ?? 'winget-id';
 function DocsVisual() {
   return (
     <div className="flex h-full min-h-72 items-center justify-center p-8" aria-hidden="true">
-      <div className="tsu-sc-float w-full max-w-sm rounded-xl border border-line-strong bg-base/80 shadow-xl backdrop-blur-sm">
+      <div className="tsu-sc-float w-full max-w-sm rounded-xl border border-line-strong bg-canvas/80 shadow-xl backdrop-blur-sm">
         <div className="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />

@@ -101,7 +101,7 @@ export default function InstallTray({ items, onClear }: { items: Item[]; onClear
         </div>
 
         {plan.cmd ? (
-          <div className="mt-2 rounded-md border border-line bg-base" role="tabpanel">
+          <div className="mt-2 rounded-md border border-line bg-canvas" role="tabpanel">
             <div className="flex items-center justify-between gap-2 border-b border-line py-1 pl-3 pr-1">
               <span className="min-w-0 truncate text-xs text-fg-muted">
                 {meta.shell} · {plan.covered.map((c) => `${c.name} (${c.channel})`).join(', ')}

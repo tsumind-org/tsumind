@@ -195,7 +195,7 @@ export default function AccountPage() {
             </div>
 
             {acc && !acc.emailVerified && (
-              <div className="rounded-md border border-line bg-base p-3">
+              <div className="rounded-md border border-line bg-canvas p-3">
                 <p className="text-sm text-fg-muted">
                   {graceRemainingMs > 0
                     ? `Xác minh email trong ${graceDays} ngày tới. Hết ân hạn, ứng dụng đăng nhập bằng tài khoản TsuMIND có thể hạn chế tài khoản này tới khi bạn xác minh.`

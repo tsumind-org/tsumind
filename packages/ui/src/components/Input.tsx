@@ -29,8 +29,8 @@ type InputProps = {
  * `border`, radius-md; focus viền `primary` + vòng focus; lỗi viền `danger` kèm
  * dòng báo lỗi 13px bên dưới.
  *
- * Nền là `bg-surface` chứ không phải `bg-base`: ô nhập là một bề mặt NỔI trên
- * nền trang, cùng tầng với card. Dùng `bg-base` thì ở chế độ Sáng ô nhập tiệp
+ * Nền là `bg-surface` chứ không phải `bg-canvas`: ô nhập là một bề mặt NỔI trên
+ * nền trang, cùng tầng với card. Dùng `bg-canvas` thì ở chế độ Sáng ô nhập tiệp
  * hẳn vào nền và chỉ còn cái viền để nhận ra - đó là lúc người ta không thấy
  * chỗ để gõ.
  *
