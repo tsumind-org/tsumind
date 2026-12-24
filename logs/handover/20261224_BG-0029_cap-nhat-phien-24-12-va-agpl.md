@@ -31,7 +31,7 @@ nhầm: route đã có `directLimit`, `accountLimit`, `consoleRateLimit`, CodeQL
 
 ### Việc 1 - Đổi giấy phép sang AGPL-3.0-only (HD-0248 mục 2, hai ô cuối; làn C)
 
-Chưa bắt đầu. Đã đo:
+Xong 24/12/2026 (HD-0248). Số đo lúc bắt đầu:
 
 - Trường `license` chỉ có ở `package.json:124` (`Apache-2.0`); `packages/trust-crypto/Cargo.toml` không khai.
 - Các chỗ khác nhắc Apache cần xem khi đổi: `README.md`, `CONTRIBUTING.md:26`, `AGENTS.md` (B.1b), `TRADEMARKS.md`, `docs/ban-quyen.md`,
@@ -43,14 +43,14 @@ Chưa bắt đầu. Đã đo:
 
 Còn phải làm:
 
-- [ ] Kiểm phụ thuộc production tương thích AGPL-3.0 và tài sản bên thứ ba (phông OFL giữ giấy phép riêng)
-- [ ] `LICENSE` nguyên văn AGPL-3.0; `NOTICE` theo mẫu của `tsumind-standards` (nội dung bắt buộc ghi ở phiếu HD-0248)
-- [ ] Đổi trường `license` và các chỗ nhắc giấy phép của repo này
-- [ ] Mở PR, rà độc lập, duyệt và gộp theo ADR-0024; cập nhật B.1b cho khớp
+- [x] Kiểm phụ thuộc production tương thích AGPL-3.0 và tài sản bên thứ ba (phông OFL giữ giấy phép riêng)
+- [x] `LICENSE` nguyên văn AGPL-3.0; `NOTICE` theo mẫu của `tsumind-standards` (nội dung bắt buộc ghi ở phiếu HD-0248)
+- [x] Đổi trường `license` và các chỗ nhắc giấy phép của repo này
+- [x] Mở PR, rà độc lập, duyệt và gộp theo ADR-0024; cập nhật B.1b cho khớp
 
 ### Việc 2 - Siêu dữ liệu gói trỏ website (HD-0248)
 
-- [ ] `homepage`, `PackageUrl`, `PublisherUrl`, `ReleaseNotesUrl` trỏ website. Đã đo: `scripts/he-sinh-thai/metadata.json` còn trống `homepage` ở
+- [x] `homepage`, `PackageUrl`, `PublisherUrl`, `ReleaseNotesUrl` trỏ website. Đã đo: `scripts/he-sinh-thai/metadata.json` còn trống `homepage` ở
       `tsumind-ui-flutter` và `tsufiles-assets`, các mục khác đã trỏ `tsumind.com` hoặc tên miền con. Tệp này do cổng bản quyền canh.
 
 ### Việc 3 - Đối chiếu khoảng 45 phiếu cũ còn ghi MỞ

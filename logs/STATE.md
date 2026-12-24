@@ -1,6 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 📌 Phiên kế tiếp đọc phiếu `20261224_BG-0029` (việc 1: giấy phép AGPL-3.0, hạn 31/01/2027).
+> 📌 Đang làm phiếu `20261224_BG-0029`: việc 1, 2 xong, còn việc 3 (đối chiếu phiếu cũ còn MỞ).
+> 24/12/2026 - Giấy phép đổi từ Apache-2.0 sang AGPL-3.0-only (HD-0248, ADR-0046); bản tới `deploy-2026.12.24.9` vẫn theo Apache-2.0.
 > 24/12/2026 - `deploy-2026.12.24.9` (ba app, `b2c97606`, #793): nhật ký bảo mật ghi IP và trình duyệt thật của người dùng.
 > 24/12/2026 - `deploy-2026.12.24.8` (ba app + Render `ce982220`): tự tải dữ liệu cá nhân ở `id.` (P8), khoá ký TsuTramon ở `/security` (WEB-0051), bộ quy ước
 > v13.145.1. P7 huỷ, P9 xong. 👤 Chưa đo: bấm "Tải dữ liệu" bằng tài khoản thật. Tài khoản chưa bật TOTP chỉ gõ lại tên đăng nhập là tải được (agent chọn, đã báo).

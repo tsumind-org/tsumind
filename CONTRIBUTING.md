@@ -23,7 +23,8 @@ PostgreSQL). It is deployed continuously from `main`.
    type checking (`npm run typecheck`), unit and E2E tests, CodeQL, gitleaks and `npm audit`.
 5. Pull requests that touch the license, attribution, brand or install scripts need approval from the code owners
    ([`.github/CODEOWNERS`](.github/CODEOWNERS), [`docs/ban-quyen.md`](docs/ban-quyen.md)).
-6. By contributing you agree your work is licensed under the [Apache License 2.0](LICENSE).
+6. By contributing you agree your work is licensed under the [GNU AGPL v3](LICENSE) (`AGPL-3.0-only`). Code from outside
+   contributors is merged only after a written agreement that lets TsuMIND relicense it.
 
 ### Running locally and testing
 

@@ -1,4 +1,24 @@
 TsuMIND
+Copyright (c) 2026 TsuMIND - https://tsumind.com
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License version 3 as published by the Free Software Foundation (AGPL-3.0-only).
+See the LICENSE file.
+
+Versions up to and including the tag deploy-2026.12.24.9 were released under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0) and remain available under it.
+Portions carried over from those versions keep the notice reproduced at the end of this file.
+
+The names "TsuMIND" and "tsudev", their logos, and the product names and logos of the TsuMIND
+ecosystem are trademarks. They are not licensed under the AGPL and may not be used to endorse or
+promote derived products without prior written permission. See TRADEMARKS.md.
+
+Third-party material (fonts, vendored tools) keeps its own license.
+
+----------------------------------------------------------------------
+Notice for portions first released in versions up to and including deploy-2026.12.24.9:
+
+TsuMIND
 Copyright 2026 TsuMIND - https://tsumind.com
 
 This product is developed and owned by TsuMIND. It is licensed under the Apache License,
