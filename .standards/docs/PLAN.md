@@ -1075,7 +1075,8 @@ Nghiệm thu: số mirror = số repo từng chủ sở hữu; khôi phục 2 re
 
 Kết quả 11/12/2026 (`13.81.0`): 35/35 mirror (tsumind-org 24, TsuGameLabs 8, tsumind-tsudev 3; 1,7 GB), ref mirror = ref GitHub;
 khôi phục `tsumind-standards` (cổng kiểm đạt) và `lotus-share` (gitlink submodule `flutter` đúng SHA, lõi Rust build đạt); lượt `--meta`
-đạt (tệp Release tsucwico, tsutramon, tsufiles; 12 repo Private gói Free không có ruleset). Chưa có repo dùng LFS. 👤 token chỉ đọc: xem STATE.
+đạt (tệp Release tsucwico, tsutramon, tsufiles; 12 repo Private gói Free không có ruleset). Chưa có repo dùng LFS.
+👤 token chỉ đọc cho sao lưu: chi tiết ở `logs/STATE_LUU_TRU.md`, mục `13.81.0`.
 
 ## Phase CL3 - Lớp 2 và lớp 3
 
@@ -1126,37 +1127,40 @@ Nghiệm thu: >= 5 PR cloud gộp, CI xanh, có số đo.
 - [x] (`v13.131.0`) `scripts/check-do-tre-phat-hanh.py` + test: đếm commit `feat|fix|perf|security` và vá phụ thuộc kể từ thẻ phát hành cuối; quá 7 ngày thì báo, vá bảo mật quá 24 giờ thì
       báo. Đọc cờ `release_freeze` (lý do + hạn) trong `app-integrity.json`. Chạy trong `gh-ra-quet.sh`, không chặn gộp PR (chặn gộp thì không vá được gì)
 - [x] (`v13.131.0`) `VERSIONING.md` mục 2.7: trần trễ, vá bảo mật 24 giờ, tính năng dở nằm sau cờ tắt mặc định, đồng bộ website/bản kê/Scoop/winget theo sự kiện công bố Release
-- [ ] Mẫu workflow tự mở PR nâng phiên bản (lịch hằng ngày + chạy tay), hàm tính `YY.M.DDNN` có test 4 ca; thử ở `tsutmylink` trước, đạt rồi mới thành `MUST`
+- [x] (`v13.134.0`) `scripts/nang-phien-ban.py` + test (19 ca) thay cho workflow: PR do `GITHUB_TOKEN` mở không chạy CI và không gộp được bằng công cụ duyệt (`VERSIONING.md` mục 2.8)
+- [ ] Khai `version_files` và dùng thử ở `tsutmylink`, `tsudisk`; đạt rồi mới nâng mục 2.8 thành `MUST`
 - [ ] Phiếu con cho mọi repo phát hành kèm số ngày trễ đo được
 
 Nghiệm thu: rà quét báo đúng một repo trễ quá 7 ngày và im với repo vừa phát hành.
 
 ## Phase UB1 - Điều phối nhiều máy qua bảng chung (KN-0067 ứng viên 1, nguồn `xanuicam/ubnd` `agents.sh dp`)
 
-- [ ] Thiết kế: bảng chung trên GitHub (tệp trong repo hoặc issue ghim), lệnh `bat-dau` (fetch, kéo `main`, in pha đang nhận) và `nhan <pha> --lan`
-      (từ chối vùng tệp máy khác đang giữ); quan hệ với `logs/LOCKS.md` (một máy) và phiếu PC/LM - ADR mới nếu đổi giao thức
-- [ ] Viết lại theo khuôn bộ quy ước (không chép định danh UBND, ghi nguồn), test tự động, thử trên `app-lich` (máy chính + LM) trước
+- [x] Thiết kế: không dựng bảng riêng. PR nháp trên GitHub là bảng chung (ADR-0048 mục 2.1 điểm 4), nên không có dữ liệu thứ hai phải giữ cho khớp
+- [x] (`v13.145.0`) `scripts/viec-trung.py`: báo PR đang mở nào chạm cùng vùng tệp, máy sau dừng lại có lý do; test 19 ca
 
-Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối có lý do; giao thức 4.x ghi cách dùng.
+Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối có lý do; ADR-0048 điểm 12 ghi cách dùng.
 
 ## Phase UB2 - Bảng "Lưu ý đang hiệu lực" ngắn đầu phiên (KN-0067 ứng viên 3, nguồn `brief`)
 
-- [ ] Khuôn bảng tối đa 6 dòng x 300 ký tự ở đầu `logs/STATE.md` (hoặc tệp riêng) + lệnh in/kiểm độ dài; tìm kiếm quét cả phần lưu trữ
-- [ ] Hook SessionStart chỉ nạp bảng thay cả STATE; thử trên bộ quy ước (STATE hiện rất dài) rồi 1 repo sản phẩm
+- [x] (`v13.144.0`, `scripts/luu-y.py`) Khuôn bảng tối đa 6 dòng x 300 ký tự ở đầu `logs/STATE.md` (hoặc tệp riêng) + lệnh in/kiểm độ dài; tìm kiếm quét cả phần lưu trữ
+- [x] Hook SessionStart chỉ nạp bảng thay cả STATE; bộ quy ước đã dùng
+- [ ] Một repo sản phẩm dùng khi đồng bộ `v13.144.0`
 
 Nghiệm thu: số token đầu phiên đo trước/sau giảm, không mất lưu ý đang hiệu lực.
 
 ## Phase UB3 - SBOM + quét OSV toàn cây phụ thuộc (KN-0067 ứng viên 4, nguồn `sbom-osv.mjs`)
 
-- [ ] Script sinh SBOM (CycloneDX) cho npm/Cargo/pub rồi quét OSV (binary ghim sha256, không action cần license); cổng mới LƯU Ý trước, chặn sau
-- [ ] Thử trên `tsuscan` (Flutter + Rust + Node) trước; mức tối thiểu bảo mật ADR-0041
+- [x] (`v13.142.0`) `scripts/quet-osv.py`: Python thuần, không tải binary; thêm NuGet và pip; CI của repo này chạy ở mức cảnh báo
+- [x] Thử thật 24/12/2026: `tsuscan` 1073 gói trong 5 giây, 0 cảnh báo mức chặn; bản `tsucwico` trước #198 bị báo đúng hai lỗi High của `domutils`
+- [ ] Repo con thêm bước chạy khi đồng bộ; đổi sang `--chan` khi đã sạch
 
 Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI thêm < 1 phút.
 
 ## Phase UB4 - Kiểm deploy theo hành vi, không theo mã trạng thái (KN-0067 ứng viên 7, nguồn `verify-pages-deploy.mjs`)
 
-- [ ] Script đối chiếu dấu phiên bản (meta/tệp `version.json`) của bản vừa deploy với commit; bài học "200/uptime không chứng minh phiên bản" vào
+- [x] (`v13.136.0`) `scripts/kiem-deploy.py` so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`; bài học "200/uptime không chứng minh phiên bản" vào
       `TESTING_QUALITY.md`
-- [ ] Thử trên website chính `tsumind.com` rồi các website sản phẩm
+- [x] Thử thật 24/12/2026: `scan.tsumind.com` khớp 97/97 tệp; `disk.tsumind.com` mọi trang đều khác, đúng vì chưa deploy bản mới
+- [ ] Gắn vào workflow deploy từng website khi repo đồng bộ bản này; website chính dựng động nên dùng `version.json` (phiên `tsumind`)
 
 Nghiệm thu: deploy cũ còn phục vụ ⇒ script đỏ; deploy mới ⇒ xanh.
