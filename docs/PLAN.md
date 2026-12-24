@@ -22,7 +22,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (24/12/2026) Gỡ miền `media.tsumind.com`, xoá `S3_MEDIA_*` và `POST_VIEWS_TOKEN` ở Render (`xoay-bi-mat.sh --don-chet`), backend dựng lại chạy được
 - [ ] 👤 Xoá bucket `tsumind-media` (0 tệp) và thu hồi khoá S3 hẹp của nó (hạn 17/03/2027): agent bị chặn quyền xoá bucket; token gốc Cloudflare chỉ ở kho Bitwarden mà máy (cài lại 22/12) chưa có `bws` và khoá truy cập kho
 - [x] `CLAUDE.md`: bỏ các dòng nhắc Blog, Tài liệu, `storage-service`, `requireRole()`
-- [x] `id.`: tài khoản do OWNER cấp có hạn nhận 7 ngày và thư báo OWNER khi có người nhận (chờ gộp + deploy)
+- [x] (24/12/2026, #787, `deploy-2026.12.24.6`) `id.`: tài khoản do OWNER cấp có hạn nhận 7 ngày và thư báo OWNER khi có người nhận
 
 ## Phase WEB-1 - TsuLich 26.12.2305 và Tsu 2015 (phiếu WEB-0047, WEB-0048, nhận 24/12/2026)
 

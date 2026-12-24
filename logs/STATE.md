@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 24/12/2026 - `deploy-2026.12.24.6` (ba app + Render `5a43a614`): #787 hạn nhận 7 ngày cho tài khoản OWNER cấp. Phase BLOG-GO chỉ còn việc 👤: thu hồi
+> khoá S3 `tsumind-media`, xoá bucket đó (0 tệp) và D1 `tsudev-luot-xem` (0 dòng). Máy cài lại 22/12 thiếu `bws`, khoá truy cập kho bí mật, tệp token
+> `cloudflare-tsumind-workers.env` và `.env` dev (test auth cần truyền `DATABASE_URL`). `pre-push` chặn đẩy thẻ deploy (so sha đối tượng thẻ với HEAD):
+> đẩy bằng `SKIP_TEST_CHAM=1` khi commit đã qua CI.
 > 24/12/2026 - `deploy-2026.12.24.4` (ba app + cron): #781 gỡ endpoint Blog/Tài liệu, #782 gỡ `storage-service`; backend còn content + identity. Việc 👤 ở
 > Cloudflare/Render: `docs/PLAN.md` Phase BLOG-GO. Bộ bắt lỗi cấp tiến trình nay ở `backend-bundle/src/processGuards.ts`; `uncaughtException` THOÁT 1 (trước bị
 > nuốt) nên vài ngày đầu xem log Render có dòng `[bundle] uncaughtException` không. Đo `dem-noi-dung-prod.js` ngay sau deploy đỏ giả, đo lại sau 1 phút.
