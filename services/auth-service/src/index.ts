@@ -92,6 +92,7 @@ import {
 } from './totp'
 import { deviceLabel, shouldAlertNewDevice } from './device'
 import { isClientId, listConnectedApps, revokeConnectedApp } from './connectedApps'
+import { buildAccountExport } from './accountExport'
 import { xdAppRouter } from './xdAppRoutes'
 import {
   sendMail,
@@ -197,6 +198,7 @@ const SENSITIVE = [
   '/api/identity/password/change',
   '/api/identity/account/deactivate',
   '/api/identity/account/delete',
+  '/api/identity/account/export',
   '/api/identity/totp/confirm',
   '/api/identity/totp/disable',
   '/api/identity/totp/backup-codes',
@@ -972,6 +974,9 @@ const SUSPENDED_MAY_POST = new Set([
   '/api/identity/security/connected/revoke',
   '/api/identity/session-state',
   '/api/identity/alias/list',
+  // Tải dữ liệu của mình, và mã xác thực lại mà nó đòi khi đã bật TOTP (thao tác ghi khác cần mã đó vẫn bị chặn ở đây).
+  '/api/identity/account/export',
+  '/api/identity/step-up',
 ])
 export const suspendedMayUse = (req: Request): boolean => {
   if (isReadMethod(req)) return true
@@ -1054,6 +1059,39 @@ app.post(
       'Đăng nhập lại trước 30 ngày để huỷ. Quá hạn, dữ liệu sẽ bị xoá và không khôi phục được.'
     )
     return res.json({ ok: true, deletionScheduledAt: scheduledAt })
+  })
+)
+
+/** Số lượt tải dữ liệu mỗi tài khoản mỗi ngày. Mỗi lượt gửi một thư báo, mà cả hệ chỉ có 100 thư/ngày (docs/free-tier.md). */
+const EXPORTS_PER_DAY = 3
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Chính chủ: tải dữ liệu cá nhân (JSON). Đòi xác nhận như xoá tài khoản, vì tệp gom cả lịch sử IP và email; ghi nhật ký và
+ * gửi thư báo để chủ tài khoản biết nếu người cầm phiên không phải mình.
+ */
+app.post(
+  '/api/identity/account/export',
+  asyncHandler(async (req, res) => {
+    const user = await lookupUser(req)
+    if (!user) return res.status(401).json({ error: 'unauthenticated' })
+    // `reauthReversible` chỉ hỏi mật khẩu khi có mật khẩu; tệp đã ra ngoài thì không thu lại được nên đòi thêm TOTP nếu đã bật.
+    if (passwordUsable(user) && !(await stepUpIfTotp(req, res, user))) return
+    if (!(await reauthReversible(req, res, user))) return
+    const day = new Date(Math.floor(Date.now() / DAY_MS) * DAY_MS)
+    if ((await postgresRateLimitStore.hit(`xuat-du-lieu:${user.id}`, day)) > EXPORTS_PER_DAY) {
+      return res.status(429).json({ error: 'export_daily_limit' })
+    }
+    const data = await buildAccountExport(user.id)
+    if (!data) return res.status(401).json({ error: 'unauthenticated' })
+    logSecurity(user.id, 'data_exported', req)
+    sendAlert(
+      user,
+      'Dữ liệu tài khoản vừa được tải về',
+      'Nếu không phải bạn, hãy đăng xuất mọi thiết bị và kiểm tra các cách đăng nhập ngay.'
+    )
+    res.setHeader('Cache-Control', 'no-store')
+    return res.json(data)
   })
 )
 

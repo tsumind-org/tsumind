@@ -270,9 +270,10 @@ const SECTIONS = [
         </ul>
         <h3>Cách thực hiện quyền</h3>
         <p>
-          Bạn có thể tự chỉnh sửa phần lớn thông tin ngay trong trang hồ sơ cá nhân. Với các yêu cầu
-          khác, hãy gửi thư tới <strong>{OPERATOR.privacyEmail}</strong> kèm thông tin đủ để xác
-          minh bạn là chủ tài khoản. Chúng tôi phản hồi và thực hiện yêu cầu{' '}
+          Bạn có thể tự chỉnh sửa phần lớn thông tin ngay trong trang hồ sơ cá nhân, và tự tải dữ
+          liệu của mình hoặc xoá tài khoản ở mục Quyền riêng tư trong phần cài đặt tài khoản. Với
+          các yêu cầu khác, hãy gửi thư tới <strong>{OPERATOR.privacyEmail}</strong> kèm thông tin
+          đủ để xác minh bạn là chủ tài khoản. Chúng tôi phản hồi và thực hiện yêu cầu{' '}
           <strong>trong vòng 72 giờ</strong> kể từ khi nhận được yêu cầu hợp lệ, trừ trường hợp pháp
           luật quy định khác. Nếu từ chối, chúng tôi sẽ nêu rõ lý do bằng văn bản.
         </p>

@@ -43,6 +43,8 @@ const ALLOWED = new Set([
   // Vòng đời tài khoản tự phục vụ (đòi mật khẩu).
   'account/deactivate',
   'account/delete',
+  // Tải dữ liệu của mình (cùng mức xác nhận với xoá).
+  'account/export',
   'totp/setup',
   'totp/confirm',
   'totp/disable',
@@ -113,6 +115,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       },
       body: JSON.stringify(req.body || {}),
     });
+    // Tệp dữ liệu có thể nặng vài MB: chuyển nguyên văn, không phân tích rồi dựng lại (giới hạn CPU của Worker). Đứt giữa
+    // chừng thì `text()` ném và rơi xuống 502, không thành tệp rỗng mang mã 200.
+    if (action === 'account/export') {
+      const raw = await upstream.text();
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.status(upstream.status).send(raw);
+    }
     const data = await upstream.json().catch(() => ({}));
     if (action === 'profile/update' && upstream.ok) await revalidateProfile(res, data);
     return res.status(upstream.status).json(data);
