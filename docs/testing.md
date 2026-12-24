@@ -59,9 +59,12 @@ duyệt: `node scripts/check-session-sharing.js`.
 
 **Chạy đủ test theo đồ thị phụ thuộc, không theo tên.** `npm run test:cham` (cũng chạy trong `.husky/pre-push`) lấy mọi
 workspace có tệp đổi so với `origin/main`, cộng workspace phụ thuộc vào nó (lan truyền), cộng workspace có test đọc
-`.standards/` khi bộ quy ước đổi. Workspace cần Postgres mà cổng 5433 không mở bị BỎ QUA kèm cảnh báo - đó chưa phải xanh,
+`.standards/` khi bộ quy ước đổi. Workspace cần Postgres mà thiếu `DATABASE_URL` trỏ tới cổng 5433 trên máy, hoặc cổng đó không mở, bị BỎ QUA kèm cảnh báo - đó chưa phải xanh,
 CI mới là nơi kết luận. Bài học gốc: đổi `ecosystem.ts` (packages/ui), chỉ chạy test theo tên ⇒ `trustData.test.ts` của
 frontend đọc danh bạ qua `@tsumind/ui` đỏ trên CI.
+Đồ thị đọc từ mã thật (`scripts/lib/do-thi-workspace.js`), không chỉ từ `package.json`: nhập mã thì lan truyền, đọc tệp theo
+đường dẫn thì chỉ chạy test của nơi đọc. Trước 25/12/2026 nó chỉ đọc `package.json` nên đổi `packages/ui` không kéo theo
+website. `apps/frontend-main/test/testCham.test.ts` canh.
 Nó đọc CÂY LÀM VIỆC (`HEAD`), nên `.husky/pre-push` CHẶN khi đẩy một nhánh khác nhánh đang mở - 03/12/2026 đẩy `fix/lo1-id-dieu-huong`
 khi đang mở nhánh tài liệu thì nó báo "không workspace có test nào bị chạm" và không chạy test nào. `git switch` sang nhánh rồi đẩy.
 

@@ -6,11 +6,12 @@
  * và vài test frontend theo tên ⇒ `apps/frontend-main/test/trustData.test.ts` (đọc danh bạ qua `@tsumind/ui`) đỏ trên CI.
  * Chọn test theo TÊN là đoán; chọn theo ĐỒ THỊ PHỤ THUỘC là đủ. Ba nguồn kéo workspace vào danh sách:
  *   1. có tệp đổi nằm trong workspace;
- *   2. workspace khai phụ thuộc (dependencies/devDependencies) vào một workspace ở (1) - lan truyền tới điểm cố định;
+ *   2. workspace phụ thuộc vào một workspace ở (1) - lan truyền tới điểm cố định. Phụ thuộc đọc từ mã thật, không chỉ
+ *      package.json, và tính cả tệp ngoài workspace mà mã nhắc tới (scripts/lib/do-thi-workspace.js);
  *   3. đổi `.standards/` ⇒ mọi workspace có test đọc `.standards/` (test so nguyên văn với bộ quy ước).
  *
- * Workspace cần Postgres (services/*, packages/db) mà cổng DB dev không mở ⇒ BỎ QUA có cảnh báo to (CI chạy),
- * không coi là xanh.
+ * Workspace cần Postgres (services/*, packages/db) mà không có DB dev dùng được ⇒ BỎ QUA có cảnh báo to (CI chạy),
+ * không coi là xanh. Test ghi và xoá dữ liệu, nên chỉ chạy khi DATABASE_URL trỏ tới Postgres 5433 trên chính máy này.
  *
  * Cách dùng: `npm run test:cham` (so với origin/main) · `node scripts/test-cham.js --base <ref>` · `--dry` chỉ liệt kê.
  * Mã thoát: 0 mọi test chạy được đều xanh · 1 có test đỏ.
@@ -19,6 +20,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
+const { docWorkspace, chonWorkspace } = require('./lib/do-thi-workspace');
 
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -34,54 +36,14 @@ if (base.startsWith('-')) {
 
 // Tệp đổi: so với điểm rẽ nhánh + tệp chưa commit (kể cả chưa theo dõi).
 const mergeBase = git('merge-base', base, 'HEAD');
-const changed = new Set(
-  [git('diff', '--name-only', mergeBase), git('ls-files', '--others', '--exclude-standard')]
-    .join('\n')
+const changed =
+  `${git('diff', '--name-only', mergeBase)}\n${git('ls-files', '--others', '--exclude-standard')}`
     .split('\n')
-    .filter(Boolean)
-);
+    .filter(Boolean);
 
-// Bản đồ workspace: thư mục → tên gói, phụ thuộc nội bộ, có script test không.
-const rootPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-const globs = rootPkg.workspaces.packages || rootPkg.workspaces;
-const dirs = globs.flatMap((g) => {
-  if (!g.endsWith('/*')) return [g];
-  const parent = g.slice(0, -2);
-  return fs
-    .readdirSync(path.join(ROOT, parent), { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => `${parent}/${d.name}`);
-});
-const ws = dirs
-  .filter((d) => fs.existsSync(path.join(ROOT, d, 'package.json')))
-  .map((d) => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, d, 'package.json'), 'utf8'));
-    return {
-      dir: d,
-      name: pkg.name,
-      deps: Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }),
-      hasTest: Boolean(pkg.scripts && pkg.scripts.test),
-    };
-  });
-const byName = new Map(ws.map((w) => [w.name, w]));
-
-const picked = new Map(); // dir → lý do
-for (const w of ws) {
-  if ([...changed].some((f) => f.startsWith(`${w.dir}/`))) picked.set(w.dir, 'tệp đổi');
-}
-// Lan truyền theo phụ thuộc ngược tới điểm cố định.
-for (let grew = true; grew;) {
-  grew = false;
-  for (const w of ws) {
-    if (picked.has(w.dir)) continue;
-    const dep = w.deps.find((n) => byName.has(n) && picked.has(byName.get(n).dir));
-    if (dep) {
-      picked.set(w.dir, `phụ thuộc ${dep}`);
-      grew = true;
-    }
-  }
-}
-if ([...changed].some((f) => f.startsWith('.standards/'))) {
+const ws = docWorkspace(ROOT);
+const picked = chonWorkspace(ws, changed); // dir → lý do
+if (changed.some((f) => f.startsWith('.standards/'))) {
   for (const w of ws) {
     if (picked.has(w.dir) || !fs.existsSync(path.join(ROOT, w.dir, 'test'))) continue;
     const hit = spawnSync('grep', ['-rlq', '.standards/', path.join(ROOT, w.dir, 'test')]);
@@ -90,6 +52,17 @@ if ([...changed].some((f) => f.startsWith('.standards/'))) {
 }
 
 const needsDb = (dir) => dir.startsWith('services/') || dir === 'packages/db';
+// Nạp `.env` gốc như with-env.js (không ghi đè biến đã có), nhưng chỉ đưa cho workspace cần DB.
+const dbEnv = Object.assign({}, process.env);
+require('dotenv').config({ quiet: true, path: path.join(ROOT, '.env'), processEnv: dbEnv });
+const dbTrenMay = () => {
+  try {
+    const u = new URL(dbEnv.DATABASE_URL);
+    return ['localhost', '127.0.0.1'].includes(u.hostname) && u.port === '5433';
+  } catch {
+    return false;
+  }
+};
 const dbOpen = () =>
   new Promise((resolve) => {
     const s = net.connect({ host: '127.0.0.1', port: 5433, timeout: 1500 });
@@ -108,11 +81,15 @@ const dbOpen = () =>
   for (const [d, why] of list) console.log(`  - ${d} (${why})`);
   if (dry) return;
 
-  const db = await dbOpen();
+  const thieuDb = !dbTrenMay()
+    ? 'chưa có DATABASE_URL trỏ tới Postgres 5433 trên máy, xem .env.example'
+    : (await dbOpen())
+      ? null
+      : 'Postgres 5433 không mở';
   const failed = [];
   const skipped = [];
   for (const [d] of list) {
-    if (needsDb(d) && !db) {
+    if (needsDb(d) && thieuDb) {
       skipped.push(d);
       continue;
     }
@@ -120,12 +97,13 @@ const dbOpen = () =>
     const r = spawnSync('npm', ['--workspace', d, 'test', '--', '--silent'], {
       cwd: ROOT,
       stdio: 'inherit',
+      env: needsDb(d) ? dbEnv : process.env,
     });
     if (r.status !== 0) failed.push(d);
   }
   if (skipped.length)
     console.warn(
-      `\n⚠ test-cham: BỎ QUA (Postgres 5433 không mở - CI sẽ chạy, CHƯA phải xanh): ${skipped.join(', ')}`
+      `\n⚠ test-cham: BỎ QUA (${thieuDb} - CI sẽ chạy, CHƯA phải xanh): ${skipped.join(', ')}`
     );
   if (failed.length) {
     console.error(`\n✗ test-cham: ĐỎ ở ${failed.join(', ')}`);
