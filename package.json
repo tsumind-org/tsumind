@@ -118,7 +118,8 @@
     },
     "terser": "5.51.4",
     "ws": "8.23.1",
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "domutils": "4.1.0"
   },
   "license": "Apache-2.0"
 }

@@ -112,6 +112,15 @@ export async function createRule(localPart: string, destination: string): Promis
   return alias
 }
 
+/**
+ * Quy tắc đã bị xoá tay ở Cloudflare thì coi là xong, không thì hàng bí danh kẹt lại mãi. 404 cũng có thể là sai zone,
+ * nên chỉ tin khi đọc được danh sách và quy tắc thật sự không còn trong đó.
+ */
 export async function deleteRule(ruleId: string): Promise<void> {
-  await cf(`/email/routing/rules/${encodeURIComponent(ruleId)}`, { method: 'DELETE' })
+  try {
+    await cf(`/email/routing/rules/${encodeURIComponent(ruleId)}`, { method: 'DELETE' })
+  } catch (e) {
+    if (!(e instanceof Error) || !e.message.startsWith('Cloudflare 404')) throw e
+    if ((await listRules()).some((r) => r.id === ruleId)) throw e
+  }
 }

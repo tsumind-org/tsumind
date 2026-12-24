@@ -1,0 +1,92 @@
+// Xoá hẳn tài khoản đã quá hạn hẹn xoá (30 ngày) mà chủ không quay lại.
+//
+// Trước 24/12/2026 việc xoá chỉ chạy khi CHÍNH người đó đăng nhập lại, nên người đi hẳn thì dữ liệu nằm mãi, trái với
+// `/privacy`. Đi nhờ lượt đăng nhập của người khác (Neon đang thức sẵn), không thêm cron chạm DB (docs/free-tier.md).
+import { prisma } from '@tsumind/db'
+import { deleteRule } from './cloudflareEmail'
+
+const PURGE_EVERY_MS = 60 * 60 * 1000
+const BATCH = 50
+let lastPurge = 0
+
+const dueAt = (now: Date) => ({
+  deletionScheduledAt: { lte: now },
+  role: { not: 'OWNER' as const },
+})
+
+/**
+ * Xoá MỘT tài khoản nếu nó vẫn quá hạn. `false` = không còn quá hạn (vừa huỷ hẹn) hoặc đã xoá rồi; hỏng thì NÉM.
+ * Điều kiện nằm NGAY trong lệnh xoá nên người vừa đăng nhập để huỷ hẹn không bị xoá nhầm.
+ */
+export async function purgeExpiredAccount(id: string, now: Date = new Date()): Promise<boolean> {
+  const aliases = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.findFirst({
+      where: { id, ...dueAt(now) },
+      select: { deletionScheduledAt: true },
+    })
+    if (!user) return null
+    const owned = await tx.emailAlias.findMany({
+      where: { userId: id },
+      select: { id: true, cfRuleId: true },
+    })
+    if (!(await tx.user.deleteMany({ where: { id, ...dueAt(now) } })).count) return null
+    // SecurityEvent bị xoá theo tài khoản: dòng này là bằng chứng duy nhất còn lại. Chỉ mã và mốc, không tên hay email.
+    await tx.trustAuditLog.create({
+      data: {
+        actorId: 'system',
+        actorName: 'system',
+        action: 'user.purge',
+        targetType: 'User',
+        targetId: id,
+        note: `quá hạn hẹn xoá ${user.deletionScheduledAt?.toISOString()}`,
+      },
+    })
+    return owned
+  })
+  if (!aliases) return false
+  // Bí danh thư chỉ bị bỏ chủ theo khoá ngoại; quy tắc ở Cloudflare vẫn chuyển thư tới hộp riêng của người đã xoá.
+  for (const a of aliases) {
+    try {
+      if (a.cfRuleId) await deleteRule(a.cfRuleId)
+      await prisma.emailAlias.deleteMany({ where: { id: a.id } })
+    } catch (e) {
+      // GIỮ hàng: xoá đi thì quy tắc còn sống mà không ai biết. OWNER thấy bí danh không chủ và xoá tay.
+      console.error(
+        '[tai-khoan] gỡ bí danh thư hỏng, cần xoá tay:',
+        a.id,
+        e instanceof Error ? e.name : e
+      )
+    }
+  }
+  return true
+}
+
+/** Trả số tài khoản đã xoá. OWNER không bao giờ bị xoá ở đây. */
+export async function purgeExpiredAccounts(now: Date = new Date()): Promise<number> {
+  const rows = await prisma.user.findMany({
+    where: dueAt(now),
+    select: { id: true },
+    orderBy: { deletionScheduledAt: 'asc' },
+    take: BATCH,
+  })
+  let n = 0
+  for (const { id } of rows) {
+    try {
+      if (await purgeExpiredAccount(id, now)) n++
+    } catch (e) {
+      // Dữ liệu liên kết chặn xoá một tài khoản thì không được chặn các tài khoản còn lại.
+      console.error('[tai-khoan] xoá tài khoản quá hạn hỏng:', id, e instanceof Error ? e.name : e)
+    }
+  }
+  if (n) console.log(`[tai-khoan] đã xoá ${n} tài khoản quá hạn hẹn xoá`)
+  return n
+}
+
+/** Tối đa một lần mỗi giờ, không chờ. Tắt trong test: các tệp test chạy song song trên cùng một DB. */
+export function purgeAccountsSometimes(now = Date.now()): void {
+  if (process.env.NODE_ENV === 'test' || now - lastPurge < PURGE_EVERY_MS) return
+  lastPurge = now
+  purgeExpiredAccounts().catch((e: unknown) =>
+    console.error('[tai-khoan] dọn tài khoản quá hạn hỏng:', e instanceof Error ? e.name : e)
+  )
+}
