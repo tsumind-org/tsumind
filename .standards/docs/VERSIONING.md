@@ -1,4 +1,4 @@
-# QUY ƯỚC PHIÊN BẢN (v3.3.0)
+# QUY ƯỚC PHIÊN BẢN (v3.4.0)
 
 Hệ sinh thái TsuMIND dùng **ba** khuôn phiên bản cho ba thứ khác nhau. Nhầm lẫn
 giữa chúng là nguồn gốc của phần lớn tranh cãi khi phát hành.
@@ -163,6 +163,18 @@ Bản vá đã gộp mà chưa phát hành thì người dùng vẫn chưa đư�
 6. Sau khi Release công bố, website, bản kê phiên bản, Scoop và winget cập nhật theo ngay; kênh chưa tự động thì ghi lý do trong `AGENTS.md` của repo.
 7. Phạm vi commit phải đúng: việc chỉ thuộc website, CI, công cụ ghi `feat(website)`, `fix(ci)`..., phụ thuộc phát triển ghi `deps-dev`; `web` và thiếu phạm vi được coi là
    người dùng thấy. Bản vá lỗ hổng `MUST` ghi mã CVE, GHSA hoặc RUSTSEC trong thông điệp, hoặc dùng loại `fix(security)`.
+
+### 2.8. Nâng phiên bản bằng script (SHOULD, HD-0252)
+
+`scripts/nang-phien-ban.py` tính bản kế từ thẻ và sửa số bản ở mọi tệp cùng lúc, thay cho sửa tay.
+
+1. Khai một lần trong `app-integrity.json`: `"version_files": ["apps/x/pubspec.yaml", ...]`, gồm mọi tệp ghi số bản hiện tại. Không khai tệp ghi lịch sử (CHANGELOG, manifest bản cũ).
+2. Trong worktree sạch tách từ `main` mới nhất: `--xem` để xem trước, `--ghi` để sửa. Mã thoát 3 là không có gì để phát hành.
+3. Agent chạy cổng kiểm, mở PR `chore(release): nâng phiên bản <bản>`, duyệt và gộp như mọi PR. Script không commit, không gắn thẻ, không chạm khoá ký.
+4. Mục `## [Chưa phát hành]` của `CHANGELOG.md` tự thành mục của bản kế; nên ghi vào đó ngay trong PR thay đổi.
+5. Tệp `.toml`, `.json`, `.lock` đòi SemVer nên ngày 01-09 bỏ số 0 đầu (`27.1.501`); thẻ và nơi hiển thị vẫn đủ bốn chữ số (`27.1.0501`).
+
+Không dùng workflow tự mở PR: GitHub không chạy CI cho PR do `GITHUB_TOKEN` mở, và `duyet-pr.py` không nhận tác giả đó. Việc nhớ do `gh-ra-quet.sh` lo (mục 2.7 điểm 2).
 
 ---
 

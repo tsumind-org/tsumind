@@ -33,9 +33,12 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 10. Mọi máy dùng bố cục `~/projects/<owner>/<repo>` ([ADR-0049](0049-bo-cuc-owner-repo-cho-moi-may.md)). LM đã đúng; máy chính và `TSUMIND-DEV` dời theo `PROJECTS_MIGRATION.md`.
 11. Chỉ deploy production qua CI (tầng 0, ADR-0003); build và chạy thử cục bộ thì được. LM áp dụng ngay. Máy chính và `TSUMIND-DEV` chuyển dần: repo nào có workflow deploy đã chạy đạt
     thì cấm deploy cục bộ ở repo đó (chủ dự án chốt trong phiên LM, phiếu LM-110). Tiến độ: phiếu `HD-0253`.
-12. Kiểm việc trùng trước khi nhận: xét **mọi** PR đang mở của repo, không chỉ PR từ nhánh có tiền tố máy, vì nhánh mở trước ADR này không mang tiền tố.
+12. Kiểm việc trùng trước khi nhận (`python3 .standards/scripts/viec-trung.py <tệp hoặc thư mục>`, từ `v13.145.0`; mã 1 là có PR khác đang giữ): xét **mọi** PR đang mở của repo, không chỉ PR từ nhánh có tiền tố máy, vì nhánh mở trước ADR này không mang tiền tố.
 
 ### 2.2. Kênh phiếu máy chính - LM
+
+**Tên gọi** (chủ dự án, 24/12/2026, LM-117): máy chính là **laptop DELL**, không gọi là "PC". Phiếu của máy này mang tiền tố `DELL-` nối tiếp từ `DELL-075`;
+phiếu cũ `PC-001` tới `PC-074` giữ nguyên tên. Tệp trạng thái `*_DELL.md` thay `*_PC.md` (ghi song song tới hết 31/12/2026).
 
 Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính không chạy agent tự trị theo nội dung phiếu.
 
