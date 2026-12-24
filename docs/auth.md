@@ -48,6 +48,8 @@ Chủ dự án chốt: đóng đăng ký bằng mật khẩu; người dùng và
   đổi email/tắt 2FA ⇒ bắt buộc TOTP, chưa bật thì 403 `totp_not_enabled`.
 - OWNER cấp tài khoản không kèm mật khẩu. Người nhận đăng nhập Google/GitHub bằng đúng email đã xác minh; ngoại lệ
   `unclaimed` ở `oauth/upsert` chỉ mở khi tài khoản chưa từng đăng nhập, chưa có lối vào nào và không phải OWNER.
+- Hạn nhận là 7 ngày kể từ lúc cấp (`INVITE_TTL_MS`). Quá hạn: vai trò từ AUTHOR trở lên nhận 409 `invite_expired`, OWNER
+  xoá rồi tạo lại; MEMBER vẫn vào như người dùng thường. Có người nhận thì mọi OWNER được gửi thư báo.
 - OWNER chưa bật TOTP vẫn đăng nhập được để tự bật; khu quản trị đã chặn bằng `MFA_REQUIRED` (G6).
 
 ## 1. Phiên trình duyệt - NextAuth

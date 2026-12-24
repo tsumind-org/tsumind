@@ -887,7 +887,8 @@ export function AccountsAdmin({ status, Frame, onSignIn }: AccountsAdminProps) {
             </select>
           </label>
           <p className="text-sm text-fg-muted sm:col-span-2">
-            Người được cấp đăng nhập lần đầu bằng Google hoặc GitHub có đúng email này.
+            Người được cấp có 7 ngày để đăng nhập lần đầu bằng Google hoặc GitHub có đúng email này.
+            Quá hạn thì xoá tài khoản rồi tạo lại.
           </p>
           {createError && (
             <p className="text-sm text-danger-ink sm:col-span-2" role="alert">

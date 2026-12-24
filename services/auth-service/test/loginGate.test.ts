@@ -30,6 +30,7 @@ const { issueStepUp } = require('@tsumind/auth')
 const { hashPassword } = require('../src/password')
 const { passwordLoginAllowed } = require('../src/loginGate')
 const { purgeExpiredAccounts } = require('../src/accountPurge')
+const mailer = require('../src/mailer')
 const { app } = require('../src/index')
 
 const P = 'test-pwgate'
@@ -187,6 +188,55 @@ describe('nhận tài khoản do OWNER cấp', () => {
     for (const n of ['chu', 'cu', 'mk']) {
       const r = await google(n)
       expect([n, r.status, r.body.error]).toEqual([n, 409, 'oauth_link_required'])
+    }
+  })
+
+  const capCach = async (n: string, role: string, ngay: number) => {
+    const u = await make(n, role, false)
+    return prisma.user.update({
+      where: { id: u.id },
+      data: { createdAt: new Date(Date.now() - ngay * 24 * 60 * 60 * 1000) },
+    })
+  }
+
+  test('quá 7 ngày ⇒ AUTHOR trở lên không nhận được, không gắn lối vào nào', async () => {
+    for (const [n, role] of [
+      ['cham', 'AUTHOR'],
+      ['chamad', 'ADMIN'],
+    ] as const) {
+      const u = await capCach(n, role, 8)
+      const r = await google(n)
+      expect([n, r.status, r.body.error]).toEqual([n, 409, 'invite_expired'])
+      expect(await prisma.oAuthAccount.count({ where: { userId: u.id } })).toBe(0)
+      expect((await find(n)).lastLoginAt).toBeNull()
+    }
+  })
+
+  test('còn hạn, hoặc MEMBER quá hạn ⇒ vẫn vào được', async () => {
+    await capCach('conhan', 'AUTHOR', 6)
+    await capCach('tv', 'MEMBER', 30)
+    expect((await google('conhan')).status).toBe(200)
+    expect((await google('tv')).status).toBe(200)
+  })
+
+  test('có người nhận ⇒ thư báo tới OWNER, lần đăng nhập sau thì không', async () => {
+    const chu = await make('chubao', 'OWNER', false)
+    await make('nhan', 'AUTHOR', false)
+    const spy = jest.spyOn(mailer, 'sendMail').mockResolvedValue({ ok: true })
+    const toiChu = () =>
+      spy.mock.calls.filter(
+        (c: unknown[]) => c[0] === chu.email && String(c[1]).includes('vừa có người nhận')
+      ).length
+    const cho = () => new Promise((r) => setTimeout(r, 300))
+    try {
+      expect((await google('nhan')).status).toBe(200)
+      await cho()
+      expect(toiChu()).toBe(1)
+      expect((await google('nhan')).status).toBe(200)
+      await cho()
+      expect(toiChu()).toBe(1)
+    } finally {
+      spy.mockRestore()
     }
   })
 })
