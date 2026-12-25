@@ -3,7 +3,7 @@
 Mỗi bản phát hành **một dòng**, dạng `{version} - {DD/MM/YYYY} - {nội dung}`
 (`.standards/docs/DESIGN_SYSTEM.md` §6). Mới nhất trên cùng.
 
-tsudev là **website**, không phải app cài đặt, nên nó không mang chuỗi version
+TsuMIND là **website**, không phải app cài đặt, nên nó không mang chuỗi version
 theo khuôn `{YY}.{M}.{DD}{NN}` - khuôn đó chỉ áp cho tool/phần mềm desktop phát
 hành thành file cài. Ở đây mỗi dòng là một đợt thay đổi đáng kể, đánh dấu bằng ngày.
 
@@ -11,10 +11,11 @@ hành thành file cài. Ở đây mỗi dòng là một đợt thay đổi đán
 
 Từ 16/11/2026 mỗi lần phát hành production của `main` được gắn thẻ CalVer bằng `scripts/release-tag.js`
 (deploy frontend tự gọi). Khuôn `deploy-YYYY.MM.DD.N` từ 17/11/2026 (phiếu 20261117-V1: tiền tố `v` dành cho
-phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nội dung thẻ là danh sách PR có trong bản đó:
-<https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
+phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nội dung thẻ là danh sách PR có trong bản đó:
+<https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.26.2 - 26/12/2026 - Hết tên cũ theo `check-naming` full (HD-0007); trang An toàn trỏ chứng nhận đo lại trên `tsumind.com`
 - deploy-2026.12.26.1 - 26/12/2026 - La bàn trỏ repo trong `tsumind-org`, menu và kho gói trỏ `contact.tsumind.com`, cập nhật số người đóng góp (#833).
 - deploy-2026.12.25.13 - 25/12/2026 - Logo Quly Thu Chi không nền cho Sáng và Tối, thẻ TsuContact trỏ `contact.tsumind.com` (#831).
 - deploy-2026.12.25.12 - 25/12/2026 - Nền thiên hà chuyển động cho `tsumind.com`, bụi sao theo con trỏ chuột (SKY1, #826).
