@@ -1,5 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - `deploy-2026.12.25.8` (`tsumind.com` `27462ed9`, #819): sửa hạn lưu nhật ký ở `/privacy`, đã đo. Thư thử tới `privacy@tsumind.com`: Cloudflare ghi `delivered`, 👤 CHƯA thấy trong Gmail (LO-0044); chưa nộp TsuLich lên Google Play trước khi thấy thư.
 > 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.
 > 25/12/2026 - HD-0267: `tsuswico` đã nâng bản kê thật; `compass` đã đăng ký, chờ bản đầu tiên có cổng.
 > 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. `sounddb` đã nâng thật, phiếu ĐÓNG. Còn ở repo app: `tsucontact` thiếu ruleset thẻ (👤).
