@@ -3,7 +3,7 @@
   "product": "tsumind",
   "kind": "hub-web",
   "adr": "docs/adr/0010-duong-mang-cua-website-chinh.md",
-  "update_hosts": ["tsumind.com", "tsudev.com"],
+  "update_hosts": ["tsumind.com"],
   "store": [],
   "local_network": false,
   "allow_open_in_browser": [],
