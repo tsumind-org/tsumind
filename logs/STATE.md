@@ -1,7 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
 > 25/12/2026 - `deploy-2026.12.25.8` (`tsumind.com` `27462ed9`, #819): sửa hạn lưu nhật ký ở `/privacy`, đã đo. Thư thử tới `privacy@tsumind.com`: Cloudflare ghi `delivered`, chủ dự án thấy thư ở Thư rác (nhập lại bộ lọc Gmail, `EMAIL.md` 6.1). Hết chặn nộp TsuLich vì địa chỉ này.
-> Đã thấy dòng `UserConsent` từ lượt đăng nhập Google thật (tệp tải dữ liệu, 25/12/2026). HD-0277 gửi bộ quy ước: bắt buộc ruleset thẻ `v*`.
+> Đã thấy dòng `UserConsent` từ lượt đăng nhập Google thật (tệp tải dữ liệu, 25/12/2026). HD-0277 (đã vào `main` của bộ quy ước, #569): bắt buộc ruleset thẻ `v*`; chủ dự án đồng ý phương án A (agent tự tạo, chỉ tạo mới) 25/12/2026, chờ bộ quy ước sửa ADR và hook. Hồ sơ dữ liệu: chủ dự án điền ô vàng trong vài ngày tới.
 > 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.
 > 25/12/2026 - HD-0267: `tsuswico` đã nâng bản kê thật; `compass` đã đăng ký, chờ bản đầu tiên có cổng.
 > 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. `sounddb` đã nâng thật, phiếu ĐÓNG. `tsucontact` đã có ruleset thẻ (chủ dự án tạo 25/12/2026), đã nâng bản kê thật (run 51730014865).
