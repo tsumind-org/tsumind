@@ -49,8 +49,8 @@ const SECTIONS = [
           </li>
         </ul>
         <p>
-          Dữ liệu này không được gửi về máy chủ của chúng tôi và không nằm trong bản sao lưu đám
-          mây.
+          Dữ liệu này không được gửi về máy chủ của chúng tôi và không nằm trong bản sao lưu tự
+          động.
         </p>
         <p>
           <strong>Xuất và xoá dữ liệu:</strong> vào Cài đặt &gt; Quyền riêng tư để xuất dữ liệu ra
