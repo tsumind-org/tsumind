@@ -33,8 +33,9 @@ type NavItem = {
 const NAV: NavItem[] = [
   // "Trang chủ" rời menu từ UX3-a 5.2a (F-08, TDD v2 mục 6.2): logo đã là lối về. "Hệ sinh thái" là mega-menu
   // (`EcosystemMenu`) đứng TRƯỚC các mục dưới đây, không phải một mục NAV.
-  // "Giới thiệu" thay chỗ "Ứng dụng" (chủ dự án 15/12/2026): danh bạ app tới được qua
-  // mega-menu, "Xem tất cả" ở trang chủ và bảng lệnh. Nút "Tải ứng dụng" bên phải gỡ 23/12/2026 (chủ dự án: trùng đích).
+  // "Ứng dụng" trở lại menu 25/12/2026 (chủ dự án: cần lối vào /apps dễ thấy; trước đó gỡ 15/12, chỉ còn trong
+  // mega-menu và "Xem tất cả").
+  { key: 'apps', path: '/apps', label: 'Ứng dụng' },
   { key: 'about', path: '/gioi-thieu', label: 'Giới thiệu' },
   // "Dự án" (/projects) gỡ khỏi menu 13/11/2026: danh sách đó trống trên production
   // và mọi app thật nằm ở /apps. /projects tự chuyển về /apps khi trống.

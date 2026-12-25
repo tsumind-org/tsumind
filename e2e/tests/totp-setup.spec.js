@@ -83,7 +83,13 @@ for (const theme of ['dark', 'light']) {
     await page.getByRole('button', { name: 'Tắt 2FA' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Tắt 2FA' }).click();
     const stepUp = page.getByRole('dialog', { name: 'Xác thực lại' });
-    await stepUp.getByLabel('Mã TOTP').fill(totpCode(secret));
+    // Gõ TỪNG PHÍM, không bấm vào ô và không `fill`: `fill` tự lấy lại focus nên không thấy lỗi hộp thoại giật con trỏ
+    // khỏi ô sau mỗi ký tự (25/12/2026).
+    const otp = stepUp.getByLabel('Mã TOTP');
+    await expect(otp).toBeFocused();
+    const code = totpCode(secret);
+    await page.keyboard.type(code);
+    await expect(otp).toHaveValue(code);
     await stepUp.getByRole('button', { name: 'Xác nhận' }).click();
     await expect(page.getByText('Đã tắt xác thực hai bước.')).toBeVisible({ timeout: 15000 });
     await ctx.close();
