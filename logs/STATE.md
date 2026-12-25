@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 26/12/2026 - D-19 xong: La bàn trỏ `tsumind-org/app-la-ban`; chụp lại kho gói (TsuContact về `contact.tsumind.com`) và số người đóng góp (TsuFiles 104);
+> `SECURITY.md` cùng mẫu Issue ghi `tsumind.com`. Chưa deploy. Rà sâu: 0 vi phạm. Winget: 8 PR `tsumind.*` còn chờ Microsoft. Nợ tên cũ (`check-naming` full): 863 dòng.
 > 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. `deploy-2026.12.25.13` (`tsumind.com` `32858bd6`, #831), đã đo.
 > Menu ở `id.`, `console.` còn liên kết `contact.tsudev.com` (vẫn chạy), tự đổi ở lần deploy kế của hai app đó.
 > Rà quét 25/12/2026: chỉ thiếu `tsuguard` (chưa có bản Linux). Winget `tsumind.*` còn chờ Microsoft duyệt (HD-0217).
@@ -17,7 +19,7 @@
 > Giữ 25/01/2027 cho TsuDisk và Sound Db (đã công bố ở `/privacy`, xoá dữ liệu không lấy lại được): máy chủ tự chạy, không chặn việc nào.
 > Đo 25/12/2026: chưa gói `tsumind.*` nào vào winget-pkgs (6 sản phẩm chờ Microsoft; TsuDisk #509408 cần ký CLA); `contact.tsumind.com` chưa có DNS.
 > 25/12/2026 - `deploy-2026.12.25.9` (`tsumind.com` `29adede6`, `id.` `e505e739`, Render `05fabf4a`, #821): báo trước việc ngừng tài khoản Sound Db (HD-0273), đã đo.
-> LO-0071 (`ci:cho` bỏ sót CodeQL) đã sửa ở bộ quy ước v13.157.0, chờ đồng bộ về repo này.
+> LO-0071 (`ci:cho` bỏ sót CodeQL): bản sửa đã về repo này cùng v13.159.1.
 > 25/12/2026 - `deploy-2026.12.25.8` (`tsumind.com` `27462ed9`, #819): sửa hạn lưu nhật ký ở `/privacy`, đã đo. Thư thử tới `privacy@tsumind.com`: Cloudflare ghi `delivered`, chủ dự án thấy thư ở Thư rác (nhập lại bộ lọc Gmail, `EMAIL.md` 6.1). Hết chặn nộp TsuLich vì địa chỉ này.
 > Đã thấy dòng `UserConsent` từ lượt đăng nhập Google thật (tệp tải dữ liệu, 25/12/2026). HD-0277 (đã vào `main` của bộ quy ước, #569): bắt buộc ruleset thẻ `v*`; chủ dự án đồng ý phương án A (agent tự tạo, chỉ tạo mới) 25/12/2026, chờ bộ quy ước sửa ADR và hook. Repo `tsumind` đã có hai ruleset thẻ (chủ dự án tạo). Hồ sơ dữ liệu: chủ dự án điền ô vàng trong vài ngày tới.
 > 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.

@@ -1,5 +1,5 @@
 name: Bug report - Báo lỗi
-description: Something on tsudev.com or in this repository does not work. Có gì đó trên tsudev.com không chạy đúng.
+description: Something on tsumind.com or in this repository does not work. Có gì đó trên tsumind.com không chạy đúng.
 labels: [bug]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: url
     attributes:
       label: Page or component - Trang hoặc thành phần
-      placeholder: https://tsudev.com/apps
+      placeholder: https://tsumind.com/apps
     validations:
       required: true
   - type: textarea

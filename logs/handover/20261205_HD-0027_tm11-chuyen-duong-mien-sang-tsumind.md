@@ -59,3 +59,6 @@ RP), `/oidc/jwks`, `/.well-known/tsudev/versions.json`, `/api/me/entitlements`, 
   `tools/check_urls.py` ở tsutramon. 6/6 phiếu con vẫn MỞ. Miễn trừ `LEGACY_EXEMPT` giữ nguyên tới khi bản đã cài chuyển hết.
 
 > 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: phiếu con của tsutramon đã đóng; qulythuchi, sound-db, tsucwico, tsuswico còn MỞ.
+
+> 26/12/2026 - Vẫn MỞ: phiếu con ở sound-db, tsucwico, tsuswico, tsutramon đã đóng; còn `qulythuchi` ghi MỞ, `tsusync` không thấy phiếu con. Chưa đo lại
+> lưu lượng tên cũ nên giữ `LEGACY_EXEMPT`.
