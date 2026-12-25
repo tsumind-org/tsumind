@@ -3,7 +3,7 @@
 - **Mã phiếu**: WEB-0053
 - **Từ**: phiên điều phối (`tsumind-standards`) - **Đến**: phiên website chính `tsumind`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: ĐÃ XỬ LÝ (chờ gộp + deploy)
+- **Trạng thái**: ĐÃ XỬ LÝ (#831, `deploy-2026.12.25.13`, đã đo trang thật)
 - **Ưu tiên**: thường - làm SAU khi `tsumind-org/qulythuchi#168` đã gộp và website sản phẩm đã triển khai
 
 ## 1. Bối cảnh

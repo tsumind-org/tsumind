@@ -15,6 +15,7 @@ phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyê
 <https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.25.13 - 25/12/2026 - Logo Quly Thu Chi không nền cho Sáng và Tối, thẻ TsuContact trỏ `contact.tsumind.com` (#831).
 - deploy-2026.12.25.12 - 25/12/2026 - Nền thiên hà chuyển động cho `tsumind.com`, bụi sao theo con trỏ chuột (SKY1, #826).
 - deploy-2026.12.25.11 - 25/12/2026 - Giữ con trỏ trong ô OTP ở `id.` và `console.`, thêm mục Ứng dụng vào menu (#825).
 - deploy-2026.12.25.10 - 25/12/2026 - Bảng màu TsuMIND cho `tsumind.com`, `id.`, `console.` (XD4R, #824).

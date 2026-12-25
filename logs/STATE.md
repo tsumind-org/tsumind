@@ -1,6 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. Chờ gộp + deploy.
+> 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. `deploy-2026.12.25.13` (`tsumind.com` `32858bd6`, #831), đã đo.
+> Menu ở `id.`, `console.` còn liên kết `contact.tsudev.com` (vẫn chạy), tự đổi ở lần deploy kế của hai app đó.
 > Rà quét 25/12/2026: chỉ thiếu `tsuguard` (chưa có bản Linux). Winget `tsumind.*` còn chờ Microsoft duyệt (HD-0217).
 > 25/12/2026 - #827 đã gộp, chủ dự án đã xoá `VERSIONS_RAISE_TOKEN` ở Render. Đồng bộ bộ quy ước v13.159.1 (làm liên tục, không chờ ngày hẹn tự đặt), bản kê thông tin repo thêm
 > `app-la-ban`, `tsu2015`. Cổng bản quyền theo bản chuẩn (#829) đã gộp. Hồ sơ OpenSSF
@@ -8,7 +9,7 @@
 > 25/12/2026 - #822 vào `main`, Render đang chạy bản này: gỡ bí mật chung nâng bản kê.
 > 25/12/2026 - `deploy-2026.12.25.10` (`tsumind.com` `81e4505a`, `id.` `7c2d2953`, `console.` `b2571eab`, Render `21698e81`, #824): bảng màu TsuMIND (XD4R), đã đo ở hai chế độ.
 > 25/12/2026 - `deploy-2026.12.25.12` (`tsumind.com` `caec7127`, #826): SKY1 nền thiên hà + hiệu ứng con trỏ chuột, đã đo trang thật. `deploy-2026.12.25.11` (#825): OTP giữ
-> con trỏ, mục Ứng dụng (`id.` `215196e2`, `console.` `f2bb3de1`); 👤 thử lại OTP ở `console.`.
+> con trỏ, mục Ứng dụng (`id.` `215196e2`, `console.` `f2bb3de1`); chủ dự án đã đăng nhập `console.` bằng OTP được.
 > Bẫy: trong vài phút đầu sau deploy, trang và tệp `_next/static` có thể lệch phiên bản nên trả 404; chờ rồi đo lại trước khi kết luận.
 > #822 chạy ở Render, #823 đã gộp, CodeQL #179 đã đóng là báo nhầm (chủ dự án đồng ý).
 > 📌 Chủ dự án 25/12/2026: KHÔNG chờ ngày hẹn tự đặt. Gặp dòng ⏰ thì đo điều kiện, đạt là làm ngay; chỉ giữ ngày khi đã hứa công khai, hạn pháp lý hoặc
