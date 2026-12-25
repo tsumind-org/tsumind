@@ -508,6 +508,74 @@ html:has(.tsu-intro) .tsu-reveal-cell {
   );
 }
 
+/* NỀN THIÊN HÀ của tsumind.com (components/SkyBackdrop.tsx + lib/galaxy.ts, chủ dự án 25/12/2026, ADR-0007). Đủ sáng ở
+   màn đầu trang chủ; trang khác và khi đã cuộn vào phần đọc thì hạ xuống để chữ giữ tương phản. Nền lưới ở trên chỉ
+   nhường chỗ khi thiên hà đã vẽ xong (`data-on`); `id.` và `console.` không có khối này nên vẫn là nền lưới. */
+.tsu-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.5;
+  transition: opacity 600ms ease;
+}
+.tsu-sky[data-full] {
+  opacity: 1;
+}
+.tsu-sky[data-full][data-reading] {
+  opacity: 0.4;
+}
+.tsu-sky canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.tsu-sky-tilt {
+  position: absolute;
+  left: 50%;
+  top: 44vh;
+  width: min(1150px, 165vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-22deg) scaleY(0.46);
+  transition: opacity 600ms ease;
+}
+.tsu-sky:not([data-full]) .tsu-sky-tilt {
+  opacity: 0.35;
+}
+.tsu-sky[data-reading] .tsu-sky-tilt {
+  opacity: 0.35;
+}
+.tsu-sky canvas.tsu-sky-spin {
+  width: 100%;
+  height: 100%;
+  /* Xoay theo NẤC, 10 nấc/giây (0,14 độ mỗi nấc, mắt không thấy khựng). Xoay `linear` là ghép lại cả màn hình 60 lần/giây
+     chồng lên lớp sao: đo 25/12/2026 trên điện thoại tầm trung, phản hồi chạm (INP) từ 112 lên 592 ms; theo nấc còn ~140 ms. */
+  animation: tsu-sky-spin 260s steps(2600) infinite;
+}
+/* Điện thoại: 3 nấc/giây. Đang chạm/gõ (`data-yield`): đứng yên để trang phản hồi trước. */
+@media (pointer: coarse) {
+  .tsu-sky canvas.tsu-sky-spin {
+    animation-timing-function: steps(780);
+  }
+}
+.tsu-sky[data-yield] canvas.tsu-sky-spin {
+  animation-play-state: paused;
+}
+@keyframes tsu-sky-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsu-sky canvas.tsu-sky-spin {
+    animation: none !important;
+  }
+}
+:root:has(.tsu-sky[data-on]) .tsu-backdrop {
+  opacity: 0;
+}
+
 /* Khối kêu gọi cuối trang chủ: cùng lưới chấm, toả từ đỉnh thẻ (thay quầng aurora loang, ECO-b). */
 .tsu-cta-pattern {
   position: absolute;
@@ -1665,6 +1733,15 @@ html:has(.tsu-intro) body {
   background: color-mix(in srgb, var(--bg-base) 90%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+}
+/* Chưa ghim (còn ở màn đầu trang chủ): bỏ nền, không thì lộ thành một hộp đặc trên nền thiên hà. */
+:root[data-tsu-intro='top'] .tsu-sticky-heading {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-tsu-intro='top'] .tsu-sticky-heading::after {
+  content: none;
 }
 .tsu-sticky-heading > div {
   margin-bottom: 0;

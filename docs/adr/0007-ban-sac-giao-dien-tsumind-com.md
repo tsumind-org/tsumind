@@ -36,4 +36,7 @@ Hiện trạng (chủ dự án chốt 10-25/11/2026, bộ quy ước v6.0.0 tr�
 - UX3-a..c làm tiếp ngay trên hệ token hiện tại; không có migration màu.
 - (25/12/2026, phiếu XD4R) `data-product` chuyển sang `tsumind`: bộ quy ước đã có bảng màu thống nhất với sổ tay (`BRAND_GUIDELINES.md`
   mục 0). Thay bảng xanh `tsudev` chốt 19/11/2026. Phông giữ nguyên theo mục 2, ghi đè ở `globals.css`.
+- (25/12/2026, SKY1, chủ dự án quyết) `tsumind.com` có nền thiên hà chuyển động: thiên hà xoay, tinh vân, sao chớp, sao xẹt, sao chổi, vụ nổ
+  sao. Hoạ tiết chữ ký `quang-sang` vẫn tĩnh; thiên hà là lớp riêng nằm dưới nó. Trang đọc chữ hạ độ sáng, `id.` và `console.` giữ nền
+  lưới tĩnh. Giảm chuyển động thì đứng yên.
 - Đổi hướng sau này: đề xuất ở `tsumind-standards` (`docs/SYNC.md`), không sửa `packages/ui/src/tokens.css` tay.

@@ -9,6 +9,11 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (25/12/2026, `deploy-2026.12.25.6`) Deploy, thông báo hiện ở `/privacy`
 - [ ] ⏰ 25/01/2027: đo `/oidc/auth` với `client_id=tsudisk` và `sounddb` đều trả `invalid_client`, nhật ký quản trị có `oauth_client.retire`; rồi gỡ hai dòng thông báo, đóng XD-0017 và HD-0273
 
+## Phase SKY1 - Nền thiên hà cho `tsumind.com` (chủ dự án quyết 25/12/2026, ADR-0007)
+
+- [x] `lib/galaxy.ts` + `components/SkyBackdrop.tsx`: thiên hà xoay, tinh vân, sao chớp, sao xẹt, sao chổi, vụ nổ sao; hai chế độ màu; giảm chuyển động thì đứng yên
+- [ ] Duyệt PR, deploy `tsumind.com`, đo trang thật
+
 ## Kế hoạch huy hiệu
 
 Theo `.standards/docs/CERTIFICATION.md` mục 2 (phiếu HH1). Repo này là website, không phát hành tệp cài.
@@ -356,17 +361,17 @@ Nghiệm thu: CI xanh, hai điều đo ở trên đạt.
 
 ## Hàng đợi phiếu 02/12/2026 (xếp ở phiên `tsudev-19`, 03/12)
 
-| Phiếu    | Việc còn lại                                                                                                                                               | Khi nào                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| TM10M    | XONG cùng TM5b                                                                                                                                             | -                               |
-| UT1      | XONG: không job macOS/iOS/Linux nào (đo 03/12); `/apps` theo ADR-0009 từ PH3                                                                               | -                               |
-| TMP1     | XONG 03/12 (TM5C): đã xoá ~146 MB, không có dump                                                                                                           | bất kỳ                          |
-| GI1T     | XONG 03/12: chủ dự án xem - chỉ là mã ⇒ đổi tên `scripts/console-env-sync.sh` + PR                                                                         | -                               |
-| NN1      | XONG 03/12: `docs/architecture.md` → `docs/ARCHITECTURE.md` (cổng 5g đòi đúng tên) + 3 mục; 3 dòng `AGENTS.md` B.1; khoảng trống ⇒ NN1b                    | -                               |
-| TK1-ADR3 | Phase **TK2**: xếp tầng token trong `AGENTS.md` B.1, đích tầng 0 (workflow deploy CI + Environment secret 👤)                                              | sau NN1                         |
-| NB1R     | Phase **NB1**: kiểm kê đường mạng của website, khai `network-egress.json` (Turnstile, video nhúng, OAuth là chức năng web - E5 + ADR)                      | sau TK2, trước bản phát hành kế |
-| XD4R     | Sync bộ quy ước `13.5.0` ⇒ `data-product="tsudev"` → `tsumind` + test tương phản; thử Exo 2 cho tiêu đề (đo `size-adjust`); 👤 hỏi số 0 trơn riêng/toàn hệ | cùng TM7b hoặc UX3              |
-| HD4R     | Gộp vào Kế hoạch huy hiệu (HH1): C4/C10/C11, `sitemap.xml`/`robots.txt`; C9 xác minh Domain `tsumind.com` (DNS TXT, 👤 Search Console)                     | hạn 10/12/2026 cùng HH1         |
+| Phiếu    | Việc còn lại                                                                                                                                                                                           | Khi nào                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| TM10M    | XONG cùng TM5b                                                                                                                                                                                         | -                               |
+| UT1      | XONG: không job macOS/iOS/Linux nào (đo 03/12); `/apps` theo ADR-0009 từ PH3                                                                                                                           | -                               |
+| TMP1     | XONG 03/12 (TM5C): đã xoá ~146 MB, không có dump                                                                                                                                                       | bất kỳ                          |
+| GI1T     | XONG 03/12: chủ dự án xem - chỉ là mã ⇒ đổi tên `scripts/console-env-sync.sh` + PR                                                                                                                     | -                               |
+| NN1      | XONG 03/12: `docs/architecture.md` → `docs/ARCHITECTURE.md` (cổng 5g đòi đúng tên) + 3 mục; 3 dòng `AGENTS.md` B.1; khoảng trống ⇒ NN1b                                                                | -                               |
+| TK1-ADR3 | Phase **TK2**: xếp tầng token trong `AGENTS.md` B.1, đích tầng 0 (workflow deploy CI + Environment secret 👤)                                                                                          | sau NN1                         |
+| NB1R     | Phase **NB1**: kiểm kê đường mạng của website, khai `network-egress.json` (Turnstile, video nhúng, OAuth là chức năng web - E5 + ADR)                                                                  | sau TK2, trước bản phát hành kế |
+| XD4R     | ĐÃ LÀM 25/12/2026 (#824), còn 👤 số 0 trơn. Sync bộ quy ước `13.5.0` ⇒ `data-product="tsudev"` → `tsumind` + test tương phản; thử Exo 2 cho tiêu đề (đo `size-adjust`); 👤 hỏi số 0 trơn riêng/toàn hệ | cùng TM7b hoặc UX3              |
+| HD4R     | Gộp vào Kế hoạch huy hiệu (HH1): C4/C10/C11, `sitemap.xml`/`robots.txt`; C9 xác minh Domain `tsumind.com` (DNS TXT, 👤 Search Console)                                                                 | hạn 10/12/2026 cùng HH1         |
 
 ## Phase TK2 - Token nền tảng theo ADR-0003 (phiếu `20261202-TK1-ADR3`, 03/12/2026)
 
