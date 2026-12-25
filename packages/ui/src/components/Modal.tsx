@@ -30,22 +30,31 @@ export const Modal = ({ open, onClose, title, children, closeButton = true }: Mo
   // document.activeElement trả Element, không phải HTMLElement - chỉ HTMLElement
   // mới có focus(). Thu hẹp ngay tại chỗ gán thay vì đoán ở chỗ dùng.
   const restoreRef = useRef<HTMLElement | null>(null);
+  // Nơi gọi thường truyền `onClose` là hàm mới ở MỖI lần vẽ. Để nó trong mảng phụ thuộc của effect dưới thì mỗi ký tự
+  // gõ vào ô nhập lại chạy effect: trả focus rồi đưa focus về khung hộp thoại, người dùng phải bấm chuột lại vào ô
+  // sau từng số OTP (chủ dự án báo 25/12/2026). Giữ bản mới nhất trong ref, như `useFocusTrap`.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return undefined;
     const active = document.activeElement;
     restoreRef.current = active instanceof HTMLElement ? active : null;
-    panelRef.current?.focus();
+    // Hộp hỏi mã OTP: vào thẳng ô mã, gõ được ngay. Hộp khác: focus khung để trình đọc màn hình đọc tiêu đề trước.
+    const otp = panelRef.current?.querySelector<HTMLElement>('input[autocomplete="one-time-code"]');
+    (otp ?? panelRef.current)?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose) onClose();
+      if (e.key === 'Escape') closeRef.current?.();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       restoreRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
