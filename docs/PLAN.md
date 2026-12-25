@@ -15,7 +15,7 @@ Theo `.standards/docs/CERTIFICATION.md` mục 2 (phiếu HH1). Repo này là web
 
 | Mã      | Huy hiệu                 | Trạng thái (đo 25/12/2026)                                                          | Hồ sơ                    | Hạn        | Người làm  |
 | ------- | ------------------------ | ----------------------------------------------------------------------------------- | ------------------------ | ---------- | ---------- |
-| C1      | OpenSSF Best Practices   | đạt passing (16731); còn ghi `tsudev.com` và Apache-2.0, cần sửa thành AGPL-3.0     | `docs/best-practices.md` | 31/01/2027 | 👤 + agent |
+| C1      | OpenSSF Best Practices   | đạt passing (16731); nguồn trong repo đã đúng, chờ 👤 lưu bản cập nhật trên trang   | `docs/best-practices.md` | 31/01/2027 | 👤 + agent |
 | C2      | OpenSSF Scorecard        | đạt 9,2 (đích >= 7)                                                                 | `docs/THREAT_MODEL.md`   | -          | agent      |
 | C3      | Chữ ký bản phát hành     | không áp dụng: repo không có Release                                                | -                        | -          | -          |
 | C4 - C8 | Cửa hàng và tệp cài      | không áp dụng: website, không phải ứng dụng                                         | -                        | -          | -          |

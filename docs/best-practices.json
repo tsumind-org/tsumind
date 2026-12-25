@@ -1,12 +1,14 @@
 {
   "fields": {
     "name": "TsuMIND",
-    "homepage_url": "https://tsudev.com"
+    "description": "Website of the TsuMIND ecosystem: app directory, one-command installers (winget, Scoop, Homebrew, APT/DNF), signed downloads and shared accounts",
+    "homepage_url": "https://tsumind.com",
+    "license": "AGPL-3.0-only"
   },
   "criteria": {
     "description_good": [
       "Met",
-      "README.md describes what the website does (app directory, one-command installers, signed downloads, blog, docs, shared accounts), with an English summary: https://github.com/tsumind-org/tsumind/blob/main/README.md"
+      "README.md describes what the website does (app directory, one-command installers, signed downloads, shared accounts), with an English summary: https://github.com/tsumind-org/tsumind/blob/main/README.md"
     ],
     "interact": [
       "Met",
@@ -42,7 +44,7 @@
     ],
     "sites_https": [
       "Met",
-      "The project website https://tsudev.com, the repository and downloads all use HTTPS only (HSTS max-age=63072000; includeSubDomains; preload)."
+      "The project website https://tsumind.com, the repository and downloads all use HTTPS only (HSTS max-age=63072000; includeSubDomains; preload)."
     ],
     "discussion": [
       "Met",
@@ -71,11 +73,11 @@
     "repo_distributed": ["Met", "git (a distributed version control system) on GitHub."],
     "version_unique": [
       "Met",
-      "tsudev.com is deployed continuously. Every production deployment of main gets a unique calendar version tag deploy-YYYY.MM.DD.N (vYYYY.MM.DD.N before 17 Nov 2026), created automatically after the deploy by scripts/release-tag.js: https://github.com/tsumind-org/tsumind/tags"
+      "tsumind.com is deployed continuously. Every production deployment of main gets a unique calendar version tag deploy-YYYY.MM.DD.N (vYYYY.MM.DD.N before 17 Nov 2026), created automatically after the deploy by scripts/release-tag.js: https://github.com/tsumind-org/tsumind/tags"
     ],
     "version_semver": [
       "Met",
-      "Versions use Calendar Versioning (CalVer) YYYY.MM.DD with a micro counter .N for several deployments on the same day, e.g. deploy-2026.11.17.7. The deploy- prefix keeps website deployments apart from app release tags (vYY.M.DDNN) across the tsudev ecosystem."
+      "Versions use Calendar Versioning (CalVer) YYYY.MM.DD with a micro counter .N for several deployments on the same day, e.g. deploy-2026.11.17.7. The deploy- prefix keeps website deployments apart from app release tags (vYY.M.DDNN) across the TsuMIND ecosystem."
     ],
     "version_tags": [
       "Met",
@@ -135,7 +137,7 @@
     ],
     "test": [
       "Met",
-      "About 90 unit/integration test files (Jest) in services/*/test, apps/frontend-main/test and packages/*/test, Rust tests for the signing component, and Playwright end-to-end tests in e2e/tests: https://github.com/tsumind-org/tsumind/tree/main/services/auth-service/test"
+      "More than 180 unit/integration test files (Jest) in services/*/test, apps/frontend-main/test and packages/*/test, Rust tests for the signing component, and Playwright end-to-end tests in e2e/tests: https://github.com/tsumind-org/tsumind/tree/main/services/auth-service/test"
     ],
     "test_invocation": [
       "Met",
@@ -227,7 +229,7 @@
     ],
     "vulnerabilities_fixed_60_days": [
       "Met",
-      "No unpatched vulnerability of medium or higher severity: 0 open Dependabot and code scanning alerts, npm audit --omit=dev must show 0 High/Critical in CI. The only known advisory is GHSA-gcqx-w48m-w2h4 (deepmerge, LOW, development-only via Jest, no fixed version yet)."
+      "No unpatched vulnerability of medium or higher severity is known: 0 open Dependabot alerts, npm audit reports 0 vulnerabilities (25 Dec 2026), and CI fails on any High/Critical advisory in production dependencies."
     ],
     "vulnerabilities_critical_fixed": [
       "Met",
@@ -247,7 +249,7 @@
     ],
     "static_analysis_fixed": [
       "Met",
-      "0 open code scanning alerts; findings (e.g. CodeQL #99 TOCTOU) are fixed or dismissed with a written reason."
+      "Every CodeQL finding is reviewed; confirmed ones are fixed (e.g. #99 TOCTOU) and false positives are dismissed with a written reason. No confirmed medium or higher vulnerability is open (25 Dec 2026)."
     ],
     "static_analysis_often": ["Met", "CodeQL runs on every push and pull request."],
     "dynamic_analysis": [

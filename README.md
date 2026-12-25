@@ -9,7 +9,7 @@
 Website cá nhân của TsuMIND để **phát hành file cài đặt của các app tự phát
 triển**: mỗi bản có SHA-256 do máy chủ tính và chữ ký Ed25519 người tải tự kiểm
 được. Kèm **dự án & bản quyền** (giấy phép, trạng thái đăng ký quyền tác giả),
-blog, kho tài liệu và **xác thực**.
+hướng dẫn cài đặt và **xác thực**.
 
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
@@ -24,9 +24,9 @@ Monorepo npm workspaces. Đặc tả gốc: [`documents-tsudev.md`](documents-ts
 
 ## English summary
 
-tsudev is the source of [tsumind.com](https://tsumind.com), the home of the tsudev open-source ecosystem: an app
+TsuMIND is the source of [tsumind.com](https://tsumind.com), the home of the TsuMIND open-source ecosystem: an app
 directory with one-command installers (winget, Scoop, Homebrew, APT/DNF), signed downloads (server-computed SHA-256 +
-Ed25519 signatures), a blog, documentation and the shared account system (passwords hashed with Argon2id, TOTP and
+Ed25519 signatures) and the shared account system (passwords hashed with Argon2id, TOTP and
 passkey 2FA, OpenID Connect sign-in for ecosystem apps). Licensed under [AGPL-3.0-only](LICENSE).
 
 - Contributing, tests and versioning: [`CONTRIBUTING.md`](CONTRIBUTING.md) - issues in English are welcome.
@@ -34,7 +34,7 @@ passkey 2FA, OpenID Connect sign-in for ecosystem apps). Licensed under [AGPL-3.
 - Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); security design and threat model:
   [`docs/security-plan.md`](docs/security-plan.md); OpenSSF Best Practices answers:
   [`docs/best-practices.md`](docs/best-practices.md) (project [16731](https://www.bestpractices.dev/projects/16731), passing).
-- Every production deployment is tagged `vYYYY.MM.DD.N`: <https://github.com/tsumind-org/tsumind/tags>.
+- Every production deployment is tagged `deploy-YYYY.MM.DD.N`: <https://github.com/tsumind-org/tsumind/tags>.
 
 ## Bắt đầu
 
@@ -61,15 +61,15 @@ content-service và website; MinIO chạy bằng `npm run minio:up`.
 
 ## Cấu trúc
 
-| Thư mục                    | Nội dung                                            | Cổng |
-| -------------------------- | --------------------------------------------------- | ---- |
-| `apps/frontend-main`       | Next.js 16 - app duy nhất: dự án, blog, docs, admin | 3000 |
-| `services/content-service` | blog, docs, dự án & bản quyền                       | 4001 |
-| `services/auth-service`    | mật khẩu, 2FA, passkey                              | 4004 |
-| `packages/db`              | schema Prisma, migration, seed                      | -    |
-| `packages/ui`              | design system + Storybook                           | 6006 |
-| `packages/brand`           | ảnh nguồn logo/favicon/avatar                       | -    |
-| `infrastructure/`          | hạ tầng, Worker canh site, cấu hình R2              | -    |
+| Thư mục                    | Nội dung                                          | Cổng |
+| -------------------------- | ------------------------------------------------- | ---- |
+| `apps/frontend-main`       | Next.js 16 - trang chính: dự án, tải app, cài đặt | 3000 |
+| `services/content-service` | dự án, hồ sơ, bản phát hành (ký + niêm phong)     | 4001 |
+| `services/auth-service`    | mật khẩu, 2FA, passkey                            | 4004 |
+| `packages/db`              | schema Prisma, migration, seed                    | -    |
+| `packages/ui`              | design system + Storybook                         | 6006 |
+| `packages/brand`           | ảnh nguồn logo/favicon/avatar                     | -    |
+| `infrastructure/`          | hạ tầng, Worker canh site, cấu hình R2            | -    |
 
 Mỗi thư mục có `README.md` riêng.
 
@@ -77,7 +77,7 @@ Mỗi thư mục có `README.md` riêng.
 
 ```bash
 npm run dev:local        # chạy toàn bộ stack
-npm run dev:services     # chỉ 3 service
+npm run dev:services     # chỉ 2 service
 npm run dev:frontends    # chỉ app Next
 npm run db:migrate       # prisma migrate deploy
 npm run db:generate      # BẮT BUỘC sau khi đổi schema.prisma
