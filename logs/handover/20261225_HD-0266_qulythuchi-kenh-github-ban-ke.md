@@ -16,12 +16,12 @@ App đã có cổng bắt buộc cập nhật (`tsumind-org/qulythuchi` PR #159,
 
 Đăng ký sản phẩm theo `APP_INTEGRITY.md` mục 2.1.3 điểm 5: `scripts/bi-mat-nang-ban-ke.sh --dat qulythuchi qulythuchi github`.
 
-| Trường | Giá trị |
-| --- | --- |
-| Mã sản phẩm | `qulythuchi` |
-| Repo | `tsumind-org/qulythuchi` |
-| Kênh | `github` |
-| Nền tảng | `windows`, `android` |
+| Trường      | Giá trị                  |
+| ----------- | ------------------------ |
+| Mã sản phẩm | `qulythuchi`             |
+| Repo        | `tsumind-org/qulythuchi` |
+| Kênh        | `github`                 |
+| Nền tảng    | `windows`, `android`     |
 
 ## 3. Điều cần biết
 
