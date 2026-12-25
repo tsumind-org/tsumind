@@ -31,8 +31,8 @@ mục chỉ người làm được thì chuyển vào "Danh sách chờ chủ d�
    chủ dự án duyệt.
 5. Thao tác cần người: đăng nhập trình duyệt, 2FA, email ICANN, thu hồi OAuth app, thanh toán, bấm Allow.
 
-**Nhịp làm**: mỗi ngữ cảnh MỘT Phase theo thứ tự hàng đợi (bỏ qua Phase đang chặn, lấy Phase kế); Phase lớn/bảo mật/hạ tầng ⇒ Opus
-(`AGENT_PROTOCOL` 4.1). Xong Phase: `[x]`, STATE, commit, PR, gộp, AKB, báo một dòng rồi DỪNG chờ `/clear` + "tiếp".
+**Nhịp làm**: từng Phase theo thứ tự hàng đợi (bỏ qua Phase đang chặn, lấy Phase kế); Phase lớn/bảo mật/hạ tầng ⇒ Opus
+(`AGENT_PROTOCOL` 4.1). Xong Phase: `[x]`, STATE, commit, PR, gộp, AKB, báo một dòng rồi làm tiếp Phase kế (mục 4.5).
 Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không bị chặn ở bảng dưới.
 
 ### Hàng đợi (thứ tự ưu tiên)
@@ -40,8 +40,9 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | # | Phase | Việc | Loại | Ghi chú |
 | --- | --- | --- | --- | --- |
 | Q1 ✅ | Rà PLAN (XONG 03/12/2026) | Đánh `[x]` mục đã xong mà quên đánh: HD4 (`v13.5.0`), AG1 (`v13.9.0`), WR1, HD5 (`actionlint`/`zizmor` đã có ở `~/.local/bin` - đối chiếu sha256 ghim), XD4 (tuỳ chọn ⇒ quyết làm/không), NN1, UT1 (đối chiếu tracker) | nhỏ | Kiểm bằng tag/release/`gh` trước khi đánh; mục nào chưa xong ghi rõ còn gì |
-| Q2 | MTA1 phần A | ⏰ **09/12/2026**: MTA-STS `enforce` theo mục 00 phiếu MTA1; `tsumind.com` lịch riêng >= 15/12 | hạ tầng | Không làm trước ngày |
-| Q3 | RQ1 | ⏰ sau 05/12 10:44: soạn ruleset repo chưa báo ⇒ dòng `!`; đo lại tracker | bảo mật | `logs/RQ1_TRACKER.md` |
+| **Q0** | XK-DP | Theo phiếu `XD-0096` (repo riêng tư `tsumind-infra`), giai đoạn 0 tới 8 | bảo mật | Xếp trước mọi việc thường; dẫn chủ dự án mỗi tin nhắn một bước |
+| Q2 | MTA1 phần A | MTA-STS `enforce` theo mục 00 phiếu MTA1, cả `tsumind.com` | hạ tầng | Chờ bên ngoài: chưa có báo cáo TLS nào (đo 25/12/2026) |
+| Q3 | RQ1 | XONG 25/12/2026: ruleset khớp mẫu mọi repo, đã đo lại | bảo mật | `logs/RQ1_TRACKER.md` |
 | Q4 | Theo dõi phiếu con | DP-0001 (ID1, hạn sync 10/12), DP-0002 (TEN1, hạn 11/12), DP-0003 (CN2, hạn 11/12, `logs/CN2_TRACKER.md`), DP-0004 (KV1, không hạn), DP-0005 (TM9a, hạn soạn 18/12), DP-0006 (TM9b, hạn soạn 18/12), TM7, CT0 G0, NN1, UT1, HD9R/HD9B, KN5R (hạn 10/12): đọc "Kết quả", cập nhật tracker, nhắc repo quá hạn | định kỳ | Mỗi lần mở phiên làm nhanh trước Phase chính |
 | Q5 ✅ | TM12 (XONG 03/12/2026, PR #235, release `v13.16.0`) | Dọn chữ `tsudev` sót trong bộ quy ước: script phân loại bất biến/sót, đổi theo lô, release | vừa | Giữ định danh đã công bố |
 | Q6 ✅ | TEN1 (XONG 04/12/2026, `v13.20.0`; còn theo dõi DP-0002 ở Q4) | Định danh kỹ thuật tiếng Anh, team `maintainers`: đo chuyển hướng tên team, sửa `NAMING_CONVENTION`, cổng 5c nhận hai tên, đổi team, phiếu con | vừa | Đổi team bằng `tsumind-tsudev` (admin); CODEOWNERS ⇒ nhóm DỪNG |
@@ -49,7 +50,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | Q8 ✅ | KV1 (XONG 04/12/2026, `v13.23.0`; theo dõi DP-0004 ở Q4) | Công cụ tạo tệp nhập Secrets Manager + `tsu-kv so-sanh`, phiếu con repo token tầng 2 | bảo mật | Opus; không đọc giá trị bí mật |
 | Q9 ✅ | TM4 phần A (XONG 04/12/2026: DS đạt, trang giữ chỗ không cần, `lech-dns.yml` chạy xanh; phần còn lại đi theo TM6/TM10) | DS lên vùng cha, workflow lệch DNS định kỳ + sao lưu tuần, trang giữ chỗ `tsumind.com` | hạ tầng | Cần secret chỉ-đọc ở repo ⇒ nếu thiếu ghi `[OWNER]` |
 | Q10 | ~~TM5~~ ✅ (04/12) → TM6 (đã đo 04/12, chờ `LO-0003` repo `tsudev`) → ~~TM9a~~ ✅ (04/12, theo dõi DP-0005 ở Q4) → ~~TM9b~~ ✅ phần điều phối (04/12, theo dõi DP-0006 ở Q4) → TM10 (chờ phiếu repo con `HD-0007`, `LO-0006`) | `id.tsumind.com` đa issuer; website gốc; tuyên bố liên tục khoá ký + winget/Scoop `tsumind-*`; redirect `tsudev.com` | lớn, tuần tự | KHÔNG xoay khoá (D-06); OAuth redirect URI mới có thể cần `[OWNER]` |
-| Q11 | ACC1 bước 3 | Đo lại `gh-url-audit.sh --owner tsudev-tsudev`; chuyển `app-la-ban` vào org bằng tài khoản admin + bật lại bảo mật, đối chiếu trước/sau | vừa | Quy trình `logs/handover/20261109-03_*` (repo tsudev) |
+| Q11 ✅ | ACC1 bước 3 (XONG 25/12/2026: `app-la-ban` ở `tsumind-org`; `tsudev-tsudev` chỉ còn bản fork `winget-pkgs`) | Đo lại `gh-url-audit.sh --owner tsudev-tsudev`; chuyển `app-la-ban` vào org bằng tài khoản admin + bật lại bảo mật, đối chiếu trước/sau | vừa | Quy trình `logs/handover/20261109-03_*` (repo tsudev) |
 | Q12 | CT4 → CT5 → CT3 → CT6 | Bố cục `~/projects/<owner>/<repo>` (ADR-0049): thí điểm, dời theo lô, tầng L1/L1b, khoá | lớn, tuần tự | Mỗi lô cần phiếu "sẵn sàng" của từng phiên |
 | Q13 | TM-L | Làm phẳng thư mục bộ quy ước | vừa | CHỈ khi không còn phiên/nhánh/worktree mở (kiểm `ListAgents`) |
 | Q14 | TM8 D-11 | ADR gộp đổi tên repo `tsudev-standards` → `tsumind-standards` (thư mục máy) cùng TM-L | vừa | Sau Q13 |
@@ -57,6 +58,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 
 ### Danh sách chờ chủ dự án (agent không làm thay được - nhắc ở đầu phiên, không chặn hàng đợi)
 
+- ADR-0056: chọn phương án A, B (đề xuất) hoặc C cho việc chặn dùng khi app bị can thiệp (HD-0261).
 - ID1: sửa 2 câu CLAUDE.md máy (dọn phiếu theo ADR-0017 2.4; tên phiếu XK khuôn mới); cài lại hook `phase-context.py`.
 - KN9/AG1/KN10: cài `quyen-guard.py`, `kiem-tai-khoan-may.sh` vào thư mục hook máy; chạy `ap-mau-quyen.py` rồi `--ghi`.
 - ACC1: duyệt PR CODEOWNERS còn mở; gỡ quyền ghi của `tsudev-tsudev` (agent chuẩn bị danh sách + lệnh); duyệt câu CLAUDE.md cấp tài khoản.
@@ -437,12 +439,13 @@ Agent chọn theo đề xuất phiếu (chủ dự án ủy quyền chọn phư�
   (02/12: chỉ 4 cảnh báo tư thế; #171 gitleaks dương tính giả sửa; #172 rebase; nhánh cục bộ đã gộp xoá)
 - [x] Điền mục 4 hai phiếu (bản repo + bản gốc `~/projects/logs/handover/`)
 
-## Phase MTA1 - MTA-STS `enforce` (phần A, ĐẾN HẠN 09/12/2026) + rà DMARC hằng tháng (phần B)
+## Phase MTA1 - MTA-STS `enforce` (phần A, chờ báo cáo TLS) + rà DMARC hằng tháng (phần B)
 
 - [x] Phần B tháng 12/2026: DoH + số liệu DMARC 11/2026 ĐẠT (100% pass, 02/12)
-- [ ] ⏰ **09/12/2026 - Phần A** (chủ dự án ủy quyền 02/12 tự làm hết): làm theo mục **00** của phiếu MTA1 (token, DNS qua `tsumind-infra`
-  `apply-zone.sh`, Worker, kiểm). Điều kiện A1.1: agent đếm báo cáo, chủ dự án xác nhận một câu nội dung. Thiếu ⇒ lùi 16/12.
-- [ ] `tsumind.com`: lịch enforce riêng >= 15/12/2026 (tsumind-infra), không gộp vào 09/12
+- [ ] **Phần A** - điều kiện: có báo cáo TLS và không có lỗi - lý do: chờ bên ngoài (chủ dự án ủy quyền 02/12 tự làm hết): làm theo mục **00** của phiếu MTA1 (token, DNS qua `tsumind-infra`
+  `apply-zone.sh`, Worker, kiểm). Điều kiện A1.1: agent đếm báo cáo, chủ dự án xác nhận một câu nội dung. Đo 25/12/2026: MX khớp, chứng chỉ ba máy nhận thư hợp lệ, luật `tls-rpt@` bật ở cả hai tên miền, nhưng 16 ngày qua 0 báo cáo TLS
+  ⇒ CHƯA đạt A1.1, giữ `testing`. Đo lại khi có báo cáo đầu tiên, không hẹn ngày.
+- [ ] `tsumind.com`: cùng điều kiện, làm sau `tsudev.com` trong cùng đợt (tsumind-infra)
 
 ## Phase TEN1 - Định danh kỹ thuật tiếng Anh, team `maintainers` (từ phiên tsutmylink, MINOR)
 
@@ -659,8 +662,7 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
       chặn; agent không tự cài hook máy - đề xuất 👤 duyệt; thêm vào `AGENT_PROTOCOL.md` 6.3 "chạy kiem-tai-khoan-may trước MỌI lệnh ghi"
       (13.1.0: `scripts/agent-hooks/ghi-github-guard.py` + 29 ca test, `AGENT_PROTOCOL.md` v2.15.0; 👤 cài vào `~/.claude/settings.json`)
 - [ ] 👤 Đăng ký huy hiệu OpenSSF Best Practices (miễn phí, bestpractices.dev - cần chủ dự án đăng nhập)
-- [ ] Theo dõi "Kết quả" 39 phiếu con, cập nhật `logs/RQ1_TRACKER.md`; áp ruleset từng repo khi báo về (quá 48 giờ ⇒ vẫn áp, ADR-0011 2.5);
-      cổng tuần `gh-ra-quet.sh --tom-tat --cong`
+- [x] Đo lại 25/12/2026 trong `logs/RQ1_TRACKER.md`: ruleset mọi repo đọc được khớp mẫu; việc còn lại theo rà quét định kỳ từng repo (`SECURITY_BASELINE.md` 4.5.1)
 
 Tiến độ 03/12/2026 (phiên `tsudev-standards-87`): `gh-ra-quet.sh` + test 17 ca (CI), ADR-0011, `SECURITY_BASELINE.md` v3.8.0 (4.2, 4.5, 11.1),
 ADR-0002/0004 sửa, `AGENT_PROTOCOL.md` v2.14.0, `THREAT_MODEL.md` repo này, `ci-cho.sh` bỏ ống `curl | python`; đo "trước" 39 repo, phát 39
@@ -1166,3 +1168,20 @@ Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI th�
 - [ ] Gắn vào workflow deploy từng website khi repo đồng bộ bản này; website chính dựng động nên dùng `version.json` (phiên `tsumind`)
 
 Nghiệm thu: deploy cũ còn phục vụ ⇒ script đỏ; deploy mới ⇒ xanh.
+
+## Phase XK-DP - Dẫn chủ dự án theo phiếu `XD-0096` (chủ dự án giao 25/12/2026, phiếu XD-0097)
+
+Nội dung, tiêu chí xong và kết quả chỉ ở phiếu `XD-0096`, repo riêng tư `tsumind-infra`. `MUST NOT` chép tên khoá, nơi đặt hay tình trạng vào repo này.
+Mỗi tin nhắn một bước, chờ chủ dự án xác nhận. Việc thuộc repo khác do phiên của repo đó làm (ADR-0055).
+
+- [x] Giai đoạn 0 (25/12/2026)
+- [ ] Giai đoạn 1
+- [ ] Giai đoạn 2
+- [x] Giai đoạn 3 (25/12/2026)
+- [ ] Giai đoạn 4
+- [ ] Giai đoạn 5
+- [ ] Giai đoạn 6
+- [ ] Giai đoạn 7
+- [ ] Giai đoạn 8
+
+Nghiệm thu: mọi giai đoạn đạt dòng "Xong khi" của phiếu, hoặc có lý do giữ lại được chủ dự án đồng ý.
