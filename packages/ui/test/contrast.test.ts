@@ -23,6 +23,26 @@ const CSS = readFileSync(join(__dirname, '..', 'src', 'tokens.css'), 'utf8').rep
   ''
 );
 
+const PRODUCTS = readFileSync(
+  join(__dirname, '../../../.standards/tokens/products.css'),
+  'utf8'
+).replace(/\/\*[\s\S]*?\*\//g, '');
+
+// Lớp bản sắc trang đang mang (`data-product` ở _document) đè lên tokens.css: đo màu người dùng THẤY, không phải màu nền.
+function lopSanPham(selector: string): Record<string, string> {
+  const goc = ':root[data-product="tsumind"]';
+  const khoi = (s: string): Record<string, string> => {
+    const i = PRODUCTS.indexOf(`${s} {`);
+    if (i < 0) throw new Error(`Không tìm thấy khối "${s}" trong products.css`);
+    const ra: Record<string, string> = {};
+    for (const m of PRODUCTS.slice(i, PRODUCTS.indexOf('}', i)).matchAll(/(--[\w-]+):\s*([^;]+);/g))
+      ra[m[1] as string] = (m[2] as string).trim();
+    return ra;
+  };
+  const sang = khoi(goc);
+  return selector.includes('light') ? sang : { ...sang, ...khoi(`${goc}[data-theme="dark"]`) };
+}
+
 /**
  * Giá trị các biến CSS mà một phần tử khớp `selector` NHÌN THẤY.
  *
@@ -50,7 +70,7 @@ function tokensIn(selector: string): Record<string, string> {
     }
   }
   if (!found) throw new Error(`Không tìm thấy khối "${selector}" trong tokens.css`);
-  return out;
+  return { ...out, ...lopSanPham(selector) };
 }
 
 function srgbToLinear(c: number): number {

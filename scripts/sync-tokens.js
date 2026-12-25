@@ -46,30 +46,30 @@ const usage = ext.$usage;
  * Lớp BẢN SẮC SẢN PHẨM (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2).
  *
  * Từ v5.0.0 bảng chuẩn `color.*` mang đúng nền đen tuyền + xanh logo mà repo này
- * từng tự ghi đè (khối `brand` cũ của extensions - đã gỡ, trùng 100% giá trị), và
- * bản sắc riêng của tsudev (màu nhấn, bo góc, font tiêu đề) nằm ở
- * `.standards/tokens/products/tsudev.json`, được nạp lúc chạy qua
- * `.standards/tokens/products.css` + `<html data-product="tsudev">`.
+ * từng tự ghi đè (khối `brand` cũ của extensions - đã gỡ), và bản sắc
+ * của tsumind.com (màu nhấn, bo góc, font tiêu đề) nằm ở
+ * `.standards/tokens/products/tsumind.json`, được nạp lúc chạy qua
+ * `.standards/tokens/products.css` + `<html data-product="tsumind">`.
  * Repo này KHÔNG khai lại các giá trị đó. Hai luật, cả hai ném lỗi:
  *  - khối mở rộng của một chế độ không được trùng khoá với bảng chuẩn hay với
- *    `tsudev.json` (hai nguồn cho một biến - bên nạp sau thắng, im lặng);
- *  - `tsudev.json` đang `locked` = bảng xanh 4.2: màu của nó phải khớp bảng chuẩn.
+ *    `tsumind.json` (hai nguồn cho một biến - bên nạp sau thắng, im lặng);
+ *  - lớp sản phẩm khai `locked` thì màu của nó phải khớp bảng chuẩn (`tsumind` không khoá).
  *    Lệch nghĩa là bộ quy ước đổi màu tsumind.com - phải chạy lại contrast.test.ts
  *    với giá trị mới trước khi nhận, nên ở đây dừng lại ồn ào.
  */
-const PRODUCT_PATH = path.join(STD_DIR, 'products', 'tsudev.json');
+const PRODUCT_PATH = path.join(STD_DIR, 'products', 'tsumind.json');
 const product = JSON.parse(fs.readFileSync(PRODUCT_PATH, 'utf8'));
 const norm = (v) => String(v).replace(/\s+/g, '').toUpperCase();
 const colorFor = (mode) => {
   for (const k of Object.keys(ext[mode]).filter((x) => !x.startsWith('$'))) {
     if (k in tokens.color[mode] || k in (product.colors?.[mode] || {})) {
-      throw new Error(`extensions.${mode}.${k}: trùng khoá với bảng chuẩn / products/tsudev.json`);
+      throw new Error(`extensions.${mode}.${k}: trùng khoá với bảng chuẩn / products/tsumind.json`);
     }
   }
   for (const [k, v] of Object.entries(product.colors?.[mode] || {})) {
     if (product.locked && norm(tokens.color[mode][k]) !== norm(v)) {
       throw new Error(
-        `products/tsudev.json ${mode}.${k} = ${v} khác bảng chuẩn ${tokens.color[mode][k]} - bộ quy ước đổi màu tsumind.com?`
+        `products/tsumind.json ${mode}.${k} = ${v} khác bảng chuẩn ${tokens.color[mode][k]} - bộ quy ước đổi màu tsumind.com?`
       );
     }
   }

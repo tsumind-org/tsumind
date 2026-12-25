@@ -34,5 +34,6 @@ Hiện trạng (chủ dự án chốt 10-25/11/2026, bộ quy ước v6.0.0 tr�
 ## Hệ quả
 
 - UX3-a..c làm tiếp ngay trên hệ token hiện tại; không có migration màu.
-- TM7b dòng `data-product`: giữ `tsudev` (bảng màu nhấn riêng của website) tới khi bộ quy ước có bảng `tsumind` thống nhất với sổ tay.
+- (25/12/2026, phiếu XD4R) `data-product` chuyển sang `tsumind`: bộ quy ước đã có bảng màu thống nhất với sổ tay (`BRAND_GUIDELINES.md`
+  mục 0). Thay bảng xanh `tsudev` chốt 19/11/2026. Phông giữ nguyên theo mục 2, ghi đè ở `globals.css`.
 - Đổi hướng sau này: đề xuất ở `tsumind-standards` (`docs/SYNC.md`), không sửa `packages/ui/src/tokens.css` tay.

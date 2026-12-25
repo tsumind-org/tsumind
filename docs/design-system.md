@@ -138,7 +138,7 @@ sẵn cả hai giá trị và khối ghi đè đã bị gỡ - giao diện khôn
 ## Bản sắc sản phẩm: bố cục `cong`, hoạ tiết `quang-sang` (21/11/2026)
 
 tsudev-standards v5.0.0 (`.standards/docs/DESIGN_SYSTEM.md` mục 1.2) cho mỗi sản phẩm một bố cục, hoạ tiết
-và màu nhấn riêng, khai ở `.standards/tokens/products/tsudev.json` - KHÔNG khai lại ở repo này.
+và màu nhấn riêng, khai ở `.standards/tokens/products/tsumind.json` - KHÔNG khai lại ở repo này.
 
 - **Bố cục `cong`** (thân trang chủ): hero NGẮN (`data-layout="cong"`) + lưới thẻ danh mục 6 cột
   (`components/HomeCategories.tsx`) ngay màn đầu. Danh mục và số đếm SUY từ `ECOSYSTEM_APPS`/`ECO_GAMES`;
@@ -146,7 +146,7 @@ và màu nhấn riêng, khai ở `.standards/tokens/products/tsudev.json` - KHÔ
   trang, bộ chọn giao diện không đổi (`ECOSYSTEM_IDENTITY.md` mục 4).
 - **Hoạ tiết `quang-sang`**: `.tsu-quang-sang` ở `styles/globals.css` - quầng sáng tĩnh ở đỉnh hero bằng
   `--glow` + `--accent` (pha ≤ 15%). Cùng hoạ tiết ở `og-image.png`:
-  `node packages/brand/build-assets.js --chi-og` (đọc màu thẳng từ `tsudev.json`, chỉ sinh lại ảnh OG).
+  `node packages/brand/build-assets.js --chi-og` (đọc màu thẳng từ `tsumind.json`, chỉ sinh lại ảnh OG).
 - **Dải màu từng sản phẩm ở thẻ /apps**: `npm run products:gen` sinh
   `packages/ui/src/lib/productAccents.generated.ts` từ `.standards/tokens/products/*.json`; `tokens:check`
   chạy bản `--check` nên sync bộ quy ước mà quên sinh lại là CI đỏ. `.tsu-sp-accent` vẽ bằng `::before`

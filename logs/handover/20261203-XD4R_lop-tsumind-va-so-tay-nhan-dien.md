@@ -60,4 +60,5 @@ Website dùng lớp `tsumind`; ADR-0007 trỏ về `BRAND_GUIDELINES.md` mục 0
 
 > 24/12/2026 (đối chiếu BG-0029) - vẫn MỞ: `data-product` còn là `tsudev`; PLAN ghi chờ chủ dự án chọn màu.
 
-> 25/12/2026 - Vẫn MỞ, chờ chủ dự án: lớp `tsumind` đổi màu xanh chủ đạo và phông tiêu đề (Exo 2) của cả website nên không tự đổi.
+> 25/12/2026 - Vẫn MỞ. Mục 1 làm xong trong PR, chờ chủ dự án duyệt màu: ba app mang `data-product="tsumind"`, cổng tương phản nay đo đúng lớp này,
+> ADR-0007 đã cập nhật. Mục 2: giữ Be Vietnam Pro (ghi đè ở `globals.css`), chưa thử Exo 2. Mục 4 (số 0 trơn) và mục 5 (sổ tay) còn chờ chủ dự án.
