@@ -35,9 +35,9 @@ Các ý phải có, vì tờ khai An toàn dữ liệu dựa vào đó:
 
 ## 5. Phương án và lý do (bắt buộc với phiếu XD)
 
-| Phương án | Ưu | Nhược | Bên đề xuất |
-| --- | --- | --- | --- |
-| Trang riêng như TsuLich | Đúng chuẩn, đã có mẫu `pages/privacy/tsulich.tsx` | Phải giữ hai trang khớp nhau | app-la-ban |
+| Phương án               | Ưu                                                | Nhược                        | Bên đề xuất |
+| ----------------------- | ------------------------------------------------- | ---------------------------- | ----------- |
+| Trang riêng như TsuLich | Đúng chuẩn, đã có mẫu `pages/privacy/tsulich.tsx` | Phải giữ hai trang khớp nhau | app-la-ban  |
 
 ## 6. Tiêu chí xong
 
