@@ -280,7 +280,7 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     'swico',
   ];
 
-  it('mọi `repo` là tsumind-org/* hoặc tsudev-tsudev/* (hoặc đúng repo trong EXTRA_REPOS), không mang tên cũ đã chuyển', () => {
+  it('mọi `repo` là tsumind-org/* (hoặc đúng repo trong EXTRA_REPOS), không mang tên cũ đã chuyển', () => {
     // Repo ở tổ chức riêng của hệ, liệt kê từng repo - khớp EXTRA_REPOS của scripts/eco-contributors.js.
     const EXTRA_REPOS = ['TsuTmyLINK/tsutmylink'];
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -292,11 +292,11 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     for (const app of ECOSYSTEM_APPS.filter((a) => a.repo && !EXTRA_REPOS.includes(a.repo))) {
       expect({ id: app.id, repo: app.repo }).toEqual({
         id: app.id,
-        repo: expect.stringMatching(/^(tsumind-org|tsudev-tsudev)\/[A-Za-z0-9._-]+$/),
+        repo: expect.stringMatching(/^tsumind-org\/[A-Za-z0-9._-]+$/),
       });
-      const [owner, name] = app.repo!.split('/');
+      const name = app.repo!.split('/')[1];
       expect(OLD_NAMES).not.toContain(name);
-      if (owner === 'tsudev-tsudev') expect(['tsudev', 'tsudev-standards']).not.toContain(name);
+      expect(['tsudev', 'tsudev-standards']).not.toContain(name);
     }
   });
 
@@ -389,9 +389,9 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     for (const g of ECO_GAMES) expect(JSON.stringify(g)).not.toMatch(/mã nguồn mở|open source/i);
   });
 
-  it('La bàn là repo PUBLIC tsudev-tsudev/app-la-ban ⇒ OPEN', () => {
+  it('La bàn là repo PUBLIC tsumind-org/app-la-ban ⇒ OPEN', () => {
     const compass = ECOSYSTEM_APPS.find((a) => a.id === 'compass')!;
-    expect(compass.repo).toBe('tsudev-tsudev/app-la-ban');
+    expect(compass.repo).toBe('tsumind-org/app-la-ban');
     expect(compass.openSource).toBe(true);
   });
 

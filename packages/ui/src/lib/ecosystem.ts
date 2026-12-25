@@ -106,8 +106,8 @@ export type EcoApp = {
    */
   openSource: boolean;
   /**
-   * Repo GitHub chứa mã nguồn `<owner>/<tên>` (`tsumind-org/*`, hoặc repo còn sống dưới `tsudev-tsudev` như
-   * La bàn) - nguồn của nhãn OPEN/PRIVATE và số contributors (`scripts/eco-contributors.js` đọc trường
+   * Repo GitHub chứa mã nguồn `<owner>/<tên>` (`tsumind-org/*`, hoặc đúng repo trong EXTRA_REPOS của
+   * `scripts/eco-contributors.js`) - nguồn của nhãn OPEN/PRIVATE và số contributors (`scripts/eco-contributors.js` đọc trường
    * này). KHÔNG BAO GIỜ trỏ tên cũ đã chuyển/đổi tên (test canh).
    */
   repo?: string;
@@ -419,8 +419,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       category: 'utility',
       platforms: ['android'],
       website: 'https://compass.tsumind.com',
-      // Repo PUBLIC (đo 25/11/2026) ⇒ OPEN. Giữ nguyên chủ `tsudev-tsudev` - KHÔNG chuyển/đổi tên repo.
-      repo: 'tsudev-tsudev/app-la-ban', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
+      // Repo PUBLIC ⇒ OPEN; đã chuyển vào org (đo 26/12/2026).
+      repo: 'tsumind-org/app-la-ban', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/compass.webp',
       tint: ['#2563eb', '#1e3a8a'],
       icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',

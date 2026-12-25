@@ -48,7 +48,7 @@ export const PKG_CATALOG = {
       name: 'tsucontact',
       version: '26.11.2201',
       arch: ['any'],
-      homepage: 'https://contact.tsudev.com',
+      homepage: 'https://contact.tsumind.com',
     },
     {
       name: 'tsucwico',
