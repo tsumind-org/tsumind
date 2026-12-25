@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 26/12/2026 - `deploy-2026.12.26.3` (chỉ `tsumind.com`, #838): trang quyền riêng tư của La bàn, đã đo (XD-0105 xong). Token deploy lấy qua `tsu-kv --tai-khoan may-agent-ghi chay
+cloudflare-tsumind-workers`, đủ quyền, không cần OAuth. HD-0286: các script còn đọc thẳng tệp token, xem phiếu `HD-0286.tsumind`.
 > 26/12/2026 - HD-0007 (TM7 B7) XONG: `check-naming` full 844 → 0, cổng full bật trong CI. 👤 Máy dev chạy một lần các lệnh ở `docs/development.md`
 > mục "Chuyển máy dev sang tên mới" (đổi tên trong `.env`, dựng lại DB dev): trước đó `pre-push` ở thư mục chính báo lệch topology.
 > `deploy-2026.12.26.2` (`tsumind.com` `86309a78`, `id.` `6ec259fe`, `console.` `e27e6fd0`, Render `f01363bd`, #836), đã đo; trong `console.` chưa đo (sau
