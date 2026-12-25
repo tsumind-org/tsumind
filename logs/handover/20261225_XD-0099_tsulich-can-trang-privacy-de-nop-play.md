@@ -39,10 +39,10 @@ https://lich.tsumind.com/privacy      200
 
 ## 5. Phương án và lý do (bắt buộc với phiếu XD)
 
-| Phương án | Ưu | Nhược | Bên đề xuất |
-| --- | --- | --- | --- |
-| Dựng trang riêng trên tsumind.com | Đúng chuẩn, địa chỉ ổn định khi sản phẩm đổi miền | Phải giữ hai trang khớp nhau | app-lich |
-| Chuyển hướng 301 sang `lich.tsumind.com/privacy` | Một nguồn nội dung, không lệch | Cần bộ quy ước xác nhận là đủ | app-lich, chấp nhận được |
+| Phương án                                        | Ưu                                                | Nhược                         | Bên đề xuất              |
+| ------------------------------------------------ | ------------------------------------------------- | ----------------------------- | ------------------------ |
+| Dựng trang riêng trên tsumind.com                | Đúng chuẩn, địa chỉ ổn định khi sản phẩm đổi miền | Phải giữ hai trang khớp nhau  | app-lich                 |
+| Chuyển hướng 301 sang `lich.tsumind.com/privacy` | Một nguồn nội dung, không lệch                    | Cần bộ quy ước xác nhận là đủ | app-lich, chấp nhận được |
 
 ## 6. Tiêu chí xong
 
