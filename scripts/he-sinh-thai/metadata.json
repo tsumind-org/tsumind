@@ -152,7 +152,7 @@
       "topics": []
     },
     "tsumind-ui-flutter": {
-      "description": "Gói Flutter dùng chung của TsuMIND: huy hiệu Pro/Ủng hộ, ProNotice, kiểm JWS quyền lợi ES256, mã cài đặt (AGPL-3.0)",
+      "description": "Gói Flutter dùng chung của TsuMIND: cổng bắt buộc cập nhật, mở liên kết ngoài có xác nhận, màn đồng bộ thiết bị (AGPL-3.0)",
       "homepage": "",
       "topics": []
     },
@@ -175,6 +175,16 @@
       "description": "Lịch Việt âm dương xem được khi không có mạng, dữ liệu chỉ ở thiết bị.",
       "homepage": "https://lich.tsumind.com",
       "topics": ["astro", "flutter", "lunar-calendar", "offline-first", "rust", "vietnam"]
+    },
+    "app-la-ban": {
+      "description": "La bàn thông minh: la bàn, vị trí và chỉ đường trên Android | tsumind.com",
+      "homepage": "https://compass.tsumind.com",
+      "topics": ["tsumind"]
+    },
+    "tsu2015": {
+      "description": "Tsu 2015 - ba website đồ án năm 2015 của TsuMIND",
+      "homepage": "https://2015.tsumind.com",
+      "topics": []
     }
   }
 }

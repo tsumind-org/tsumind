@@ -7,7 +7,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 
 - [x] Thông báo ở `/privacy` và trang Ứng dụng kết nối (`lib/retiredApps.ts`); mã khoá đăng nhập và xoá dữ liệu theo ngày (`retiredClients.ts`)
 - [x] (25/12/2026, `deploy-2026.12.25.6`) Deploy, thông báo hiện ở `/privacy`
-- [ ] ⏰ 25/01/2027: đo `/oidc/auth` với `client_id=tsudisk` và `sounddb` đều trả `invalid_client`, nhật ký quản trị có `oauth_client.retire`; rồi gỡ hai dòng thông báo, đóng XD-0017 và HD-0273
+- [ ] ⏰ 25/01/2027 (giữ ngày: đã công bố ở `/privacy`, máy chủ xoá dữ liệu không lấy lại được): đo `/oidc/auth` với `client_id=tsudisk` và `sounddb` đều trả `invalid_client`, nhật ký quản trị có `oauth_client.retire`; rồi gỡ hai dòng thông báo, đóng XD-0017 và HD-0273
 
 ## Phase SKY1 - Nền thiên hà cho `tsumind.com` (chủ dự án quyết 25/12/2026, ADR-0007) - XONG 25/12/2026
 
@@ -208,7 +208,7 @@ Nghiệm thu: dự báo cuối kỳ < 100 CU-giờ trong báo động cron; site
       (cần `CF_ZONE_ID`/token zone tsumind trên Render + chuyển quy tắc định tuyến đang có - việc riêng, 👤 trong STATE);
       `pkgCatalog.generated.ts` (tệp sinh, theo kho gói) + `.github/workflows/install-scripts.yml` (gọi thẳng `tsudev-luyen-go-phim`).
       (`metadata.json` XONG 16/12: dựng lại từ trạng thái thật, `--check` khớp.) Cổng CHƯA canh hạn ngoại lệ (LO-0043 gửi bộ quy ước) ⇒ dòng ⏰ HD-0217 trong STATE
-- [ ] HD-0220 (chủ dự án 16/12/2026): gỡ mọi liên kết/nút tới repo và Org GitHub khỏi website, repo giữ Public. Chờ phiếu con của bộ quy ước
+- [x] (XONG, phiếu ĐÃ XỬ LÝ; cổng `check-lien-ket-github.py` đạt 25/12/2026) HD-0220 (chủ dự án 16/12/2026): gỡ mọi liên kết/nút tới repo và Org GitHub khỏi website, repo giữ Public. Chờ phiếu con của bộ quy ước
       (đổi chiều PRODUCT_POLICY 3.7.7, chốt đường thay cho nút Tải về + nghĩa vụ mã nguồn AGPL/GPL); kiểm kê tệp ở mục 5 của phiếu
 - [ ] 👤 Nội dung "Kỹ năng và kinh nghiệm" (đang "Chờ cập nhật"); xác nhận `privacy@`, `abuse@`, `security@tsumind.com` nhận được thư
 
@@ -665,7 +665,7 @@ Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một re
 - [x] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles + tsuscan (WEB-0016) trước
 - [x] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
 - [x] (25/12/2026, sớm hơn hẹn vì không repo nào còn dùng) Gỡ `VERSIONS_RAISE_TOKEN` khỏi mã và `render.yaml`
-- [ ] 👤 Xoá biến `VERSIONS_RAISE_TOKEN` ở Render sau khi bản này chạy (biến đã vô tác dụng)
+- [x] (25/12/2026, chủ dự án xoá) Biến `VERSIONS_RAISE_TOKEN` ở Render; đo lại endpoint nâng bản kê vẫn trả 401 khi không có bí mật
 - [ ] Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn
 
 Nghiệm thu: tiêu chí mục 6 phiếu HD-0065.
