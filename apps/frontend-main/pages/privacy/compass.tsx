@@ -69,8 +69,8 @@ const SECTIONS = [
             <strong>Kiểm tra bản mới</strong> tại tsumind.com.
           </li>
           <li>
-            <strong>Tải ô bản đồ</strong> của vùng bạn xem từ máy chủ của chúng tôi,
-            compass-map.tsumind.com.
+            <strong>Tải ô bản đồ</strong> của vùng bạn xem từ máy chủ bản đồ riêng của chúng tôi,
+            thuộc tsumind.com.
           </li>
         </ul>
         <p>

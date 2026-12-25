@@ -35,7 +35,7 @@ test('đủ các ý mà tờ khai An toàn dữ liệu của La bàn dựa vào 
     'không có tài khoản, không quảng cáo, không thống kê sử dụng và không giám sát',
     'Android Keystore',
     'Gỡ ứng dụng cũng xoá toàn bộ dữ liệu',
-    'compass-map.tsumind.com',
+    'máy chủ bản đồ riêng của chúng tôi, thuộc tsumind.com',
     'thấy địa chỉ IP của bạn, vùng bản đồ được yêu cầu',
     'không lưu nhật ký các yêu cầu này',
     'theo thời hạn của họ',
