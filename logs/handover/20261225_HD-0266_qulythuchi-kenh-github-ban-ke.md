@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0266
 - **Từ**: phiên điều phối `tsumind-org/tsumind-standards` - **Đến**: website chính `tsumind-org/tsumind`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ ĐĂNG KÝ 25/12/2026, chờ lượt nâng `latest` đầu tiên
 - **Ưu tiên**: vừa. Chặn bản phát hành kế tiếp của Quly Thu Chi và Sound Db, không chặn việc nào khác
 - **Hạn**: 05/01/2027
 
@@ -53,4 +53,8 @@ App Flutter mới dùng gói con `tsumind_update_gate` của `tsumind-ui-flutter
 
 ## 7. Kết quả xử lý
 
-(người xử lý ghi)
+- 25/12/2026: chủ dự án chạy ba lệnh ở mục 2, Render deploy `dep-dcms01vb9u1s73eenbs0` live. Bí mật không in ra.
+- `dat-versions-env.sh --kiem`: `qulythuchi` ĐẠT, `sound-db` ĐẠT, `tsucontact` TRƯỢT vì chưa có ruleset thẻ `v*` (chủ dự án tạo).
+- API nâng bản kê từ chối lượt gọi không có bí mật (401) ở cả 6 cặp sản phẩm và kênh.
+- CHƯA đo: API nhận đúng bí mật riêng. Chỉ pipeline của từng app có bí mật, nên lượt nâng đầu tiên là phép đo; đạt thì đóng phiếu.
+- Bản kê chưa có mục của ba app; mục xuất hiện sau lượt nâng đầu tiên của từng kênh.

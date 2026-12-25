@@ -1,5 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. Chờ lượt nâng đầu; `tsucontact` thiếu ruleset thẻ (👤).
 > 25/12/2026 - `deploy-2026.12.25.6` (`tsumind.com` `302daecc`, `id.` `9a19d994`, `console.` `a3c3f938`, Render `a1a82153`, #813): thông báo ngừng tài khoản
 > TsuDisk từ 25/01/2027, sửa chữ tàng hình ở trang pháp lý, icon Android. Đã đo. Vài giây sau deploy có tệp tĩnh trả 404, đo lại thì hết.
 > Chưa đo: thông báo ở trang Ứng dụng kết nối (cần tài khoản từng đăng nhập TsuDisk). CodeQL #245 đã đóng là báo nhầm (RC-2).
