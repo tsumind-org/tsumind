@@ -1,6 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. Chờ gộp + deploy.
+> 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. `deploy-2026.12.25.13` (`tsumind.com` `32858bd6`, #831), đã đo.
+> Menu ở `id.`, `console.` còn liên kết `contact.tsudev.com` (vẫn chạy), tự đổi ở lần deploy kế của hai app đó.
 > Rà quét 25/12/2026: chỉ thiếu `tsuguard` (chưa có bản Linux). Winget `tsumind.*` còn chờ Microsoft duyệt (HD-0217).
 > 25/12/2026 - #827 đã gộp, chủ dự án đã xoá `VERSIONS_RAISE_TOKEN` ở Render. Đồng bộ bộ quy ước v13.159.1 (làm liên tục, không chờ ngày hẹn tự đặt), bản kê thông tin repo thêm
 > `app-la-ban`, `tsu2015`. Cổng bản quyền theo bản chuẩn (#829) đã gộp. Hồ sơ OpenSSF
