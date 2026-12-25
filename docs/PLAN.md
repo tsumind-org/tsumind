@@ -9,10 +9,10 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 - [x] (25/12/2026, `deploy-2026.12.25.6`) Deploy, thông báo hiện ở `/privacy`
 - [ ] ⏰ 25/01/2027: đo `/oidc/auth` với `client_id=tsudisk` và `sounddb` đều trả `invalid_client`, nhật ký quản trị có `oauth_client.retire`; rồi gỡ hai dòng thông báo, đóng XD-0017 và HD-0273
 
-## Phase SKY1 - Nền thiên hà cho `tsumind.com` (chủ dự án quyết 25/12/2026, ADR-0007)
+## Phase SKY1 - Nền thiên hà cho `tsumind.com` (chủ dự án quyết 25/12/2026, ADR-0007) - XONG 25/12/2026
 
 - [x] `lib/galaxy.ts` + `components/SkyBackdrop.tsx`: thiên hà xoay, tinh vân, sao chớp, sao xẹt, sao chổi, vụ nổ sao; hai chế độ màu; bụi sao theo con trỏ ở vùng trống; giảm chuyển động thì đứng yên
-- [ ] Duyệt PR, deploy `tsumind.com`, đo trang thật
+- [x] (#826, `deploy-2026.12.25.12`) Deploy, đo trang thật: phản hồi chạm có nền và không nền như nhau (112-152 so với 96-192 ms)
 
 ## Kế hoạch huy hiệu
 

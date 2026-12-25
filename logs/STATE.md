@@ -3,8 +3,9 @@
 > 25/12/2026 - #822 vào `main`, Render đang chạy bản này: gỡ bí mật chung nâng bản kê. Hồ sơ OpenSSF trong repo đã đúng hiện trạng (TsuMIND, AGPL-3.0, không còn blog);
 > 👤 mở đường dẫn điền sẵn, sửa ô Homepage thành `https://tsumind.com`, bấm lưu. 👤 CodeQL #179 (`scripts/cloudflare-token.js`) là báo nhầm, chờ đồng ý đóng.
 > 25/12/2026 - `deploy-2026.12.25.10` (`tsumind.com` `81e4505a`, `id.` `7c2d2953`, `console.` `b2571eab`, Render `21698e81`, #824): bảng màu TsuMIND (XD4R), đã đo ở hai chế độ.
-> 25/12/2026 - SKY1: nền thiên hà chuyển động cho `tsumind.com` (chủ dự án quyết, bỏ bốn phương án A-D), PR chờ duyệt. #825 (OTP giữ con trỏ, mục Ứng dụng) đã gộp,
-> deploy-2026.12.25.11 (`tsumind.com` ebb96708, `id.` 215196e2, `console.` f2bb3de1). SKY1 thêm hiệu ứng con trỏ chuột (chủ dự án 25/12/2026).
+> 25/12/2026 - `deploy-2026.12.25.12` (`tsumind.com` `caec7127`, #826): SKY1 nền thiên hà + hiệu ứng con trỏ chuột, đã đo trang thật. `deploy-2026.12.25.11` (#825): OTP giữ
+> con trỏ, mục Ứng dụng (`id.` `215196e2`, `console.` `f2bb3de1`); 👤 thử lại OTP ở `console.`.
+> Bẫy: trong vài phút đầu sau deploy, trang và tệp `_next/static` có thể lệch phiên bản nên trả 404; chờ rồi đo lại trước khi kết luận.
 > #822 chạy ở Render, #823 đã gộp, CodeQL #179 đã đóng là báo nhầm (chủ dự án đồng ý).
 > 📌 Chủ dự án 25/12/2026: KHÔNG chờ ngày hẹn tự đặt. Gặp dòng ⏰ thì đo điều kiện, đạt là làm ngay; chỉ giữ ngày khi đã hứa công khai, hạn pháp lý hoặc
 > chờ bên ngoài. Đã gỡ bí mật chung `VERSIONS_RAISE_TOKEN` trước hẹn (không repo nào còn dùng); 👤 xoá biến đó ở Render sau khi bản mới chạy.
