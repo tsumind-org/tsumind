@@ -18,6 +18,7 @@ const STATIC_ROUTES = [
   { path: '/hop-tac', priority: '0.6', changefreq: 'monthly' },
   { path: '/terms', priority: '0.3', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.3', changefreq: 'yearly' },
+  { path: '/privacy/tsulich', priority: '0.3', changefreq: 'yearly' },
   { path: '/security', priority: '0.3', changefreq: 'monthly' },
   { path: '/rules', priority: '0.3', changefreq: 'yearly' },
 ];
