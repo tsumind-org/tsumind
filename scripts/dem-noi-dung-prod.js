@@ -4,7 +4,7 @@
  *
  * Vì sao cổng này phải tồn tại, viết ra để không ai gỡ nó đi vì thấy trùng:
  *
- * Ngày 28/10/2026 đo được tsudev.com trả HTTP 200 ở mọi trang công khai, với
+ * Ngày 28/10/2026 đo được website trả HTTP 200 ở mọi trang công khai, với
  * nội dung RỖNG HOÀN TOÀN - `/sitemap.xml` còn đúng 7 URL tĩnh, `/feed.xml` 0
  * item, `/blog` hiện "Chưa có bài viết." Nguyên nhân là Neon treo compute vì
  * vượt hạn mức. Việc đó đã sống HAI THÁNG: `logs/STATE.md` ghi 50 bài ngày
@@ -120,7 +120,7 @@ async function lay(duong) {
     const res = await fetch(`${BASE}${duong}`, {
       signal: ac.signal,
       redirect: 'follow',
-      headers: { 'user-agent': 'tsudev-dem-noi-dung/1' },
+      headers: { 'user-agent': 'tsumind-dem-noi-dung/1' },
     });
     return { ma: res.status, than: await res.text() };
   } finally {
@@ -194,7 +194,7 @@ async function main() {
   console.log(`  Nếu mọi phép đo đều rỗng trong khi backend /health còn 200 thì nghi`);
   console.log(`  DATABASE trước, nghi mã sau - đó là hình dạng của sự cố 28/10/2026.`);
   console.log(
-    `  Chẩn: npx prisma migrate status (DATABASE_URL prod) · hồ sơ: docs/refactor-tsudev-2026-q4.md §0\n`
+    `  Chẩn: npx prisma migrate status (DATABASE_URL prod) · hồ sơ: docs/refactor-tsumind-2026-q4.md §0\n`
   );
   process.exit(1);
 }

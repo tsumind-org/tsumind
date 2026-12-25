@@ -32,7 +32,9 @@ const { chonToken, kiemToken, TANG1 } = require('./cloudflare-token');
 
 const ROOT = path.resolve(__dirname, '..');
 // `--app console` (CP2): cùng một đường phát hành an toàn (dời .env.local, kiểm tài khoản) cho Worker thứ hai.
-// `--app id` (CP4): cổng xác thực `id.tsudev.com`.
+// `--app id` (CP4): cổng xác thực `id.tsumind.com`.
+// Thư mục đăng nhập OAuth của wrangler, có sẵn trên máy và dùng chung nhiều repo.
+const OAUTH_DIR = 'wrangler-tsudev'; // TMNC-EXCEPTION: đổi tên là mất đăng nhập
 const APPS = ['frontend-main', 'console', 'id'];
 const appFlag = process.argv.indexOf('--app');
 const APP_NAME = appFlag > 0 ? process.argv[appFlag + 1] : 'frontend-main';
@@ -60,7 +62,7 @@ const KIEM = process.argv.includes('--kiem');
 // dùng CHUNG cho mọi phiên trên máy và ngày 12/11/2026 bị đăng nhập sang tài khoản khác. Khi đó deploy không báo
 // "sai tài khoản": bước đẩy cache R2 thử lại VÔ HẠN với lỗi "Failed to send request to R2 worker ... timeout" (thật
 // ra là 403). Nay ưu tiên token (tầng 0 môi trường → tầng 1 `cloudflare-tsumind-workers.env`), kiểm CHỈ ĐỌC đủ quyền
-// cho đúng Worker; thiếu quyền ở tầng 1 thì quay về OAuth trong cấu hình RIÊNG `~/.config/wrangler-tsudev`.
+// cho đúng Worker; thiếu quyền ở tầng 1 thì quay về OAuth trong cấu hình RIÊNG `~/.config/${OAUTH_DIR}`.
 async function chuanBiTaiKhoan() {
   let cf;
   try {
@@ -84,7 +86,7 @@ async function chuanBiTaiKhoan() {
       process.exit(1);
     }
     console.warn(
-      `⚠ ${ten}: ${k.lyDo}.\n  👤 Thêm quyền cho token nhóm workers (docs/cloudflare-tokens.md mục 1). Tạm dùng OAuth wrangler-tsudev.`
+      `⚠ ${ten}: ${k.lyDo}.\n  👤 Thêm quyền cho token nhóm workers (docs/cloudflare-tokens.md mục 1). Tạm dùng OAuth ${OAUTH_DIR}.`
     );
   }
   let accounts = [];
@@ -103,11 +105,11 @@ async function chuanBiTaiKhoan() {
     console.error(
       `✘ Không có token tầng 1 đủ quyền, và wrangler OAuth không thấy tài khoản Cloudflare của tsumind (${CF_ACCOUNT.slice(0, 8)}…); đang thấy: ${
         accounts.map((a) => a.slice(0, 8)).join(', ') || '(chưa đăng nhập)'
-      }.\n  Cách 1 (đích ADR-0003): token ${TANG1} đủ quyền.\n  Cách 2 (tạm): XDG_CONFIG_HOME=$HOME/.config/wrangler-tsudev npm --workspace apps/${APP_NAME} run deploy\n  KHÔNG chạy \`wrangler login\` trên cấu hình chung - nó đổi tài khoản của mọi phiên khác.`
+      }.\n  Cách 1 (đích ADR-0003): token ${TANG1} đủ quyền.\n  Cách 2 (tạm): XDG_CONFIG_HOME=$HOME/.config/${OAUTH_DIR} npm --workspace apps/${APP_NAME} run deploy\n  KHÔNG chạy \`wrangler login\` trên cấu hình chung - nó đổi tài khoản của mọi phiên khác.`
     );
     process.exit(1);
   }
-  console.log(`⇢ OAuth wrangler-tsudev: tài khoản Cloudflare ${CF_ACCOUNT.slice(0, 8)}… - khớp`);
+  console.log(`⇢ OAuth ${OAUTH_DIR}: tài khoản Cloudflare ${CF_ACCOUNT.slice(0, 8)}… - khớp`);
   return {};
 }
 
@@ -146,7 +148,7 @@ function chayDeploy(cfEnv) {
       NEXT_PUBLIC_MAIN_URL: mainUrl,
       // CP3: site công khai chuyển /admin, /studio sang đây và menu trỏ thẳng tới đây - cùng lý do phải đặt ở shell.
       NEXT_PUBLIC_CONSOLE_URL: prodUrl(loadTopology(), 'console'),
-      // CP4: liên kết đăng nhập/tài khoản trỏ thẳng cổng `id.`; tsudev.com chuyển 308 các trang cũ.
+      // CP4: liên kết đăng nhập/tài khoản trỏ thẳng cổng `id.`; tsumind.com chuyển 308 các trang cũ.
       NEXT_PUBLIC_ID_URL: prodUrl(loadTopology(), 'id'),
       // TM5b (ADR-0006): tên miền cũ - proxy.ts phục vụ lớp mỏng miễn trừ, 301 phần còn lại.
       NEXT_PUBLIC_LEGACY_MAIN_URLS: legacyProdUrls(loadTopology()).join(','),
@@ -197,7 +199,7 @@ function chayDeploy(cfEnv) {
   // Thẻ deploy-* đánh dấu bản của site công khai (CHANGELOG) - console không gắn thẻ riêng.
   if (action === 'deploy' && APP_NAME === 'frontend-main') {
     // BỎ XDG_CONFIG_HOME: deploy chạy với cấu hình wrangler riêng
-    // (XDG_CONFIG_HOME=~/.config/wrangler-tsudev), và `gh` - trình cấp thông tin đăng
+    // (XDG_CONFIG_HOME=~/.config/${OAUTH_DIR}), và `gh` - trình cấp thông tin đăng
     // nhập cho `git push` - cũng đọc cấu hình theo biến đó ⇒ không thấy phiên GitHub
     // ⇒ "could not read Username" (thẻ v2026.11.16.1 và .2 đều phải đẩy tay vì thế).
     const tagEnv = { ...process.env };

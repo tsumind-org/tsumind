@@ -8,7 +8,7 @@
  *
  * Ở production `S3_PUBLIC_ENDPOINT` là endpoint S3 API của R2
  * (`<account>.r2.cloudflarestorage.com`). Endpoint đó KHÔNG phục vụ đọc ẩn danh:
- * bucket `tsudev` không công khai (CLAUDE.md cấm đặt endpoint thành tên miền
+ * bucket phát hành không công khai (CLAUDE.md cấm đặt endpoint thành tên miền
  * công khai của bucket). Bản đầu của route tải ghép `endpoint/bucket/key` trần,
  * nên ở dev (MinIO mở đọc) mọi thứ chạy, test xanh, còn ở production mọi nút tải
  * tệp R2 sẽ trả lỗi chữ ký của R2. Ký URL GET thời hạn ngắn chạy ở CẢ HAI nơi.
@@ -17,7 +17,7 @@
  * VÌ SAO MÁY CHỦ TỰ TÍNH sha256 THAY VÌ TIN TRÌNH DUYỆT
  * ──────────────────────────────────────────────────────────────────────────────
  *
- * Chữ ký Ed25519 khẳng định "đây là đúng tệp tsudev phát hành". Nếu sha256 do
+ * Chữ ký Ed25519 khẳng định "đây là đúng tệp TsuMIND phát hành". Nếu sha256 do
  * trình duyệt khai, thì thứ được ký là một CON SỐ ai đó gõ vào, không phải tệp
  * nằm trong bucket - lệch nhau (tải lên đứt giữa chừng, chọn nhầm tệp) là người
  * tải nhận một chữ ký hợp lệ cho một checksum không khớp. Đọc lại đúng object
@@ -33,7 +33,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
 const ENDPOINT = process.env.S3_ENDPOINT || process.env.S3_URL || 'http://minio.localhost'
 const PUBLIC_ENDPOINT = process.env.S3_PUBLIC_ENDPOINT || null
-const BUCKET = process.env.S3_BUCKET || 'tsudev'
+const BUCKET = process.env.S3_BUCKET || 'tsudev' // TMNC-EXCEPTION: tên bucket R2 thật
 
 /** Thời hạn URL tải lên: đủ cho một APK vài trăm MB qua mạng chậm. */
 export const UPLOAD_URL_TTL_SECONDS = 30 * 60
@@ -57,7 +57,7 @@ function getClients(): { s3: S3Client; signer: S3Client } {
     })
   const s3 = make(ENDPOINT)
   // URL ký phải mang host mà TRÌNH DUYỆT với tới được: ở dev là
-  // cdn.tsudev.localhost, khác MinIO cục bộ ở `S3_ENDPOINT`.
+  // cdn.tsumind.localhost, khác MinIO cục bộ ở `S3_ENDPOINT`.
   const signer = PUBLIC_ENDPOINT ? make(PUBLIC_ENDPOINT) : s3
   clients = { s3, signer }
   return clients
@@ -84,7 +84,7 @@ export function safeFileName(raw: string): string {
  * `ContentLength` đi vào `X-Amz-SignedHeaders` (`content-length`): PUT mang thân
  * có kích thước khác bị kho từ chối vì chữ ký không khớp. Đây là trần kích thước
  * DUY NHẤT thật sự chặn được ở tầng kho - tệp đi thẳng từ trình duyệt vào bucket,
- * không qua máy chủ nào của tsudev để đếm byte.
+ * không qua máy chủ nào của TsuMIND để đếm byte.
  *
  * `content-type` thì presigner KHÔNG ký theo mặc định (đo 05/11/2026: chỉ
  * `content-length;host`), nên phải ép bằng `signableHeaders` - không thì loại

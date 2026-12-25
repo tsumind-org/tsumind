@@ -200,7 +200,7 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
         <div className="max-w-6xl mx-auto px-4 pb-10">
           <EcoRow />
           {/* MỘT hàng ở mọi khổ màn hình: "© TsuMIND" trái, bộ chọn giao diện phải - như
-            trafficmonitor.tsudev.com. Trước 13/11/2026 khổ di động xếp cột ngược nên bộ chọn
+            tramon.tsumind.com. Trước 13/11/2026 khổ di động xếp cột ngược nên bộ chọn
             nằm TRÊN dòng bản quyền và giãn hết bề ngang. */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <span className="text-sm text-fg-muted">© TsuMIND</span>

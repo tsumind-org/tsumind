@@ -8,8 +8,8 @@ const path = require('path');
 // Tài khoản và bí mật do `npm run db:seed:dev` đặt: `tsumind` (OWNER) mang một
 // TOTP ĐÃ XÁC NHẬN với bí mật dev `DEV_SEED_TOTP_SECRET`; alice/bob không có.
 
-const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsudev-dev-2026!';
-const DEV_TOTP_SECRET = process.env.DEV_SEED_TOTP_SECRET || 'TSUDEVDEVONLYTOTPTSUDEVDEVONLY22';
+const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsumind-dev-2026!';
+const DEV_TOTP_SECRET = process.env.DEV_SEED_TOTP_SECRET || 'TSUMINDDEVONLYTOTPTSUMINDDEVONLY';
 
 const LOGIN_FORM = 'form:has(input[name="identifier"])';
 const TOTP_INPUT = 'input[name="totp"]';

@@ -1,7 +1,7 @@
 # Kế hoạch: Toà soạn Agent AI (Newsroom)
 
 > 🗄️ **HỒ SƠ ĐÃ ĐÓNG (05/11/2026).** Toà soạn Agent AI đã GỠ HẲN (tắt 29/10, mã gỡ
-> 04/11, dữ liệu DROP 05/11/2026 - `refactor-tsudev-2026-q4.md` §8). Tài liệu giữ
+> 04/11, dữ liệu DROP 05/11/2026 - `refactor-tsumind-2026-q4.md` §8). Tài liệu giữ
 > lại làm lịch sử quyết định; mọi đường dẫn mã bên dưới không còn tồn tại.
 
 > **Trạng thái: 5/5 đợt ĐÃ DỰNG XONG ở cây làm việc, CHƯA PHÁT HÀNH.**
@@ -448,7 +448,7 @@ chứng điều đó khi rà lại.
   parse hỏng thì `AgentRun.ok = false` và event quay lại `PENDING`, không được
   ném ngoại lệ làm chết dispatcher.
 - Token bối cảnh của Llama 3.3 70B nhỏ hơn Claude rất nhiều. Style guide phải
-  ngắn gọn; đừng nhồi cả `documents-tsudev.md` vào system prompt.
+  ngắn gọn; đừng nhồi cả `documents-tsumind.md` vào system prompt.
 
 ## RBAC và xoá mềm - ba tầng, không một tầng
 

@@ -13,7 +13,7 @@ const { loadTopology, port } = require('./topology/load');
 // Cổng lấy từ config/topology.json chứ không cắm cứng - `topology:check`
 // chặn hardcode, và đổi cổng đáng lẽ chỉ phải sửa một chỗ.
 const endpoint = process.env.S3_ENDPOINT || `http://127.0.0.1:${port(loadTopology(), 'cdn')}`;
-const bucket = process.env.S3_BUCKET || 'tsudev';
+const bucket = process.env.S3_BUCKET || 'tsudev'; // TMNC-EXCEPTION: cùng tên bucket R2 thật
 
 const s3 = new S3Client({
   endpoint,

@@ -48,7 +48,7 @@ apps/id/next.config.js
 docs/url-convention.md
 
 # Hướng dẫn bật báo động. Hai cổng ở đây là của CÔNG CỤ (wrangler), không phải
-# của thành phần tsudev nào - khai trong topology.overrides.congcu kèm lý do.
+# của thành phần TsuMIND nào - khai trong topology.overrides.congcu kèm lý do.
 # Bỏ số cổng khỏi tài liệu thì mất đúng chi tiết người đọc cần: cổng 8976 là lý
 # do phải mở URL đăng nhập trên chính máy đang chạy lệnh.
 docs/alerting.md

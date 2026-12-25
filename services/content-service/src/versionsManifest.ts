@@ -1,9 +1,9 @@
 /**
- * INT1-a - bản kê phiên bản có chữ ký (tsudev-standards APP_INTEGRITY 2.1).
+ * INT1-a - bản kê phiên bản có chữ ký (tsumind-standards APP_INTEGRITY 2.1).
  *
- *   GET https://tsudev.com/.well-known/tsudev/versions.json       bản kê (byte chính xác đã ký)
- *   GET https://tsudev.com/.well-known/tsudev/versions.json.sig   chữ ký TÁCH của đúng các byte đó
- *   GET https://tsudev.com/.well-known/tsudev/versions-jwks.json  khoá công khai (app ghim lúc dựng)
+ *   GET https://tsumind.com/.well-known/tsudev/versions.json       bản kê (byte chính xác đã ký)
+ *   GET https://tsumind.com/.well-known/tsudev/versions.json.sig   chữ ký TÁCH của đúng các byte đó
+ *   GET https://tsumind.com/.well-known/tsudev/versions-jwks.json  khoá công khai (app ghim lúc dựng)
  *
  * Định dạng `.sig`: JWS compact TÁCH NỘI DUNG (RFC 7515 phụ lục F) -
  * `<b64url(header)>..<b64url(chữ ký)>`, header `{"alg":"EdDSA","kid":"tsu-versions-2026"}`.
@@ -101,7 +101,7 @@ export function urlHasVersion(url: string, version: string): boolean {
 // Khoá
 // ---------------------------------------------------------------------------
 
-const DEV_SEED = Buffer.from('tsudev-versions-dev-key-no-use!!', 'utf8') // đúng 32 byte
+const DEV_SEED = Buffer.from('tsumind-versions-dev-key-no-use!', 'utf8') // đúng 32 byte
 const DEV_KID = 'dev-insecure-versions'
 
 function devPrivatePem(): string {

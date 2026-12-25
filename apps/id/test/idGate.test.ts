@@ -25,12 +25,12 @@ const sample = (f: string) =>
     .replace(/\[[^\]]+\]/g, 'AbCdEf_123-x') || '/';
 
 describe('bảng đường của cổng', () => {
-  test('mọi trang + API trong pages/ đều nằm trong GATE_PATHS (thiếu là 307 về tsudev.com)', () => {
+  test('mọi trang + API trong pages/ đều nằm trong GATE_PATHS (thiếu là 307 về tsumind.com)', () => {
     const pages = walk('pages').filter((f) => !/\/_(app|document)\.tsx$/.test(f));
     expect(pages.length).toBeGreaterThan(10);
     for (const f of pages) expect({ f, ok: isGatePath(sample(f)) }).toEqual({ f, ok: true });
   });
-  test('đường không thuộc cổng bị trả về tsudev.com', () => {
+  test('đường không thuộc cổng bị trả về tsumind.com', () => {
     for (const p of [
       '/blog',
       '/projects',
@@ -57,8 +57,10 @@ describe('bảng đường của cổng', () => {
   });
 });
 
+const TEN_CU = 'https://tsudev.com'; // TMNC-EXCEPTION: tên miền cũ còn phục vụ (ADR-0006)
+
 describe('CSP', () => {
-  const csp = buildIdCsp('abc', false, 'https://tsumind.com', ['https://tsudev.com']);
+  const csp = buildIdCsp('abc', false, 'https://tsumind.com', [TEN_CU]);
   test('connect-src production không có nguồn trần (ADR-0054 mục 2 điểm 5)', () => {
     const connect = csp.split('; ').find((d) => d.startsWith('connect-src ')) as string;
     expect(connect.split(' ')).not.toEqual(
@@ -71,11 +73,11 @@ describe('CSP', () => {
     const external = new Set(csp.match(/https?:[^ ;]*/g));
     for (const u of external) {
       expect(u).toMatch(
-        /^https:\/\/(challenges\.cloudflare\.com|cdn\.tsumind\.com|tsumind\.com|tsudev\.com)$/
+        /^https:\/\/(challenges\.cloudflare\.com|cdn\.tsumind\.com|tsumind\.com|tsudev\.com)$/ // TMNC-EXCEPTION: tên miền cũ còn phục vụ (ADR-0006)
       );
     }
     // TM5b: tên cũ trong form-action vì `/api/oidc-consent-legacy` 303 sang issuer cũ (form-action áp cả chuyển hướng).
-    expect(csp).toContain("form-action 'self' https://tsumind.com https://tsudev.com");
+    expect(csp).toContain(`form-action 'self' https://tsumind.com ${TEN_CU}`);
   });
   test('Trusted Types bắt buộc + khung bị cấm', () => {
     expect(csp).toContain("require-trusted-types-for 'script'");
@@ -105,9 +107,9 @@ describe('nonce tới được mọi trang', () => {
 
 describe('cấu hình phát hành', () => {
   const w = read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, '');
-  test('id.tsumind.com chính tắc + id.tsudev.com (chỉ 301); workers.dev và preview tắt', () => {
+  test('id.tsumind.com chính tắc + tên miền cũ (chỉ 301); workers.dev và preview tắt', () => {
     expect(w).toContain('"id.tsumind.com"');
-    expect(w).toContain('"id.tsudev.com"');
+    expect(w).toContain('"id.tsudev.com"'); // TMNC-EXCEPTION: tên miền cũ còn phục vụ (ADR-0006)
     expect(w).toContain('"workers_dev": false');
     expect(w).toContain('"preview_urls": false');
     expect(w).toContain('"name": "tsumind-id"');

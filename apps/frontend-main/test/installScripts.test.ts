@@ -1,5 +1,5 @@
 /**
- * Script cài một dòng (tsudev-standards PACKAGING.md mục 6) - test quét NGUỒN, vì không bộ test
+ * Script cài một dòng (tsumind-standards PACKAGING.md mục 6) - test quét NGUỒN, vì không bộ test
  * nào ở đây chạy được `curl | sh` thật (việc đó ở workflow install-scripts.yml, trong container).
  */
 import { createHash } from 'crypto';

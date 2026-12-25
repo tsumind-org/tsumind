@@ -11,7 +11,7 @@ import { jsonLdText } from '../lib/appJsonLd';
 //    trang thì sớm muộn có trang quên, và Google gộp nhầm hai URL thành một.
 // 2. NEXT_PUBLIC_MAIN_URL được Next nội suy LÚC BUILD. Bản dựng production lấy
 //    giá trị từ apps/frontend-main/.env.production (sinh từ config/topology.json).
-//    Thiếu file đó thì mọi canonical trỏ về tsudev.localhost.
+//    Thiếu file đó thì mọi canonical trỏ về tsumind.localhost.
 // 3. Ảnh og:image phải là URL tuyệt đối - đường dẫn tương đối bị các trình đọc
 //    link bỏ qua trong im lặng, và không có cách nào biết ngoài việc đi thử.
 

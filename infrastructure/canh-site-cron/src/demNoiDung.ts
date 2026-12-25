@@ -5,7 +5,7 @@
  * VÌ SAO CỔNG NÀY TỒN TẠI
  * ──────────────────────────────────────────────────────────────────────────────
  *
- * Ngày 28/10/2026 đo được tsudev.com trả HTTP 200 ở mọi trang công khai với nội
+ * Ngày 28/10/2026 đo được website trả HTTP 200 ở mọi trang công khai với nội
  * dung RỖNG HOÀN TOÀN - `sitemap.xml` còn đúng 7 URL tĩnh, `feed.xml` 0 item.
  * Nguyên nhân là Neon treo compute. Việc đó sống **HAI THÁNG** vì mọi cổng đang
  * có đều hỏi sai câu: "tiến trình có chạy không" chứ không phải "người lạ mở
@@ -130,7 +130,7 @@ async function doMot(base: string, p: PhepDo): Promise<KetQua> {
   try {
     const res = await fetch(`${base}${p.duong}`, {
       redirect: 'follow',
-      headers: { 'user-agent': 'tsudev-cong-dem-noi-dung/1' },
+      headers: { 'user-agent': 'tsumind-cong-dem-noi-dung/1' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const than = await res.text();

@@ -11,7 +11,7 @@ paths:
 - **Địa chỉ service lấy từ `apps/frontend-main/lib/services.ts` (`apps/console`, `apps/id` import lại từ đó)**, đừng khai lại
   `process.env.X_SERVICE_URL || 'http://…'` trong file mới - `topology:check`
   sẽ bắt.
-- **Điều hướng trong site dùng href tương đối** - tsudev chỉ còn MỘT origin.
+- **Điều hướng trong site dùng href tương đối** - website chỉ còn MỘT origin.
   `MAIN_URL` của `@tsumind/ui` chỉ cho URL tuyệt đối thật sự cần (canonical, OG,
   mã nhúng huy hiệu).
 - **Ngày giờ hiển thị đi qua `apps/frontend-main/lib/format.ts`**

@@ -13,7 +13,7 @@ process.env.RELEASE_INTEGRITY_TOKEN = 'token-kiem-toan-ven-test'
 delete process.env.INTERNAL_API_TOKEN
 delete process.env.VIRUSTOTAL_API_KEY
 process.env.S3_PUBLIC_ENDPOINT = 'https://cdn-test.example'
-process.env.S3_BUCKET = 'tsudev-test'
+process.env.S3_BUCKET = 'tsumind-test'
 process.env.S3_ACCESS_KEY = 'test-access-key'
 process.env.S3_SECRET_KEY = 'test-secret-key'
 

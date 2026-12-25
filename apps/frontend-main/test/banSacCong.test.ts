@@ -4,7 +4,7 @@ import { ECOSYSTEM_APPS } from '../../../packages/ui/src/lib/ecosystem';
 import { PRODUCT_PRIMARY } from '../../../packages/ui/src/lib/productAccents.generated';
 
 /**
- * Bản sắc TsuMIND theo tsudev-standards v5.0.0 (phiếu 20261121-STD50, PR 2): bố cục `cong`, hoạ
+ * Bản sắc TsuMIND theo tsumind-standards v5.0.0 (phiếu 20261121-STD50, PR 2): bố cục `cong`, hoạ
  * tiết `quang-sang`, dải màu sản phẩm ở thẻ /apps.
  *
  * Canh bằng quét NGUỒN: hoạ tiết hay bố cục trôi khỏi chuẩn không làm test hành vi nào đỏ - trang

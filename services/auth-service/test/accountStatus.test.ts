@@ -1,4 +1,4 @@
-// LG3-a - trạng thái tài khoản cho app (tsudev-standards AUTH_AND_ACCOUNT 9.2, 10, 14.4.4).
+// LG3-a - trạng thái tài khoản cho app (tsumind-standards AUTH_AND_ACCOUNT 9.2, 10, 14.4.4).
 // App hiện `suspended`/`restricted` theo đúng giá trị máy chủ trả - suy sai ở đây là app
 // khoá nhầm người dùng hợp lệ, hoặc để lọt tài khoản đáng lẽ bị hạn chế.
 export {}

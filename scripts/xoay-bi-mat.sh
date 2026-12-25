@@ -31,7 +31,7 @@ BANG=(
   "NEXTAUTH_SECRET|-|tsumind:NEXTAUTH_SECRET tsumind-console:NEXTAUTH_SECRET tsumind-id:NEXTAUTH_SECRET"
 )
 # Secret không còn mã nào đọc (gỡ = xoay, rủi ro 0): Worker:tên
-CHET=("tsudev-newsroom-cron:NEWSROOM_TICK_TOKEN" "tsumind-canh-site-cron:POST_VIEWS_TOKEN")
+CHET=("tsudev-newsroom-cron:NEWSROOM_TICK_TOKEN" "tsumind-canh-site-cron:POST_VIEWS_TOKEN") # TMNC-EXCEPTION: tên Worker cũ còn trên Cloudflare
 # Biến Render không còn mã nào đọc: storage-service và bộ đếm lượt xem gỡ 24/12/2026 (#779, #781, #782).
 CHET_RENDER=(POST_VIEWS_TOKEN STORAGE_SERVICE_URL S3_MEDIA_BUCKET S3_MEDIA_PUBLIC_URL S3_MEDIA_ACCESS_KEY S3_MEDIA_SECRET_KEY)
 

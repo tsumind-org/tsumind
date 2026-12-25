@@ -78,7 +78,7 @@ const processes = [
     cwd: path.join(ROOT, 'apps/frontend-main'),
   },
   {
-    // CP4: cổng xác thực - tsudev.localhost/login chuyển 308 sang đây, nên không có nó thì dev không đăng nhập được.
+    // CP4: cổng xác thực - tsumind.localhost/login chuyển 308 sang đây, nên không có nó thì dev không đăng nhập được.
     name: 'id',
     type: 'next',
     port: portOf(TOPO, 'id'),

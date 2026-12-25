@@ -1,10 +1,10 @@
 /* ============================================================
-   tsudev design tokens - HAI bảng màu: Tối (mặc định) / Sáng.
+   TsuMIND design tokens - HAI bảng màu: Tối (mặc định) / Sáng.
 
    FILE NÀY ĐƯỢC SINH RA. Đừng sửa tay - lần chạy `npm run tokens:sync` kế tiếp
    ghi đè. Nguồn: .standards/tokens/design-tokens.json (nguồn chân lý duy nhất của
    cả hệ sinh thái, xem .standards/docs/DESIGN_SYSTEM.md) ghép với
-   tokens/extensions.tsudev-web.json (phần riêng của web).
+   tokens/extensions.tsumind-web.json (phần riêng của web).
 
    Chọn chế độ: thuộc tính `data-theme` trên <html>. Bảng màu ở đây KHÔNG treo
    vào cài đặt hệ điều hành, và đó là cố ý - làm vậy thì hai người mở CÙNG một
@@ -58,7 +58,7 @@
   --on-status: #0a0a0a;
   --overlay: rgba(0, 0, 0, 0.6);
 
-  /* Mở rộng riêng của tsudev-web - tokens/extensions.tsudev-web.json > dark */
+  /* Mở rộng riêng của tsumind-web - tokens/extensions.tsumind-web.json > dark */
   --glow-alt: rgba(30, 144, 255, 0.08);
   --grid-line: rgba(255, 255, 255, 0.04);
   --icon-create: #4ade80;
@@ -128,7 +128,7 @@
   --on-status: #ffffff;
   --overlay: rgba(10, 10, 10, 0.45);
 
-  /* Mở rộng riêng của tsudev-web - tokens/extensions.tsudev-web.json > light */
+  /* Mở rộng riêng của tsumind-web - tokens/extensions.tsumind-web.json > light */
   --glow-alt: rgba(14, 116, 144, 0.06);
   --grid-line: rgba(10, 10, 10, 0.05);
   --icon-create: #137638;

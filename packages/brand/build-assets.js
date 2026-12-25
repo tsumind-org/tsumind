@@ -10,8 +10,8 @@
  * script này khi thay ảnh gốc.
  *
  * Nguồn logo từ 01/12/2026 (TM7 B5): master TsuMIND `source/tsumind-{mark,lockup,lockup-light}.png`
- * chép nguyên từ tsumind-standards v10.7.0 (BRAND_ASSETS.md mục 16). Logo tsudev cũ
- * (`source/logo-tsudev.png`, xoá nền bằng thuật toán riêng) đã thôi dùng - còn trong lịch sử git.
+ * chép nguyên từ tsumind-standards v10.7.0 (BRAND_ASSETS.md mục 16). Logo cũ
+ * (tệp `logo-*` trong `source/`, xoá nền bằng thuật toán riêng) đã thôi dùng - còn trong lịch sử git.
  * Không cắt, không kéo giãn: mọi cỡ `fit: 'contain'`, giữ đúng tỉ lệ gốc.
  *
  * Đầu ra được ghi vào `public/` của MỌI app trong APPS bên dưới.
@@ -75,7 +75,7 @@ function ensureDir(d) {
 /**
  * Avatar mặc định: quả cầu lưới phát sáng, VẼ BẰNG VECTOR.
  *
- * Vì sao không cắt từ `source/avatar.png`: ảnh đó có dòng chữ "tsudev_" đè lên
+ * Vì sao không cắt từ `source/avatar.png`: ảnh đó có dòng chữ tên cũ đè lên
  * vùng xích đạo của quả cầu, nên phần lưới nằm dưới chữ đã mất hẳn dữ liệu.
  * Mọi cách vá (lấp từ bản xoay, nội suy) đều để lại vệt rõ. Dựng lại bằng vector
  * cho hình sạch tuyệt đối ở mọi kích thước, file nhỏ, và đổi màu chính xác theo
@@ -210,7 +210,7 @@ function buildIco(entries) {
  * Ảnh xem trước khi chia sẻ link (1200x630). Nền tối là HẰNG thương hiệu (không theo chế độ của
  * người đọc - nền tảng chia sẻ cache một ảnh cho mọi người), nên lấy bảng TỐI của TsuMIND.
  *
- * Hoạ tiết chữ ký `quang-sang` (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4): cùng hoạ tiết
+ * Hoạ tiết chữ ký `quang-sang` (tsumind-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4): cùng hoạ tiết
  * với nền hero trang chủ (`.tsu-quang-sang` ở globals.css) - quầng sáng ở ĐỈNH ảnh + vòng cung mảnh,
  * vẽ bằng `glow`/`accent` đọc THẲNG từ `.standards/tokens/products/tsumind.json` (không chép mã màu),
  * độ phủ ≤ 15%.

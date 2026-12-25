@@ -5,7 +5,7 @@
 # tục tiêu 720 giờ. Nghĩa là chỉ giữ ấm được ĐÚNG MỘT service, và đó là
 # tsumind-backend (nằm trên mọi đường đọc của site).
 #
-# tsudev-sso - service danh tính riêng của bản thiết kế cũ - ĐÃ ĐƯỢC GỠ. Xác
+# Service danh tính riêng của bản thiết kế cũ - ĐÃ ĐƯỢC GỠ. Xác
 # thực nay do codebase tự quản lý và nằm
 # trong chính tsumind-backend, nên toàn bộ 750 giờ dồn về một chỗ thay vì phải
 # để đường đăng nhập ngủ và trả giá bằng cold start ở lần đăng nhập đầu tiên.
@@ -42,8 +42,8 @@ services:
       # EDGE_MODE: tat | ghi (mặc định khi có khoá) | chan. Chuyển `chan` chỉ khi bộ đếm sạch.
       - key: EDGE_SIGNING_KEY
         sync: false
-      # CP4: vùng ký của cổng id.tsudev.com - CÙNG giá trị với secret của Worker `tsumind-id`. Thiếu ⇒ trang tài khoản ở
-      # cổng trả 401 (đăng nhập vẫn chạy). Bản gốc ~/.config/tsudev/keys/id.env.
+      # CP4: vùng ký của cổng id.tsumind.com - CÙNG giá trị với secret của Worker `tsumind-id`. Thiếu ⇒ trang tài khoản ở
+      # cổng trả 401 (đăng nhập vẫn chạy). Bản gốc ~/.config/tsumind/keys/id.env.
       - key: INTERNAL_IDENTITY_SECRET_ID
         sync: false
       - key: DATABASE_URL
@@ -55,7 +55,7 @@ services:
       - key: S3_PUBLIC_ENDPOINT
         sync: false
       - key: S3_BUCKET
-        value: tsudev
+        value: tsudev # TMNC-EXCEPTION: tên bucket R2 thật, R2 không đổi tên được
       - key: S3_ACCESS_KEY
         sync: false
       - key: S3_SECRET_KEY
@@ -86,14 +86,14 @@ services:
       - key: NEXT_PUBLIC_MAIN_URL
         value: https://tsumind.com
       # TM5b: URL gốc chính tắc của issuer OIDC + kênh quyền lợi + link thư Pro (siteUrls.ts `siteUrl()`). Khai tường
-      # minh để giá trị cũ đặt tay trên dashboard (nếu có) không giữ issuer ở tsudev.com sau khi cắt.
+      # minh để giá trị cũ đặt tay trên dashboard (nếu có) không giữ issuer ở tên miền cũ sau khi cắt.
       - key: SITE_URL
         value: https://tsumind.com
       # TM5 (ADR-0006): tên miền phục vụ SONG SONG (CSV) - mỗi tên một issuer `/oidc`, cùng khoá ký và kho trạng
       # thái; host chọn theo X-Forwarded-Host trong danh sách này. TM5b (B9) đã đảo: MAIN = tsumind.com, ALT =
-      # tsudev.com (app đã cài ghim issuer cũ). TM11 gỡ ALT - báo trước cho app.
+      # tên miền cũ (app đã cài ghim issuer cũ). TM11 gỡ ALT - báo trước cho app.
       - key: OIDC_ALT_MAIN_URLS
-        value: https://tsudev.com
+        value: https://tsudev.com # TMNC-EXCEPTION: tên miền cũ còn phục vụ (ADR-0006)
       # Khoá ký BẢN PHÁT HÀNH (content-service/src/releaseSigning.ts). Thiếu ở
       # production ⇒ nhánh content từ chối khởi động, và vì đã gộp nên CẢ tiến
       # trình không lên. Cố ý: thà chết ồn ào còn hơn ký bằng khoá dev.
@@ -107,7 +107,7 @@ services:
         sync: false
       # INT1-a: khoá RIÊNG ký bản kê /.well-known/tsudev/versions.json (APP_INTEGRITY 2.1),
       # kid tsu-versions-2026. Thiếu ⇒ ba đường bản kê trả 503, service VẪN khởi động (app giữ
-      # bản đệm). Tệp gốc: ~/.config/tsudev/keys/tsu-versions-2026.env.
+      # bản đệm). Tệp gốc: ~/.config/tsumind/keys/tsu-versions-2026.env.
       - key: VERSIONS_SIGNING_KEY
         sync: false
       - key: VERSIONS_SIGNING_KEY_ID
@@ -164,11 +164,11 @@ services:
         sync: false
       - key: TELEGRAM_CHAT_ID
         sync: false
-      # Toà soạn Agent AI đã gỡ 29/10/2026 (docs/refactor-tsudev-2026-q4.md §8).
+      # Toà soạn Agent AI đã gỡ 29/10/2026 (docs/refactor-tsumind-2026-q4.md §8).
       # Gỡ khoá khỏi blueprint KHÔNG xoá biến đang đặt trên dashboard Render:
       # NEWSROOM_* · CF_ACCOUNT_ID · CF_AI_TOKEN · GEMINI_API_KEY phải xoá TAY ở
       # đó, nếu không bí mật cũ nằm lại vô thời hạn trên một dịch vụ không cần nó.
-      # --- bí danh thư nội bộ `*@tsudev.com` (Cloudflare Email Routing) ---
+      # --- bí danh thư nội bộ `*@tsumind.com` (Cloudflare Email Routing) ---
       # Đặt ở ĐÂY chứ không ở Cloudflare Worker: secret khai ở Worker lộ trong
       # bản dựng. Bí danh do nhánh identity gọi, mà nhánh đó chạy trên Render;
       # frontend chỉ proxy qua /api/account/alias/*.
@@ -178,7 +178,7 @@ services:
       # bí danh là tính năng phụ, chết cả site vì nó là đổi sai thứ lấy sai thứ.
       #
       # Token phải hẹp đúng một quyền: Zone → Email Routing Rules → Edit, và chỉ
-      # cho zone tsudev.com. `CF_ZONE_ID` là Zone ID ở trang Overview của tên
+      # cho zone tsumind.com. `CF_ZONE_ID` là Zone ID ở trang Overview của tên
       # miền - KHÔNG phải Account ID của tài khoản Cloudflare.
       #
       # ⚠️ Đặt biến chưa đủ. Bên Cloudflare phải bật Email Routing cho zone (bước

@@ -6,7 +6,7 @@ import { LEGACY_MAIN_URLS } from '../../packages/ui/src/lib/siteUrls';
 /**
  * Đưa mọi truy cập dev về ĐÚNG MỘT host chuẩn.
  *
- * Vì sao cần: cookie phiên được phát kèm `Domain=.tsudev.localhost` (xem
+ * Vì sao cần: cookie phiên được phát kèm `Domain=.tsumind.localhost` (xem
  * `NEXTAUTH_COOKIE_DOMAIN`). Vào thẳng cổng nội bộ của Next thì
  * đăng nhập vẫn trả **HTTP 200** - mật khẩu được kiểm đúng, token được ký -
  * nhưng trình duyệt VỨT cookie đi vì host không khớp domain. Kết quả: phiên
@@ -113,7 +113,7 @@ export function isLegacyHost(host: string, legacy: string[] = LEGACY_MAIN_URLS):
  *
  * Vì sao cần, khi thẻ `<link rel="canonical">` đã trỏ về apex: thẻ canonical là
  * một GỢI Ý cho công cụ tìm kiếm, không phải một quy tắc cho trình duyệt. Trước
- * đây `www.tsudev.com` và `tsudev.com` cùng trả 200 với nội dung y hệt, nên:
+ * đây `www.` và tên miền gốc cùng trả 200 với nội dung y hệt, nên:
  *
  *   - người dùng ở lại `www.` suốt phiên, và mọi liên kết họ chia sẻ mang một
  *     tên miền thứ hai - đúng thứ "thống nhất URL" sinh ra để dẹp;

@@ -8,7 +8,7 @@
 // để chuỗi giữ chỗ dạng "[…]" lọt vào - nó render nguyên văn ra trang pháp lý,
 // vừa sai vừa trông như hỏng. Đã từng xảy ra với "[số ĐKKD]".
 //
-// tsudev do một CÁ NHÂN vận hành, không phải pháp nhân: `legalName` trùng
+// TsuMIND do một CÁ NHÂN vận hành, không phải pháp nhân: `legalName` trùng
 // `owner`, và `taxCode` là mã số thuế cá nhân, không có số ĐKKD. Các trang pháp
 // lý đã xử lý trường hợp này (không lặp "do X đại diện" khi X chính là bên vận
 // hành). Nếu sau này đăng ký hộ kinh doanh/doanh nghiệp thì cập nhật ở đây, các
@@ -30,7 +30,7 @@ export const OPERATOR = {
   phone: '0329577500',
 };
 
-// Ngày ban hành/hiệu lực của chính các văn bản này trên tsudev - không phải
+// Ngày ban hành/hiệu lực của chính các văn bản này trên website - không phải
 // ngày hiệu lực của luật. Dùng cho /privacy, /rules.
 export const DOC_DATES = {
   effective: '05/11/2026',

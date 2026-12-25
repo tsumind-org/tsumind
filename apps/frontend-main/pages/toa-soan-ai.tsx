@@ -4,7 +4,7 @@ import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
 
 // `/toa-soan-ai` (chủ dự án yêu cầu 23/12/2026): trang TĨNH ghi lại tính năng thử nghiệm Toà soạn AI đã tắt. KHÔNG dựng
-// lại tính năng. Mốc và số liệu lấy từ lịch sử git + docs/refactor-tsudev-2026-q4.md §8 + phiếu 20261110-05 - đừng gõ
+// lại tính năng. Mốc và số liệu lấy từ lịch sử git + docs/refactor-tsumind-2026-q4.md §8 + phiếu 20261110-05 - đừng gõ
 // thêm số nào không có nguồn ở đó.
 const DESCRIPTION =
   'Toà soạn AI là tính năng thử nghiệm của TsuMIND, phát triển từ ngày 18/08/2026 đến ngày 29/10/2026, hiện tạm dừng.';

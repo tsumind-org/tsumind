@@ -3,7 +3,7 @@
  * Sinh `packages/ui/src/tokens.css` từ HAI nguồn:
  *   - bảng dùng chung: `.standards/tokens/design-tokens.json` (chỉ-đọc, đến từ
  *     repo quy ước trung tâm) - NGUỒN CHÂN LÝ DUY NHẤT;
- *   - phần riêng của web:  `tokens/extensions.tsudev-web.json`.
+ *   - phần riêng của web:  `tokens/extensions.tsumind-web.json`.
  * Lớp bản sắc sản phẩm (`.standards/tokens/products.css`) KHÔNG đi qua đây: app
  * nạp thẳng nó sau tokens.css (styles/globals.css) - xem `colorFor` bên dưới.
  *
@@ -18,8 +18,8 @@
  * hơn: bản sao ở lại v1.0.0 trong khi bộ quy ước đi tới v2.0.0, và **không cổng
  * nào bắt được** vì mỗi cổng chỉ đối chiếu bản sao với chính nó. Hai file đó đã bị
  * xoá 26/08/2026 (QU-STD-1). Đừng dựng lại: cần thêm token thì thêm vào
- * `tokens/extensions.tsudev-web.json`, cần đổi token dùng chung thì mở đề xuất ở
- * repo `tsudev-standards` theo `.standards/docs/SYNC.md`.
+ * `tokens/extensions.tsumind-web.json`, cần đổi token dùng chung thì mở đề xuất ở
+ * repo `tsumind-standards` theo `.standards/docs/SYNC.md`.
  *
  * Chế độ `--check` còn đối chiếu `.standards/tokens/tokens.css` với file JSON cùng
  * thư mục - hai artifact của cùng một nguồn, lệch nhau nghĩa là gói đồng bộ hỏng.
@@ -35,7 +35,7 @@ const ROOT = path.join(__dirname, '..');
 const STD_DIR = path.join(ROOT, '.standards', 'tokens');
 const JSON_PATH = path.join(STD_DIR, 'design-tokens.json');
 const CANON_CSS = path.join(STD_DIR, 'tokens.css');
-const EXT_PATH = path.join(ROOT, 'tokens', 'extensions.tsudev-web.json');
+const EXT_PATH = path.join(ROOT, 'tokens', 'extensions.tsumind-web.json');
 const UI_CSS = path.join(ROOT, 'packages', 'ui', 'src', 'tokens.css');
 
 const tokens = JSON.parse(fs.readFileSync(JSON_PATH, 'utf8'));
@@ -43,7 +43,7 @@ const ext = JSON.parse(fs.readFileSync(EXT_PATH, 'utf8'));
 const usage = ext.$usage;
 
 /**
- * Lớp BẢN SẮC SẢN PHẨM (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2).
+ * Lớp BẢN SẮC SẢN PHẨM (tsumind-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2).
  *
  * Từ v5.0.0 bảng chuẩn `color.*` mang đúng nền đen tuyền + xanh logo mà repo này
  * từng tự ghi đè (khối `brand` cũ của extensions - đã gỡ), và bản sắc
@@ -103,12 +103,12 @@ const MODES = [
 ];
 
 const header = `/* ============================================================
-   tsudev design tokens - HAI bảng màu: Tối (mặc định) / Sáng.
+   TsuMIND design tokens - HAI bảng màu: Tối (mặc định) / Sáng.
 
    FILE NÀY ĐƯỢC SINH RA. Đừng sửa tay - lần chạy \`npm run tokens:sync\` kế tiếp
    ghi đè. Nguồn: .standards/tokens/design-tokens.json (nguồn chân lý duy nhất của
    cả hệ sinh thái, xem .standards/docs/DESIGN_SYSTEM.md) ghép với
-   tokens/extensions.tsudev-web.json (phần riêng của web).
+   tokens/extensions.tsumind-web.json (phần riêng của web).
 
    Chọn chế độ: thuộc tính \`data-theme\` trên <html>. Bảng màu ở đây KHÔNG treo
    vào cài đặt hệ điều hành, và đó là cố ý - làm vậy thì hai người mở CÙNG một
@@ -130,7 +130,7 @@ for (const [mode, selector, colorScheme, note] of MODES) {
   const { values } = colorFor(mode);
   out += `  /* Bảng chuẩn hệ sinh thái - .standards/tokens/design-tokens.json > color.${mode} */\n`;
   out += emitVars(values);
-  out += `\n\n  /* Mở rộng riêng của tsudev-web - tokens/extensions.tsudev-web.json > ${mode} */\n`;
+  out += `\n\n  /* Mở rộng riêng của tsumind-web - tokens/extensions.tsumind-web.json > ${mode} */\n`;
   out += emitVars(ext[mode]);
   out += '\n}\n';
 }

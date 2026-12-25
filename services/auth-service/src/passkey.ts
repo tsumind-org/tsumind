@@ -14,8 +14,8 @@ import { allMainUrls, idUrlFor, mainUrl } from './siteUrls'
  *
  * Đây là đường đăng nhập MẠNH NHẤT ở đây, và lý do không phải "sinh trắc học
  * nghe hiện đại": chữ ký được buộc vào TÊN MIỀN bởi chính trình duyệt. Một
- * trang giả mạo ở tsudev-login.example không lấy được chữ ký dùng cho
- * tsudev.com, kể cả khi người dùng bị lừa hoàn toàn. Mật khẩu và TOTP đều
+ * trang giả mạo ở tsumind-login.example không lấy được chữ ký dùng cho
+ * tsumind.com, kể cả khi người dùng bị lừa hoàn toàn. Mật khẩu và TOTP đều
  * không có tính chất đó - cả hai đều gõ lại được vào một trang giả.
  *
  * Mật khẩu VẪN GIỮ làm đường dự phòng. Passkey gắn với thiết bị, và mất thiết
@@ -25,9 +25,9 @@ import { allMainUrls, idUrlFor, mainUrl } from './siteUrls'
 /**
  * Tên miền mà passkey được buộc vào. Suy từ URL công khai, không cắm cứng.
  *
- * CP4: `rpID` GIỮ host của `tsudev.com` (CONTROL_PLANE mục 2.2) - passkey đã đăng ký vẫn dùng được ở cổng
- * `id.tsudev.com` vì đó là tên miền con của rpID. Chỉ danh sách ORIGIN được mở thêm cổng; đổi rpID thành
- * `id.tsudev.com` là mọi passkey cũ thành vô dụng (có test canh).
+ * CP4: `rpID` GIỮ host của `mainUrl()` (CONTROL_PLANE mục 2.2) - passkey đã đăng ký vẫn dùng được ở cổng
+ * `id.tsumind.com` vì đó là tên miền con của rpID. Chỉ danh sách ORIGIN được mở thêm cổng; đổi rpID thành
+ * `id.tsumind.com` là mọi passkey cũ thành vô dụng (có test canh).
  */
 export function rp(): { id: string; name: string; origins: string[]; legacyIds: string[] } {
   const raw = mainUrl()
@@ -203,7 +203,7 @@ export async function loginVerify(
 
   await prisma.webAuthnCredential.update({
     where: { id: cred.id },
-    // Ghi lại rpID thật của khoá (bản ghi dev có trước TM5 được migration ghi `tsudev.com`) - trang Bảo mật dựa vào đó để mời tạo lại.
+    // Ghi lại rpID thật của khoá (bản ghi dev có trước TM5 được migration ghi `tsudev.com`) - trang Bảo mật dựa vào đó để mời tạo lại. (TMNC-EXCEPTION: rpID cũ)
     data: { counter: next, lastUsedAt: new Date(), rpId: result.authenticationInfo.rpID },
   })
   return cred.userId

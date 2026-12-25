@@ -31,9 +31,9 @@ Set-StrictMode -Version Latest
 # Mã winget ĐÃ có trong microsoft/winget-pkgs (đối chiếu packaging/package.json của từng repo; chỉ thêm
 # khi gói đã được Microsoft duyệt - mã "dự kiến" không được đưa vào đây).
 $Winget = [ordered]@{
-  # Tên gói theo tên sản phẩm (WEB-0004); MÃ winget giữ `tsudev.*` tới khi kho winget đổi (B10).
-  'tsucwico' = 'tsudev.cwico'
-  'tsuswico' = 'tsudev.SWICO'
+  # Tên gói theo tên sản phẩm (WEB-0004); MÃ winget giữ tên cũ tới khi kho winget đổi (B10).
+  'tsucwico' = 'tsudev.cwico' # TMNC-EXCEPTION: mã winget đang có thật
+  'tsuswico' = 'tsudev.SWICO' # TMNC-EXCEPTION: mã winget đang có thật
 }
 $ScoopCatalog = 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json'
 $ScoopBucket = 'https://tsumind.com/git/scoop-bucket'
@@ -75,7 +75,7 @@ function Get-ScoopNames {
   }
 }
 
-function Invoke-TsudevInstall {
+function Invoke-TsumindInstall {
 if ($List) {
   $names = @($Winget.Keys) + (Get-ScoopNames) | Sort-Object -Unique
   $names | ForEach-Object { Write-Host "  $_" }
@@ -125,7 +125,7 @@ foreach ($item in @($plan)) {
     if ($LASTEXITCODE -ne 0) { Fail "winget trả mã $LASTEXITCODE" }
   } else {
     # 2. Scoop. Tìm kho đã thêm THEO URL (PACKAGING.md 1.1, bộ quy ước 13.6.0): tên cục bộ chuẩn `tsumind` từ 03/12/2026
-    # (phiếu 20261203-WEB2), máy cũ có thể đã thêm cùng kho dưới tên `tsudev` hay tên khác - dùng tiếp tên đó, KHÔNG
+    # (phiếu 20261203-WEB2), máy cũ có thể đã thêm cùng kho dưới tên cũ hay tên khác - dùng tiếp tên đó, KHÔNG
     # thêm bản sao thứ hai. Kho thêm bằng tên tổ chức CŨ thì trỏ lại về địa chỉ TsuMIND, GIỮ tên cục bộ: tên cũ
     # không còn là nơi phát hành nên máy không nên tiếp tục lấy gói qua đó. Chỉ sửa địa chỉ, KHÔNG gỡ bucket: gỡ rồi
     # thêm lại mà mất mạng giữa chừng thì máy mất nguồn cập nhật.
@@ -155,7 +155,7 @@ foreach ($item in @($plan)) {
     if (-not $local) {
       # Scoop cũ không trả URL: đoán theo tên chuẩn rồi tên cũ.
       if ($names -contains 'tsumind') { $local = 'tsumind' }
-      elseif ($names -contains 'tsudev') { $local = 'tsudev' }
+      elseif ($names -contains 'tsudev') { $local = 'tsudev' } # TMNC-EXCEPTION: tên bucket trên máy cũ
     }
     if (-not $local) {
       $local = 'tsumind'
@@ -172,4 +172,4 @@ if ($needScoop.Count -gt 0) {
 }
 }
 
-Invoke-TsudevInstall
+Invoke-TsumindInstall

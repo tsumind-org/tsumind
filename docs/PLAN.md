@@ -1,4 +1,4 @@
-# PLAN - repo `tsumind` (website `tsudev.com` → `tsumind.com`)
+# PLAN - repo `tsumind` (website `tsumind.com`)
 
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
@@ -91,7 +91,7 @@ Quyết định kèm theo: GIỮ thương hiệu TsuMIND, `tsumind.com`, `com.ts
 `tsumind` trên GitHub là của người khác ⇒ KHÔNG BAO GIỜ dùng `tsumind/...` làm chủ GitHub (vd. `brew install tsumind/tap/x`).
 
 Đo 23/12/2026: commit của hệ ký bằng danh tính `nguyentrangtinhsu` nên đổi tên KHÔNG làm mất nhãn Verified. Quyền trong Org/repo và người
-duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới. Đứt thật sự: so sánh tên trong `duyet-pr.py`/`duyet-moi-truong.py`, `CODEOWNERS` của `qlld`, liên kết `@tsumind-tsudev`.
+duyệt Environment (5 repo) gắn theo ID tài khoản nên đi theo tên mới. Đứt thật sự: so sánh tên trong `duyet-pr.py`/`duyet-moi-truong.py`, `CODEOWNERS` của `qlld`, liên kết `@tsumind-tsudev`. <!-- TMNC-EXCEPTION: tên tài khoản GitHub cũ -->
 
 - [x] **Bước 1 - Công cụ duyệt PR đọc tên từ một chỗ** (bộ quy ước, v13.126.1): dòng vai trò `agent` trong `tai-khoan-may.tsv`, tách cột login
       GitHub khỏi nhãn cục bộ của `gh`. MUST NOT thêm `tsumind-dev` vào danh sách tài khoản, CODEOWNERS hay script nào TRƯỚC khi đã sở hữu tên:
@@ -116,7 +116,7 @@ Một mẫu cho mọi app: Windows `irm https://tsumind.com/win/<gói> | iex`, L
 
 - [x] Địa chỉ ngắn, `/install`, `/apps`, thẻ app, bài `/docs`; Scoop qua `tsumind.com/git/scoop-bucket`; kho thêm bằng `tsudev-org` được trỏ lại
 - [x] (24/12/2026) Đã deploy và đo: `install-scripts.yml` chạy tay đạt cả 5 máy (lượt 51344940120, Scoop thật trên Windows qua `tsumind.com/git/scoop-bucket`)
-- [ ] Tên gói Linux `tsudev-files`, `tsudev-luyen-go-phim`, `tsudev-sound-db` đổi sang tên sản phẩm ở kho `linux-packages` (HD-0217)
+- [ ] Tên gói Linux `tsudev-files`, `tsudev-luyen-go-phim`, `tsudev-sound-db` đổi sang tên sản phẩm ở kho `linux-packages` (HD-0217) <!-- TMNC-EXCEPTION: tên gói đang phát hành -->
 
 ## Phase XK1 - Xoay khoá ký bản kê + toàn bộ bí mật nhóm A (phiếu XK-0001, chủ dự án uỷ quyền 05/12/2026)
 
@@ -237,8 +237,8 @@ Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện
       `/.well-known/webauthn` (05/12: passkey rpID `tsudev.com` chỉ dùng được trên tên mới nhờ Related Origin Requests - trình duyệt tải
       tệp này tại CHÍNH rpID cũ; giữ 200 tới khi mọi passkey cũ đã đăng ký lại, đo bằng truy vấn đếm passkey theo rpID)
 - [x] OAuth GitHub/Google: callback `https://tsumind.com/api/auth/callback/{github,google}` đã đăng ký (GitHub thử 03/12, Google có lượt đăng nhập thật 25/12/2026)
-- [ ] KHÔNG chuyển hướng `pkg.tsudev.com` (apt/dnf đã cài - WEB-0005); giữ đăng ký tên miền `tsudev.com` vĩnh viễn
-- [ ] Hết `TMNC-EXCEPTION` tạm tới TM11 ⇒ `check-naming` full giảm tương ứng (TM7 B7)
+- [ ] KHÔNG chuyển hướng `pkg.tsudev.com` (apt/dnf đã cài - WEB-0005); giữ đăng ký tên miền `tsudev.com` vĩnh viễn <!-- TMNC-EXCEPTION: tên miền cũ giữ vĩnh viễn -->
+- [ ] Hết `TMNC-EXCEPTION` tạm tới TM11: gỡ dòng tương ứng trong `allowlist-legacy.txt`
 
 ## Phase DP-0005 - Tuyên bố liên tục khoá ký: nơi công bố + cổng CI (phiếu `20261204_DP-0005.tsudev`, hạn 18/12/2026) - XONG 17/12/2026
 
@@ -307,14 +307,20 @@ Hạn: sync trong 7 ngày (tới 10/12/2026). Làm SAU khi HD9B gộp.
 - [x] B6 `/home/devtsuitstmy`: 0 dòng
 - [x] B11 URL GitHub `tsumind-org` (#430, #432); CODEOWNERS ở #431 (chờ chủ dự án duyệt)
 - [x] B4 + B8: gói `@tsumind/*`, `TSUMIND_*`, `com.tsumind.*` (#434, phiếu `20261201-TM7P`)
-- [ ] B7 cổng `NAMING_STRICT=1` trong CI - CHỈ bật khi `check-naming` full = 0 (sau B4, B9)
+- [x] B7 (26/12/2026, phiếu HD-0007): `check-naming` full 844 → 0, cổng full bật trong CI (`npm run naming:check`). Dev dùng `tsumind.localhost`, DB `tsumind`, `~/.tsumind`; chỗ giữ tên cũ có `TMNC-EXCEPTION` hoặc dòng neo tệp trong `allowlist-legacy.txt`
   - [x] B7a (03/12, nhánh `chore/tm7-ten-san-pham-viet-lien`): tên sản phẩm viết liền `TsuCwico`/`TsuSwico`/`TsuContact`/`TsuTramon`/`TsuLink` (NAMING_CONVENTION 3.4, chủ dự án chốt 27/11) ⇒ `check-naming` mặc định = 0 trên tệp git theo dõi (còn 23 dòng ở 2 tệp đặc tả gốc `20261127-*.md` chưa theo dõi); CI job Lint chạy `npm run naming:check` (`NAMING_STRICT=1`, chế độ mặc định)
   - [x] B7b (04/12, nhánh `chore/tm7-b7-naming-full`): dữ liệu giả `@tsudev.local`/`tsudev.test` ⇒ `tsumind`; chữ hiển thị QrApprove, trang OWNER ⇒ TsuMIND/OWNER (dòng `© tsudev` tách PR riêng - cổng bản quyền cần chủ dự án Approve); allowlist nhóm "hợp đồng vĩnh viễn" theo NỘI DUNG (scope OIDC, GUC/hàm Postgres, khoá localStorage, Play `tsudev_pro`, `/.well-known/tsudev`, kho APT/RPM, tên hạ tầng D-07) + 2 đặc tả gốc ⇒ full 1819 → 1353. Test + lint + typecheck xanh; chưa đẩy
   - [x] B9a (04/12, #490 `10a77d6`): đo website sản phẩm - Lotus Share + 5 game khai canonical `*.tsumind.com` ⇒ `website` tên mới, tên cũ vào `oldWebsites` (thêm trường cho `EcoGame`, gói kho vẫn ghép theo homepage cũ); compass, nuicam3d (canonical cũ), sound, contact, pkg (tên mới chưa sống) GIỮ. Nội dung tài liệu hệ sinh thái (`scripts/noi-dung-he-sinh-thai.js`, chưa áp lên production) đổi chữ TsuMIND + URL mới; bài blog 12/11 giữ nguyên văn. Full 1358 → 1340. Chưa làm (việc riêng): `packages/brand/build-eco-icons.js` (tệp thương hiệu), `scripts/he-sinh-thai/metadata.json` (khoá tên repo cũ, `--apply` ghi lên org)
   - [x] B9b (04/12, nhánh `chore/tm7-b9-ten-mien`): chữ/chú thích "website là tsudev.com" ⇒ `tsumind.com` (~100 tệp mã, test, README, .env*.example, security.txt thêm Canonical tên mới); GIỮ: chú thích sự cố lịch sử, migration ghi rpID cũ, `oidc.ts`/`passkey.ts`/`siteUrls.ts` auth-service (cầu nối), Access `console.tsudev.com`, miền thư `INTERNAL_MAIL_DOMAIN`, `ALLOWED_HOSTS` (gắn `TMNC-EXCEPTION`); email giả ⇒ `@tsumind.com`; allowlist nhóm TẠM tới TM11 (đường `legacyExempt` trên tên cũ, route Worker, tệp cầu nối) + TẠM tới TM10 (hộp thư `@tsudev.com`) ⇒ full 1340 → 1053; CORS R2 ⇒ `console.tsumind.com` (lỗi thật từ TM5b, đã áp production 04/12)
-  - [ ] Còn 1053 (đo 04/12): `docs/` (~280), `ecosystem.ts`/`pkgCatalog.generated.ts`/`metadata.json`/`build-eco-icons.js` (website + kho gói chưa sống tên mới - TM9), cầu nối auth-service (gắn `TMNC-EXCEPTION`), `.github/` + `data/ung-ho.json`, `release-tag.js`, `deploy-frontend.js` (tệp bảo vệ - PR riêng, chủ dự án Approve), `install.*` (B10), `trust.json` (HSTS preload/SSL Labs đo cho tên cũ - cần đo tên mới), cùng chữ `tsudev` không kèm `.com`
-  - [ ] (cũ) Còn 1340: tên miền `tsudev.com` (B9/TM11 ⇒ gom một chỗ + `TMNC-EXCEPTION`), tên repo cũ bất khả xâm phạm, winget `tsudev.cwico` (B10), chữ hiển thị/chú thích `tsudev` còn sót (vd. `scripts/noi-dung-he-sinh-thai.js`, `install.ps1/sh` thông báo), `.github/workflows/ci.yml:243` (tệp nhạy cảm, PR riêng)
-  - [ ] (cũ) Full còn 1846 dòng (03/12): frontend-main 277, auth-service 241, packages/ui 155, content 78, console 57 - phần lớn tên miền `tsudev.com`/định danh cầu nối giữ tới TM11 ⇒ gắn `TMNC-EXCEPTION` hoặc đổi theo TM7b B9
+  - [x] (xong ở B7) Còn 1053 (đo 04/12): `docs/` (~280), `ecosystem.ts`/`pkgCatalog.generated.ts`/`metadata.json`/`build-eco-icons.js` (website + kho gói chưa sống tên mới - TM9), cầu nối auth-service (gắn `TMNC-EXCEPTION`), `.github/` + `data/ung-ho.json`, `release-tag.js`, `deploy-frontend.js` (tệp bảo vệ - PR riêng, chủ dự án Approve), `install.*` (B10), `trust.json` (HSTS preload/SSL Labs đo cho tên cũ - cần đo tên mới), cùng chữ `tsudev` không kèm `.com`
+  - [x] (cũ) Còn 1340: tên miền `tsudev.com` (B9/TM11 ⇒ gom một chỗ + `TMNC-EXCEPTION`), tên repo cũ bất khả xâm phạm, winget `tsudev.cwico` (B10), chữ hiển thị/chú thích `tsudev` còn sót (vd. `scripts/noi-dung-he-sinh-thai.js`, `install.ps1/sh` thông báo), `.github/workflows/ci.yml:243` (tệp nhạy cảm, PR riêng)
+  - [x] (cũ) Full còn 1846 dòng (03/12): frontend-main 277, auth-service 241, packages/ui 155, content 78, console 57 - phần lớn tên miền `tsudev.com`/định danh cầu nối giữ tới TM11 ⇒ gắn `TMNC-EXCEPTION` hoặc đổi theo TM7b B9
+
+Còn giữ tên cũ, đổi khi đủ điều kiện:
+
+- [ ] `iss`/`aud` của khẳng định danh tính Worker - Render: cần hai lượt deploy (backend nhận cả hai tên trước, Worker ký tên mới sau)
+- [ ] Mã winget và tên gói APT/RPM: đổi khi kho mới có gói (HD-0217)
+- [ ] 👤 HSTS preload cho `tsumind.com` chưa nộp (đo 26/12/2026: `unknown`; tên miền cũ đã `preloaded`). Nộp là áp cho MỌI tên miền con, khó rút lại
 
 Nghiệm thu: phiếu TM7 mục 6.
 
@@ -359,7 +365,7 @@ Nghiệm thu: CI xanh, hai điều đo ở trên đạt.
 - [x] TMP1: liệt kê tên, xoá thư mục tạm cũ (giữ nếu có dump/backup) - XONG 03/12, không có dump
 - [x] Deploy `canh-site-cron` (`SITE_URL=https://tsumind.com`) - XONG 03/12, version `84b71d9b`, `/dem` 200
 
-## Hàng đợi phiếu 02/12/2026 (xếp ở phiên `tsudev-19`, 03/12)
+## Hàng đợi phiếu 02/12/2026 (xếp 03/12)
 
 | Phiếu    | Việc còn lại                                                                                                                                                                                           | Khi nào                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
@@ -390,7 +396,7 @@ Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy 
 
 - [ ] 👤 GitHub Environment `production` (chỉ nhánh `main`, required reviewer chủ dự án - dữ liệu D2) + secret `CLOUDFLARE_API_TOKEN` (token CI RIÊNG, nhóm workers + R2 + D1, hạn <= 30 ngày, ghi sổ hạn)
 - [ ] Workflow `deploy.yml` (`workflow_dispatch` + `environment: production`, action ghim SHA) gọi `scripts/deploy-frontend.js` - đường token môi trường đã có; ⛔ chạm workflow ⇒ cổng Bảo vệ bản quyền
-- [ ] Bỏ đường OAuth `wrangler-tsudev` khi tầng 0/1 đủ
+- [ ] Bỏ đường OAuth `wrangler-tsudev` khi tầng 0/1 đủ <!-- TMNC-EXCEPTION: thư mục OAuth có sẵn trên máy -->
 
 ## Phase TK2c - Token Render/Neon sau HD7W (phiếu `20261203-HD7W`, 03/12/2026)
 
@@ -398,12 +404,12 @@ Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy 
       `channel_binding`, xoay Neon phải sửa Render cùng lúc); script/tài liệu vận hành trong repo không còn trỏ đường cũ (grep 03/12: chỉ
       nhật ký/phiếu cũ - giữ nguyên làm lịch sử)
 - [ ] Xác nhận key Neon `20261105-api-key-neon` là secret `NEON_API_KEY` của Worker `canh-site-cron` (đối chiếu "Last used" sau một nhịp cron)
-- [ ] 👤 Tạo key Neon project-scoped (project `tsudev`, chỉ đọc hạn mức) tên `canh-site-cron-YYYYMMDD` ⇒ `scripts/xoay-neon-api-key.sh --dat` (XK1 nhóm B) ⇒ đo cổng
+- [ ] 👤 Tạo key Neon project-scoped (project của website, chỉ đọc hạn mức) tên `canh-site-cron-YYYYMMDD` ⇒ `scripts/xoay-neon-api-key.sh --dat` (XK1 nhóm B) ⇒ đo cổng
       hạn mức chạy ⇒ xoá key cũ (chuyển trước, thu hồi sau) ⇒ `so-han.py them` (xoay 90 ngày)
 - [ ] Tách role Neon: `tsumind_backend` (Render) và role máy agent (migrate) thay `neondb_owner` dùng chung - tối thiểu quyền 12.4; cần
       migration quyền + 👤 sửa `DATABASE_URL` Render
 
-Nghiệm thu: không tệp vận hành nào trỏ `~/.config/tsudev/{render,neon}.env`; key Neon có hạn + trong sổ hạn; backend và máy agent khác role.
+Nghiệm thu: không tệp vận hành nào trỏ thư mục cấu hình tên cũ; key Neon có hạn + trong sổ hạn; backend và máy agent khác role.
 
 ## Phase NN1b - Khoảng trống ngôn ngữ mạnh 5.2 (từ NN1, 03/12/2026) - XONG 13/12/2026 (#623; CI `main` `1c9524d7` job WASM xanh)
 
@@ -835,7 +841,7 @@ KHÔNG đổi định danh khi chưa có ADR + runbook. R2 `tsudev-next-cache`, 
       tsutramon/nuicam3d - đã trong danh sách KHÔNG xoá ADR-0029 5.2; repo này không có dự án Pages nào
 - [x] Mỗi Worker theo sổ tay (5/5 Worker + Render xong 09/12); Worker cũ `tsudev`, `tsudev-id`, `tsudev-console`, `tsudev-newsroom-cron` GIỮ không route/cron/workers.dev - gỡ ở TM11
 
-Nghiệm thu: không Worker/service nào mang `tsudev` ngoài danh sách giữ của ADR; site, đăng nhập, cron, cổng hạn mức Neon chạy như trước.
+Nghiệm thu: không Worker/service nào mang tên cũ ngoài danh sách giữ của ADR; site, đăng nhập, cron, cổng hạn mức Neon chạy như trước.
 
 ## Phase TM7b - Phần chờ (làm ngay khi điều kiện đạt, không chờ phiếu mới)
 

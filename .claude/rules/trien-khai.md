@@ -32,11 +32,11 @@ paths:
   và biến dev tiếp theo sẽ mang tên khác. Vì thế deploy đi qua
   `scripts/deploy-frontend.js` - nó **dời `.env.local` ra khỏi đường lúc dựng**.
   Đừng gọi thẳng `opennextjs-cloudflare deploy`. Nghiệm thu mỗi lần:
-  `curl -s https://tsudev.com/api/auth/providers` phải CHỈ liệt kê provider đã
+  `curl -s https://tsumind.com/api/auth/providers` phải CHỈ liệt kê provider đã
   cấu hình thật.
 - **(cũ, vẫn đúng)** `NEXT_PUBLIC_*` được nội
   suy lúc build; `apps/*/.env.local` sinh tự động mỗi lần chạy dev và trỏ về
-  `tsudev.localhost`; lệnh deploy chạy trên máy dev. Vì vậy `deploy`/`preview`/
+  `tsumind.localhost`; lệnh deploy chạy trên máy dev. Vì vậy `deploy`/`preview`/
   `upload` truyền biến thẳng vào shell qua `scripts/topology/prod-url.js` -
   biến shell thì Next không ghi đè. Bỏ đoạn đó là canonical, ảnh OG và
   `sitemap.xml` của production mang URL dev, **không có gì báo lỗi**.
@@ -57,5 +57,5 @@ paths:
   thuộc + test đọc `.standards/`. Chọn test theo tên từng bỏ sót `trustData.test.ts` (#455). **Chờ CI: `npm run ci:cho -- <PR>`
   trong tiến trình nền**, KHÔNG `gh pr checks --watch`: khi GitHub suy giảm webhook nó báo `no checks reported` và thoát dù
   workflow đang chạy (03/12/2026). Chi tiết `docs/testing.md`.
-- `.prettierignore` cố ý bỏ qua `documents-tsudev.md` và `CLAUDE.md` - prettier
+- `.prettierignore` cố ý bỏ qua `documents-tsumind.md` và `CLAUDE.md` - prettier
   đánh số lại danh sách và escape ký tự trong hai file này. Đừng gỡ ra.

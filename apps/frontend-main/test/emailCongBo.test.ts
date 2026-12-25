@@ -3,6 +3,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+const EMAIL_HE = /\b([a-z0-9._-]+)@(?:tsumind|tsudev)\.com\b/g; // TMNC-EXCEPTION: quét cả tên miền cũ
+
 const root = join(__dirname, '../../..');
 const DIRS = [
   'apps/frontend-main/pages',
@@ -21,7 +23,7 @@ test('trang công khai chỉ có ba địa chỉ được công bố', () => {
     for (const f of readdirSync(join(root, d), { recursive: true }) as string[]) {
       if (!/\.(tsx?|txt|json)$/.test(f)) continue;
       const src = readFileSync(join(root, d, f), 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '');
-      for (const [, ten] of src.matchAll(/\b([a-z0-9._-]+)@(?:tsumind|tsudev)\.com\b/g)) {
+      for (const [, ten] of src.matchAll(EMAIL_HE)) {
         n++;
         if (!['contact', 'security', 'privacy'].includes(ten as string))
           la.add(`${d}/${f}: ${ten}@`);

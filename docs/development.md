@@ -26,32 +26,32 @@ Nguồn sự thật là **`config/topology.json`**, không phải bảng dưới
 
 Chỉ **một** cổng công khai - phần còn lại nghe loopback và không cần gõ tay:
 
-| Địa chỉ                          | Tiến trình      | Cổng nội bộ |
-| -------------------------------- | --------------- | ----------- |
-| http://tsudev.localhost:8080     | frontend-main   | 3000        |
-| http://cdn.tsudev.localhost:8080 | MinIO           | 9000        |
-| _(chỉ SSR/BFF gọi)_              | content-service | 4001        |
-| _(chỉ SSR/BFF gọi)_              | auth-service    | 4004        |
-| _(chỉ service gọi)_              | PostgreSQL      | 5433        |
+| Địa chỉ                           | Tiến trình      | Cổng nội bộ |
+| --------------------------------- | --------------- | ----------- |
+| http://tsumind.localhost:8080     | frontend-main   | 3000        |
+| http://cdn.tsumind.localhost:8080 | MinIO           | 9000        |
+| _(chỉ SSR/BFF gọi)_               | content-service | 4001        |
+| _(chỉ SSR/BFF gọi)_               | auth-service    | 4004        |
+| _(chỉ service gọi)_               | PostgreSQL      | 5433        |
 
 `*.localhost` phân giải sẵn về loopback - **không** phải sửa `/etc/hosts`. Trên
 nhiều máy nó ra `::1` (IPv6), nên dev-proxy bind dual-stack và luôn gọi upstream
 bằng `127.0.0.1` tường minh.
 
-### Chỉ có MỘT địa chỉ để gõ: `http://tsudev.localhost:8080`
+### Chỉ có MỘT địa chỉ để gõ: `http://tsumind.localhost:8080`
 
 Mọi địa chỉ khác đều tự đưa bạn về đó. Không phải để cho gọn - mà vì gõ sai
 host từng làm **đăng nhập hỏng trong im lặng**:
 
-| Bạn gõ                  | Chuyện gì xảy ra                                          |
-| ----------------------- | --------------------------------------------------------- |
-| `tsudev.localhost:8080` | địa chỉ chuẩn, mọi thứ chạy                               |
-| `localhost:8080`        | dev-proxy trả 302 về địa chỉ chuẩn (giữ nguyên đường dẫn) |
-| `localhost:3000`        | middleware của Next trả 307 về địa chỉ chuẩn              |
-| host lạ trên :8080      | 404 kèm danh sách địa chỉ hợp lệ                          |
+| Bạn gõ                   | Chuyện gì xảy ra                                          |
+| ------------------------ | --------------------------------------------------------- |
+| `tsumind.localhost:8080` | địa chỉ chuẩn, mọi thứ chạy                               |
+| `localhost:8080`         | dev-proxy trả 302 về địa chỉ chuẩn (giữ nguyên đường dẫn) |
+| `localhost:3000`         | middleware của Next trả 307 về địa chỉ chuẩn              |
+| host lạ trên :8080       | 404 kèm danh sách địa chỉ hợp lệ                          |
 
 **Vì sao host lại quan trọng đến thế.** Cookie phiên được phát kèm
-`Domain=.tsudev.localhost` (biến `NEXTAUTH_COOKIE_DOMAIN`, do topology sinh ra ở
+`Domain=.tsumind.localhost` (biến `NEXTAUTH_COOKIE_DOMAIN`, do topology sinh ra ở
 chế độ proxy). Vào bằng `localhost:3000` thì đăng nhập vẫn trả **HTTP 200** -
 mật khẩu được kiểm đúng, token phiên được ký xong - nhưng trình duyệt **vứt
 cookie đi** vì host không nằm trong domain đó. Phiên vì thế không tồn tại, giao
@@ -64,7 +64,7 @@ nằm ngoài domain đó - tức đúng lúc và chỉ lúc cookie sẽ bị v�
 không có gì để chuyển hướng.
 
 ⚠️ Cùng cơ chế này còn một cái bẫy **chưa xử lý ở production**: bản xem trước
-trên `*.workers.dev` cũng nằm ngoài `.tsudev.com`, nên đăng nhập ở đó sẽ hỏng
+trên `*.workers.dev` cũng nằm ngoài `.tsumind.com`, nên đăng nhập ở đó sẽ hỏng
 đúng kiểu im lặng như vậy. Không chuyển hướng được (đưa bản xem trước về
 production là sai), nên nếu dùng preview thì phải biết trước điều này.
 
@@ -77,18 +77,30 @@ Cổng bận: `fuser -k 8080/tcp 3000/tcp 4001/tcp 4002/tcp 4004/tcp`.
 ## PostgreSQL user-space
 
 `npm run db:up` chạy `scripts/start-db.sh`: khởi tạo cluster tại
-`~/.tsudev/pgdata` (đổi bằng `TSUMIND_PGDATA`), cổng 5433 (`TSUMIND_PGPORT`), tạo
-user/DB `tsudev`. Lệnh idempotent - chạy lại bao nhiêu lần cũng được.
+`~/.tsumind/pgdata` (đổi bằng `TSUMIND_PGDATA`), cổng 5433 (`TSUMIND_PGPORT`), tạo
+user/DB `tsumind`. Lệnh idempotent - chạy lại bao nhiêu lần cũng được.
 
 ```bash
-pg_ctl -D ~/.tsudev/pgdata stop      # dừng
-psql -h localhost -p 5433 -U tsudev  # nối vào
+pg_ctl -D ~/.tsumind/pgdata stop      # dừng
+psql -h localhost -p 5433 -U tsumind  # nối vào
 npm run db:reset                     # xoá sạch + migrate + seed lại
+```
+
+### Chuyển máy dev sang tên mới
+
+Từ 26/12/2026 host dev là `tsumind.localhost`, user/DB là `tsumind`, thư mục là `~/.tsumind`. Máy dựng trước ngày đó làm một lần,
+ở gốc repo (dữ liệu dev dựng lại từ seed; thư mục cũ còn nguyên, xoá tay khi không cần):
+
+```bash
+"$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)/pg_ctl" -D ~/.tsudev/pgdata stop # TMNC-EXCEPTION: cụm cũ
+mkdir -p ~/.tsumind/bin && cp -n ~/.tsudev/bin/minio ~/.tsumind/bin/   # không có tệp này thì bỏ qua (TMNC-EXCEPTION: thư mục cũ)
+sed -i -E '/^(POSTGRES_|DATABASE_URL|NEXT|CORS|S3_PUBLIC|MAIL_FROM)/s/tsudev/tsumind/g' .env
+npm run topology:gen && npm run dev:full
 ```
 
 **Lệch phiên bản cụm/binary** (03/12/2026): máy gỡ PG16 khi cài PG18 (bản Neon dùng, cần cho `pg_dump`)
 thì cụm cũ báo `control file appears to be corrupt` - trông như hỏng dữ liệu mà KHÔNG phải. `start-db.sh` nay
-dừng với thông báo rõ. Cách xử lý (không mất gì): `mv ~/.tsudev/pgdata ~/.tsudev/pgdata-pg16-<ngày>` rồi
+dừng với thông báo rõ. Cách xử lý (không mất gì): `mv ~/.tsumind/pgdata ~/.tsumind/pgdata-pg16-<ngày>` rồi
 `npm run db:up && npm run db:migrate && npm run db:seed && npm run build:services && npm run db:seed:dev`.
 Cụm mới khởi tạo với locale `C.UTF-8` cố định: locale của shell (vd. `vi_VN`) bị gỡ khỏi máy sau đó từng làm
 postgres từ chối khởi động (`configuration file ... contains errors`).
@@ -99,22 +111,22 @@ Không cài Postgres hệ thống: script tự dò binary trong
 ## MinIO user-space
 
 `npm run minio:up` chạy `scripts/start-minio.sh`: bật MinIO tại
-`~/.tsudev/minio-data` (đổi bằng `TSUMIND_MINIO_DATA`), cổng lấy từ
+`~/.tsumind/minio-data` (đổi bằng `TSUMIND_MINIO_DATA`), cổng lấy từ
 `config/topology.json`, rồi tạo bucket `tsudev` nếu chưa có. Idempotent như
 `db:up`.
 
-Binary nằm ở `~/.tsudev/bin/minio` (đổi bằng `TSUMIND_MINIO_BIN`), **không** cài
+Binary nằm ở `~/.tsumind/bin/minio` (đổi bằng `TSUMIND_MINIO_BIN`), **không** cài
 qua npm và **không** commit vào repo. Máy mới thì tải về:
 
 ```bash
-mkdir -p ~/.tsudev/bin
-curl -fSL -o ~/.tsudev/bin/minio https://dl.min.io/server/minio/release/linux-amd64/minio
-chmod +x ~/.tsudev/bin/minio
+mkdir -p ~/.tsumind/bin
+curl -fSL -o ~/.tsumind/bin/minio https://dl.min.io/server/minio/release/linux-amd64/minio
+chmod +x ~/.tsumind/bin/minio
 ```
 
 ```bash
 pkill -f 'minio server'              # dừng
-tail -f ~/.tsudev/minio.log          # log
+tail -f ~/.tsumind/minio.log          # log
 ```
 
 MinIO chỉ tồn tại để đường ký URL presign có thứ để nói chuyện khi bấm thử
@@ -129,10 +141,10 @@ bao giờ được trỏ vào tên miền tuỳ chỉnh của R2 - xem `docs/dep
 ## Đăng nhập khi dev
 
 Ba tài khoản dev do `npm run db:seed:dev` đặt: `tsumind` (OWNER), `alice`
-(MEMBER), `bob` (AUTHOR) - mật khẩu `tsudev-dev-2026!` (đổi bằng
+(MEMBER), `bob` (AUTHOR) - mật khẩu `tsumind-dev-2026!` (đổi bằng
 `DEV_SEED_PASSWORD`).
 
-`tsudev` có TOTP đã bật (cổng quản trị ép 2FA) với bí mật CHỈ DÀNH CHO DEV `TSUDEVDEVONLYTOTPTSUDEVDEVONLY22` (đổi bằng `DEV_SEED_TOTP_SECRET`): lấy mã bằng `oathtool --totp -b TSUDEVDEVONLYTOTPTSUDEVDEVONLY22` hoặc thêm vào app authenticator. Script chỉ chạy khi `DATABASE_URL` trỏ localhost và cần `TOTP_ENCRYPTION_KEY`.
+`tsumind` có TOTP đã bật (cổng quản trị ép 2FA) với bí mật CHỈ DÀNH CHO DEV `TSUMINDDEVONLYTOTPTSUMINDDEVONLY` (đổi bằng `DEV_SEED_TOTP_SECRET`): lấy mã bằng `oathtool --totp -b TSUMINDDEVONLYTOTPTSUMINDDEVONLY` hoặc thêm vào app authenticator. Script chỉ chạy khi `DATABASE_URL` trỏ localhost và cần `TOTP_ENCRYPTION_KEY`.
 
 Chúng là hash Argon2id THẬT trong DB và đi qua đúng luồng đăng nhập của
 production. Không còn provider dev nào nhận "bất kỳ username nào": một đường
@@ -147,7 +159,7 @@ Tài khoản đã seed:
 | `alice`   | MEMBER  | luồng người dùng thường                      |
 | `bob`     | AUTHOR  | không còn khu riêng (soạn bài gỡ 24/12/2026) |
 
-Trang điều hành (CP3) ở `http://console.tsudev.localhost:8080` - đăng nhập ở `tsudev.localhost:8080` trước, cookie
+Trang điều hành (CP3) ở `http://console.tsumind.localhost:8080` - đăng nhập ở `tsumind.localhost:8080` trước, cookie
 phiên dùng chung miền. Console ký khẳng định bằng `INTERNAL_IDENTITY_SECRET_CONSOLE` (giá trị dev trong
 `.env.example`); thiếu biến này thì mọi lời gọi điều hành ở console lỗi.
 

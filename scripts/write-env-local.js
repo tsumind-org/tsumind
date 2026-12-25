@@ -42,14 +42,14 @@ const APPS = [
     fallback: publicUrl(TOPO, 'main'),
   },
   {
-    // Trạm điều hành (CP2) đọc CÙNG cookie phiên của main (Domain=.tsudev.localhost) - NEXTAUTH_URL là URL của main.
+    // Trạm điều hành (CP2) đọc CÙNG cookie phiên của main (Domain=.tsumind.localhost) - NEXTAUTH_URL là URL của main.
     dir: 'apps/console',
     urlKey: 'NEXT_PUBLIC_MAIN_URL',
     fallback: publicUrl(TOPO, 'main'),
   },
   {
     // Cổng xác thực (CP4): NextAuth chạy Ở ĐÂY với provider mật khẩu/passkey/QR (NEXTAUTH_ZONE=id), cấp cùng cookie
-    // phiên Domain=.tsudev.localhost cho main và console.
+    // phiên Domain=.tsumind.localhost cho main và console.
     dir: 'apps/id',
     urlKey: 'NEXT_PUBLIC_ID_URL',
     fallback: publicUrl(TOPO, 'id'),

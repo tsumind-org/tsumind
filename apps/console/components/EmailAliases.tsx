@@ -8,7 +8,7 @@ import { Panel } from './ui/Panel';
 import { StatusBadge } from './ui/StatusBadge';
 
 /**
- * Quản lý bí danh thư nội bộ `*@tsudev.com` (Cloudflare Email Routing).
+ * Quản lý bí danh thư nội bộ `*@tsumind.com` (Cloudflare Email Routing).
  *
  * Điều quan trọng nhất mà giao diện này phải nói đúng: **Cloudflare là nguồn sự
  * thật, bảng của ta chỉ là bản sao**. Vì thế mỗi hàng có cờ "đang sống", và có
@@ -69,7 +69,7 @@ export function EmailAliases({
   onMfaRequired?: () => void;
 }) {
   const [rows, setRows] = useState<Alias[]>([]);
-  const [domain, setDomain] = useState('tsudev.com');
+  const [domain, setDomain] = useState('tsumind.com');
   const [configProblem, setConfigProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);

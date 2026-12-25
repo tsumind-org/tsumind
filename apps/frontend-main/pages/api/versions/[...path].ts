@@ -4,7 +4,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { CONTENT, edgeHeaders, internalHeaders } from '../../../lib/services';
 
 /**
- * INT1-a - bản kê phiên bản có chữ ký (tsudev-standards APP_INTEGRITY 2.1).
+ * INT1-a - bản kê phiên bản có chữ ký (tsumind-standards APP_INTEGRITY 2.1).
  *
  * `next.config.js` rewrite `/.well-known/tsudev/<tệp>` về đây:
  *   GET  versions.json | versions.json.sig | versions-jwks.json  → content-service
@@ -30,7 +30,7 @@ type Pair = { body: Buffer; sig: Buffer; at: number };
 let pair: Pair | null = null;
 let jwks: { body: Buffer; at: number } | null = null;
 
-export const DURABLE_KEY = 'tsudev-durable/versions-pair.json';
+export const DURABLE_KEY = 'tsudev-durable/versions-pair.json'; // TMNC-EXCEPTION: khoá object đang có dữ liệu ở R2
 
 type R2Like = {
   get(key: string): Promise<{ text(): Promise<string> } | null>;

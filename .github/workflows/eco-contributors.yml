@@ -1,6 +1,6 @@
 name: Contributors hệ sinh thái
 
-# Cập nhật hằng tuần số contributors của repo từng app (dòng "Author: TsuDEV + N Contributors" trên thẻ
+# Cập nhật hằng tuần số contributors của repo từng app (dòng "Author: TsuMIND + N Contributors" trên thẻ
 # trang chủ + /apps - phiếu 20261125-ECO1, phase ECO1-a). Trang KHÔNG gọi GitHub lúc chạy: bản chụp
 # packages/ui/src/lib/contributors.json do scripts/eco-contributors.js sinh. Đổi ⇒ đẩy nhánh
 # chore/eco-contributors và mở PR (người duyệt đối chiếu danh sách login trong thân PR).
@@ -61,7 +61,7 @@ jobs:
             cat <<'MD'
           Cập nhật hằng tuần bởi workflow `Contributors hệ sinh thái` (`scripts/eco-contributors.js`).
 
-          Đã lọc bot, tài khoản TsuDEV và tài khoản tự động. Danh sách login để đối chiếu:
+          Đã lọc bot, tài khoản TsuMIND và tài khoản tự động. Danh sách login để đối chiếu:
 
           ```
           MD

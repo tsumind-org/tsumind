@@ -7,7 +7,7 @@ const txt = readFileSync(join(__dirname, '../public/.well-known/security.txt'), 
 
 test('có Contact và Canonical đúng tên miền', () => {
   expect(txt).toMatch(/^Contact: (https|mailto):/m);
-  expect(txt).toMatch(/^Canonical: https:\/\/tsudev\.com\/\.well-known\/security\.txt$/m);
+  expect(txt).toMatch(/^Canonical: https:\/\/tsudev\.com\/\.well-known\/security\.txt$/m); // TMNC-EXCEPTION: tệp khai cả hai Canonical
 });
 
 test('Expires còn ít nhất 60 ngày và không quá 1 năm (khuyến nghị RFC 9116)', () => {
@@ -21,5 +21,5 @@ test('Expires còn ít nhất 60 ngày và không quá 1 năm (khuyến nghị R
 // 15/12/2026: địa chỉ công khai chỉ trỏ hộp thư ĐÃ có route ở Cloudflare Email Routing (tsumind.com: contact, security, abuse).
 test('đầu mối thư bảo mật ở tên miền tsumind.com', () => {
   expect(txt).toContain('Contact: mailto:security@tsumind.com');
-  expect(txt).not.toContain('security@tsudev.com');
+  expect(txt).not.toContain('security@tsudev.com'); // TMNC-EXCEPTION: tệp khai cả hai Canonical
 });

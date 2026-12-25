@@ -1,5 +1,5 @@
 /**
- * Cổng phiên bản + "phiên bản không chính thức" cho web/PWA (tsudev-standards v7.0.0
+ * Cổng phiên bản + "phiên bản không chính thức" cho web/PWA (tsumind-standards v7.0.0
  * `APP_INTEGRITY.md` mục 2.2-2.3, phiếu `20261125-INT1` việc (e)). Câu chữ là NGUYÊN VĂN bộ quy ước -
  * `test/appGate.test.ts` đối chiếu `.standards/docs/APP_INTEGRITY.md`, đổi bên kia mà không đổi ở đây
  * thì đỏ. Mô-đun thuần (không DOM) để dùng được ở service worker, SSR và test node.

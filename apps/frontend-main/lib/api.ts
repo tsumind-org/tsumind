@@ -19,7 +19,7 @@ import type { PublicProfile, Project, ProjectRelease, ProjectWithReleases } from
  *
  * Người xem thấy y hệt nhau. Agent nghiệm thu thấy y hệt nhau. CI thấy y hệt
  * nhau. Và vì thế ngày 28/10/2026 đo được: Neon treo compute vì vượt hạn mức,
- * MỌI trang công khai của tsudev.com trả HTTP 200 với nội dung rỗng,
+ * MỌI trang công khai của website trả HTTP 200 với nội dung rỗng,
  * `sitemap.xml` còn đúng 7 URL tĩnh, `feed.xml` 0 item - và việc đó đã sống
  * HAI THÁNG mà không một cổng kiểm nào đỏ lên, vì mọi cổng đều chỉ hỏi "trang
  * có trả 200 không".
@@ -53,7 +53,7 @@ async function absentCode(res: Response): Promise<Absent | null> {
  * `optionalAuth` của content-service được thiết kế đúng cho việc đó: không có
  * Authorization thì nó bỏ qua bước xác thực chứ không từ chối.
  *
- * Bản trước cắm cứng `x-dev-user: tsudev` + `x-dev-roles: admin` ở đây. Ở
+ * Bản trước cắm cứng `x-dev-user: <tên>` + `x-dev-roles: admin` ở đây. Ở
  * production nó vô hại vì service bỏ qua header đó; nhưng ở local, nơi
  * AUTH_DEV_BYPASS bật, MỌI lượt xem trang của khách vãng lai chạy dưới quyền
  * admin. Một đường đọc ẩn danh không được phép mang theo danh tính cao nhất

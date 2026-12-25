@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { AccessDenied, SIGN_OUT_HREF } from '../components/AccessDenied';
 
-// 17/12/2026: phiên cũ mang tên đã bị chặn (`tsudev`) nhận 401 từ backend, nhưng mọi trang gộp 401 với 403 thành
+// 17/12/2026: phiên cũ mang tên đã bị chặn (`tsudev`) nhận 401 từ backend, nhưng mọi trang gộp 401 với 403 thành (TMNC-EXCEPTION: tên đăng nhập đã bỏ)
 // "Không có quyền" - chủ sở hữu tưởng mất vai trò trong khi chỉ cần đăng nhập lại.
 
 describe('AccessDenied', () => {

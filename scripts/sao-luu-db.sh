@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sao lưu DB production MÃ HOÁ (G12, P1.9) - không bao giờ để dump dạng rõ chạm đĩa.
 #
-#   bash scripts/sao-luu-db.sh                 # dump Neon -> ~/tsudev-backups/<ngày>.dump.age
+#   bash scripts/sao-luu-db.sh                 # dump Neon -> ~/tsumind-backups/<ngày>.dump.age
 #   bash scripts/sao-luu-db.sh --kiem <tệp> <khoá-riêng>   # diễn tập: giải mã + pg_restore --list
 #
 # - pg_dump 18 (Neon chạy Postgres 18; pg_dump 16 từ chối).
@@ -18,7 +18,7 @@ tsumind_bien_cu BACKUP_DIR
 RECIPIENTS="$ROOT/infrastructure/sao-luu/age-recipients.txt"
 PG_DUMP="${PG_DUMP:-/usr/lib/postgresql/18/bin/pg_dump}"
 PG_RESTORE="${PG_RESTORE:-/usr/lib/postgresql/18/bin/pg_restore}"
-OUT_DIR="${TSUMIND_BACKUP_DIR:-$HOME/tsudev-backups}"
+OUT_DIR="${TSUMIND_BACKUP_DIR:-$HOME/tsumind-backups}"
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Thiếu $1 - $2" >&2; exit 2; }; }
 need age "cài: sudo apt install age (hoặc https://github.com/FiloSottile/age)"
@@ -42,7 +42,7 @@ read -rsp 'DATABASE_URL production (không hiện khi gõ): ' DB_URL; echo
 [[ "$DB_URL" == postgres* ]] || { echo "URL không giống Postgres" >&2; exit 2; }
 
 mkdir -p "$OUT_DIR"; chmod 700 "$OUT_DIR"
-out="$OUT_DIR/tsudev-$(date +%Y%m%d-%H%M%S).dump.age"
+out="$OUT_DIR/tsumind-$(date +%Y%m%d-%H%M%S).dump.age"
 "$PG_DUMP" --format=custom --no-owner --dbname="$DB_URL" | age -R "$RECIPIENTS" -o "$out"
 chmod 600 "$out"
 echo "Đã ghi $out ($(du -h "$out" | cut -f1))."

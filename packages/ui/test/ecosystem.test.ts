@@ -198,17 +198,18 @@ describe('gói APT/RPM suy từ catalog.json của kho, không gõ tay (phiếu 
     const by = (id: string) => ECOSYSTEM_APPS.find((a) => a.id === id);
     expect(by('trafficmonitor')?.scoop).toBe('tsutramon');
     // Kho Scoop/Homebrew đổi tên 04/12/2026, tên cũ đã xoá khỏi catalog (không còn cầu nối).
-    for (const old of ['tsudev-trafficmonitor', 'tsudev-files', 'tsudev-sound-db'])
+    const daXoa = ['tsudev-trafficmonitor', 'tsudev-files', 'tsudev-sound-db']; // TMNC-EXCEPTION: test cấm quay lại
+    for (const old of daXoa)
       expect([...PKG_CATALOG.scoop, ...PKG_CATALOG.brew].map((p) => p.name)).not.toContain(old);
-    // TsuSwico (16/11/2026): gói mới `tsuswico`; `tsudev-swico` là gói chuyển tiếp, KHÔNG hiện.
+    // TsuSwico (16/11/2026): gói mới `tsuswico`; tên cũ là gói chuyển tiếp, KHÔNG hiện.
     expect(by('swico')?.scoop).toBe('tsuswico');
     expect((PKG_CATALOG.scoop as { name: string }[]).map((p) => p.name)).not.toContain(
-      'tsudev-swico'
+      'tsudev-swico' // TMNC-EXCEPTION: tên cũ, test cấm quay lại
     );
     expect(by('files')?.scoop).toBe('tsufiles');
     expect(by('lotus')?.pkg).toBe('lotus-share');
-    // Gói chuyển tiếp `tsudev-lotus` (replacedBy) KHÔNG được hiện.
-    expect(JSON.stringify(PKG_CATALOG)).not.toContain('tsudev-lotus');
+    // Gói chuyển tiếp (replacedBy) KHÔNG được hiện.
+    expect(JSON.stringify(PKG_CATALOG)).not.toContain('tsudev-lotus'); // TMNC-EXCEPTION: tên cũ, test cấm quay lại
   });
 
   it('Lotus Share có cả x86-64 và ARM64 theo catalog', () => {
@@ -217,8 +218,8 @@ describe('gói APT/RPM suy từ catalog.json của kho, không gõ tay (phiếu 
 });
 
 describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /apps, 13/11/2026)', () => {
-  const a = { name: 'A', winget: 'tsudev.A', scoop: 'a', pkg: 'tsudev-a' };
-  const b = { name: 'B', scoop: 'b', pkg: 'tsudev-b' };
+  const a = { name: 'A', winget: 'tsumind.A', scoop: 'a', pkg: 'tsumind-a' };
+  const b = { name: 'B', scoop: 'b', pkg: 'tsumind-b' };
   const c = { name: 'C' };
   const d = { name: 'D' };
 
@@ -244,7 +245,7 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
   });
 
   it('Debian và Fedora: cùng một lệnh, script tự nhận apt hay dnf', () => {
-    const cmd = 'curl -fsSL https://tsumind.com/linux/tsudev-a+tsudev-b | sh';
+    const cmd = 'curl -fsSL https://tsumind.com/linux/tsumind-a+tsumind-b | sh';
     const p = installPlan([a, b, c], 'debian');
     expect(p.cmd).toBe(cmd);
     expect(p.missing).toEqual(['C']);
@@ -272,11 +273,11 @@ describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /ap
 describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
   // Tên cũ bất khả xâm phạm (CLAUDE.md): repo đã đổi tên, chỉ sống nhờ chuyển hướng.
   const OLD_NAMES = [
-    'tsudev-files',
-    'tsudev-contact',
-    'tsudev-swico',
-    'tsudev-cwico',
-    'tsudev-trafficmonitor',
+    'tsudev-files', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
+    'tsudev-contact', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
+    'tsudev-swico', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
+    'tsudev-cwico', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
+    'tsudev-trafficmonitor', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
     'swico',
   ];
 
@@ -296,11 +297,11 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
       });
       const name = app.repo!.split('/')[1];
       expect(OLD_NAMES).not.toContain(name);
-      expect(['tsudev', 'tsudev-standards']).not.toContain(name);
+      expect(['tsudev', 'tsudev-standards']).not.toContain(name); // TMNC-EXCEPTION: tên cũ, test cấm quay lại
     }
   });
 
-  // ECO2 - tsudev-standards PRODUCT_POLICY 3.7.7: nhãn theo GitHub, không khai tay.
+  // ECO2 - tsumind-standards PRODUCT_POLICY 3.7.7: nhãn theo GitHub, không khai tay.
   it('nhãn OPEN khi và chỉ khi repo `public` trong bản chụp', () => {
     for (const app of ECOSYSTEM_APPS) {
       const vis = app.repo ? CONTRIBUTORS.visibility[app.repo] : undefined;
@@ -351,7 +352,7 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
       'https://github.com/orgs/tsumind-org/repositories',
       'https://www.github.com/TsuTmyLINK/tsutmylink/releases/latest',
       'https://raw.githubusercontent.com/tsumind-org/x/main/a.png',
-      'https://codeload.github.com/tsudev-tsudev/app-la-ban/zip/main',
+      'https://codeload.github.com/tsudev-tsudev/app-la-ban/zip/main', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
       'https://tsumind-org.github.io/',
       ' https://GITHUB.com/TSUMIND-ORG/x ',
       '//github.com/tsumind-org/tsufiles',

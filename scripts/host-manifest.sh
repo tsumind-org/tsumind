@@ -25,7 +25,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 . "$ROOT_DIR/scripts/lib/bien-tsumind.sh"
 tsumind_bien_cu DATA_DIR
-DATA_DIR="${TSUMIND_DATA_DIR:-$HOME/.tsudev}"
+DATA_DIR="${TSUMIND_DATA_DIR:-$HOME/.tsumind}"
 
 # LC_ALL=C ở mọi phép sort: hai máy có locale khác nhau (đợt 29/10/2026 là
 # vi_VN trên Mint và C.UTF-8 trên WSL mới) thì thứ tự sort đổi theo, và tổng

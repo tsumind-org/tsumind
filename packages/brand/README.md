@@ -9,7 +9,7 @@ trực tiếp trong `public/`, vì lần chạy lại script sẽ ghi đè.
 ```
 packages/brand/
   source/
-    logo-tsudev.png           1254x1254, cú + chữ "tsudev" trên nền đen - logo DUY NHẤT (13/11/2026)
+    logo-tsudev.png           1254x1254, logo cũ (13/11/2026), không còn dùng <!-- TMNC-EXCEPTION: tệp nhãn hiệu cũ, NOTICE dẫn tới -->
     avatar.png                1490x1490, tham chiếu thiết kế cho avatar mặc định
   build-assets.js             logo, favicon, manifest, ảnh OG, avatar
   build-eco-icons.js          logo THẬT của từng app hệ sinh thái → public/eco/*.webp
@@ -17,7 +17,7 @@ packages/brand/
 ```
 
 Logo cũ (`logo.jpeg` nền trắng, bộ favicon RealFaviconGenerator, wordmark SVG) đã gỡ
-13/11/2026 khi chủ dự án đổi sang `logo-tsudev.png`; còn trong lịch sử git.
+13/11/2026 khi chủ dự án đổi logo; còn trong lịch sử git.
 
 ## Cập nhật tài nguyên
 
@@ -30,8 +30,6 @@ node scripts/check-brand-assets.js        # cổng kiểm (CI cũng chạy)
 
 ### Đầu ra (`apps/frontend-main/public/`)
 
-- `brand/logo-tsudev.png` (1024) và `brand/logo-tsudev-256.png` - logo đầy đủ, nền trong suốt.
-- `brand/logo-tsudev-{48,96,144,192}.{avif,webp}` - cho `Logo.tsx` (header 48px, footer 72px).
 - `favicon.ico` (7 lớp 16-256), `favicon-{16,32,96}.png`, `android-chrome-{192,512}.png` -
   NGUYÊN logo, nền trong suốt.
 - `apple-touch-icon.png`, `android-chrome-maskable-*.png` - logo trên nền đặc `#0A0A0A`

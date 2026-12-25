@@ -2,30 +2,30 @@
 
 Ba lớp riêng biệt, hay bị lẫn:
 
-1. **Phiên trình duyệt** - NextAuth, cookie `httpOnly` trên `.tsudev.com`.
+1. **Phiên trình duyệt** - NextAuth, cookie `httpOnly` trên `.tsumind.com`.
 2. **Danh tính gửi xuống service** - khẳng định có chữ ký do BFF ký.
 3. **Phân quyền** - cột `User.role` trong DB, fail closed.
 
 Xác thực do **codebase tự quản lý**: không có nhà cung cấp danh tính ngoài, không
 có origin `auth.*`, không có biến issuer/client-id/client-secret nào cần đặt.
 
-## 0. Cổng xác thực `id.tsudev.com` (CP4a, 27/11/2026)
+## 0. Cổng xác thực `id.tsumind.com` (CP4a, 27/11/2026)
 
-Chuẩn tsudev-standards v9 `AUTH_AND_ACCOUNT` mục 2.1 "một cổng đăng nhập" + ADR-0005. Mọi trang nhận thông tin đăng
+Chuẩn tsumind-standards v9 `AUTH_AND_ACCOUNT` mục 2.1 "một cổng đăng nhập" + ADR-0005. Mọi trang nhận thông tin đăng
 nhập hoặc quản lý tài khoản nằm ở Worker `tsumind-id` (`apps/id`): `/login`, quên/đặt lại mật khẩu, xác minh
 email, đổi email, thu hồi phiên, `/settings/security`, `/settings/profile`, trang đồng ý OIDC `/oidc/interaction/<uid>`.
 
-- tsudev.com chuyển 308 các đường đó sang cổng (`apps/frontend-main/next.config.js` `ID_PAGES`, giữ vô thời hạn);
+- tsumind.com chuyển 308 các đường đó sang cổng (`apps/frontend-main/next.config.js` `ID_PAGES`, giữ vô thời hạn);
   `npm run check:public-bundle` chặn bản dựng của main có lại trang nào trong số đó.
-- **Bất biến**: issuer `https://tsudev.com/oidc`, rpID passkey `tsudev.com` (passkey cũ chạy ở `id.` vì `expectedOrigin`
+- **Bất biến**: issuer `https://tsumind.com/oidc`, rpID passkey `tsumind.com` (passkey cũ chạy ở `id.` vì `expectedOrigin`
   là danh sách main + id - `services/auth-service/src/passkey.ts`), URL app đã ghim.
 - NextAuth dùng CHUNG một module, tách theo `NEXTAUTH_ZONE`: `id` có mật khẩu, passkey, QR; main chỉ còn Google/GitHub.
-  CP4a giữ cookie phiên `next-auth.session-token` Domain `.tsudev.com` (cùng `NEXTAUTH_SECRET`) để main và console đọc
+  CP4a giữ cookie phiên `next-auth.session-token` Domain `.tsumind.com` (cùng `NEXTAUTH_SECRET`) để main và console đọc
   được phiên - không ai bị đăng xuất. CP4b đổi sang cookie `__Host-` của cổng + main/console thành RP OIDC.
-- **Cầu OAuth** `tsudev.com/oauth-start` (không ô nhập): callback Google/GitHub còn đăng ký ở tsudev.com, nên nút ở cổng
+- **Cầu OAuth** `tsumind.com/oauth-start` (không ô nhập): callback Google/GitHub còn đăng ký ở tsumind.com, nên nút ở cổng
   đi qua NextAuth của main. Gỡ ở CP4b khi 👤 đổi callback sang `id.`.
 - **Đồng ý OIDC**: cổng đọc tóm tắt THEO UID (`GET /api/identity/oidc-summary/:uid`); Cho phép/Từ chối là FORM POST về
-  `tsudev.com/oidc/interaction/<uid>/confirm` để cookie `_interaction` (host tsudev.com) đi kèm - biết uid thôi không
+  `tsumind.com/oidc/interaction/<uid>/confirm` để cookie `_interaction` (host tsumind.com) đi kèm - biết uid thôi không
   hoàn tất được luồng của trình duyệt khác. `pages/api/oidc-consent.ts` kiểm Origin (main/id), trả 303.
 - Phiên next-auth (JWT) sống 14 ngày, cấp lại khi còn hoạt động (SEC-02); step-up vẫn 5 phút.
 - Mọi route BFF ghi bằng cookie phiên gọi `isSameOrigin` (`apps/frontend-main/lib/sameOrigin.ts`, SEC-04): khác nguồn gốc
@@ -76,7 +76,7 @@ không đăng nhập được - một nút bấm câm là lỗi khó chẩn đo�
 
 **Không có provider dev nào.** Đăng nhập ở local đi qua đúng đường của
 production: mật khẩu Argon2id trong DB. Tài khoản dev do `npm run db:seed:dev`
-đặt (`tsumind` OWNER · `alice` MEMBER · `bob` AUTHOR, mật khẩu `tsudev-dev-2026!`).
+đặt (`tsumind` OWNER · `alice` MEMBER · `bob` AUTHOR, mật khẩu `tsumind-dev-2026!`).
 
 > Bản trước có provider `e2e-dev` nhận **bất kỳ username nào** với mật khẩu
 > `devpass`, gác sau một cờ môi trường bỏ qua xác thực. Ngày 16/08/2026 bản
@@ -163,7 +163,7 @@ thể chạy ở đó.
 ### Vì sao đăng nhập bằng passkey không hỏi thêm TOTP
 
 Chữ ký WebAuthn được **trình duyệt buộc vào tên miền**. Một trang giả ở
-`tsudev-login.example` không lấy được chữ ký dùng cho `tsudev.com`, kể cả khi
+`tsumind-login.example` không lấy được chữ ký dùng cho `tsumind.com`, kể cả khi
 người dùng bị lừa hoàn toàn. Mật khẩu và TOTP đều không có tính chất đó. Bắt
 thêm một bước nữa chỉ đổi bảo mật lấy phiền phức.
 
@@ -307,7 +307,7 @@ khoản). Token đi trong thân request (`turnstileToken`); auth-service kiểm 
 | Thiếu khoá + `TURNSTILE_REQUIRED=1` | Từ chối khởi động                                                                                             |
 | siteverify không trả lời            | Cho qua kèm log (fail-open, cùng lý do HIBP D7)                                                               |
 
-Bật: tạo widget ở dashboard Cloudflare (Turnstile, tên miền `tsudev.com`) ⇒ đặt `TURNSTILE_SECRET_KEY` ở Render VÀ
+Bật: tạo widget ở dashboard Cloudflare (Turnstile, tên miền `tsumind.com`) ⇒ đặt `TURNSTILE_SECRET_KEY` ở Render VÀ
 `TURNSTILE_SITE_KEY` (công khai) ở Worker (`wrangler.jsonc` vars hoặc dashboard). Site key đọc LÚC CHẠY qua
 `GET /api/turnstile-site-key`, không phải `NEXT_PUBLIC_*`, nên không phải dựng lại. CSP đã mở
 `challenges.cloudflare.com` ở `script-src` và `frame-src` (`test/csp.test.ts` canh). Chạy ổn rồi đặt
@@ -315,7 +315,7 @@ Bật: tạo widget ở dashboard Cloudflare (Turnstile, tên miền `tsudev.com
 
 ## 8. Đăng nhập chung cho site con - OpenID Connect (P4, D1)
 
-tsudev.com là nhà cung cấp OIDC, issuer `https://tsudev.com/oidc` (discovery:
+tsumind.com là nhà cung cấp OIDC, issuer `https://tsumind.com/oidc` (discovery:
 `/oidc/.well-known/openid-configuration`). Thư viện `oidc-provider` 9 trong auth-service (`src/oidc.ts`); Worker
 chuyển `/oidc/*` qua route proxy `pages/api/oidc/[...path].ts` (rewrite NỘI BỘ - không bao giờ rewrite ra URL ngoài
 trong `next.config.js`, `test/oidcRewrites.test.ts` canh). Trang đồng ý: `pages/oidc/interaction/[uid].tsx`.
@@ -352,7 +352,7 @@ Dán kết quả vào `OIDC_SIGNING_JWK` ở Render (và sao lưu mã hoá như 
 
 ```sql
 INSERT INTO "OAuthClient" (id, name, "redirectUris") VALUES
-  ('files', 'TsuFiles', ARRAY['https://files.tsudev.com/auth/callback']);
+  ('files', 'TsuFiles', ARRAY['https://files.tsumind.com/auth/callback']);
 ```
 
 Site con dùng thư viện RP có chứng nhận (ví dụ `openid-client`), `code_challenge_method=S256`, không client secret.
@@ -369,7 +369,7 @@ production.
 | `RESEND_API_KEY`              | ✔                     | thiếu ⇒ không gửi được thư đặt lại mật khẩu                                                |
 | `NEXT_PUBLIC_MAIN_URL`        | ✔                     | liên kết trong thư và RP ID của passkey (`tsumind.com` từ TM5b)                            |
 | `SITE_URL`                    | - (render.yaml đặt)   | issuer OIDC + kênh quyền lợi; thiếu ⇒ `NEXT_PUBLIC_MAIN_URL`                               |
-| `OIDC_ALT_MAIN_URLS`          | -                     | issuer phụ theo host (TM5b: `https://tsudev.com`, gỡ ở TM11)                               |
+| `OIDC_ALT_MAIN_URLS`          | -                     | issuer phụ theo host (TM5b: tên miền cũ, gỡ ở TM11)                                        |
 | `MAIL_FROM` / `MAIL_REPLY_TO` | -                     | `TsuMIND <no-reply@tsumind.com>` / `contact@tsumind.com` (Resend chỉ xác minh tsumind.com) |
 | `GITHUB_*` / `GOOGLE_*`       | -                     | thiếu ⇒ provider không xuất hiện                                                           |
 | `INTERNAL_API_TOKEN`          | -                     | cổng chặn `/api` của content/storage/auth                                                  |

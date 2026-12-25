@@ -215,7 +215,7 @@ describe('liệt kê & tạo', () => {
 
   test('tên đăng nhập đã bỏ không tạo lại được, kể cả bởi OWNER', async () => {
     const body = { email: 'test-ua-cu@tsumind.com', password: PW, role: 'MEMBER' }
-    const res = await post('create', OWNER, { ...body, username: 'tsudev' })
+    const res = await post('create', OWNER, { ...body, username: 'tsudev' }) // TMNC-EXCEPTION: tên đăng nhập đã bỏ
     expect(res.status).toBe(409)
     expect(res.body.error).toBe('username_taken')
   }, 20000)

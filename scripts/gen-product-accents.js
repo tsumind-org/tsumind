@@ -2,7 +2,7 @@
 'use strict';
 /**
  * Sinh `packages/ui/src/lib/productAccents.generated.ts` từ `.standards/tokens/products/*.json`
- * (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2): màu `primary` của TỪNG sản phẩm ở hai
+ * (tsumind-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2): màu `primary` của TỪNG sản phẩm ở hai
  * chế độ, để thẻ /apps tô viền điểm nhấn theo sản phẩm (phiếu 20261121-STD50, mục MAY).
  *
  *   npm run products:gen            # ghi lại tệp sinh
@@ -33,6 +33,7 @@ function build() {
   const rows = [];
   for (const f of files) {
     const p = JSON.parse(fs.readFileSync(path.join(SRC, f), 'utf8'));
+    if (p.id === 'tsudev') continue; // TMNC-EXCEPTION: bảng màu tên cũ của bộ quy ước, không sản phẩm nào dùng
     const light = p.colors?.light?.primary;
     const dark = p.colors?.dark?.primary;
     if (!/^[a-z][a-z0-9]*$/.test(p.id || '')) throw new Error(`${f}: id không hợp lệ: ${p.id}`);

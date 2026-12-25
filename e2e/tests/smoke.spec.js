@@ -34,7 +34,7 @@ test('địa chỉ cũ của Blog, Tài liệu, Tìm kiếm chuyển hướng t�
 }) => {
   for (const [from, to] of [
     ['/blog', '/'],
-    ['/blog/welcome-to-tsudev', '/'],
+    ['/blog/welcome-to-tsumind', '/'],
     ['/docs', '/install'],
     ['/docs/getting-started', '/install'],
     ['/docs/windows-smartscreen', '/install#windows-canh-bao'],
@@ -51,7 +51,7 @@ test('địa chỉ cũ của Blog, Tài liệu, Tìm kiếm chuyển hướng t�
   await expect(page.locator('#windows-canh-bao')).toBeInViewport();
 });
 
-// Con dấu tín nhiệm đã GỠ 04/11/2026 (docs/refactor-tsudev-2026-q4.md §7). Gỡ
+// Con dấu tín nhiệm đã GỠ 04/11/2026 (docs/refactor-tsumind-2026-q4.md §7). Gỡ
 // cũng là đổi bề mặt: trang cũ phải 404 thật, không phải còn sót một trang mồ côi
 // gọi tới backend đã không còn.
 test('con dấu đã gỡ: /trust/* trả 404 và không còn trong điều hướng', async ({ page }) => {
@@ -67,7 +67,7 @@ test('sitemap không còn liệt kê trang nào của con dấu', async ({ page 
   const res = await page.request.get(`${MAIN}/sitemap.xml`);
   expect(res.status()).toBe(200);
   const xml = await res.text();
-  // '/trust/' chứ không phải '/trust': dự án `tsudev-trust-crypto` có chữ trust
+  // '/trust/' chứ không phải '/trust': dự án `tsumind-trust-crypto` có chữ trust
   // trong slug và vẫn phải nằm trong sitemap.
   expect(xml).not.toContain('/trust/');
   expect(xml).not.toContain('/trust<');
@@ -141,7 +141,7 @@ test('dự án: danh sách có dự án thật và mở được trang chi tiế
   const first = page.locator('a[href^="/projects/"]').first();
   await expect(first).toBeVisible();
 
-  await page.goto(`${MAIN}/projects/tsudev-trust-crypto`, { waitUntil: 'networkidle' });
+  await page.goto(`${MAIN}/projects/tsumind-trust-crypto`, { waitUntil: 'networkidle' });
   await expect(page.locator('h1')).toHaveText('Ký bản phát hành TsuMIND');
   // Dự án này seed ở trạng thái REGISTERED - số giấy chứng nhận PHẢI hiện ra.
   // Đây là khẳng định trung tâm của mục bản quyền, không phải trang trí.
@@ -180,7 +180,7 @@ test('quản trị dự án mở được và thấy danh sách', async ({ page 
   await signIn(page);
   await page.goto(`${CONSOLE}/projects`, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: 'Dự án & bản quyền' })).toBeVisible();
-  await expect(page.getByText('tsudev-platform')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText('tsumind-platform')).toBeVisible({ timeout: 10000 });
 });
 
 // PF-04 + PF-05: mọi route công khai, hai khổ, cả Sáng và Tối - axe 0 critical/serious, không cuộn ngang ở 390 px.
@@ -190,7 +190,7 @@ const PUBLIC_ROUTES = [
   '/apps/disk',
   '/install',
   '/projects',
-  '/projects/tsudev-trust-crypto',
+  '/projects/tsumind-trust-crypto',
   '/team',
   '/gioi-thieu',
   '/toa-soan-ai',

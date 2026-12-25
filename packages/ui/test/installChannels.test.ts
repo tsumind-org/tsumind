@@ -24,7 +24,7 @@ const EXCEPTIONS: Record<string, string> = {
   compass:
     'D6 - La bàn là app Android độc quyền: APK có chữ ký + trang sản phẩm, không có kênh lệnh',
   qulythuchi:
-    'Phiếu 20261118-QT3 - chưa có bản cài (P10 của qulythuchi); bản web qulythuchi.tsudev.com/app dùng ngay. Gỡ khi có gói',
+    'Phiếu 20261118-QT3 - chưa có bản cài (P10 của qulythuchi); bản web qulythuchi.tsumind.com/app dùng ngay. Gỡ khi có gói',
   lich: 'WEB-U2KDN - TsuLich dùng ngay trên website lich.tsumind.com (WebAssembly); Android tải APK ở /tai-ve (WEB-0047), không có bản máy tính',
   tsu2015: 'WEB-0048 - website, không có tệp cài',
   scan: 'WEB-0038/WEB-0039 - TsuScan chỉ Android (ADR-0017 repo tsuscan): APK có chữ ký + trang sản phẩm, không có kênh lệnh',

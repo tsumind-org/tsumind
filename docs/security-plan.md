@@ -25,7 +25,7 @@
 | Tài sản                                                                 | Nằm ở đâu                                                 | Mất/lộ thì sao                                                        |
 | ----------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
 | Khoá ký bản phát hành Ed25519 (`RELEASE_SIGNING_KEY`)                   | Render env                                                | Kẻ tấn công ký được tệp giả mà người dùng kiểm chữ ký vẫn thấy hợp lệ |
-| Tệp phát hành                                                           | R2 bucket `tsudev` (riêng tư, tải qua presign GET 5 phút) | Phân phối mã độc dưới tên tsudev                                      |
+| Tệp phát hành                                                           | R2 bucket `tsudev` (riêng tư, tải qua presign GET 5 phút) | Phân phối mã độc dưới tên TsuMIND                                     |
 | Tài khoản OWNER/ADMIN                                                   | DB `User` + phiên next-auth                               | Toàn quyền nội dung, dự án, tệp phát hành, tài khoản                  |
 | `TOTP_ENCRYPTION_KEY`, `INTERNAL_IDENTITY_SECRET`, `INTERNAL_API_TOKEN` | Render + Cloudflare secrets                               | Giả danh tính giữa BFF và service; giải mã bí mật 2FA                 |
 | Database Neon                                                           | Neon (Postgres 18)                                        | Lộ email, băm mật khẩu, nhật ký bảo mật                               |
@@ -80,7 +80,7 @@ Kết quả: `npm audit --omit=dev` = **0 lỗ hổng** (trước: 7, gồm 2 cr
 | G9  | Bộ đếm giới hạn tần suất nằm trong RAM của một tiến trình                                                                                             | Khởi động lại là reset; nhiều bản chạy là ngưỡng nhân lên                               |
 | G10 | 38 lỗ hổng ở phụ thuộc CHỈ dùng khi phát triển (Storybook, công cụ dựng)                                                                              | Không chạy trên prod, nhưng chạy trên máy dev và CI - chuỗi cung ứng                    |
 | G11 | Khoá ký chỉ có một bản trong Render env; chưa có bản sao lưu ngoại tuyến được kiểm                                                                    | Mất Render = mất khoá = mọi chữ ký cũ không còn ai xoay được có kế hoạch                |
-| G12 | Bản dump DB (`~/tsudev-backups/`) nằm trên máy dev, không mã hoá                                                                                      | Lộ máy dev = lộ dữ liệu người dùng                                                      |
+| G12 | Bản dump DB (thư mục sao lưu) nằm trên máy dev, không mã hoá                                                                                          | Lộ máy dev = lộ dữ liệu người dùng                                                      |
 
 ### 2.4 Trạng thái đóng (cập nhật 06/11/2026)
 
@@ -99,7 +99,7 @@ Kết quả: `npm audit --omit=dev` = **0 lỗ hổng** (trước: 7, gồm 2 cr
 | G11 | ĐÓNG 15/11/2026: 6 khoá production (ký phát hành, TOTP, OIDC, identity, integrity) mã hoá `age` từ Render API thẳng vào tệp, 2 nơi (máy dev + ổ `E:`); giải mã thử đủ 6 khoá | `infrastructure/sao-luu/README.md`; khoá riêng ở điện thoại + ổ `E:` của chủ dự án        |
 | G12 | ĐÓNG 15/11/2026: 2 bản dump mã hoá, giải mã thử KHỚP từng byte + `pg_restore --list` đọc được; bản dạng rõ đã `shred`                                                        | `npm run db:backup`, `scripts/sao-luu-db.sh --kiem`                                       |
 
-## 3. Trung tâm an ninh phát hành - `console.tsudev.com/release-security`
+## 3. Trung tâm an ninh phát hành - `console.tsumind.com/release-security`
 
 > **Đã dựng 06/11/2026** (B1-B7). Phần dưới là thiết kế; chỗ hiện trạng khác thiết
 > kế được ghi ở §3.5.
@@ -235,7 +235,7 @@ báo động; xoá một dòng nhật ký ở DB ⇒ trigger từ chối.
 3. Thời gian từ khi tệp bị sửa trong R2 đến khi bị gỡ công bố: **≤ 12 giờ** (nhịp cron).
 4. 100% tài khoản ADMIN/OWNER có 2FA.
 5. Không xoá/sửa được dòng nhật ký nào ở cấp DB.
-6. securityheaders.com và Mozilla Observatory: **A+** cho `tsudev.com`.
+6. securityheaders.com và Mozilla Observatory: **A+** cho `tsumind.com`.
 
 ## 5. Việc của chủ dự án (agent không làm được)
 

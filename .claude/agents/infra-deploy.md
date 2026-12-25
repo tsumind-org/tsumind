@@ -41,7 +41,7 @@ Khác:
 Đổi Dockerfile thì phải build thử thật, đừng chỉ đọc:
 
 ```bash
-docker build -f docker/backend-service.Dockerfile -t tsudev-test .
+docker build -f docker/backend-service.Dockerfile -t tsumind-test .
 ```
 
 Đổi workflow thì kiểm cú pháp trước khi đẩy.

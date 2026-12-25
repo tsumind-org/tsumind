@@ -1,4 +1,4 @@
-// UIF1: scope `tsumind.*` song song `tsudev.*` tới TM11 - cùng quyền, không cần sửa bảng OAuthClient.
+// UIF1: scope `tsumind.*` song song tên cũ tới TM11 - cùng quyền, không cần sửa bảng OAuthClient.
 import { CUSTOM_SCOPES, XD_SCOPES, expandClientScopes, hasScope } from '../src/scopes'
 
 test('discovery công bố cả hai tên, tên mới trước', () => {

@@ -72,7 +72,7 @@ describe('màu nền chép ra ngoài tokens.css phải khớp nguồn', () => {
     for (const hex of [light, dark]) expect(src).toContain(`'${hex}'`);
   });
 
-  // Khách mới đi theo HỆ THỐNG (PRODUCT_POLICY mục 1.2, tsudev-standards v3.8.0 - thay mặc định
+  // Khách mới đi theo HỆ THỐNG (PRODUCT_POLICY mục 1.2, tsumind-standards v3.8.0 - thay mặc định
   // Tối của 16/11/2026). `:root` TRẦN vẫn mang bảng tối: đó là khung khi JavaScript tắt, còn
   // script chặn ở _document giải chế độ của máy TRƯỚC khung hình đầu; ThemeToggle cũng mặc định
   // 'system' - hai bản sao phải đổi cùng lúc.
@@ -150,11 +150,11 @@ describe('tokens.css là bản sinh ra, không phải bản viết tay', () => {
     const std = JSON.parse(
       readFileSync(join(ROOT, '.standards', 'tokens', 'design-tokens.json'), 'utf8')
     );
-    // Bảng chuẩn còn `warm` cho tới khi tsudev-standards gỡ nó (phiếu 20261110-05);
+    // Bảng chuẩn còn `warm` cho tới khi tsumind-standards gỡ nó (phiếu 20261110-05);
     // web chỉ sinh hai chế độ, nên chỉ đòi hai khối này tồn tại.
     expect(Object.keys(std.color)).toEqual(expect.arrayContaining(['dark', 'light']));
     const ext = JSON.parse(
-      readFileSync(join(ROOT, 'tokens', 'extensions.tsudev-web.json'), 'utf8')
+      readFileSync(join(ROOT, 'tokens', 'extensions.tsumind-web.json'), 'utf8')
     );
     // Khối KHÔNG phụ thuộc chế độ phải được lọc ra trước khi so. Danh sách này
     // là một bảng loại trừ VIẾT CỨNG, nên thêm một nhóm token mới vào file

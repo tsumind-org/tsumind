@@ -1,5 +1,5 @@
 /**
- * Trạng thái tài khoản cho app (LG3-a, tsudev-standards AUTH_AND_ACCOUNT 9.2 + 14.4.4).
+ * Trạng thái tài khoản cho app (LG3-a, tsumind-standards AUTH_AND_ACCOUNT 9.2 + 14.4.4).
  *
  * App đọc `status` + `status_reason` từ userinfo (OIDC) và từ JWS quyền lợi; app KHÔNG tự
  * suy luận vi phạm ở máy khách. Hàm này là nguồn DUY NHẤT của phép suy ra.

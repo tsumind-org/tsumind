@@ -11,7 +11,7 @@ paths:
 
 # Giao diện: token, màu, Tailwind, Storybook
 
-- **Token giao diện: sửa `tokens/extensions.tsudev-web.json`, KHÔNG sửa
+- **Token giao diện: sửa `tokens/extensions.tsumind-web.json`, KHÔNG sửa
   `packages/ui/src/tokens.css`.** File CSS đó là ARTIFACT sinh ra bởi
   `npm run tokens:sync` từ HAI nguồn: bảng dùng chung
   `.standards/tokens/design-tokens.json` (chỉ-đọc, **bất khả xâm phạm**) ghép với
@@ -24,7 +24,7 @@ paths:
   đổi tên `line-height.long-text` thành `long`, app viết `var(--lh-long)`, biến đó
   không tồn tại trong artifact ⇒ thân bài Markdown của blog và tài liệu chạy sai
   chiều cao dòng suốt nhiều tháng mà không gì đỏ lên. Cần token dùng chung khác đi
-  thì mở đề xuất ở repo `tsudev-standards` theo `.standards/docs/SYNC.md`.
+  thì mở đề xuất ở repo `tsumind-standards` theo `.standards/docs/SYNC.md`.
 - **Giao diện: đen tuyền + XANH LOGO (16/11/2026, thay tím), bố cục kiểu supabase.com; CHỈ Sáng · Tối · Hệ thống** (chủ dự án chốt
   10/11/2026 cho TOÀN hệ sinh thái - chế độ Ấm đã BỎ, đừng dựng lại; `warm` cũ trong localStorage đọc thành
   `light`). `data-theme` trên `<html>` chỉ là `dark` (mặc định, `:root` trần, nền `#0A0A0A` - KHÔNG `#000`) hoặc

@@ -205,7 +205,7 @@ describe('CSP không được ép ở dev (HMR cần eval/inline)', () => {
     const prevCookie = process.env.NEXTAUTH_COOKIE_DOMAIN;
     delete process.env.NEXTAUTH_COOKIE_DOMAIN;
     const res = middleware(
-      new NextRequest('http://tsudev.localhost/login', { headers: { accept: 'text/html' } })
+      new NextRequest('http://tsumind.localhost/login', { headers: { accept: 'text/html' } })
     );
     if (prevCookie !== undefined) process.env.NEXTAUTH_COOKIE_DOMAIN = prevCookie;
     expect(res.headers.get('content-security-policy')).toBeNull();

@@ -44,7 +44,7 @@
  *
  * Nó là `'7 0-17,23 * * *'` - nhịp đập của Toà soạn Agent AI, gọi
  * `POST /api/newsroom/tick` và CÓ truy vấn database. Chủ dự án chốt bỏ hoàn toàn
- * cơ chế Toà soạn và việc tự động đăng bài (docs/refactor-tsudev-2026-q4.md §8).
+ * cơ chế Toà soạn và việc tự động đăng bài (docs/refactor-tsumind-2026-q4.md §8).
  *
  * Hệ quả kỹ thuật lớn hơn việc bớt một nhịp: nó là **nguồn đánh thức Neon theo
  * LỊCH duy nhất** của hệ thống. Gỡ nó, cộng bản vá vòng poll 3 giây của
@@ -153,7 +153,7 @@ async function demNoiDung(env: Env): Promise<void> {
       '',
       'Mã trạng thái 200 KHÔNG chứng minh trang có nội dung.',
       'Mọi phép đo rỗng trong khi backend /health còn 200 ⇒ nghi DATABASE trước.',
-      'Chẩn: prisma migrate status (DATABASE_URL prod) · hồ sơ: docs/refactor-tsudev-2026-q4.md §0',
+      'Chẩn: prisma migrate status (DATABASE_URL prod) · hồ sơ: docs/refactor-tsumind-2026-q4.md §0',
     ].join('\n')
   );
 }
@@ -292,7 +292,7 @@ export default {
     return new Response(
       JSON.stringify({
         error: 'Toà soạn Agent AI đã bị gỡ 29/10/2026',
-        why: 'docs/refactor-tsudev-2026-q4.md §8',
+        why: 'docs/refactor-tsumind-2026-q4.md §8',
       }),
       { status: 410, headers: { 'content-type': 'application/json' } }
     );

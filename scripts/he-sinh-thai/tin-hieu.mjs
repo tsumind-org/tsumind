@@ -22,7 +22,7 @@ const SNAP_DIR = path.join(ROOT, 'logs', 'tin-hieu');
 const JSON_ONLY = process.argv.includes('--json');
 // Tài khoản của chủ dự án / agent - KHÔNG tính là "người đóng góp bên ngoài". Thêm tài khoản nội
 // bộ mới vào đây, nếu không số "đóng góp ngoài" bị thổi phồng.
-const NOI_BO = new Set(['tsudev-tsudev', 'nguyentrangtinhsu', 'b4djl1h', 'Copilot']);
+const NOI_BO = new Set(['tsudev-tsudev', 'nguyentrangtinhsu', 'b4djl1h', 'Copilot']); // TMNC-EXCEPTION: tên tài khoản GitHub cũ
 const VIET = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 
 const gh = (args) => {
@@ -61,9 +61,9 @@ async function main() {
   for (const r of repos) {
     const full = `${ORG}/${r.name}`;
     // "Đóng góp ngoài" = tác giả commit trong 12 THÁNG GẦN NHẤT, trừ nội bộ và bot. Không dùng
-    // /contributors: repo là bản fork (Lotus Share từ LocalSend, tsudev-files từ Filee) mang cả
+    // /contributors: repo là bản fork (Lotus Share từ LocalSend, TsuFiles từ Filee) mang cả
     // người đóng góp của dự án GỐC - đo vậy là tự lừa mình (13/11/2026 ra 98 và 59).
-    // Mốc = muộn hơn trong (12 tháng trước, ngày repo được tạo ở tsudev): commit nhập từ dự án gốc
+    // Mốc = muộn hơn trong (12 tháng trước, ngày repo được tạo ở TsuMIND): commit nhập từ dự án gốc
     // giữ ngày gốc nên rơi ra ngoài mốc này.
     const yearAgo = new Date(
       Math.max(Date.now() - 365 * 864e5, Date.parse(r.created_at))

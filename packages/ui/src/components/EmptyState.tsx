@@ -13,7 +13,7 @@ import type { IconName } from './Icon';
  *   `kind="failed"` - KHÔNG truy vấn được. Trang trống là LỖI.
  *
  * Ngày 28/10/2026 đo được: Neon treo compute vì vượt hạn mức, mọi trang công
- * khai của tsudev.com trả HTTP 200 kèm dòng chữ "Chưa có bài viết." - y hệt một
+ * khai của website trả HTTP 200 kèm dòng chữ "Chưa có bài viết." - y hệt một
  * blog mới dựng. Việc đó sống hai tháng. Nếu `kind="failed"` đã tồn tại thì
  * ngày đầu tiên đã có người nhìn thấy nó.
  *

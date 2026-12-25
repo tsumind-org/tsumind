@@ -15,7 +15,7 @@ describe('tieuDeDayDu - tiêu đề tab không lặp tên site', () => {
     expect(tieuDeDayDu('tsumind.com có giao diện mới')).toBe(
       'tsumind.com có giao diện mới - TsuMIND'
     );
-    expect(tieuDeDayDu('Cài tsudev-files')).toBe('Cài tsudev-files - TsuMIND');
+    expect(tieuDeDayDu('Cài tsufiles')).toBe('Cài tsufiles - TsuMIND');
   });
   test('không có tiêu đề -> tiêu đề trang chủ', () => {
     expect(tieuDeDayDu()).toBe('TsuMIND - Phát hành ứng dụng tự phát triển');

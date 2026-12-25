@@ -97,11 +97,13 @@ describe('mở rộng cú pháp của ADR-0003 mục 2', () => {
 describe('SEC-06: liên kết và lớp lọc', () => {
   test('liên kết ra ngoài có rel="noopener noreferrer"; liên kết trong site thì không', () => {
     expect(renderMarkdown('[x](https://example.com)')).toContain('rel="noopener noreferrer"');
-    expect(renderMarkdown('[x](https://tsudev.com/a)')).not.toContain('rel=');
-    expect(renderMarkdown('[x](https://docs.tsudev.com/a)')).not.toContain('rel=');
+    expect(renderMarkdown('[x](https://tsumind.com/a)')).not.toContain('rel=');
+    expect(renderMarkdown('[x](https://docs.tsumind.com/a)')).not.toContain('rel=');
+    // Nội dung cũ còn liên kết tên miền cũ.
+    expect(renderMarkdown('[x](https://tsudev.com/a)')).not.toContain('rel='); // TMNC-EXCEPTION: tên miền cũ
     expect(renderMarkdown('[x](/blog)')).not.toContain('rel=');
-    // Miền giả mạo có đuôi tsudev.com không được coi là "trong site".
-    expect(renderMarkdown('[x](https://tsudev.com.evil.io/)')).toContain(
+    // Miền giả mạo có đuôi tsumind.com không được coi là "trong site".
+    expect(renderMarkdown('[x](https://tsumind.com.evil.io/)')).toContain(
       'rel="noopener noreferrer"'
     );
   });

@@ -1,6 +1,6 @@
 # Bản quyền, giấy phép, nhãn hiệu và cơ chế bảo vệ
 
-> Áp dụng từ 13/11/2026 (chủ dự án ủy quyền phiên tsudev-06 chọn phương án). Agent đọc mục 4 trước khi sửa bất cứ thứ gì
+> Áp dụng từ 13/11/2026 (chủ dự án ủy quyền phiên agent chọn phương án). Agent đọc mục 4 trước khi sửa bất cứ thứ gì
 > liên quan.
 
 ## 1. Ba lớp pháp lý
@@ -9,7 +9,7 @@
 | ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Giấy phép mã nguồn | `LICENSE` (AGPL-3.0-only, nguyên văn) | Ai cũng dùng/sửa/phân phối được mã; đổi lại bản sửa đổi phải công khai mã theo cùng giấy phép, kể cả khi chỉ chạy làm dịch vụ mạng (điều 13), và giữ thông báo bản quyền |
 | Ghi công bắt buộc  | `NOTICE`                              | "Copyright (c) 2026 TsuMIND" - xoá khỏi bản phân phối là vi phạm giấy phép                                                                                               |
-| Nhãn hiệu          | `TRADEMARKS.md`                       | Tên tsudev, tên + logo sản phẩm KHÔNG nằm trong giấy phép (ghi ở `NOTICE`) - bản fork phải đổi tên/logo                                                                  |
+| Nhãn hiệu          | `TRADEMARKS.md`                       | Tên TsuMIND (và tên cũ), tên + logo sản phẩm KHÔNG nằm trong giấy phép (ghi ở `NOTICE`) - bản fork phải đổi tên/logo                                                     |
 
 Vì sao AGPL-3.0: chủ dự án quyết 23/12/2026 (ADR-0046 của bộ quy ước) để hạn chế việc chép mã vào sản phẩm đóng, điều
 Apache-2.0 cho phép. AGPL vẫn là giấy phép mã nguồn mở được OSI công nhận. Các bản tới thẻ `deploy-2026.12.24.9` đã phát hành
@@ -20,7 +20,7 @@ Mã của người ngoài chỉ gộp khi có thoả thuận bằng văn bản c
 Unicode-3.0, dữ liệu CC-BY-4.0 - đều dùng chung được với AGPL-3.0. Phông Be Vietnam Pro và Chivo Mono giữ giấy phép OFL riêng
 (`apps/frontend-main/public/fonts/OFL-*.txt`).
 
-⚠️ "tsudev" là tên thương hiệu, chưa phải pháp nhân - về luật, bản quyền thuộc cá nhân chủ dự án. Muốn tổ chức đứng
+⚠️ "TsuMIND" là tên thương hiệu, chưa phải pháp nhân - về luật, bản quyền thuộc cá nhân chủ dự án. Muốn tổ chức đứng
 tên (và đăng ký nhãn hiệu tại Cục Sở hữu trí tuệ để kiện được khi bị mạo danh) thì cần lập pháp nhân - việc của chủ dự án.
 
 Giấy phép của từng repo khác trong hệ, gồm các bản fork phải giữ giấy phép gốc: ADR-0046 mục 2.3 của bộ quy ước.
@@ -34,7 +34,7 @@ Giấy phép của từng repo khác trong hệ, gồm các bản fork phải gi
 2. **Cổng không bị PR sửa được**: chạy `pull_request_target` - mã cổng lấy từ `main`; job không checkout/chạy mã PR, token
    chỉ đọc. Sửa cổng/cấu hình cũng là "chạm đường dẫn bảo vệ" ⇒ cổng CŨ đòi phê duyệt.
 3. **Tách danh tính**: người duyệt = `nguyentrangtinhsu` (team `tsumind-org/maintainers`), tài khoản KHÔNG phiên agent nào
-   đăng nhập. Các phiên agent dùng `tsudev-tsudev` - GitHub cấm tự duyệt PR của mình nên agent không thể tự cho qua.
+   đăng nhập. Các phiên agent dùng `tsumind-dev` - GitHub cấm tự duyệt PR của mình nên agent không thể tự cho qua.
 4. **Toàn bộ `.github/workflows/` là đường dẫn bảo vệ**: một PR thêm workflow mới có job đặt tên `Bảo vệ bản quyền`
    luôn xanh (giả check) cũng bị cổng thật đòi phê duyệt. Workflow cổng chỉ có `pull_request_target` - một job
    "skipped" trùng tên được GitHub tính là đạt, nên test của cổng nằm ở workflow riêng.
@@ -61,10 +61,10 @@ thực, có nhật ký kiểm toán - đó là "văn bản ủy quyền" có th�
 
 ## 5. Phạm vi hiện tại và việc tiếp theo
 
-- Repo `tsudev`: đủ 3 lớp + cơ chế (13/11/2026).
+- Repo `tsumind`: đủ 3 lớp + cơ chế (13/11/2026).
 - Repo khác trong hệ: phiếu `~/projects/logs/handover/20261113-03_yeu-cau-ban-quyen-nhan-hieu-toan-he.md` (NOTICE +
   liên kết TRADEMARKS + chép cổng này).
-- `.github/CODEOWNERS` → team `@tsumind-org/maintainers` (tên cũ `chu-so-huu`; PR #239, 13/11/2026; tên org cũ `tsudev-org` tới 30/11/2026): lớp thứ hai do GitHub tự thi hành,
+- `.github/CODEOWNERS` → team `@tsumind-org/maintainers` (tên cũ `chu-so-huu`; PR #239, 13/11/2026): lớp thứ hai do GitHub tự thi hành,
   khớp danh sách `duong_dan_bao_ve`. Nghiệm thu: PR thử #241 xoá dòng `Copyright` ở README (tệp KHÔNG thuộc danh sách)
   ⇒ cổng đỏ, PR `BLOCKED` - đã đóng.
 - Phê duyệt vẫn còn hiệu lực sau `gh pr update-branch` khi phần thay đổi của PR không đổi (GitHub giữ phê duyệt khi chỉ

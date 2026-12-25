@@ -76,7 +76,7 @@ function internalUrl(topo, id, env = 'dev') {
 /**
  * URL tầng PUBLIC - cái trình duyệt gõ. Hai hình trạng:
  *   mode=ports  → http://localhost:3000        (hiện trạng)
- *   mode=proxy  → http://<sub>.tsudev.localhost:8080
+ *   mode=proxy  → http://<sub>.tsumind.localhost:8080
  */
 function publicUrl(topo, id, env = 'dev') {
   const n = node(topo, id);
@@ -91,7 +91,7 @@ function publicUrl(topo, id, env = 'dev') {
 
 /**
  * TM5b (ADR-0006): URL gốc của các tên miền CŨ (`prod.legacyDomains`) - chỉ còn lớp mỏng `prod.legacyExempt`, còn lại
- * 301 về tên chính tắc. `sub` tuỳ chọn: URL của node đó trên tên cũ (vd. `id` ⇒ `https://id.tsudev.com`).
+ * 301 về tên chính tắc. `sub` tuỳ chọn: URL của node đó trên tên cũ (vd. `id` ⇒ `https://id.<tên cũ>`).
  */
 function legacyProdUrls(topo, id) {
   const n = id ? node(topo, id) : null;
@@ -119,7 +119,7 @@ function managedEnv(topo, env = 'dev') {
     if (n.publicEnv) out[n.publicEnv] = publicUrl(topo, n.id, env);
     if (n.internalEnv) out[n.internalEnv] = internalUrl(topo, n.id, env);
   });
-  // Cả lý do tồn tại của dev-proxy: cookie phiên đặt trên .tsudev.localhost thì
+  // Cả lý do tồn tại của dev-proxy: cookie phiên đặt trên .tsumind.localhost thì
   // app và các subdomain (auth, cdn) dùng chung, y như .tsumind.com trên
   // production. Ở chế độ ports thì để trống - mọi thứ đã ở trên localhost nên
   // vốn chung kho cookie, đặt domain vào chỉ tổ sai.
@@ -150,7 +150,7 @@ function managedEnv(topo, env = 'dev') {
  * lúc `next build`, nên không đặt được từ dashboard Cloudflare lúc chạy: giá trị
  * phải nằm sẵn trong apps/frontend-main/.env.production được commit. Quên nó thì
  * sitemap, thẻ canonical và ảnh OG của production phát ra
- * http://tsudev.localhost:8080 - sai mà không có gì báo lỗi.
+ * http://tsumind.localhost:8080 - sai mà không có gì báo lỗi.
  */
 function managedProdEnv(topo) {
   return {

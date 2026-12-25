@@ -1,11 +1,11 @@
 # Phát hành app: tải lên R2, niêm phong, ký Ed25519 - vận hành
 
-tsudev.com phát hành file cài đặt của các app tự phát triển. Mỗi bản phát hành
+tsumind.com phát hành file cài đặt của các app tự phát triển. Mỗi bản phát hành
 (`ProjectRelease`) có tệp trong R2, một SHA-256 do **máy chủ** tính và một chữ ký
-Ed25519 mà người tải tự kiểm được offline. Kế hoạch gốc: `refactor-tsudev-2026-q4.md`
+Ed25519 mà người tải tự kiểm được offline. Kế hoạch gốc: `refactor-tsumind-2026-q4.md`
 §4, §6.6, §7.3.
 
-## Luồng của trang quản trị (`console.tsudev.com/projects` → "Bản phát hành")
+## Luồng của trang quản trị (`console.tsumind.com/projects` → "Bản phát hành")
 
 ```
 chọn tệp ─► POST /api/admin/projects/:slug/releases/upload-url   (URL presign PUT, 30 phút)
@@ -78,7 +78,7 @@ nền tảng mới ⇒ 422, không ghi gì; hợp lệ ⇒ xoá sha256/dung lư�
 niêm phong lại (chữ ký phủ cả nền tảng). Trước khi vá, một "bản WINDOWS" trỏ vào
 tệp `.apk` công bố được với chữ ký hợp lệ.
 
-## Trung tâm an ninh (`console.tsudev.com/release-security`, 06/11/2026)
+## Trung tâm an ninh (`console.tsumind.com/release-security`, 06/11/2026)
 
 Trạng thái an ninh của mỗi bản do máy chủ tính (`src/releaseSecurity.ts`). Điều
 kiện CÔNG KHAI duy nhất (`CONG_KHAI`): chưa xoá, đã công bố, **chưa thu hồi**,
@@ -116,8 +116,7 @@ khẳng định chính URL trần - sửa 05/11/2026.
 npm run r2:cors && npm run r2:cors:list
 ```
 
-Cấu hình ở `infrastructure/r2/cors.tsudev.json` (origin hẹp: `tsudev.com`,
-`www.tsudev.com`). Backend không tự đặt CORS trên R2
+Cấu hình ở `infrastructure/r2/cors.tsumind.json` (origin hẹp: chỉ `console.tsumind.com`). Backend không tự đặt CORS trên R2
 (khoá S3 không có quyền quản trị bucket).
 
 Đã áp lên bucket `tsudev` production ngày 05/11/2026 (phiên 34). Kiểm không cần
@@ -126,7 +125,7 @@ Cấu hình ở `infrastructure/r2/cors.tsudev.json` (origin hẹp: `tsudev.com`
 ```
 curl -s -o /dev/null -w '%{http_code}\n' -X OPTIONS \
   "https://<account-id>.r2.cloudflarestorage.com/tsudev/probe" \
-  -H "Origin: https://tsudev.com" -H "Access-Control-Request-Method: PUT"
+  -H "Origin: https://console.tsumind.com" -H "Access-Control-Request-Method: PUT"
 ```
 
 `204` là đúng; origin lạ phải nhận `403`.
@@ -135,7 +134,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X OPTIONS \
 
 Vòng khoá: `services/content-service/src/releaseSigning.ts`, Ed25519 qua
 `@tsumind/trust-crypto` (Rust→WASM). Khoá công khai:
-`https://tsudev.com/.well-known/tsudev-release-jwks.json`.
+`https://tsumind.com/.well-known/tsudev-release-jwks.json`.
 
 | biến                           | nội dung                                           |
 | ------------------------------ | -------------------------------------------------- |
@@ -175,14 +174,14 @@ rồi so `payload.sha256` với kết quả `sha256sum`.
 Chuẩn: `.standards/docs/APP_INTEGRITY.md` mục 2.1. Mã: `services/content-service/src/versionsManifest.ts`,
 proxy `apps/frontend-main/pages/api/versions/[...path].ts`, bảng `AppVersionChannel`.
 
-| Đường                                                          | Việc                                                                  |
-| -------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET https://tsudev.com/.well-known/tsudev/versions.json`      | bản kê (byte đã ký, cache 300 s)                                      |
-| `GET https://tsudev.com/.well-known/tsudev/versions.json.sig`  | chữ ký tách của đúng các byte trên                                    |
-| `GET https://tsudev.com/.well-known/tsudev/versions-jwks.json` | khoá công khai `tsu-versions-2026` (app ghim lúc dựng)                |
-| `POST https://tsudev.com/api/versions/raise/<sản phẩm>/<kênh>` | pipeline nâng `latest` - header `x-versions-token`                    |
-| `GET/POST /api/admin/versions[/<sản phẩm>/<kênh>]` (backend)   | ADMIN (vai trò từ DB + 2FA) xem/nâng                                  |
-| `POST /api/pipeline/versions/<sản phẩm>/<kênh>` (backend)      | đích của proxy pipeline; chỉ `x-versions-token`, thiếu cấu hình ⇒ 503 |
+| Đường                                                           | Việc                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET https://tsumind.com/.well-known/tsudev/versions.json`      | bản kê (byte đã ký, cache 300 s)                                      |
+| `GET https://tsumind.com/.well-known/tsudev/versions.json.sig`  | chữ ký tách của đúng các byte trên                                    |
+| `GET https://tsumind.com/.well-known/tsudev/versions-jwks.json` | khoá công khai `tsu-versions-2026` (app ghim lúc dựng)                |
+| `POST https://tsumind.com/api/versions/raise/<sản phẩm>/<kênh>` | pipeline nâng `latest` - header `x-versions-token`                    |
+| `GET/POST /api/admin/versions[/<sản phẩm>/<kênh>]` (backend)    | ADMIN (vai trò từ DB + 2FA) xem/nâng                                  |
+| `POST /api/pipeline/versions/<sản phẩm>/<kênh>` (backend)       | đích của proxy pipeline; chỉ `x-versions-token`, thiếu cấu hình ⇒ 503 |
 
 **Định dạng `.sig`**: JWS compact tách nội dung (RFC 7515 phụ lục F) `<b64url(header)>..<b64url(chữ ký)>`, header
 `{"alg":"EdDSA","kid":"tsu-versions-2026"}`. App kiểm Ed25519 trên `b64url(header) + "." + b64url(byte versions.json)`
@@ -194,7 +193,7 @@ proxy `apps/frontend-main/pages/api/versions/[...path].ts`, bảng `AppVersionCh
 
 1. `latest` phải là bản chính thức `YY.M.DDNN`; không hạ phiên bản (409 `version_not_newer`).
 2. Chốt chặn theo kênh: máy chủ GET thật `url` (chỉ https, chỉ host phát hành: GitHub, Play, Microsoft Store, App
-   Store, `tsudev.com` - khớp chính xác, dựng lại URL từ host hằng số; chuyển hướng theo tay, tối đa 5 chặng). Chặng cuối phải 200; kênh không phải cửa hàng
+   Store, `tsumind.com` - khớp chính xác, dựng lại URL từ host hằng số; chuyển hướng theo tay, tối đa 5 chặng). Chặng cuối phải 200; kênh không phải cửa hàng
    (`github`, `winget`, `scoop`...) thì phiên bản phải có trong URL ở một chặng (thẻ `v26.11.2601` hay tên tệp).
    Không đạt ⇒ 409 `download_unverified`, KHÔNG nâng. Kênh cửa hàng (`play`, `msstore`, `appstore`, `web`) chỉ đo
    được "trang còn sống" - pipeline của kênh đó PHẢI tự xác nhận bản đã qua duyệt (API cửa hàng) trước khi gọi.
@@ -230,7 +229,7 @@ mật, body `{"latest_pre":"26.12.1301-beta.2","url":"https://github.com/<chủ>
 Ví dụ bước cuối của workflow phát hành (secret `TSU_VERSIONS_TOKEN` = bí mật riêng của sản phẩm):
 
 ```bash
-curl -fsS -X POST "https://tsudev.com/api/versions/raise/<ma-san-pham>/github" \
+curl -fsS -X POST "https://tsumind.com/api/versions/raise/<ma-san-pham>/github" \
   -H "x-versions-token: $TSU_VERSIONS_TOKEN" -H 'content-type: application/json' \
   -d "{\"latest\":\"$VERSION\",\"url\":\"https://github.com/tsumind-org/<repo>/releases/tag/v$VERSION\"}"
 ```
@@ -238,7 +237,7 @@ curl -fsS -X POST "https://tsudev.com/api/versions/raise/<ma-san-pham>/github" \
 **Khoá**: `VERSIONS_SIGNING_KEY` (PEM PKCS#8 base64) + `VERSIONS_SIGNING_KEY_ID` + `VERSIONS_SIGNING_KEYS_RETIRED`, KHÔNG
 dùng chung `RELEASE_SIGNING_KEY` (lộ một khoá không được cho phép giả cả bản cài lẫn lệnh khoá app). Thiếu ở production
 ⇒ ba đường bản kê trả 503 nhưng backend VẪN khởi động (khác khoá bản phát hành: thiếu bản kê thì app giữ bản đệm,
-không ai bị chặn). Bản gốc: `~/.config/tsudev/keys/tsu-versions-2026.env` (quyền 600) - sao lưu cùng chỗ với
+không ai bị chặn). Bản gốc: `~/.config/tsumind/keys/tsu-versions-2026.env` (quyền 600) - sao lưu cùng chỗ với
 `RELEASE_SIGNING_KEY`. Xoay khoá (XK1, 05/12/2026): đặt khoá CÔNG KHAI kế tiếp vào `VERSIONS_SIGNING_KEYS_NEXT` (`kid:<base64 PEM>`) ⇒ JWKS công bố
 cả hai, máy chủ vẫn ký bằng khoá hiện hành; phát bản app ghim CẢ khoá mới; rồi đổi `VERSIONS_SIGNING_KEY(_ID)` sang khoá mới,
 chuyển khoá cũ vào `..._RETIRED`, bỏ `..._NEXT`.

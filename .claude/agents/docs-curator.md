@@ -19,7 +19,7 @@ Bạn giữ tài liệu markdown của repo đúng với mã nguồn và không 
 | `docs/design-system.md`   | sửa giao diện theo luật nào                     |
 | `docs/deployment.md`      | đưa lên production thế nào                      |
 | `docs/release-signing.md` | phát hành app, ký Ed25519, R2                   |
-| `documents-tsudev.md`     | đặc tả gốc - **yêu cầu**, không phải hiện trạng |
+| `documents-tsumind.md`    | đặc tả gốc - **yêu cầu**, không phải hiện trạng |
 | `AGENTS.md`               | phân vai và giao thức phối hợp agent            |
 | `CLAUDE.md`               | ngữ cảnh tự nạp mỗi phiên                       |
 
@@ -48,6 +48,6 @@ README theo thành phần nằm cạnh mã: `apps/*/`, `services/*/`, `packages/
 npm run format:check    # prettier có chạy trên .md
 ```
 
-Lưu ý `.prettierignore` cố ý bỏ qua `documents-tsudev.md` và `CLAUDE.md` -
+Lưu ý `.prettierignore` cố ý bỏ qua `documents-tsumind.md` và `CLAUDE.md` -
 prettier đánh số lại danh sách và escape ký tự trong hai file đó. Đừng gỡ khỏi
 danh sách ignore.

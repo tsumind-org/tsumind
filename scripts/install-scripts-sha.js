@@ -2,7 +2,7 @@
 'use strict';
 /**
  * Ghi `install.sh.sha256` / `install.ps1.sha256` cạnh hai script cài một dòng
- * (tsudev-standards PACKAGING.md mục 6: "có bản .sha256 công bố cạnh script").
+ * (tsumind-standards PACKAGING.md mục 6: "có bản .sha256 công bố cạnh script").
  *
  *   npm run install-scripts:sha
  *

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 /**
  * Bộ chọn giao diện - BA lựa chọn: Sáng · Tối · Hệ thống (giống supabase.com,
- * chủ dự án chốt 10/11/2026 cho TOÀN hệ sinh thái tsudev). Chế độ Ấm đã bỏ.
+ * chủ dự án chốt 10/11/2026 cho TOÀN hệ sinh thái). Chế độ Ấm đã bỏ.
  *
  * Dạng: nhóm ba nút biểu tượng liền nhau (radiogroup) đặt ở CHÂN TRANG cạnh
  * "© TsuMIND" - cùng chỗ supabase.com đặt nó. Ba nút luôn hiện nên không cần
@@ -81,7 +81,7 @@ const readChoice = (): ThemeChoice => {
     // localStorage ném lỗi khi cookie bên thứ ba bị chặn hoặc trang chạy trong
     // iframe sandbox. Hỏng ở đây phải là "về mặc định", không phải trang trắng.
   }
-  // Mặc định Hệ thống (PRODUCT_POLICY mục 1.2, tsudev-standards v3.8.0): khách mới đi theo máy.
+  // Mặc định Hệ thống (PRODUCT_POLICY mục 1.2, tsumind-standards v3.8.0): khách mới đi theo máy.
   return 'system';
 };
 

@@ -1,4 +1,4 @@
-//! Ed25519 cho con dấu tín nhiệm tsudev, biên dịch sang WebAssembly.
+//! Ed25519 cho con dấu tín nhiệm TsuMIND, biên dịch sang WebAssembly.
 //!
 //! # Vì sao module này tồn tại
 //!
@@ -61,7 +61,7 @@ mod tests {
 
     /// Cùng hạt giống với khoá dev trong `signing.ts` - đúng 32 byte, công khai
     /// có chủ đích, không bao giờ dùng ngoài môi trường phát triển.
-    const DEV_SEED: &[u8; 32] = b"tsudev-trust-dev-key-do-not-use!";
+    const DEV_SEED: &[u8; 32] = b"tsudev-trust-dev-key-do-not-use!"; // TMNC-EXCEPTION: khoá dev, khớp releaseSigning.ts
 
     fn dev_private_pem() -> String {
         let mut der = Vec::from(PKCS8_PREFIX);

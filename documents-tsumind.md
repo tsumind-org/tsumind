@@ -26,7 +26,7 @@
 
 **Repo:** https://github.com/tsumind-org/tsumind (private)
 
-**Tài liệu tham chiếu thiết kế nội bộ:** `documents-tsudev.html`
+**Tài liệu tham chiếu thiết kế nội bộ:** `documents-tsumind.html`
 
 ## ---
 
@@ -125,7 +125,7 @@ Plaintext
 
 tsudev/  
 ├── .github/ \# Cấu hình GitHub Actions CI/CD workflows  
-├── docs/ \# Bản sao tài liệu documents-tsudev.html và API Docs  
+├── docs/ \# Bản sao tài liệu documents-tsumind.html và API Docs  
 ├── apps/  
 │ ├── frontend-main/ \# Code UI Next.js/Nuxt cho trang chủ, blog, product  
 │ ├── frontend-forum/ \# Code UI cho diễn đàn  

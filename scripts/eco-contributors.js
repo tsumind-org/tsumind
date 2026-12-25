@@ -2,7 +2,7 @@
 'use strict';
 /**
  * Chụp trạng thái GitHub của repo từng app hệ sinh thái và ghi `packages/ui/src/lib/contributors.json`:
- *   - `visibility` (phiếu 20261125-ECO2, tsudev-standards PRODUCT_POLICY 3.7.7) - nguồn DUY NHẤT của nhãn
+ *   - `visibility` (phiếu 20261125-ECO2, tsumind-standards PRODUCT_POLICY 3.7.7) - nguồn DUY NHẤT của nhãn
  *     OPEN (repo `public`) / PRIVATE. Repo không đọc được (404/403 - private mà token không có quyền) ghi
  *     `private`: không bao giờ đoán OPEN;
  *   - số CONTRIBUTORS (phiếu 20261125-ECO1, phase ECO1-a) - dòng "Author: TsuMIND + N Contributors". Repo
@@ -46,7 +46,7 @@ const LOGIN_RE = /^[A-Za-z0-9-]{1,39}$/;
 /** Tài khoản GitHub của chủ dự án - hiện chung một chữ "TsuMIND", không tính là contributor. */
 // `tsumind-dev`: tài khoản làm việc (HD-0249). Tên cũ của nó KHÔNG ở đây: API trả tên mới, tên cũ không còn là người của hệ.
 // Tmy156: tài khoản của chủ dự án, người tạo repo gốc TsuTmyLINK/tsutmylink (chủ dự án xác nhận 03/12/2026).
-const OWNER_LOGINS = ['nguyentrangtinhsu', 'tsudev-tsudev', 'tsumind-dev', 'b4djl1h', 'Tmy156'];
+const OWNER_LOGINS = ['nguyentrangtinhsu', 'tsudev-tsudev', 'tsumind-dev', 'b4djl1h', 'Tmy156']; // TMNC-EXCEPTION: tên GitHub cũ
 /** Tài khoản tự động không phải người (GitHub không gắn `type: Bot` cho chúng). */
 const AUTOMATION_LOGINS = [
   'claude',
@@ -68,14 +68,14 @@ const REPO_RE = /^tsumind-org\/[A-Za-z0-9._-]+$/;
 // TsuTmyLINK: admin, active). Đồng bộ với test packages/ui/test/ecosystem.test.ts.
 const EXTRA_REPOS = new Set(['TsuTmyLINK/tsutmylink']); // GHLINK-MAY: repo hỏi API GitHub khi chụp người đóng góp
 const OLD_NAMES = new Set([
-  'tsudev',
-  'tsudev-files',
-  'tsudev-contact',
-  'tsudev-swico',
+  'tsudev', // TMNC-EXCEPTION: tên GitHub cũ
+  'tsudev-files', // TMNC-EXCEPTION: tên GitHub cũ
+  'tsudev-contact', // TMNC-EXCEPTION: tên GitHub cũ
+  'tsudev-swico', // TMNC-EXCEPTION: tên GitHub cũ
   'swico',
-  'tsudev-cwico',
-  'tsudev-trafficmonitor',
-  'tsudev-standards',
+  'tsudev-cwico', // TMNC-EXCEPTION: tên GitHub cũ
+  'tsudev-trafficmonitor', // TMNC-EXCEPTION: tên GitHub cũ
+  'tsudev-standards', // TMNC-EXCEPTION: tên GitHub cũ
 ]);
 // Repo gốc của app fork: bất kỳ chủ sở hữu nào, chỉ ký tự hợp lệ của GitHub.
 const UPSTREAM_RE = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
@@ -125,7 +125,7 @@ function ghHeaders() {
   const headers = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'tsudev-eco-contributors',
+    'User-Agent': 'tsumind-eco-contributors',
   };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return headers;

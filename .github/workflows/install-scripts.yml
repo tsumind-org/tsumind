@@ -45,10 +45,10 @@ jobs:
         run: |
           docker run --rm -e DEBIAN_FRONTEND=noninteractive -v "$PWD/apps/frontend-main/public:/s:ro" "$IMAGE" sh -euc '
             if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -yq --no-install-recommends curl ca-certificates; fi
-            sh /s/install.sh --list | grep -q tsudev-luyen-go-phim
+            sh /s/install.sh --list | grep -q tsudev-luyen-go-phim # TMNC-EXCEPTION: ten goi APT/RPM dang phat hanh
             if sh /s/install.sh "x;rm" 2>/dev/null; then echo "tên gói xấu lọt qua"; exit 1; fi
-            sh /s/install.sh tsudev-luyen-go-phim
-            command -v tsudev-luyen-go-phim || ls /usr/bin | grep -i luyen
+            sh /s/install.sh tsudev-luyen-go-phim # TMNC-EXCEPTION: ten goi APT/RPM dang phat hanh
+            command -v tsudev-luyen-go-phim || ls /usr/bin | grep -i luyen # TMNC-EXCEPTION: ten goi APT/RPM dang phat hanh
           '
       - name: Khoá ký bị đổi thì PHẢI dừng, không thêm kho
         env:
@@ -58,7 +58,7 @@ jobs:
             apps/frontend-main/public/install.sh > /tmp/install-sai.sh
           docker run --rm -e DEBIAN_FRONTEND=noninteractive -v /tmp/install-sai.sh:/s.sh:ro "$IMAGE" sh -euc '
             if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -yq --no-install-recommends curl ca-certificates; fi
-            if sh /s.sh tsudev-luyen-go-phim; then echo "khoá sai mà vẫn cài"; exit 1; fi
+            if sh /s.sh tsudev-luyen-go-phim; then echo "khoá sai mà vẫn cài"; exit 1; fi # TMNC-EXCEPTION: ten goi APT/RPM dang phat hanh
             test ! -e /etc/apt/sources.list.d/tsumind.list
             test ! -e /etc/yum.repos.d/tsumind.repo
             echo "đã từ chối đúng"
@@ -128,13 +128,13 @@ jobs:
           $ErrorActionPreference = 'Continue'
           scoop uninstall tsutramon
           scoop bucket rm tsumind
-          scoop bucket add tsudev https://tsumind.com/git/scoop-bucket
+          scoop bucket add tsudev https://tsumind.com/git/scoop-bucket # TMNC-EXCEPTION: gia lap may cu
           git -C "$env:USERPROFILE\scoop\buckets\tsudev" remote set-url origin https://github.com/tsudev-org/scoop-bucket # TMNC-EXCEPTION: gia lap may cu
           $t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes("$PWD\apps\frontend-main\public\install.ps1")) # giu BOM nhu irm
           & ([scriptblock]::Create($t)) tsutramon
           if (-not (Test-Path "$env:USERPROFILE\scoop\apps\tsutramon\current")) { throw 'tsutramon chua duoc cai lai' }
           $b = @(scoop bucket list | Where-Object { "$($_.Source)" -match 'scoop-bucket' })
-          if ($b.Count -ne 1 -or $b[0].Name -ne 'tsudev' -or $b[0].Source -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket sau khi doi: $($b | Out-String)" }
+          if ($b.Count -ne 1 -or $b[0].Name -ne 'tsudev' -or $b[0].Source -ne 'https://tsumind.com/git/scoop-bucket') { throw "bucket sau khi doi: $($b | Out-String)" } # TMNC-EXCEPTION: gia lap may cu
       - name: Địa chỉ ngắn tsumind.com/win trên production
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         shell: powershell

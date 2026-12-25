@@ -7,7 +7,7 @@ import { OPERATOR } from '../lib/legal';
 // `/gioi-thieu` (chủ dự án yêu cầu 15/12/2026): TsuMIND là ai, các tên gọi trước đây, mốc đổi tên. Nội dung về
 // danh tính do chủ dự án cung cấp (bản 15/12/2026 tối: `gioi-thieu-tsumind.txt`) - đừng tự thêm thành tích, năm
 // hoạt động hay tên cộng đồng. Trang TĨNH; số ứng dụng suy từ `ecosystem.ts`, không gõ tay.
-const FORMER_NAMES = ['tsudev', 'b4djl1h', 'yiaoling', 'Bảo Di Linh'];
+const FORMER_NAMES = ['tsudev', 'b4djl1h', 'yiaoling', 'Bảo Di Linh']; // TMNC-EXCEPTION: tên gọi trước đây
 
 const DESCRIPTION =
   'TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày, tối ưu cho người Việt, kết hợp 10 năm kinh nghiệm với trí tuệ nhân tạo (AI).';
@@ -32,7 +32,7 @@ const HISTORY: { name: string; items: { time: string; text: string }[] }[] = [
     ],
   },
   {
-    name: 'TsuDEV và Bảo Di Linh',
+    name: 'TsuDEV và Bảo Di Linh', // TMNC-EXCEPTION: tên gọi trước đây
     items: [
       {
         time: '2018 - 2020',
@@ -105,7 +105,7 @@ export default function GioiThieuPage() {
           mainEntity: {
             '@type': 'Person',
             name: 'TsuMIND',
-            alternateName: ['TsuDEV', ...FORMER_NAMES],
+            alternateName: ['TsuDEV', ...FORMER_NAMES], // TMNC-EXCEPTION: tên gọi trước đây
             description: DESCRIPTION,
             url: MAIN_URL,
           },
