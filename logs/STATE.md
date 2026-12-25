@@ -15,7 +15,7 @@
 > 25/12/2026 - `deploy-2026.12.25.2` (`7f66d8e5`: `tsumind.com` `cc934474`, `id.` `d22ef835`, `console.` `91cf7dad`, cron `20778931`; Render `3c18f953`): #806 lọc dữ liệu
 > cá nhân trong báo động, #807 gỡ `oldWebsites`. Đã đo CSP, Turnstile, OIDC, nội dung. Chưa đo: một báo động thật qua Telegram. Đo `/team` ngay sau deploy đỏ giả, đo lại thì đạt.
 > `test:cham` từng bỏ sót `apps/frontend-main` khi đổi `packages/ui`: nay đọc đồ thị từ mã thật. Còn: `contact.tsumind.com` chưa có DNS, chờ XD-0098 (tsucontact, hạn 01/02/2027).
-> [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo. Sản phẩm chưa có người dùng thường xuyên, nhưng `console.` có 3 tài khoản có vẻ của người khác, sớm nhất 23/11/2026 ⇒ ⏰ nộp trước 22/01/2027. KHÔNG xoá tài khoản để giảm số khai.
+> [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo. Sản phẩm chưa có người dùng thường xuyên, nhưng `console.` có 2 tài khoản của người khác (chủ dự án xác nhận), sớm nhất 23/11/2026 ⇒ ⏰ nộp trước 22/01/2027. KHÔNG xoá tài khoản để giảm số khai.
 > 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. NB1R ĐÓNG:
 > `network-egress.json` đạt cổng (#806); `/privacy` nêu tên bên xử lý dữ liệu đã lên production (#805, `deploy-2026.12.25.1`, Worker `90a36652`). Dọn build: 0 (giữ bản dựng cho lần deploy sau).
 > 24/12/2026 - CTX1 xong: `CLAUDE.md` còn 195 dòng, quy tắc theo vùng mã ở `.claude/rules/` (tự nạp khi dùng Read; đọc bằng Bash thì phải tự mở). Dọn build: 0 (không dựng gì).
