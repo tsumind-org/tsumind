@@ -8,7 +8,7 @@ export const PKG_CATALOG = {
   pkg: [
     {
       name: 'lotus-share',
-      version: '26.11.1901-1',
+      version: '26.12.2502-1',
       arch: ['arm64', 'x64'],
       homepage: 'https://lotus.tsumind.com',
     },
@@ -34,7 +34,7 @@ export const PKG_CATALOG = {
   scoop: [
     {
       name: 'lotus-share',
-      version: '26.11.1901',
+      version: '26.12.2502',
       arch: ['any'],
       homepage: 'https://lotus.tsumind.com',
     },
@@ -104,7 +104,7 @@ export const PKG_CATALOG = {
       name: 'sound-db',
       version: '26.12.0101',
       arch: ['any'],
-      homepage: 'https://sound.tsudev.com',
+      homepage: 'https://sound.tsumind.com',
     },
     {
       name: 'tsufiles',

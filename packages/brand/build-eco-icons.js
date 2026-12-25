@@ -60,13 +60,14 @@ const SOURCES = {
   trafficmonitor: { src: 'https://tramon.tsumind.com/brand/logo-tsutramon.png' },
   // WEB-0032 (12/12/2026): TsuSwico đổi sang chú cú xanh nền trong suốt (raster, vector hoá làm mất chi tiết) - một bản cho cả Sáng/Tối.
   swico: { src: 'https://swico.tsumind.com/brand/logo-swico-512.png' },
-  lotus: { src: 'https://lotus.tsudev.com/android-chrome-512x512.png' },
+  lotus: { src: 'https://lotus.tsumind.com/android-chrome-512x512.png' },
   compass: { src: 'https://compass.tsumind.com/icon-512.png' },
-  cwico: { src: 'https://cwico.tsudev.com/brand/logo-cwico.png' },
-  // Phiếu 20261120-LG1: Quly Thu Chi phục vụ logo trên ô nền TRẮNG đục (chỉ góc trong suốt) ⇒ 'no-white'.
+  cwico: { src: 'https://cwico.tsumind.com/brand/logo-cwico.png' },
+  // WEB-0053 (25/12/2026): Quly Thu Chi có logo không ô nền, nền Tối và nền Sáng là hai tệp riêng.
   // TsuSwico, TsuDisk, Sound Db, TsuContact (logo trên ô nền tối) chuyển sang SVG xoá nền 24/11/2026:
   // `build-vector-marks.js`.
-  qulythuchi: { src: 'https://qulythuchi.tsudev.com/brand/logo-qulythuchi.png', mode: 'no-white' },
+  qulythuchi: { src: 'https://qulythuchi.tsumind.com/brand/logo-qulythuchi.png' },
+  'qulythuchi-light': { src: 'https://qulythuchi.tsumind.com/brand/logo-qulythuchi-light.png' },
   // Phiếu WEB-0003 + WEB-0011 (08/12/2026): TsuScan có logo riêng (cú + tia quét) nhưng scan.tsumind.com CHƯA lên mạng ⇒
   // dùng tệp gốc = `assets/brand/dist/app-icon/tsuscan-app-icon-squircle-512.png` ở `main` repo tsuscan (ô navy bo góc sẵn,
   // góc trong suốt, đọc rõ ở cả Sáng/Tối). Website lên ⇒ đổi sang URL của nó và xoá tệp.

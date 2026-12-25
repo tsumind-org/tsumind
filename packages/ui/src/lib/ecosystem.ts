@@ -147,8 +147,9 @@ const ARCH_LABEL: Record<string, string> = { x64: 'x86-64', arm64: 'ARM64' };
 const ARCH_ORDER: string[] = ['x64', 'arm64'];
 
 /** So website theo dạng không có `/` cuối. */
-const sameSite = (a?: string, b?: string) =>
-  Boolean(a && b) && a!.replace(/\/$/, '') === b!.replace(/\/$/, '');
+// Tên miền cũ `x.tsudev.com` và tên mới `x.tsumind.com` là cùng một sản phẩm: kho gói có thể còn ghi tên cũ.
+const siteKey = (u: string) => u.replace(/\/$/, '').replace(/\.tsudev\.com$/, '.tsumind.com');
+const sameSite = (a?: string, b?: string) => Boolean(a && b) && siteKey(a!) === siteKey(b!);
 
 /**
  * Ghép gói từ catalog của BA kho (APT/RPM, Scoop, Homebrew) vào một sản phẩm, theo
@@ -406,6 +407,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       website: 'https://qulythuchi.tsumind.com',
       repo: 'tsumind-org/qulythuchi', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/qulythuchi.webp',
+      logoLight: '/eco/qulythuchi-light.webp',
       tint: ['#0369a1', '#0c4a6e'],
       icon: 'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2',
     },
@@ -426,15 +428,14 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'contact',
       // Tên sản phẩm TsuContact từ 16/11/2026 (repo tsumind-org/tsucontact, phiếu 20261116-C1).
-      // GIỮ: id `contact`, contact.tsudev.com. Winget chưa phát hành ⇒ chưa khai; đích `tsumind.TsuContact` (HD-0217).
+      // GIỮ: id `contact`. Winget chưa phát hành ⇒ chưa khai; đích `tsumind.TsuContact` (HD-0217).
       name: 'TsuContact',
       tagline:
         'Chuyển danh bạ CSV sang vCard (.vcf) để nạp vào điện thoại, có xem trước từng trang.',
       category: 'files',
       platforms: ['windows'],
       // Website lên 10/11/2026 (phiếu 20261110-04 của repo tsudev-contact; đo 200 + <title>).
-      // Website CHƯA có tên mới: contact.tsumind.com không có DNS (đo 25/12/2026). Đổi khi tsucontact chuyển xong.
-      website: 'https://contact.tsudev.com',
+      website: 'https://contact.tsumind.com',
       repo: 'tsumind-org/tsucontact', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/contact.svg',
       logoLight: '/eco/contact-light.svg',

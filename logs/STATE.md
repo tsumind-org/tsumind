@@ -1,10 +1,11 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. Chờ gộp + deploy.
+> Rà quét 25/12/2026: chỉ thiếu `tsuguard` (chưa có bản Linux). Winget `tsumind.*` còn chờ Microsoft duyệt (HD-0217).
 > 25/12/2026 - #827 đã gộp, chủ dự án đã xoá `VERSIONS_RAISE_TOKEN` ở Render. Đồng bộ bộ quy ước v13.159.1 (làm liên tục, không chờ ngày hẹn tự đặt), bản kê thông tin repo thêm
 > `app-la-ban`, `tsu2015`. Cổng bản quyền theo bản chuẩn (#829) đã gộp. Hồ sơ OpenSSF
 > 16731 đã đổi sang TsuMIND, `https://tsumind.com`, AGPL-3.0-only, vẫn `passing`; hết tên cũ `tsudev`.
-> 25/12/2026 - #822 vào `main`, Render đang chạy bản này: gỡ bí mật chung nâng bản kê. Hồ sơ OpenSSF trong repo đã đúng hiện trạng (TsuMIND, AGPL-3.0, không còn blog);
-> 👤 mở đường dẫn điền sẵn, sửa ô Homepage thành `https://tsumind.com`, bấm lưu. 👤 CodeQL #179 (`scripts/cloudflare-token.js`) là báo nhầm, chờ đồng ý đóng.
+> 25/12/2026 - #822 vào `main`, Render đang chạy bản này: gỡ bí mật chung nâng bản kê.
 > 25/12/2026 - `deploy-2026.12.25.10` (`tsumind.com` `81e4505a`, `id.` `7c2d2953`, `console.` `b2571eab`, Render `21698e81`, #824): bảng màu TsuMIND (XD4R), đã đo ở hai chế độ.
 > 25/12/2026 - `deploy-2026.12.25.12` (`tsumind.com` `caec7127`, #826): SKY1 nền thiên hà + hiệu ứng con trỏ chuột, đã đo trang thật. `deploy-2026.12.25.11` (#825): OTP giữ
 > con trỏ, mục Ứng dụng (`id.` `215196e2`, `console.` `f2bb3de1`); 👤 thử lại OTP ở `console.`.
@@ -30,7 +31,7 @@
 > Đã đo cookie đồng ý ở `id.` thật. `ci:cho` báo xanh khi CodeQL đỏ (#244): cần sửa công cụ.
 > 25/12/2026 - `deploy-2026.12.25.2` (`7f66d8e5`: `tsumind.com` `cc934474`, `id.` `d22ef835`, `console.` `91cf7dad`, cron `20778931`; Render `3c18f953`): #806 lọc dữ liệu
 > cá nhân trong báo động, #807 gỡ `oldWebsites`. Đã đo CSP, Turnstile, OIDC, nội dung. Chưa đo: một báo động thật qua Telegram. Đo `/team` ngay sau deploy đỏ giả, đo lại thì đạt.
-> `test:cham` từng bỏ sót `apps/frontend-main` khi đổi `packages/ui`: nay đọc đồ thị từ mã thật. Còn: `contact.tsumind.com` chưa có DNS, chờ XD-0098 (tsucontact, hạn 01/02/2027).
+> `test:cham` từng bỏ sót `apps/frontend-main` khi đổi `packages/ui`: nay đọc đồ thị từ mã thật.
 > [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo. Sản phẩm chưa có người dùng thường xuyên, nhưng `console.` có 2 tài khoản của người khác (chủ dự án xác nhận), sớm nhất 23/11/2026 ⇒ ⏰ nộp trước 22/01/2027. KHÔNG xoá tài khoản để giảm số khai.
 > 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. NB1R ĐÓNG:
 > `network-egress.json` đạt cổng (#806); `/privacy` nêu tên bên xử lý dữ liệu đã lên production (#805, `deploy-2026.12.25.1`, Worker `90a36652`). Dọn build: 0 (giữ bản dựng cho lần deploy sau).

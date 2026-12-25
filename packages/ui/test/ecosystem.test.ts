@@ -126,10 +126,21 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
       expect([a.id, existsSync(join(PUBLIC, a.logoLight!))]).toEqual([a.id, true]);
     }
     expect(
-      ECOSYSTEM_APPS.filter((x) => x.logoLight)
+      ECOSYSTEM_APPS.filter((x) => x.logoLight?.endsWith('.svg'))
         .map((x) => x.id)
         .sort()
     ).toEqual(['contact', 'disk', 'guard', 'lich', 'sounddb', 'tmylink']);
+  });
+
+  it('đổi website sang tsumind.com không làm mất lệnh Scoop khi kho còn ghi tên miền cũ', () => {
+    const contact = ECOSYSTEM_APPS.find((a) => a.id === 'contact');
+    expect(contact?.website).toBe('https://contact.tsumind.com');
+    expect(contact?.scoop).toBe('tsucontact');
+  });
+
+  it('Quly Thu Chi có logo riêng cho nền Sáng (WEB-0053)', () => {
+    const q = ECOSYSTEM_APPS.find((a) => a.id === 'qulythuchi');
+    expect([q?.logo, q?.logoLight]).toEqual(['/eco/qulythuchi.webp', '/eco/qulythuchi-light.webp']);
   });
 
   it('logo WebP tách ô nền (ECO-a0, 10/12/2026): bản Sáng `<tên>-light.webp` cạnh bản Tối, có tệp thật', () => {
