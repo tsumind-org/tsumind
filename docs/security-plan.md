@@ -80,7 +80,7 @@ Kết quả: `npm audit --omit=dev` = **0 lỗ hổng** (trước: 7, gồm 2 cr
 | G9  | Bộ đếm giới hạn tần suất nằm trong RAM của một tiến trình                                                                                             | Khởi động lại là reset; nhiều bản chạy là ngưỡng nhân lên                               |
 | G10 | 38 lỗ hổng ở phụ thuộc CHỈ dùng khi phát triển (Storybook, công cụ dựng)                                                                              | Không chạy trên prod, nhưng chạy trên máy dev và CI - chuỗi cung ứng                    |
 | G11 | Khoá ký chỉ có một bản trong Render env; chưa có bản sao lưu ngoại tuyến được kiểm                                                                    | Mất Render = mất khoá = mọi chữ ký cũ không còn ai xoay được có kế hoạch                |
-| G12 | Bản dump DB (`~/tsumind-backups/`) nằm trên máy dev, không mã hoá                                                                                     | Lộ máy dev = lộ dữ liệu người dùng                                                      |
+| G12 | Bản dump DB (thư mục sao lưu) nằm trên máy dev, không mã hoá                                                                                          | Lộ máy dev = lộ dữ liệu người dùng                                                      |
 
 ### 2.4 Trạng thái đóng (cập nhật 06/11/2026)
 

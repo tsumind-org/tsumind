@@ -33,11 +33,11 @@ lần cập nhật Node. Số cổng ở dev là cái giá đã cân nhắc, kh�
 `config/topology.json`). `www.tsumind.com` **chuyển hướng 308** về `tsumind.com`
 (`apps/frontend-main/proxy.ts`, hàm `canonicalHost`).
 
-**Tên cũ `tsumind.com` (+ `www.`) chỉ còn lớp mỏng** (`prod.legacyDomains`/`legacyExempt`, gỡ ở TM11): đường miễn
+**Tên cũ `tsudev.com` (+ `www.`) chỉ còn lớp mỏng** (`prod.legacyDomains`/`legacyExempt`, gỡ ở TM11): đường miễn
 trừ `/api/`, `/oidc/`, `/.well-known/`, `/install.sh`, `/install.ps1` PHỤC VỤ tại chỗ (app đã cài ghim issuer
-`tsumind.com/oidc`, JWKS, `/api/xd/*`, bản kê phiên bản, lệnh cài một dòng; kèm `noindex`), mọi đường khác
+`tsudev.com/oidc`, JWKS, `/api/xd/*`, bản kê phiên bản, lệnh cài một dòng; kèm `noindex`), mọi đường khác
 **301** (GET/HEAD) hoặc 308 sang `tsumind.com` giữ path + query. `id.` và `console.` của tên miền cũ 301 sang tên
-mới. Issuer OIDC theo host: `tsumind.com/oidc` chính tắc, `tsumind.com/oidc` cho app cũ (`lib/issuerHost.ts`).
+mới. Issuer OIDC theo host: `tsumind.com/oidc` chính tắc, `tsudev.com/oidc` cho app cũ (`lib/issuerHost.ts`).
 Test canh: `apps/frontend-main/test/legacyHost.test.ts`.
 
 Thẻ `<link rel="canonical">` là chưa đủ: nó là gợi ý cho công cụ tìm kiếm, không

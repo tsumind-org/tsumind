@@ -38,7 +38,7 @@ fi
 CUM_CU="$HOME/.tsudev/pgdata" # TMNC-EXCEPTION: nơi cụm cũ nằm
 if [ "$PGDATA" != "$CUM_CU" ] && [ "$(sed -n 4p "$CUM_CU/postmaster.pid" 2>/dev/null)" = "$PGPORT" ] &&
   pg_ctl -D "$CUM_CU" status >/dev/null 2>&1; then
-  echo "[db] Cụm dev tên cũ đang chạy ở $CUM_CU và chiếm cổng. Tắt nó: pg_ctl -D \"$CUM_CU\" stop" >&2
+  echo "[db] Cụm dev tên cũ đang chạy ở $CUM_CU và chiếm cổng. Tắt nó: $(command -v pg_ctl) -D \"$CUM_CU\" stop" >&2
   echo "[db] rồi đổi tên trong .env (docs/development.md mục 'Chuyển máy dev sang tên mới') và chạy lại." >&2
   exit 1
 fi

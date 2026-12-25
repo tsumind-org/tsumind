@@ -20,9 +20,9 @@ docs/de-xuat-bao-mat-cms-cai-bang-lenh\.md:
 tsudev-conventions/
 # Kế hoạch: CHỈ việc đã xong, dòng nối tiếp của nó, tiêu đề Phase và bảng ghi việc cũ. Việc đang mở phải dùng tên mới.
 docs/PLAN\.md:[0-9]*:\(  \)*- \[x\]
-docs/PLAN\.md:[0-9]*:      
+docs/PLAN\.md:[0-9]*:      *[^ -]
 docs/PLAN\.md:[0-9]*:## 
-docs/PLAN\.md:[0-9]*:. 
+docs/PLAN\.md:[0-9]*:[^ -] 
 documents-tsumind.md:
 # Hai đặc tả gốc của chủ dự án (27/11/2026) trích nguyên văn tên cũ để định nghĩa phép đổi tên.
 20261127-TSUMIND-TECH-SPEC.md:
@@ -49,7 +49,6 @@ packages/ui/src/lib/appGate.ts:
 [^:]*:[0-9]*:.*tsudev-pro-ok
 # Mã sản phẩm Google Play + muối obfuscatedAccountId khớp app đã phát hành; tên gói Dart tsudev_ui do app giữ.
 [^:]*:[0-9]*:.*tsudev_pro
-[^:]*:[0-9]*:.*tsudev-pro.
 [^:]*:[0-9]*:.*tsudev_ui
 # Đường bản kê phiên bản + JWKS phát hành mà updater của app đã cài gọi.
 [^:]*:[0-9]*:.*/\.well-known/tsudev

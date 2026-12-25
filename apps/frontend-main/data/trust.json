@@ -13,7 +13,7 @@
       "name": "Chữ ký bản phát hành (Ed25519 + SHA-256 do máy chủ tính)",
       "status": "JWKS công khai",
       "url": "https://tsumind.com/.well-known/tsudev-release-jwks.json",
-      "measured": "2026-11-25"
+      "measured": "2026-12-26"
     },
     {
       "id": "E4",

@@ -18,6 +18,7 @@ KEYS="$HOME/.config/tsumind/keys"
 FILE="$KEYS/noi-bo.env"
 # Định danh Access, KHÔNG phải bí mật.
 ACCESS="$HOME/.config/tsumind/keys/console-access.env"
+[ -f "$ACCESS" ] || ACCESS="$HOME/.config/tsudev/keys/console-access.env" # TMNC-EXCEPTION: thư mục cũ, dự phòng tới TM11
 
 [ -f "$ACCESS" ] || { echo "Thiếu $ACCESS - chạy scripts/cloudflare-access-console.sh --ap-dung trước" >&2; exit 1; }
 umask 077

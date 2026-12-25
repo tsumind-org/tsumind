@@ -4,7 +4,7 @@
 # (CONTROL_PLANE.md lớp L1, ADR-0005, phiếu 20261126-CP1 phase CP2). Chạy lại nhiều lần vẫn an toàn:
 # thứ đã có thì giữ, danh sách email của policy thì đồng bộ theo tệp.
 #
-# Cần (KHÔNG commit, quyền 600), trong <CFG> = ~/.config/tsumind:
+# Cần (KHÔNG commit, quyền 600), trong <CFG> = ~/.config/tsumind (thư mục tên cũ còn là dự phòng tới TM11):
 #   <CFG>/cloudflare-access.env   CLOUDFLARE_ACCESS_TOKEN=<token API>
 #       quyền token (Account): "Access: Organizations, Identity Providers, and Groups: Edit",
 #                              "Access: Apps and Policies: Edit"
@@ -43,6 +43,7 @@ done
 # ghi nhầm - đúng tinh thần "ghim định danh tài khoản trong repo".
 ACCOUNT_PINNED=9541f44e84433a32b013ec31bae14848
 CFG=~/.config/tsumind
+[ -f "$CFG/cloudflare-access.env" ] || CFG=~/.config/tsudev # TMNC-EXCEPTION: thư mục cũ, dự phòng tới TM11
 # Tệp thiếu/không đọc được: KHÔNG để `pipefail` + `set -e` thoát im lặng mã 2 (lỗi cũ) - trả rỗng rồi báo rõ bên dưới.
 val() { [ -r "$1" ] || return 0; { grep -E "^$2=" "$1" 2>/dev/null || true; } | head -1 | cut -d= -f2- | tr -d ' \r\n"'; }
 # Ưu tiên biến môi trường (chạy qua kho bí mật: `tsu-kv chay <bo> -- ./scripts/cloudflare-access-console.sh`, ADR-0007).

@@ -19,7 +19,7 @@
 /* Font TỰ HOST. Đừng thay bằng @import từ fonts.googleapis.com - đã thử và nó
    IM LẶNG KHÔNG NẠP GÌ trong nhiều tháng.
 
-   CSP thật của production (đo 28/10/2026 bằng `curl -I https://tsumind.com/`):
+   CSP thật của production (đo 28/10/2026 bằng `curl -I`):
 
      style-src 'self' 'unsafe-inline'
      font-src  'self' data:

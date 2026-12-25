@@ -5,7 +5,7 @@
 
 ## Vì sao file này tồn tại
 
-Ngày 28/10/2026 đo được tsumind.com trả HTTP 200 ở mọi trang công khai với nội
+Ngày 28/10/2026 đo được website trả HTTP 200 ở mọi trang công khai với nội
 dung **rỗng hoàn toàn** - `sitemap.xml` còn đúng 7 URL tĩnh, `feed.xml` 0 item.
 Việc đó sống **hai tháng**.
 

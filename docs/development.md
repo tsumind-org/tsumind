@@ -92,7 +92,8 @@ Từ 26/12/2026 host dev là `tsumind.localhost`, user/DB là `tsumind`, thư m�
 ở gốc repo (dữ liệu dev dựng lại từ seed; thư mục cũ còn nguyên, xoá tay khi không cần):
 
 ```bash
-pg_ctl -D ~/.tsudev/pgdata stop
+"$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)/pg_ctl" -D ~/.tsudev/pgdata stop # TMNC-EXCEPTION: cụm cũ
+mkdir -p ~/.tsumind/bin && cp -n ~/.tsudev/bin/minio ~/.tsumind/bin/   # không có tệp này thì bỏ qua (TMNC-EXCEPTION: thư mục cũ)
 sed -i -E '/^(POSTGRES_|DATABASE_URL|NEXT|CORS|S3_PUBLIC|MAIL_FROM)/s/tsudev/tsumind/g' .env
 npm run topology:gen && npm run dev:full
 ```
