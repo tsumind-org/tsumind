@@ -9,7 +9,7 @@
 
 ## 1. Bối cảnh
 
-Hai app đã có cổng bắt buộc cập nhật (`qulythuchi` PR #159, `sound-db` PR #127, phiếu HD-0261). Bản kê đang chạy chưa có mục của
+Các app đã có cổng bắt buộc cập nhật (`qulythuchi` PR #159, `sound-db` PR #127, phiếu HD-0261). Bản kê đang chạy chưa có mục của
 hai app này (đo 25/12/2026), nên bước `nang-ban-ke.py --kiem-da-noi` trong `release.yml` sẽ chặn lượt phát hành kế tiếp.
 
 ## 2. Việc xin làm
@@ -23,11 +23,14 @@ hai app này (đo 25/12/2026), nên bước `nang-ban-ke.py --kiem-da-noi` trong
 
 ```bash
 scripts/bi-mat-nang-ban-ke.sh --dat qulythuchi qulythuchi github --khong-deploy
-scripts/bi-mat-nang-ban-ke.sh --dat sounddb sound-db github,scoop
+scripts/bi-mat-nang-ban-ke.sh --dat sounddb sound-db github,scoop --khong-deploy
+scripts/bi-mat-nang-ban-ke.sh --dat tsucontact tsucontact github,scoop,winget
 ```
 
 ## 3. Điều cần biết
 
+- Bổ sung 25/12/2026: `tsucontact` (repo `tsumind-org/tsucontact`, kênh `github`, `scoop`, `winget`, chỉ `windows`), PR #80 của repo đó.
+  Bản chính thức mới nhất 26.11.2201 chưa có cổng nên nâng `latest` không khoá ai. Ruleset thẻ `v*` của repo này còn thiếu, chủ dự án tạo.
 - Environment `versions` đã có ở cả hai repo; chỉ còn thiếu secret `TSU_VERSIONS_TOKEN`.
 - `qulythuchi` mới có bản thử. `MUST NOT` đặt `latest` trước khi bản chính thức đầu tiên xuất bản.
 - `sounddb` đã có bản chính thức 26.12.1101 nhưng bản đó chưa có cổng, nên nâng `latest` không khoá ai.
