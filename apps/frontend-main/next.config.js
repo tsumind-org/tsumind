@@ -4,7 +4,7 @@ const CONSOLE_URL = (
   process.env.NEXT_PUBLIC_CONSOLE_URL ||
   (process.env.NODE_ENV === 'production'
     ? 'https://console.tsumind.com'
-    : 'http://console.tsudev.localhost:8080')
+    : 'http://console.tsumind.localhost:8080')
 ).replace(/\/+$/, '');
 
 // Cổng xác thực (CP4) - cùng cách suy như trên.
@@ -12,7 +12,7 @@ const ID_URL = (
   process.env.NEXT_PUBLIC_ID_URL ||
   (process.env.NODE_ENV === 'production'
     ? 'https://id.tsumind.com'
-    : 'http://id.tsudev.localhost:8080')
+    : 'http://id.tsumind.localhost:8080')
 ).replace(/\/+$/, '');
 
 /** Trang đã dời sang cổng `id.` (CP4). Test `idGatewaySplit.test.ts` canh: không trang nào ở đây còn tồn tại. */
@@ -59,7 +59,7 @@ const nextConfig = {
 
   // JWKS phải nằm đúng đường chuẩn /.well-known/ để bên thứ ba tìm thấy theo
   // quy ước; nội dung do content-service sinh từ khoá ký bản phát hành nên không
-  // thể là file tĩnh. (JWKS cũ của Con dấu, tsudev-trust-jwks.json, đã gỡ cùng
+  // thể là file tĩnh. (JWKS cũ của Con dấu, `trust-jwks`, đã gỡ cùng
   // Con dấu 04/11/2026 - chưa cấp chứng chỉ nào nên không ai còn trỏ tới nó.)
   async redirects() {
     return [
@@ -74,7 +74,7 @@ const nextConfig = {
       // 24/12/2026 (chủ dự án): gỡ Blog, gộp Tài liệu vào /install, gỡ trang tìm bài. GIỮ VÔ THỜI HẠN - app đã cài, README
       // và website sản phẩm còn trỏ tới. Đích có neo thì Next giữ nguyên neo; luật cụ thể đứng TRƯỚC luật chung.
       {
-        source: '/docs/:slug(gioi-thieu-he-sinh-thai-tsudev|gioi-thieu-he-sinh-thai-tsumind)',
+        source: '/docs/:slug(gioi-thieu-he-sinh-thai-tsudev|gioi-thieu-he-sinh-thai-tsumind)', // TMNC-EXCEPTION: đường dẫn cũ đã phát hành
         destination: '/gioi-thieu',
         permanent: true,
       },
@@ -110,7 +110,7 @@ const nextConfig = {
       // Mã sản phẩm là `lich`; phiếu và bản kê gọi là `tsulich` (WEB-0047).
       { source: '/apps/tsulich', destination: '/apps/lich', permanent: false },
       { source: '/apps/tsuguard', destination: '/apps/guard', permanent: false },
-      { source: '/people/tsudev', destination: '/people/tsumind', permanent: true },
+      { source: '/people/tsudev', destination: '/people/tsumind', permanent: true }, // TMNC-EXCEPTION: đường dẫn cũ đã phát hành
       { source: '/about', destination: '/gioi-thieu', permanent: true },
       // Trang ủng hộ gỡ 23/12/2026, Pro gỡ 10/12/2026 (chủ dự án): bản app đã cài và liên kết cũ về trang chủ. GIỮ VÔ THỜI HẠN.
       { source: '/ung-ho', destination: '/', permanent: false }, // UNGHO-MAY: địa chỉ cũ, app đã cài còn mở
@@ -179,7 +179,7 @@ const nextConfig = {
   //
   // Trước đây site không đặt một header nào trong nhóm này - trong khi
   // packages/db/prisma/seed.js lại khai "Có CSP, X-Content-Type-Options,
-  // Referrer-Policy" làm TIÊU CHÍ cấp con dấu tín nhiệm. Tức là tsudev đi cấp dấu
+  // Referrer-Policy" làm TIÊU CHÍ cấp con dấu tín nhiệm. Tức là website đi cấp dấu
   // cho tiêu chí mà chính nó trượt.
   async headers() {
     return [
@@ -205,14 +205,14 @@ const nextConfig = {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
           },
-          // P1.8 (14/11/2026): cách ly cửa sổ. Trang khác mở tsudev.com bằng
+          // P1.8 (14/11/2026): cách ly cửa sổ. Trang khác mở tsumind.com bằng
           // window.open KHÔNG giữ được tham chiếu `window.opener` tới nó (chặn
           // tabnabbing và rò trạng thái qua XS-Leaks). Đăng nhập OAuth đi bằng
           // chuyển hướng toàn trang, không bằng cửa sổ bật - nên không vỡ gì.
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-          // Tài nguyên của tsumind.com chỉ được NHÚNG bởi chính hệ *.tsudev.com
+          // Tài nguyên của tsumind.com chỉ được NHÚNG bởi chính hệ *.tsumind.com
           // (logo, ảnh đại diện ở các site con). Site ngoài nhúng thì trình duyệt
-          // chặn - không ai dựng lại được giao diện tsudev bằng tài nguyên thật.
+          // chặn - không ai dựng lại được giao diện TsuMIND bằng tài nguyên thật.
           { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
           // CSP (Content-Security-Policy) đặt ở `proxy.ts` chứ không ở đây -
           // nó cần nonce mỗi request. Xem chú thích đầu proxy.ts.

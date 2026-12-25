@@ -5,8 +5,8 @@ import { LEGACY_MAIN_URLS } from '../../packages/ui/src/lib/siteUrls';
 /**
  * Cổng của Worker `id.` (CP4, CONTROL_PLANE.md mục 2.4 - luật riêng của cổng).
  *
- * 1. **Chỉ phục vụ đường của cổng.** Trang dùng lại `Layout` của tsudev.com nên có liên kết tương đối (`/blog`,
- *    `/projects`...); mọi đường ngoài `GATE_PATHS` được trả về tsudev.com (307 - không ghim vĩnh viễn ở trình
+ * 1. **Chỉ phục vụ đường của cổng.** Trang dùng lại `Layout` của tsumind.com nên có liên kết tương đối (`/blog`,
+ *    `/projects`...); mọi đường ngoài `GATE_PATHS` được trả về tsumind.com (307 - không ghim vĩnh viễn ở trình
  *    duyệt). Cổng không có trang thứ hai nào để chiếm.
  * 2. **CSP nonce + Trusted Types**: `script-src` nonce + `'strict-dynamic'`, không `'unsafe-inline'`; ngoại lệ bên thứ
  *    ba DUY NHẤT là Turnstile (`challenges.cloudflare.com`, CONTROL_PLANE 2.4 "Turnstile khi có dấu hiệu dò").
@@ -19,10 +19,10 @@ import { LEGACY_MAIN_URLS } from '../../packages/ui/src/lib/siteUrls';
 const DEV = process.env.NODE_ENV !== 'production';
 const MAIN = (process.env.NEXT_PUBLIC_MAIN_URL || 'https://tsumind.com').replace(/\/+$/, '');
 const SELF = (process.env.NEXT_PUBLIC_ID_URL || 'https://id.tsumind.com').replace(/\/+$/, '');
-/** Host `id.` của các tên cũ (`id.tsudev.com`). */
+/** Host `id.` của các tên cũ. */
 export const LEGACY_ID_HOSTS = LEGACY_MAIN_URLS.map((u) => `id.${new URL(u).hostname}`);
 export const CF_TURNSTILE = 'https://challenges.cloudflare.com';
-// Tên D-18 (`*.tsudev.com` → `*.tsumind.com`). Đo 03/12/2026: cả `cdn.tsudev.com` lẫn `cdn.tsumind.com` CHƯA có DNS
+// Tên D-18 (`*.tsumind.com`). Đo 03/12/2026: `cdn.` ở cả tên cũ lẫn tên mới CHƯA có DNS
 // (miền R2 tuỳ chỉnh chưa gắn); đổi tên ở đây để khỏi treo tên cũ (phiếu LO1).
 const CDN_SRC = 'https://cdn.tsumind.com';
 

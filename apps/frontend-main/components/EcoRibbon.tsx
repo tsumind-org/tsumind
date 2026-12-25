@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Nhãn OPEN / PRIVATE góc trên phải của thẻ app/trò chơi (phiếu ECO2, tsudev-standards PRODUCT_POLICY
+ * Nhãn OPEN / PRIVATE góc trên phải của thẻ app/trò chơi (phiếu ECO2, tsumind-standards PRODUCT_POLICY
  * 3.7.7). `open` lấy từ `openSource` - suy từ `visibility` của repo GitHub trong bản chụp, KHÔNG khai tay.
  * Chữ hiển thị tiếng Anh, ẩn với trình đọc màn hình; nhãn đọc màn hình tiếng Việt là `ribbonSrLabel()`,
  * đặt ngay sau tên sản phẩm để thứ tự đọc là "tên - mã nguồn ...". Hình dáng/màu: `.tsu-ribbon` ở

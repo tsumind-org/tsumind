@@ -217,7 +217,7 @@ export const VT_TRA_LAI_SAU_MS = 24 * 60 * 60 * 1000
 /**
  * Tra MỘT sha256. Chỉ gửi băm - tệp chưa công bố không bao giờ rời kho.
  * Chặn công bố khi `malicious >= 1`. `suspicious` được ghi lại nhưng không chặn:
- * tệp tự ký không có chứng chỉ (đúng loại tsudev phát hành) hay bị vài máy quét
+ * tệp tự ký không có chứng chỉ (đúng loại TsuMIND phát hành) hay bị vài máy quét
  * heuristic gắn cờ "đáng ngờ", và chặn theo đó là chặn mọi bản phát hành.
  */
 export async function traVirusTotal(sha256: string): Promise<KetQuaQuet> {

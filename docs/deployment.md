@@ -41,7 +41,7 @@ Sai tài khoản thì deploy KHÔNG báo "sai tài khoản": `node_modules/.cach
 kiểm `wrangler whoami --json` TRƯỚC khi dựng và dừng kèm hướng dẫn. Đừng chạy `wrangler login` trên cấu hình
 chung, vì lệnh đó đổi tài khoản của mọi phiên khác.
 
-Worker tên `tsudev`. `wrangler.jsonc` có **service binding tự trỏ về chính nó**
+Worker tên `tsumind`. `wrangler.jsonc` có **service binding tự trỏ về chính nó**
 (`WORKER_SELF_REFERENCE`) mà OpenNext cần cho tầng cache - tên binding phải khớp
 đúng tên worker, đổi tên worker mà quên sửa binding thì cache hỏng lặng lẽ.
 
@@ -74,7 +74,7 @@ XDG_CONFIG_HOME=$HOME/.config/wrangler-tsudev npm --workspace apps/frontend-main
 **Nghiệm thu sau mỗi lần deploy** - một lệnh, đáng chạy mọi lần:
 
 ```bash
-curl -s https://tsudev.com/api/auth/providers   # phải CHỈ có credentials/passkey/oauth đã cấu hình
+curl -s https://tsumind.com/api/auth/providers   # phải CHỈ có credentials/passkey/oauth đã cấu hình
 ```
 
 Thấy `e2e-dev` trong đó là bản dựng đã nhiễm giá trị dev - dừng và tìm nguồn.
@@ -86,7 +86,7 @@ Blueprint `render.yaml` khai báo **1** web service, `plan: free`,
 trình (content, storage, identity). trust-service và newsroom-service đã gỡ
 (04/11 và 29/10/2026).
 
-> `tsudev-sso` - nhà cung cấp danh tính riêng của bản thiết kế cũ - đã được gỡ
+> Service SSO - nhà cung cấp danh tính riêng của bản thiết kế cũ - đã được gỡ
 > khỏi blueprint. **Gỡ khỏi repo KHÔNG xoá service đang chạy trên Render** - phải
 > xoá tay ở dashboard, nếu không nó vẫn tiêu giờ instance của tài khoản.
 > ✅ Đã xác nhận trên dashboard 19/08/2026: service không còn tồn tại.
@@ -103,7 +103,7 @@ Gói free cấp **750 giờ instance/tháng cho CẢ TÀI KHOẢN**, không ph�
 service. Một service chạy liên tục tiêu 720 giờ. Nên chỉ giữ ấm được **đúng
 một** service, và đó là `tsumind-backend` - nó nằm trên mọi đường đọc của site.
 
-Trước đây `tsudev-sso` buộc phải được ngủ, và cái giá là cold start ở lần đăng
+Trước đây service SSO buộc phải được ngủ, và cái giá là cold start ở lần đăng
 nhập đầu tiên. Đưa xác thực về trong chính codebase dồn toàn bộ 750 giờ về một chỗ và xoá luôn đánh đổi
 đó. Thêm service thứ hai chạy liên tục là vỡ ngân sách và Render dừng hết.
 
@@ -195,7 +195,7 @@ Vì sao đáng dọn dù không tiêu giờ chạy của tài khoản mới:
 - Chúng nối vào **đúng DB Neon đang chạy production**.
 - `tsudev-trust` cũ dùng **khoá ký khác** (`tsu-2026-08-13e2a3`; bản mới là
   `tsu-2026-08-efdb94`). Chứng chỉ cấp qua bản cũ ký bằng khoá không có trong
-  vòng khoá của bản mới ⇒ `tsudev.com/trust` **không xác minh nổi**, và không có
+  vòng khoá của bản mới ⇒ `tsumind.com/trust` **không xác minh nổi**, và không có
   gì báo lỗi.
 - Chúng chạy **mã cũ** trên dữ liệu production.
 
@@ -303,17 +303,17 @@ Nguồn sự thật là **`config/topology.json`**. Nó khai cả hình trạng 
 miền production; `npm run topology:check` (chạy trong CI và `.husky/pre-push`)
 chặn cổng hardcode mọc lại. Đổi cổng ⇒ sửa file đó rồi `npm run topology:gen`.
 
-| Tên miền     | Trỏ về        | Nền tảng                         |
-| ------------ | ------------- | -------------------------------- |
-| `tsudev.com` | frontend-main | Cloudflare Workers               |
-| _(không có)_ | R2 object     | Cloudflare R2 - xem ghi chú dưới |
+| Tên miền      | Trỏ về        | Nền tảng                         |
+| ------------- | ------------- | -------------------------------- |
+| `tsumind.com` | frontend-main | Cloudflare Workers               |
+| _(không có)_  | R2 object     | Cloudflare R2 - xem ghi chú dưới |
 
 Ba service backend **không** có tên miền công khai và cũng **không giấu được
 sau mạng nội bộ Render**: `frontend-main` chạy trên Cloudflare Workers, ngoài
 mạng đó, nên SSR/BFF của nó buộc phải gọi qua Internet công cộng. Lớp bù là
 `INTERNAL_API_TOKEN` (§dưới).
 
-**Không dựng `cdn.tsudev.com`.** Kế hoạch cũ định trỏ nó vào bucket R2, nhưng
+**Không dựng `cdn.tsumind.com`.** Kế hoạch cũ định trỏ nó vào bucket R2, nhưng
 `S3_PUBLIC_ENDPOINT` chỉ phục vụ một việc: làm endpoint **ký URL presign**. Tên
 miền tuỳ chỉnh của R2 phục vụ object qua CDN chứ không cài đặt giao thức chữ ký
 S3, nên URL presign ký cho host đó bị từ chối - và gắn tên miền tuỳ chỉnh còn
@@ -355,8 +355,8 @@ lệch ≤ 300 giây (path + method trong chữ ký ⇒ không phát lại sang 
   `chan` ⇒ 403 `edge_required`; `tat` = rollback không cần deploy. Không có `EDGE_SIGNING_KEY` ⇒ no-op (dev, CI).
 - **Đọc bộ đếm**: `GET /api/admin/edge-stats` (ADMIN, bộ nhớ tiến trình từ lần khởi động) hoặc log Render
   (`[edge]`). Tiêu chí sang `chan` (CP7): 7 ngày không còn dòng `thieu|sai` từ nguồn hợp lệ (chỉ còn máy quét/công cụ).
-- **Khoá**: bản gốc `~/.config/tsudev/keys/edge.env` (600). Đặt CÙNG giá trị ở Render (`EDGE_SIGNING_KEY`), Worker
-  `tsudev` và `tsumind-canh-site-cron` (`wrangler secret put EDGE_SIGNING_KEY`). Xoay: đặt khoá cũ vào
+- **Khoá**: bản gốc `~/.config/tsumind/keys/edge.env` (600). Đặt CÙNG giá trị ở Render (`EDGE_SIGNING_KEY`), Worker
+  `tsumind` và `tsumind-canh-site-cron` (`wrangler secret put EDGE_SIGNING_KEY`). Xoay: đặt khoá cũ vào
   `EDGE_SIGNING_KEY_PREV` trên Render TRƯỚC, đổi secret ở hai Worker, rồi đổi `EDGE_SIGNING_KEY` trên Render, gỡ `_PREV`
   sau 10 phút. `INTERNAL_API_TOKEN` vẫn chạy song song tới khi `chan` ổn định.
 
@@ -379,7 +379,7 @@ Worker `tsumind-console` (trạm điều hành, CP2) và các biến Render củ
 ở Worker `tsumind` (dựng lại theo yêu cầu, `docs/free-tier.md`); xoay: đặt giá trị mới cho Worker `tsumind` TRƯỚC rồi console
 ngay sau (lệch trong khoảng giữa chỉ làm trang chờ nhịp ISR).
 
-Worker cron `tsumind-canh-site-cron` (`infrastructure/canh-site-cron`, tên cũ `tsudev-newsroom-cron` đến 09/12/2026) giữ secret
+Worker cron `tsumind-canh-site-cron` (`infrastructure/canh-site-cron`) giữ secret
 tuỳ chọn: `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` (báo động) và
 `NEON_API_KEY`/`NEON_PROJECT_ID` (cổng hạn mức). Các biến của Toà soạn
 (`NEWSROOM_*`, `CF_AI_TOKEN`, `GEMINI_API_KEY`) đã xoá khỏi Render 05/11/2026.

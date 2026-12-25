@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
 /**
- * Phiếu SYN1 (tsudev-standards v7.0.0 PRODUCT_POLICY mục 7): dữ liệu người dùng chỉ ở thiết bị,
+ * Phiếu SYN1 (tsumind-standards v7.0.0 PRODUCT_POLICY mục 7): dữ liệu người dùng chỉ ở thiết bị,
  * đồng bộ đám mây và Pro Q3 đã BỎ. Hai điều phải giữ, vì cả hai hỏng im lặng:
  *  1. Không nội dung công khai nào còn hứa "đồng bộ/sao lưu đám mây" (hồ sơ BCT đối chiếu trang bán).
  *  2. Đăng nhập Google/GitHub chỉ xin phạm vi định danh (PRODUCT_POLICY 7.7) - ghim tường minh để

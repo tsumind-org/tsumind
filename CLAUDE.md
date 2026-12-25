@@ -1,4 +1,4 @@
-# CLAUDE.md - tsudev
+# CLAUDE.md - tsumind
 
 Website cá nhân để **phát hành file cài đặt của các app tự phát triển** (SHA-256
 do máy chủ tính + chữ ký Ed25519), kèm dự án & bản quyền, hướng dẫn cài đặt, xác
@@ -45,8 +45,8 @@ biệt bằng subdomain, đúng hình trạng production.
 
 | Thành phần                | Địa chỉ dev                        | Cổng nội bộ | Ghi chú                          |
 | ------------------------- | ---------------------------------- | ----------- | -------------------------------- |
-| `apps/frontend-main`      | `tsudev.localhost:8080`            | 3000        | Next 16 · trang chính: dự án + tải app, `/install`. Quản trị ở `apps/console`, đăng nhập ở `apps/id` |
-| MinIO / R2                | `cdn.tsudev.localhost:8080`        | 9000        | đích của URL presign             |
+| `apps/frontend-main`      | `tsumind.localhost:8080`            | 3000        | Next 16 · trang chính: dự án + tải app, `/install`. Quản trị ở `apps/console`, đăng nhập ở `apps/id` |
+| MinIO / R2                | `cdn.tsumind.localhost:8080`        | 9000        | đích của URL presign             |
 | `services/content-service`| *(chỉ SSR/BFF)*                    | 4001        | dự án, hồ sơ, bản phát hành (ký + niêm phong) |
 | `services/auth-service`   | *(chỉ SSR/BFF)*                    | 4004        | mật khẩu, 2FA, passkey - RANH GIỚI BẢO MẬT |
 | PostgreSQL                | -                                  | 5433        | cluster user-space, **không** phải 5432 |
@@ -73,16 +73,16 @@ npm run dev:full     # lần đầu: dựng DB + generate + migrate + seed + ch�
 npm run dev:local    # các lần sau
 ```
 
-Mở ở **http://tsudev.localhost:8080**.
+Mở ở **http://tsumind.localhost:8080**.
 `*.localhost` tự trỏ loopback - không phải sửa `/etc/hosts`. Proxy hỏng thì
 `DEV_PROXY=0 npm run dev:local` quay về gõ thẳng cổng từng app.
 
 Đăng nhập dev: `tsumind`=OWNER · `alice`=MEMBER · `bob`=AUTHOR, mật khẩu
-`tsudev-dev-2026!` (do `npm run db:seed:dev` đặt - hash Argon2id THẬT, đi qua
+`tsumind-dev-2026!` (do `npm run db:seed:dev` đặt - hash Argon2id THẬT, đi qua
 đúng đường của production). **Không còn** "bất kỳ username + devpass".
 
 ⚠️ Vào bằng `localhost:3000` hay `127.0.0.1:3000` thì **đăng nhập không chạy**:
-cookie phiên mang `Domain=.tsudev.localhost` nên không gắn được vào host khác.
+cookie phiên mang `Domain=.tsumind.localhost` nên không gắn được vào host khác.
 
 Test theo workspace, **không** có lệnh test ở gốc:
 `npm --workspace services/<tên> test`. `packages/ui` cũng có test - đó là cổng
@@ -105,7 +105,7 @@ bản ở `.standards-version`) - `docs/` **không giữ bản sao nào** của 
 Hai đề xuất đẩy ngược về bộ quy ước (`docs/token-upstream-proposal.md`, `docs/structure-upstream-proposal.md`) là **hồ sơ đã
 đóng**, giữ làm số đo tham chiếu và ví dụ mẫu, không phải việc còn dở; repo này HẾT LỆCH từ v2.8.0 (25/08/2026).
 
-`documents-tsudev.md` là **đặc tả yêu cầu**, không phải mô tả hiện trạng. Mã
+`documents-tsumind.md` là **đặc tả yêu cầu**, không phải mô tả hiện trạng. Mã
 nguồn là hiện trạng; TSD là đích đến.
 
 ## Quy ước chung
@@ -160,7 +160,7 @@ Bản tóm tắt cho lúc chạy lệnh; lý do và chi tiết ở tệp vùng.
   bằng seed/DB, không endpoint nào cấp được.
 - **Không tự đổi `TOTP_ENCRYPTION_KEY`, `RELEASE_SIGNING_KEY`, `INTERNAL_IDENTITY_SECRET`**: hỏng 2FA, chữ ký, đăng nhập của mọi người.
 - **Chữ ký và sha256 của tệp R2 chỉ do MÁY CHỦ tạo.** Bucket phát hành không mở đọc ẩn danh.
-- **Token giao diện: sửa `tokens/extensions.tsudev-web.json`**, KHÔNG sửa `packages/ui/src/tokens.css` (tệp sinh).
+- **Token giao diện: sửa `tokens/extensions.tsumind-web.json`**, KHÔNG sửa `packages/ui/src/tokens.css` (tệp sinh).
 - **ĐỪNG `npm audit fix --omit=dev`** - nó gỡ devDependencies khỏi `node_modules`.
 - **Xoá service/thư mục ⇒ liệt kê test nằm TRONG nó mà canh thứ NGOÀI nó** rồi chuyển đi trước.
 - **Trước khi đẩy: `npm run test:cham`. Chờ CI: `npm run ci:cho -- <PR>`** ở tiến trình nền, không `gh pr checks --watch`.

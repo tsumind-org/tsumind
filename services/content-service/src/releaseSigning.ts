@@ -54,7 +54,7 @@ type LoadedKey = { pem: string; kid: string; dev: boolean }
 // nhiên mỗi lần chạy) để chứng chỉ cấp trước khi restart vẫn xác minh được.
 // Không bao giờ dùng ngoài môi trường phát triển.
 // Giữ nguyên chuỗi (đúng 32 byte): đổi nó là đổi khoá dev.
-const DEV_SEED = Buffer.from('tsudev-trust-dev-key-do-not-use!', 'utf8')
+const DEV_SEED = Buffer.from('tsudev-trust-dev-key-do-not-use!', 'utf8') // TMNC-EXCEPTION: khoá dev, khớp trust-crypto (WASM)
 const DEV_KID = 'dev-insecure'
 
 function devPrivatePem(): string {

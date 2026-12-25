@@ -66,7 +66,7 @@ export function installNote(app: EcoApp): string | undefined {
 }
 
 /**
- * Dải màu chính của TỪNG sản phẩm ở mép trên thẻ (tsudev-standards v5.0.0, phiếu STD50 mục MAY):
+ * Dải màu chính của TỪNG sản phẩm ở mép trên thẻ (tsumind-standards v5.0.0, phiếu STD50 mục MAY):
  * người dùng nhận ra sản phẩm trước khi bấm. Màu lấy lúc build từ `.standards/tokens/products/*.json`
  * (`productAccents.generated.ts`); hai giá trị Sáng/Tối đi qua biến CSS, `.tsu-sp-accent` ở
  * globals.css chọn theo `data-theme`. App chưa có tệp bản sắc thì không có dải - không đoán màu.

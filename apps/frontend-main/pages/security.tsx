@@ -26,6 +26,8 @@ const RELEASE_KEY = trust.releaseKey;
 
 const link = 'text-link underline-offset-2 hover:underline';
 // Liên kết nằm giữa đoạn văn phải gạch chân sẵn, không chỉ phân biệt bằng màu (axe link-in-text-block).
+const TEN_CU = 'TsuDEV'; // TMNC-EXCEPTION: tuyên bố đổi tên
+const MIEN_CU = 'tsudev.com'; // TMNC-EXCEPTION: tên miền cũ còn phục vụ JWKS
 const inText = 'text-link underline underline-offset-2';
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
@@ -136,7 +138,7 @@ export default function SecurityPage() {
             Tuyên bố liên tục khoá ký
           </h2>
           <p className="mt-3 text-fg-secondary">
-            Hệ sinh thái đổi tên từ TsuDEV thành TsuMIND (tên miền <code>tsudev.com</code> chuyển
+            Hệ sinh thái đổi tên từ {TEN_CU} thành TsuMIND (tên miền <code>{MIEN_CU}</code> chuyển
             sang <code>tsumind.com</code>). Cùng đợt này khoá ký bản phát hành cũ{' '}
             <code>tsu-2026-08-efdb94</code> bị coi là <strong>có thể đã lộ</strong> và được THAY từ
             05/12/2026 bằng khoá dưới đây: chữ ký bằng khoá cũ kể từ ngày đó là không chính thức.
@@ -156,7 +158,7 @@ export default function SecurityPage() {
             <a className={inText} href="/.well-known/tsudev-release-jwks.json">
               /.well-known/tsudev-release-jwks.json
             </a>{' '}
-            trên cả <code>tsumind.com</code> và <code>tsudev.com</code> - hai nơi phải trả cùng{' '}
+            trên cả <code>tsumind.com</code> và <code>{MIEN_CU}</code> - hai nơi phải trả cùng{' '}
             <code>kid</code> và <code>x</code> như trên (kiểm ngày{' '}
             {formatDateVN(RELEASE_KEY.measured)}). Khi xoay khoá theo kế hoạch, khoá cũ vẫn ở lại
             danh sách để kiểm bản phát hành cũ; khoá nghi lộ thì bị gỡ khỏi danh sách ngay.

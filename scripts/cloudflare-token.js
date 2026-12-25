@@ -4,7 +4,7 @@
 // Thứ tự:
 //   1. `CLOUDFLARE_API_TOKEN` đã có trong môi trường  ⇒ tầng 0 (CI, Environment secret `production`).
 //   2. `~/.config/tsumind/cloudflare-tsumind-workers.env` ⇒ tầng 1 máy agent, nhóm quyền `workers`.
-//   3. Không có token ⇒ đăng nhập OAuth của wrangler trong cấu hình RIÊNG `~/.config/wrangler-tsudev`
+//   3. Không có token ⇒ đăng nhập OAuth của wrangler trong cấu hình RIÊNG `~/.config/wrangler-tsudev` (TMNC-EXCEPTION: thư mục OAuth có sẵn trên máy)
 //      (đường cũ, chỉ để không gián đoạn tới khi tầng 1 đủ quyền cho mọi Worker).
 //
 // KHÔNG BAO GIỜ đọc `~/.config/tsumind/cloudflare.env`: đó là token hạ tầng (Zone/DNS/Access) của `tsumind-infra`,

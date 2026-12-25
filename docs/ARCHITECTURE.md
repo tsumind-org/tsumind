@@ -8,7 +8,7 @@ build monorepo (Turbo/Nx): mọi thứ chạy qua `npm --workspace <path> run <s
 Ed25519), kèm dự án/bản quyền, blog và tài liệu. Đã gỡ: diễn đàn, chợ, tin nhắn
 ([refactor-personal-site.md](refactor-personal-site.md)); Toà soạn Agent AI
 (29/10/2026) và Con dấu tín nhiệm (04/11/2026) -
-[refactor-tsudev-2026-q4.md](refactor-tsudev-2026-q4.md) §7, §8.
+[refactor-tsumind-2026-q4.md](refactor-tsumind-2026-q4.md) §7, §8.
 
 ## Bản đồ
 
@@ -71,7 +71,7 @@ Prisma → PostgreSQL (Neon)   ·   S3/R2 (bản phát hành)
 | `/api/releases/<slug>/<id>` (tải về, công khai)                | content-service |
 | `/api/releases/jwks` ← `/.well-known/tsudev-release-jwks.json` | content-service |
 
-**Từ CP3 (27/11/2026) mọi thao tác điều hành nằm ở `console.tsudev.com`** (`apps/console`, sau Cloudflare
+**Từ CP3 (27/11/2026) mọi thao tác điều hành nằm ở `console.tsumind.com`** (`apps/console`, sau Cloudflare
 Access - [console-access.md](console-access.md)): báo cáo nội dung, dự án, bản phát hành, quản lý tài khoản,
 đối soát thanh toán. Proxy `/api/content/*` (nhánh `admin`, `author`) và `/api/account/*` điều hành
 (`useradmin`, `payadmin`, `alias`) chỉ có ở console và ký khẳng định vùng `console`; backend từ chối vùng main ở
@@ -133,7 +133,7 @@ ký thao tác quản trị tài khoản.
 
 Khai ngày 03/12/2026 (phiếu `20261202-NN1`).
 
-- **Loại sản phẩm**: website gốc của hệ sinh thái (`tsumind.com`, tên cũ `tsudev.com` 301 trừ `/api/`, `/oidc/`,
+- **Loại sản phẩm**: website gốc của hệ sinh thái (`tsumind.com`, tên miền cũ 301 trừ `/api/`, `/oidc/`,
   `/.well-known/`, `install.*` - ADR-0006). Không phải website của MỘT sản phẩm; không có bản cài Windows/Android riêng.
 - **Thứ tự áp dụng**: hàng "Web app" của bảng 5.3 - chỉ Website. Giai đoạn hiện tại: **Website** (đang chạy, không có giai
   đoạn kế). Không job CI dựng macOS/iOS/đóng gói Linux (cổng 5g, đo 03/12/2026).

@@ -17,7 +17,7 @@ const SUPPORTED_SCOPES: readonly string[] = [
 ]
 
 /**
- * P4 - tsudev.com làm nhà cung cấp OpenID Connect cho các site `*.tsudev.com`
+ * P4 - tsumind.com làm nhà cung cấp OpenID Connect cho các site `*.tsumind.com`
  * (quyết định D1). Thư viện `oidc-provider` (panva, có chứng nhận OpenID) - KHÔNG tự
  * viết giao thức: sai một chi tiết của OIDC là một lỗ hổng.
  *
@@ -36,7 +36,7 @@ const SUPPORTED_SCOPES: readonly string[] = [
  *
  * Thư viện là ESM thuần, service là CommonJS ⇒ nạp bằng `import()` động trong
  * `initOidc()`. Thiếu khoá ký ở production ⇒ OIDC TẮT (503) kèm log, KHÔNG chặn
- * khởi động: chưa site con nào dùng, chặn khởi động là sập đăng nhập của chính tsudev.com.
+ * khởi động: chưa site con nào dùng, chặn khởi động là sập đăng nhập của chính tsumind.com.
  */
 
 // Kiểu tối thiểu của phần thư viện ta dùng - tránh kéo kiểu ESM vào biên dịch CJS.
@@ -115,7 +115,7 @@ function issuerOfInteraction(i: Interaction): string {
 const cookieKey = (): string | null => {
   const s = process.env.INTERNAL_IDENTITY_SECRET || ''
   return s.length >= 32
-    ? createHmac('sha256', s).update('tsudev-oidc-cookie-v1').digest('base64url')
+    ? createHmac('sha256', s).update('tsudev-oidc-cookie-v1').digest('base64url') // TMNC-EXCEPTION: nhãn dẫn khoá cookie OIDC
     : null
 }
 
@@ -319,7 +319,7 @@ export async function initOidc(): Promise<void> {
       // ngoài danh sách bị bỏ qua - không bao giờ đi thẳng vào URL chuyển hướng.
       extraParams: ['idp_hint'],
       // `tsumind.xd` (QR2b): app đã đăng nhập làm thiết bị xác nhận đăng nhập QR (`/ent/xd/*`).
-      // Tên cũ `tsudev.*` công bố song song tới TM11 (scopes.ts, phiếu UIF1).
+      // Tên cũ công bố song song tới TM11 (scopes.ts, phiếu UIF1).
       // Client chỉ xin được khi bảng OAuthClient.scopes có nó (hoặc tên song sinh của nó).
       scopes: [...SUPPORTED_SCOPES],
       claims: {
@@ -352,7 +352,7 @@ export async function initOidc(): Promise<void> {
         RefreshToken: 30 * 24 * 60 * 60,
       },
       clientBasedCORS: () => false,
-      // Trang lỗi của chính tsudev: mặc định của thư viện nạp font từ Google (ngoài CSP)
+      // Trang lỗi của chính TsuMIND: mặc định của thư viện nạp font từ Google (ngoài CSP)
       // và nói tiếng Anh. Mã lỗi OAuth giữ nguyên văn để site con chẩn đoán được.
       renderError: async (ctx: { type: string; body: string }, out: Record<string, string>) => {
         const esc = (v: unknown) =>
@@ -388,7 +388,7 @@ export const oidcHandler: RequestHandler = (req, res) => {
  */
 function withOidcCookie(req: Request): Request {
   const raw = String(req.get('x-oidc-cookie') || '').slice(0, 8192)
-  // CHỈ cookie của provider - không chuyển cookie phiên tsudev xuống service.
+  // CHỈ cookie của provider - không chuyển cookie phiên TsuMIND xuống service.
   const kept = raw
     .split(';')
     .map((c) => c.trim())
@@ -418,7 +418,7 @@ const UID_RE = /^[A-Za-z0-9_-]{10,64}$/
 
 /**
  * Tóm tắt interaction cho trang đồng ý ở cổng `id.` - tra THEO UID, không cần cookie `_interaction` (cookie đó
- * thuộc host tsudev.com, trình duyệt không gửi sang `id.`). Chỉ trả thứ hiển thị: tên client, scope, gợi ý lối
+ * thuộc host tsumind.com, trình duyệt không gửi sang `id.`). Chỉ trả thứ hiển thị: tên client, scope, gợi ý lối
  * đăng nhập (trong `IDP_HINTS`). uid là chuỗi ngẫu nhiên khó đoán và biết nó KHÔNG đủ để hoàn tất: bước
  * finish vẫn đòi cookie do provider ký ở trình duyệt đã mở luồng.
  */
@@ -467,7 +467,7 @@ export async function interactionHint(req: Request, res: Response): Promise<IdpH
 
 /**
  * Hoàn tất interaction cho `userId` (đã xác thực ở BFF, tra lại ở service). Một lượt
- * làm cả login + consent: người dùng đã đăng nhập tsudev.com và bấm "Cho phép" trên
+ * làm cả login + consent: người dùng đã đăng nhập tsumind.com và bấm "Cho phép" trên
  * trang đồng ý - không hỏi lại mật khẩu (SSO là mục đích của D1).
  */
 export async function interactionFinish(

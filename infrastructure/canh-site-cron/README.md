@@ -19,7 +19,7 @@ trống. `/health` của backend trả JSON tĩnh, không đụng Prisma.
 ## Tên
 
 Thư mục từng là `infrastructure/newsroom-cron` (nhịp đập của Toà soạn Agent AI,
-gỡ 29/10/2026), đổi tên 05/11/2026. Worker đổi tên `tsudev-newsroom-cron` ⇒
+gỡ 29/10/2026), đổi tên 05/11/2026. Worker đổi từ tên cũ ⇒
 `tsumind-canh-site-cron` ngày 09/12/2026 theo ADR-0029 (Phase TM-REN): Worker cũ
 còn trên Cloudflare làm đường lùi tới TM11 - đã gỡ cron và tắt workers.dev. Đừng
 gắn lại cron cho nó khi Worker mới còn chạy (hai lịch = hai tin báo động).

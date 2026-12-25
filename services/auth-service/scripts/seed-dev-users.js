@@ -59,14 +59,14 @@ const { encryptSecret } = require('../dist/totp')
 
 // Mật khẩu dev, giống nhau cho cả ba. Dài hơn MIN_PASSWORD_LEN vì nó đi qua
 // đúng chính sách mà người dùng thật phải qua - không có đường vòng nào.
-const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsudev-dev-2026!'
+const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsumind-dev-2026!'
 
 // Bí mật TOTP (base32) CHỈ DÀNH CHO DEV/CI - công khai trong repo, cố ý viết
 // thành chữ đọc được để không ai nhầm nó là bí mật thật. Cổng quản trị ép 2FA
 // (G6) nên tài khoản dev từ ADMIN trở lên phải có TOTP ĐÃ XÁC NHẬN, giống
 // production (OWNER đã bật 2FA). Lấy mã: `oathtool --totp -b <bí mật>` hoặc thêm
 // vào app authenticator.
-const DEV_TOTP_SECRET = process.env.DEV_SEED_TOTP_SECRET || 'TSUDEVDEVONLYTOTPTSUDEVDEVONLY22'
+const DEV_TOTP_SECRET = process.env.DEV_SEED_TOTP_SECRET || 'TSUMINDDEVONLYTOTPTSUMINDDEVONLY'
 
 // Vai trò nhận TOTP: mọi bậc mà cổng đòi 2FA - từ 14/11/2026 (P1.2) gồm cả AUTHOR,
 // vì đường GHI bài của tác giả cũng đòi TOTP. alice (MEMBER) vẫn không có.
@@ -99,7 +99,7 @@ async function main() {
   // DB dev dựng trước 15/12/2026 còn tên cũ: đổi tại chỗ (cùng đoạn trong packages/db/prisma/seed.js) - lệnh này hay
   // được chạy một mình, thiếu nó là có hai OWNER.
   if (!(await prisma.user.findUnique({ where: { username: 'tsumind' } }))) {
-    await prisma.user.updateMany({ where: { username: 'tsudev' }, data: { username: 'tsumind' } })
+    await prisma.user.updateMany({ where: { username: 'tsudev' }, data: { username: 'tsumind' } }) // TMNC-EXCEPTION: tên cũ trong DB dev
   }
   const passwordHash = await hashPassword(DEV_PASSWORD)
   const totpUsers = []

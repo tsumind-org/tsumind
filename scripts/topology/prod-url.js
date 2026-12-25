@@ -4,8 +4,8 @@
 //
 // Tồn tại vì một cái bẫy cụ thể: Next xếp `.env.local` CAO HƠN `.env.production`,
 // mà `apps/*/.env.local` lại được sinh tự động mỗi lần chạy dev và trỏ về
-// tsudev.localhost. Lệnh deploy chạy TRÊN MÁY DEV - nên nếu chỉ dựa vào
-// `.env.production` thì bản deploy thật sẽ nướng tsudev.localhost vào thẻ
+// tsumind.localhost. Lệnh deploy chạy TRÊN MÁY DEV - nên nếu chỉ dựa vào
+// `.env.production` thì bản deploy thật sẽ nướng tsumind.localhost vào thẻ
 // canonical, ảnh OG và sitemap. Không có gì báo lỗi; chỉ là Google gộp nhầm
 // URL và ảnh xem trước link chết.
 //

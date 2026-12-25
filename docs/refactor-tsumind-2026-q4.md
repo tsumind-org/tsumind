@@ -70,7 +70,7 @@ Bốn quyết định của chủ dự án đã chốt khi mở kế hoạch:
 | -------------------- | ---------------------------------------------------------- |
 | Cứu DB               | giữ gói free, dọn dữ liệu để về dưới hạn mức               |
 | Font chữ chính       | **Be Vietnam Pro**, tự host                                |
-| Bảng màu thương hiệu | ghi đè cục bộ ở `tokens/extensions.tsudev-web.json`        |
+| Bảng màu thương hiệu | ghi đè cục bộ ở `tokens/extensions.tsumind-web.json`       |
 | Bộ icon              | tự vẽ tiếp + script sinh sprite, không nhập thư viện ngoài |
 
 ---
@@ -282,7 +282,7 @@ này và font mono hệ thống không có nét giống nhau giữa các máy.
 
 Token `font-family` nằm ở `.standards/tokens/design-tokens.json:87` - **bản
 chỉ-đọc, bất khả xâm phạm**. Đổi font vì thế đi qua ghi đè ở
-`tokens/extensions.tsudev-web.json` rồi `npm run tokens:sync`, **không sửa tay**
+`tokens/extensions.tsumind-web.json` rồi `npm run tokens:sync`, **không sửa tay**
 `packages/ui/src/tokens.css` (nó là artifact; sửa tay là thay đổi sống ở local
 rồi biến mất im lặng ở lần sinh kế tiếp - `npm run tokens:check` canh trong CI).
 
@@ -293,7 +293,7 @@ rồi biến mất im lặng ở lần sinh kế tiếp - `npm run tokens:check`
 | 1.1 | Tải woff2 Be Vietnam Pro + JetBrains Mono, **subset `latin` + `vietnamese`**, các nét 400/500/600/700. **Không nạp 300** - `DESIGN_SYSTEM.md` §4 cấm dùng vì nét mảnh làm dấu khó đọc, và `globals.css:5` đã ghi rõ là cố ý không nạp | đặt ở `apps/frontend-main/public/fonts/` (thư mục này **chưa tồn tại**) |
 | 1.2 | `@font-face` trong `globals.css`, `font-display: swap`, kèm `size-adjust`/`ascent-override` cho chuỗi dự phòng để không giật layout khi font tới                                                                                      | thay thế hoàn toàn dòng `@import`                                       |
 | 1.3 | Xoá dòng `@import url(...googleapis...)` ở `globals.css:7`                                                                                                                                                                            | lý do xoá phải ghi vào comment: CSP chặn, không phải "đổi ý"            |
-| 1.4 | Ghi đè `font-family` / `font-mono` ở `tokens/extensions.tsudev-web.json`, chạy `npm run tokens:sync`                                                                                                                                  | `tokens:check` phải xanh                                                |
+| 1.4 | Ghi đè `font-family` / `font-mono` ở `tokens/extensions.tsumind-web.json`, chạy `npm run tokens:sync`                                                                                                                                 | `tokens:check` phải xanh                                                |
 | 1.5 | **Test quét NGUỒN**: chặn mọi URL tuyệt đối `fonts.googleapis.com` / `fonts.gstatic.com` trong `styles/` và `pages/`; và khẳng định `font-src` của CSP phủ hết nguồn font mà CSS thật sự yêu cầu                                      | đây là tầng mà bài học §0.7 thứ hai đòi                                 |
 | 1.6 | Nghiệm thu prod: tải CSS đã build, `grep -c googleapis` phải ra **0**; và `--font-family` phải mở đầu bằng `"Be Vietnam Pro"`                                                                                                         | đừng đọc "trang vẫn đẹp" thành "font đã nạp"                            |
 
@@ -329,7 +329,7 @@ của app tải về - đều đang phóng từ ảnh raster.
 | 2.3 | Mở rộng `Icon.tsx` lên ~100 icon, chia nhóm theo vùng: nav · nội dung · toà soạn · con dấu · phát hành/tải về · quản trị · trạng thái | giữ nguyên hệ vai trò màu                               |
 | 2.4 | Script `npm run icons:sprite` sinh sprite SVG + union type `IconName` từ một thư mục nguồn                                            | để thêm icon không phải sửa tay ba chỗ                  |
 | 2.5 | Test: mọi `IconName` được dùng trong app phải tồn tại trong sprite; mọi icon trong sprite phải có `role` hợp lệ                       | icon thiếu hiện nay sẽ render rỗng, im lặng             |
-| 2.6 | Lớp ghi đè tông thương hiệu ở `tokens/extensions.tsudev-web.json`                                                                     | `tokens:check` + `contrast.test.ts` ba chế độ phải xanh |
+| 2.6 | Lớp ghi đè tông thương hiệu ở `tokens/extensions.tsumind-web.json`                                                                    | `tokens:check` + `contrast.test.ts` ba chế độ phải xanh |
 
 > ⚠️ Vùng này thuộc agent `design-system` (`packages/ui`, `packages/brand`). Việc
 > 2.6 chạm `tokens/` nên phải chạy `npm run tokens:sync` trong **cùng commit** -
@@ -356,7 +356,7 @@ Ba đường đi, chọn một:
 trung, và 205 khẳng định WCAG AA xanh ở cả ba chế độ. Đổi tông là quyết định
 THẨM MỸ, và đổi mò thì rủi ro duy nhất là làm nó xấu đi.
 
-Cơ chế đã sẵn sàng: ghi đè ở `tokens/extensions.tsudev-web.json` rồi
+Cơ chế đã sẵn sàng: ghi đè ở `tokens/extensions.tsumind-web.json` rồi
 `npm run tokens:sync`. Cần chủ dự án nói **tông nào** - một mã màu, một ảnh tham
 chiếu, hoặc một site làm ví dụ.
 

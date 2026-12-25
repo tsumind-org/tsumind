@@ -69,7 +69,7 @@ Mỗi agent một thư mục, một nhánh, không giẫm chân gì cả:
 
 ```bash
 git worktree add ../tsudev-backend  -b feat/backend-badges
-git worktree add ../tsudev-frontend -b feat/frontend-market
+git worktree add ../tsumind-frontend -b feat/frontend-market
 ```
 
 Rồi mở `claude` trong từng thư mục. Đánh đổi:

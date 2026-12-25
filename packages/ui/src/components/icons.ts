@@ -35,7 +35,7 @@
  *   · hình học càng ít điểm càng tốt; icon 20 điểm ở 16px chỉ là một vệt xám
  *
  * Vẽ TAY, không nhập thư viện ngoài. Ba lý do, cả ba đều thật: (1) đây là bộ
- * biểu tượng RIÊNG của tsudev, nhập Lucide là mang bộ icon mà hàng vạn site
+ * biểu tượng RIÊNG của TsuMIND, nhập Lucide là mang bộ icon mà hàng vạn site
  * khác đang dùng; (2) app chạy trên Cloudflare Workers nên mỗi dependency là
  * bundle phải trả tiền; (3) hệ màu theo vai trò ở trên không tồn tại trong bất
  * kỳ thư viện nào, nên nhập vào rồi cũng phải bọc lại.
@@ -194,7 +194,7 @@ export const ICONS = {
   // dự án - bản vẽ tay trước đó chỉ là dáng xấp xỉ, nhìn không ra hãng ở 15px).
   // Dùng logo hãng để báo "có bản cho nền tảng này" là cách dùng DANH NGHĨA
   // (nominative use) - đúng việc mọi trang tải phần mềm đều làm - không phải
-  // mượn nhãn hiệu làm nhận diện của tsudev.
+  // mượn nhãn hiệu làm nhận diện của TsuMIND.
   //
   // Nguồn: bản `mono` 24×24 của thesvg.org (github.com/glincker/thesvg).
   // Giấy phép từng dấu hiệu theo danh mục của họ: Apple, Linux (Tux) CC0-1.0;

@@ -6,7 +6,7 @@ import EcoIcon from './EcoIcon';
 
 /**
  * Lưới thẻ danh mục ở ĐẦU trang /apps (25/11/2026: chủ dự án dời từ trang chủ sang đây cho trang
- * chủ gọn; trước đó là lưới bố cục `cong` của tsudev-standards v5.0.0 ngay dưới hero trang chủ).
+ * chủ gọn; trước đó là lưới bố cục `cong` của tsumind-standards v5.0.0 ngay dưới hero trang chủ).
  *
  * Sáu thẻ: bốn nhóm app là NÚT LỌC (aria-pressed) - thay luôn hàng chip nhóm trùng chức năng
  * trong thanh lọc; trò chơi trên web và cài bằng một lệnh là liên kết neo trong trang.

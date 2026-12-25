@@ -55,7 +55,7 @@ export default function Home({ projects, projectsFailed, downloads, downloadsFai
 
       <div className="max-w-6xl mx-auto px-4">
         {/* ---------- HỆ SINH THÁI ----------
-            Mỗi thẻ mở WEBSITE RIÊNG của sản phẩm (*.tsudev.com) ở tab mới - đó là
+            Mỗi thẻ mở WEBSITE RIÊNG của sản phẩm (*.tsumind.com) ở tab mới - đó là
             nơi giới thiệu đầy đủ và tải bản cài đặt của từng app. */}
         {/* Lưới 6 thẻ danh mục đã dời sang /apps (chủ dự án 25/11/2026) - trang chủ gọn: hero
             rồi tới thẳng sản phẩm. */}

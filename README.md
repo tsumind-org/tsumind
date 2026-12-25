@@ -20,7 +20,7 @@ Miễn phí, mã nguồn mở (AGPL-3.0). Hợp tác, tích hợp, đăng ký b�
 mục 1). Hạng A `MUST NOT` tự dựng kho người dùng riêng: danh tính của hệ sinh
 thái là một, ở `tsumind.com`.
 
-Monorepo npm workspaces. Đặc tả gốc: [`documents-tsudev.md`](documents-tsudev.md).
+Monorepo npm workspaces. Đặc tả gốc: [`documents-tsumind.md`](documents-tsumind.md).
 
 ## English summary
 
@@ -46,11 +46,11 @@ npm run dev:full     # dựng Postgres user-space (:5433) + migrate + seed + ch�
 
 Các lần sau chỉ cần `npm run dev:local` (DB đã có sẵn).
 
-- Mở http://tsudev.localhost:8080 (một cổng vào duy nhất qua
+- Mở http://tsumind.localhost:8080 (một cổng vào duy nhất qua
   `scripts/dev-proxy.js`; `*.localhost` tự trỏ loopback, không phải sửa
   `/etc/hosts`). Proxy hỏng: `DEV_PROXY=0 npm run dev:local`.
 - Đăng nhập dev: `tsumind` (OWNER) · `alice` (MEMBER) · `bob` (AUTHOR), mật khẩu
-  `tsudev-dev-2026!`. Do `npm run db:seed:dev` đặt - hash Argon2id thật, đi qua
+  `tsumind-dev-2026!`. Do `npm run db:seed:dev` đặt - hash Argon2id thật, đi qua
   ĐÚNG đường mà người dùng thật đi. Không còn "bất kỳ username nào + devpass".
   `tsumind` = OWNER (xem `/admin`), `alice` = MEMBER, `bob` = AUTHOR.
 

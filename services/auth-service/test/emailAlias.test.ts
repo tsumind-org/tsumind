@@ -1,4 +1,4 @@
-// Bí danh thư nội bộ `*@tsudev.com` - ACCOUNTS-ADMIN Pha 2.
+// Bí danh thư nội bộ `*@tsumind.com` - ACCOUNTS-ADMIN Pha 2.
 //
 // Cloudflare là NGUỒN SỰ THẬT: thư đi theo quy tắc bên đó, không theo bảng
 // `EmailAlias`. Mọi bất biến dưới đây đều xoay quanh một chuyện - không được để
@@ -9,7 +9,7 @@
 // thư thật, và một test phụ thuộc mạng thì đỏ vì những lý do chẳng liên quan.
 process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
-process.env.INTERNAL_MAIL_DOMAIN = 'tsudev.com'
+process.env.INTERNAL_MAIL_DOMAIN = 'tsumind.com'
 delete process.env.INTERNAL_API_TOKEN
 
 export {}
@@ -172,12 +172,12 @@ describe('tạo và xoá', () => {
       destination: 'Ai-Do@Example.com',
     })
     expect(res.status).toBe(201)
-    expect(res.body.address).toBe(`${LOCAL}@tsudev.com`)
+    expect(res.body.address).toBe(`${LOCAL}@tsumind.com`)
     // `live` nói bí danh đã sống thật bên Cloudflare - đây là thứ phân biệt
     // "đã tạo" với "đã tạo và nhận được thư".
     expect(res.body.live).toBe(true)
     expect(cfRules).toHaveLength(1)
-    expect(cfRules[0]?.to).toBe(`${LOCAL}@tsudev.com`)
+    expect(cfRules[0]?.to).toBe(`${LOCAL}@tsumind.com`)
     // Địa chỉ đích chuẩn hoá về chữ thường, nếu không đối soát sẽ báo lệch giả.
     expect(cfRules[0]?.forward).toBe('ai-do@example.com')
   }, 30000)
@@ -243,13 +243,13 @@ describe('đối soát', () => {
       r.to.includes('-lech@') ? { ...r, forward: 'moi@example.com' } : r
     )
     // (d) có bên Cloudflare, không có ở DB
-    cfRules.push({ tag: 'cf-la', to: `nguoi-la-${stamp}@tsudev.com`, forward: 'la@example.com' })
+    cfRules.push({ tag: 'cf-la', to: `nguoi-la-${stamp}@tsumind.com`, forward: 'la@example.com' })
 
     const res = await post('alias/sync', OWNER)
     expect(res.status).toBe(200)
     expect(res.body.missingAtCloudflare.map((a: { id: string }) => a.id)).toContain(gone.body.id)
     expect(res.body.unknownAtCloudflare.map((r: { address: string }) => r.address)).toContain(
-      `nguoi-la-${stamp}@tsudev.com`
+      `nguoi-la-${stamp}@tsumind.com`
     )
     const mismatch = res.body.destinationMismatch.find(
       (m: { id: string }) => m.id === drift.body.id

@@ -29,7 +29,7 @@ dữ liệu, không giá trị): `~/.local/share/tsumind/so-han.tsv` (hook nhắ
 3. **Token name**: đặt theo `<repo>-<mục đích>-<YYYYMM>`, vd. `tsumind-access-202612`.
 4. **Permissions**: thêm đúng các dòng ở cột "Quyền tối thiểu" của bảng trên, không hơn.
 5. **Account Resources**: `Include` › chọn đúng account tsumind (không chọn "All accounts").
-   **Zone Resources** (nếu có quyền Zone): `Include` › `Specific zone` › `tsumind.com` (thêm `tsudev.com` khi còn route cũ).
+   **Zone Resources** (nếu có quyền Zone): `Include` › `Specific zone` › `tsumind.com` (thêm tên miền cũ khi còn route cũ).
 6. **Client IP Address Filtering**: bỏ trống (IP nhà mạng đổi) - hoặc giới hạn nếu có IP tĩnh.
 7. **TTL**: Start = hôm nay, End = 30-90 ngày sau. Ghi ngày hết hạn vào `logs/STATE.md` mục việc 👤.
 8. **Continue to summary** › **Create Token**. Cloudflare hiện giá trị **một lần duy nhất**: bấm **Copy**.

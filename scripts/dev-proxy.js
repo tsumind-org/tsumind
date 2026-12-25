@@ -3,10 +3,10 @@
 // Cổng vào DUY NHẤT cho dev. Phân biệt thành phần bằng Host header thay vì bằng
 // số cổng, để hình trạng lúc dev trùng hình trạng production:
 //
-//   http://tsudev.localhost:8080        → frontend-main   127.0.0.1:3000
-//   http://cdn.tsudev.localhost:8080    → MinIO           127.0.0.1:9000
+//   http://tsumind.localhost:8080        → frontend-main   127.0.0.1:3000
+//   http://cdn.tsumind.localhost:8080    → MinIO           127.0.0.1:9000
 //
-// Lý do ban đầu là để cookie `Domain=.tsudev.localhost` chia sẻ được giữa trang
+// Lý do ban đầu là để cookie `Domain=.tsumind.localhost` chia sẻ được giữa trang
 // chính và diễn đàn. Diễn đàn không còn, nhưng proxy vẫn giữ vì ba lẽ: subdomain `cdn.` vẫn cần, một cổng vào vẫn tiện, và hình
 // trạng dev vẫn khớp production. Không cần nữa thì `DEV_PROXY=0`.
 //

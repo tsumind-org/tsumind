@@ -20,7 +20,7 @@ export async function kiemPhienBan(
   for (const tep of ['versions.json', 'versions.json.sig']) {
     try {
       const r = await fetchFn(`${base}/.well-known/tsudev/${tep}`, {
-        headers: { 'user-agent': 'tsudev-canh-site' },
+        headers: { 'user-agent': 'tsumind-canh-site' },
       });
       if (r.status !== 200) loi.push(`${tep} HTTP ${r.status}`);
     } catch (e) {

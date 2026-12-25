@@ -1,11 +1,11 @@
-# Infrastructure & Deployment (tsudev)
+# Infrastructure & Deployment (TsuMIND)
 
 Hạ tầng, giám sát và quy trình triển khai cho hệ sinh thái TsuMIND.
 
 ## Kiến trúc triển khai (mục tiêu)
 
 ```
-Cloudflare (DNS *.tsudev.com · CDN · WAF · Zero Trust)
+Cloudflare (DNS *.tsumind.com · CDN · WAF · Zero Trust)
         │
         ├─ tsumind.com         → frontend-main   (Next.js, SSR)
                 │  (API qua BFF/proxy)
@@ -37,7 +37,7 @@ Cloudflare (DNS *.tsudev.com · CDN · WAF · Zero Trust)
 Hợp đồng cổng/tên miền (cả dev lẫn production) khai ở **`config/topology.json`**,
 có cổng chặn hồi quy `npm run topology:check`. Ở local, mọi thứ trình duyệt chạm
 tới đi qua **một cổng vào duy nhất** (`scripts/dev-proxy.js`) và phân biệt bằng
-subdomain `*.tsudev.localhost` - cùng hình trạng với `*.tsudev.com`, nên đường
+subdomain `*.tsumind.localhost` - cùng hình trạng với `*.tsumind.com`, nên đường
 chia sẻ phiên đăng nhập kiểm chứng được ngay ở máy dev.
 Chi tiết và lộ trình: [../docs/refactor-network-topology.md](../docs/refactor-network-topology.md).
 

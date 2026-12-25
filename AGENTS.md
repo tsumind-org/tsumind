@@ -1,4 +1,4 @@
-# AGENTS.md - tsudev
+# AGENTS.md - tsumind
 
 > **ĐỌC FILE NÀY ĐẦU TIÊN trong mọi phiên làm việc mới.**
 
@@ -31,7 +31,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Mã phiếu, Phase, ADR, nhánh, tag       | `.standards/docs/NAMING_CONVENTION.md` mục 19 + ADR-0017 |
 
 `MUST NOT` sửa bất kỳ file nào trong `.standards/`. Cần đổi quy ước thì mở đề
-xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
+xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ## Phần B - Riêng của repo này
 
@@ -44,7 +44,7 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Thứ tự nền tảng** (ADR-0009, `LANGUAGE_SELECTION.md` 5.3): chỉ Website (website gốc hệ sinh thái); đang ở Website; không bản cài riêng
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): không áp dụng điểm 1-4 (đây là trang chủ hệ `tsumind.com`, áp điểm 5); bố cục khai ở `docs/ARCHITECTURE.md`
 - **Mức phân loại dữ liệu cao nhất**: D2
-- **Người liên hệ khi có sự cố**: chủ project tsudev
+- **Người liên hệ khi có sự cố**: chủ project TsuMIND
 - **Token nền tảng**: bảng dưới (ADR-0003, `SECURITY_BASELINE.md` 12.6; phiếu `20261202-TK1-ADR3`, Phase TK2)
 
 Token nền tảng - account Cloudflare ghim `9541f44e84433a32b013ec31bae14848` (`scripts/deploy-frontend.js`,
@@ -73,7 +73,7 @@ của Render `tsudev-backend` + deploy liền sau (reset không cắt kết nố
 Repo nằm ở **`github.com/tsumind-org/tsumind`** (chuyển từ `tsudev-tsudev` ngày 09/11/2026). Không agent nào
 được tạo, fork hay đổi tên repo thành một tên repo cũ dưới tài khoản `tsudev-tsudev` - GitHub bỏ chuyển hướng
 ngay khi tên bị chiếm lại, và mọi URL cũ (updater bản đã cài, winget, `git remote`) gãy không báo lỗi. Repo mới
-cho hệ tsudev tạo trong `tsumind-org`. Repo đang có phiên khác làm việc: viết phiếu yêu cầu vào `logs/handover/`
+cho hệ TsuMIND tạo trong `tsumind-org`. Repo đang có phiên khác làm việc: viết phiếu yêu cầu vào `logs/handover/`
 của repo đó, không tự sửa hộ.
 
 ### B.1b. ⛔ Bản quyền, giấy phép, nhãn hiệu - KHÔNG agent nào được tự đổi
@@ -102,7 +102,7 @@ Chi tiết: `docs/ban-quyen.md`.
 Repo này là website chính `tsumind.com`, nơi **duy nhất** nhận phiếu `WEB` (`AGENT_PROTOCOL.md` 7.2, `PRODUCT_POLICY.md`
 5.1 điểm 7). Phiên sản phẩm chỉ THÊM tệp phiếu (mẫu `.standards/docs/templates/PHIEU_WEBSITE_CHINH.md`), không commit, không sửa
 tệp khác của repo này. Từ 04/12/2026 tên tệp là `logs/handover/YYYYMMDD_WEB-NNNN_<ten-san-pham>.md`, mã cấp bằng
-`tsu-phieu moi WEB <ten-san-pham> --repo ~/projects/tsudev --tao` (ADR-0017); phiếu cũ `YYYYMMDD-WEB<n>_*` giữ nguyên tên.
+`tsu-phieu moi WEB <ten-san-pham> --repo ~/projects/tsumind --tao` (ADR-0017); phiếu cũ `YYYYMMDD-WEB<n>_*` giữ nguyên tên.
 
 - **Mở phiên**: liệt kê `grep -l "Trạng thái\*\*: MỞ" logs/handover/*WEB*.md`; xử lý từng phiếu.
 - **Đối chiếu trước khi sửa**: đo website sản phẩm thật (`curl` trang chủ + `/og-image.png`, chữ trạng thái nền tảng,
@@ -168,7 +168,7 @@ tree, git worktree): [`docs/agent-song-song.md`](docs/agent-song-song.md).
 > `docs/PROJECT_STRUCTURE.md`, `tokens/design-tokens.json`, `tokens/tokens.css`).
 > Chúng đến từ bộ quy ước dùng chung; muốn đổi thì đổi ở repo trung tâm rồi đồng bộ
 > xuống. `design-system` ghi token riêng của repo vào
-> `tokens/extensions.tsudev-web.json` - từ 26/08/2026 (QU-STD-1) đó là file token
+> `tokens/extensions.tsumind-web.json` - từ 26/08/2026 (QU-STD-1) đó là file token
 > DUY NHẤT mà repo này sở hữu, không còn bản sao cục bộ nào của bảng dùng chung.
 >
 > `logs/STATE.md` và `logs/LOCKS.md` thì ngược lại: **mọi** agent đều ghi, và đó là

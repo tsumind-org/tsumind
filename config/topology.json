@@ -4,7 +4,7 @@
     "$doc": "mode=ports: mỗi thành phần một cổng (hiện trạng). mode=proxy: một cổng vào, phân biệt bằng subdomain (giai đoạn 3).",
     "mode": "proxy",
     "host": "localhost",
-    "domain": "tsudev.localhost",
+    "domain": "tsumind.localhost",
     "proxyPort": 8080
   },
   "prod": {

@@ -30,7 +30,7 @@ let userId = '';
 const stamp = Date.now();
 const USER = `test-oidc-${stamp}`;
 const CLIENT = `site-thu-${stamp}`;
-const REDIRECT = 'https://site-thu.tsudev.com/callback';
+const REDIRECT = 'https://site-thu.tsumind.com/callback';
 const NATIVE = `app-thu-${stamp}`;
 const WEBLOOP = `web-loop-${stamp}`;
 
@@ -367,7 +367,7 @@ test('isLoopbackNative: chỉ loopback IP, không cổng, không localhost', () 
   assert.equal(isLoopbackNative([]), false);
   assert.equal(isLoopbackNative(['http://127.0.0.1:8080/callback']), false);
   assert.equal(isLoopbackNative(['http://localhost/callback']), false);
-  assert.equal(isLoopbackNative(['http://127.0.0.1/callback', 'https://a.tsudev.com/cb']), false);
+  assert.equal(isLoopbackNative(['http://127.0.0.1/callback', 'https://a.tsumind.com/cb']), false);
   assert.equal(isLoopbackNative(['http://127.0.0.1/callback?x=1']), false);
   assert.equal(isLoopbackNative(['http://u@127.0.0.1/callback']), false);
 });

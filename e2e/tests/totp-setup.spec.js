@@ -13,7 +13,7 @@ const { signIn } = require('./helpers/login');
 const topo = loadTopology();
 const MAIN = (process.env.E2E_MAIN_URL || publicUrl(topo, 'main')).replace(/\/+$/, '');
 const ID = (process.env.E2E_ID_URL || publicUrl(topo, 'id')).replace(/\/+$/, '');
-const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsudev-dev-2026!';
+const DEV_PASSWORD = process.env.DEV_SEED_PASSWORD || 'tsumind-dev-2026!';
 
 // Mã tính bằng CHÍNH hàm của auth-service (như helpers/login.js), không cài lại thuật toán ở đây.
 const totpCode = (secret) =>

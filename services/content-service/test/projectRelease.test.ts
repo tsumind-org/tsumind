@@ -27,7 +27,7 @@
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
 delete process.env.INTERNAL_API_TOKEN
 process.env.S3_PUBLIC_ENDPOINT = 'https://cdn-test.example'
-process.env.S3_BUCKET = 'tsudev-test'
+process.env.S3_BUCKET = 'tsumind-test'
 // Khoá giả: ký URL presign là phép tính cục bộ, không gọi mạng.
 process.env.S3_ACCESS_KEY = 'test-access-key'
 process.env.S3_SECRET_KEY = 'test-secret-key'
@@ -425,7 +425,7 @@ describe('đường tải', () => {
     expect(res.status).toBe(302)
     const loc = new URL(res.headers.location)
     expect(`${loc.origin}${loc.pathname}`).toBe(
-      'https://cdn-test.example/tsudev-test/releases/app.apk'
+      'https://cdn-test.example/tsumind-test/releases/app.apk'
     )
     expect(loc.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/)
     expect(Number(loc.searchParams.get('X-Amz-Expires'))).toBeLessThanOrEqual(600)
@@ -444,13 +444,13 @@ describe('đường tải', () => {
         projectId,
         version: '1.0.0',
         platform: 'SOURCE',
-        externalUrl: 'https://github.test/tsudev/x/releases/tag/v1',
+        externalUrl: 'https://github.test/tsumind/x/releases/tag/v1',
         publishedAt: new Date(),
       },
     })
     const res = await request(app).get(`/api/projects/${SLUG}/releases/${r.id}/download`)
     expect(res.status).toBe(302)
-    expect(res.headers.location).toBe('https://github.test/tsudev/x/releases/tag/v1')
+    expect(res.headers.location).toBe('https://github.test/tsumind/x/releases/tag/v1')
   })
 
   test('bản nháp KHÔNG tải được - cổng không chỉ ở đường liệt kê', async () => {
@@ -571,7 +571,7 @@ describe('§6.6 - tải lên R2, niêm phong, ký', () => {
     const v = releaseSigning.verify(ns.body.signature)
     expect(v.valid).toBe(true)
     expect(v.payload).toMatchObject({
-      typ: 'tsudev-release',
+      typ: 'tsudev-release', // TMNC-EXCEPTION: nằm trong chữ ký đã phát hành
       project: SLUG,
       version: '2.0.0',
       platform: 'ANDROID',

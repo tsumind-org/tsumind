@@ -1,4 +1,4 @@
-// tsudev - Prisma schema
+// TsuMIND - Prisma schema
 // Nền tảng dữ liệu chung cho toàn hệ thống (users, blog, docs, files, con dấu).
 // Provider: PostgreSQL. Local dev chạy trên cluster user-space (port 5433).
 
@@ -179,7 +179,7 @@ model WebAuthnCredential {
   transports   String[]  @default([])
   /// Nhãn người dùng đặt để tự phân biệt thiết bị khi thu hồi.
   label        String?
-  /// rpID (tên miền) khoá được buộc vào - TM5, ADR-0006. Khoá có trước TM5 được migration ghi `tsudev.com`; mỗi lần
+  /// rpID (tên miền) khoá được buộc vào - TM5, ADR-0006. Khoá có trước TM5 được migration ghi `tsudev.com`; mỗi lần (TMNC-EXCEPTION: rpID cũ)
   /// đăng nhập ghi lại giá trị thật. Trang Bảo mật mời tạo lại khoá có rpID khác tên chính tắc.
   rpId         String?
   createdAt    DateTime  @default(now())
@@ -616,7 +616,7 @@ model TrustAuditLog {
 // ---------------------------------------------------------------------------
 // Dự án & bản quyền - trọng tâm mới của website
 //
-// Mỗi dòng là một dự án/tool/phần mềm do tsudev phát triển. Ba nhóm trường:
+// Mỗi dòng là một dự án/tool/phần mềm do TsuMIND phát triển. Ba nhóm trường:
 // giới thiệu, phát hành, và bản quyền. Nhóm bản quyền là cầu nối sang Con dấu
 // tín nhiệm: dự án có bản quyền -> website dùng dự án đó -> được cấp huy hiệu.
 // ---------------------------------------------------------------------------
@@ -867,7 +867,7 @@ model AppInstallation {
   @@index([lastSeenAt])
 }
 
-/// Site con đăng ký đăng nhập bằng tài khoản TsuDEV (P4). Chỉ client CÔNG KHAI:
+/// Site con đăng ký đăng nhập bằng tài khoản TsuMIND (P4). Chỉ client CÔNG KHAI:
 /// Authorization Code + PKCE S256, không client secret, redirect URI khớp TUYỆT ĐỐI.
 /// Tạo bằng seed/OWNER - không có đường tự đăng ký (dynamic registration TẮT).
 model OAuthClient {
@@ -906,7 +906,7 @@ model DeletedSubject {
 }
 
 // ---------------------------------------------------------------------------
-// INT1-a: bản kê phiên bản có chữ ký (tsudev-standards APP_INTEGRITY 2.1)
+// INT1-a: bản kê phiên bản có chữ ký (tsumind-standards APP_INTEGRITY 2.1)
 //
 // Mỗi dòng là `latest` của MỘT kênh phát hành của MỘT sản phẩm. Bản kê
 // `/.well-known/tsudev/versions.json` dựng từ bảng này rồi ký bằng khoá riêng

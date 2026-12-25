@@ -136,7 +136,7 @@ function encKey(): Buffer {
   // scrypt để một chuỗi người đặt trở thành khoá 32 byte đúng chuẩn. Muối cố
   // định là chấp nhận được ở đây: đầu vào đã là bí mật entropy cao, không phải
   // mật khẩu người nhớ, nên không có gì để dò bằng bảng cầu vồng.
-  return scryptSync(s, 'tsudev-totp-v1', 32)
+  return scryptSync(s, 'tsudev-totp-v1', 32) // TMNC-EXCEPTION: muối scrypt, đổi là hỏng 2FA
 }
 
 export function encryptSecret(plain: string): string {

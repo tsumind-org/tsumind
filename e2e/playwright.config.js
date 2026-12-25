@@ -35,7 +35,7 @@ const webServerEnv = {
   INTERNAL_IDENTITY_SECRET_ID: ID_SECRET,
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || 'e2e-placeholder-secret',
   // Thứ đang được kiểm chính là nó: thiếu biến này thì cookie phiên bó vào
-  // tsudev.localhost và forum.tsudev.localhost sẽ không thấy.
+  // tsumind.localhost và forum.tsumind.localhost sẽ không thấy.
   ...(topo.dev.mode === 'proxy' ? { NEXTAUTH_COOKIE_DOMAIN: `.${topo.dev.domain}` } : {}),
 };
 

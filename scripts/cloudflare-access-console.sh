@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 #
-# cloudflare-access-console.sh - dựng Cloudflare Access (Zero Trust Free) cho console.tsumind.com (+ console.tsudev.com cũ)
+# cloudflare-access-console.sh - dựng Cloudflare Access (Zero Trust Free) cho console.tsumind.com (+ tên miền cũ)
 # (CONTROL_PLANE.md lớp L1, ADR-0005, phiếu 20261126-CP1 phase CP2). Chạy lại nhiều lần vẫn an toàn:
 # thứ đã có thì giữ, danh sách email của policy thì đồng bộ theo tệp.
 #
-# Cần (KHÔNG commit, quyền 600), trong <CFG> = ~/.config/tsumind nếu có tệp token ở đó, không thì ~/.config/tsudev
-# (TM-L chuyển thư mục; dự phòng tên cũ tới TM11):
+# Cần (KHÔNG commit, quyền 600), trong <CFG> = ~/.config/tsumind:
 #   <CFG>/cloudflare-access.env   CLOUDFLARE_ACCESS_TOKEN=<token API>
 #       quyền token (Account): "Access: Organizations, Identity Providers, and Groups: Edit",
 #                              "Access: Apps and Policies: Edit"
@@ -20,7 +19,7 @@
 # Cách dùng:
 #   ./scripts/cloudflare-access-console.sh            # xem trước (chỉ đọc)
 #   ./scripts/cloudflare-access-console.sh --ap-dung  # tạo/cập nhật
-#   ./scripts/cloudflare-access-console.sh --ap-dung --team tsudev
+#   ./scripts/cloudflare-access-console.sh --ap-dung --team tsumind
 #
 # ⚠️ PUT ứng dụng Access THAY toàn bộ ứng dụng (phiếu LO-0042, 15/12/2026): bản cũ gửi thân dựng mới không có
 # `destinations` ⇒ tên miền thứ hai rơi khỏi Access. Nay ĐỌC-SỬA-GHI qua `scripts/access_app_body.py` (giữ
@@ -28,7 +27,7 @@
 set -euo pipefail
 
 APPLY=0
-TEAM=tsudev
+TEAM=tsumind
 DOMAIN=console.tsumind.com
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -40,11 +39,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# Tài khoản Cloudflare của hệ (zone tsudev.com/tsumind.com, Worker tsudev*). Sai tài khoản thì API báo lỗi thay vì
+# Tài khoản Cloudflare của hệ (zone tsumind.com và tên miền cũ, Worker tsumind*). Sai tài khoản thì API báo lỗi thay vì
 # ghi nhầm - đúng tinh thần "ghim định danh tài khoản trong repo".
 ACCOUNT_PINNED=9541f44e84433a32b013ec31bae14848
 CFG=~/.config/tsumind
-[ -f "$CFG/cloudflare-access.env" ] || CFG=~/.config/tsudev
 # Tệp thiếu/không đọc được: KHÔNG để `pipefail` + `set -e` thoát im lặng mã 2 (lỗi cũ) - trả rỗng rồi báo rõ bên dưới.
 val() { [ -r "$1" ] || return 0; { grep -E "^$2=" "$1" 2>/dev/null || true; } | head -1 | cut -d= -f2- | tr -d ' \r\n"'; }
 # Ưu tiên biến môi trường (chạy qua kho bí mật: `tsu-kv chay <bo> -- ./scripts/cloudflare-access-console.sh`, ADR-0007).

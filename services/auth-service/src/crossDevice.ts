@@ -3,7 +3,7 @@ import { prisma } from '@tsumind/db'
 import type { Prisma } from '@prisma/client'
 
 /**
- * Đăng nhập chéo thiết bị bằng mã QR + mã khớp - tsudev-standards `CROSS_DEVICE_LOGIN.md` v1.0.0
+ * Đăng nhập chéo thiết bị bằng mã QR + mã khớp - tsumind-standards `CROSS_DEVICE_LOGIN.md` v1.0.0
  * (phiếu điều phối 20261124-QR1).
  *
  * Hai luồng, hai vai:
@@ -72,7 +72,7 @@ const token = (bytes = 32) => randomBytes(bytes).toString('base64url')
 function codeKey(): Buffer {
   const secret = process.env.INTERNAL_IDENTITY_SECRET || ''
   if (!secret && process.env.NODE_ENV === 'production') throw new XdError(503, 'xd_disabled')
-  return Buffer.from(hkdfSync('sha256', secret || 'dev-only', 'tsudev', 'tsudev-xd-code-v1', 32))
+  return Buffer.from(hkdfSync('sha256', secret || 'dev-only', 'tsudev', 'tsudev-xd-code-v1', 32)) // TMNC-EXCEPTION: muối dẫn khoá
 }
 const codeHmac = (code: string) => createHmac('sha256', codeKey()).update(code).digest('hex')
 

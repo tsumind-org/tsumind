@@ -16,11 +16,11 @@ const MAIN = (process.env.NEXT_PUBLIC_MAIN_URL || 'https://tsumind.com').replace
 const PROD = process.env.NODE_ENV === 'production';
 const ID = (
   process.env.NEXT_PUBLIC_ID_URL ||
-  (PROD ? 'https://id.tsumind.com' : 'http://id.tsudev.localhost:8080')
+  (PROD ? 'https://id.tsumind.com' : 'http://id.tsumind.localhost:8080')
 ).replace(/\/+$/, '');
 const SELF = (
   process.env.NEXT_PUBLIC_CONSOLE_URL ||
-  (PROD ? 'https://console.tsumind.com' : 'http://console.tsudev.localhost:8080')
+  (PROD ? 'https://console.tsumind.com' : 'http://console.tsumind.localhost:8080')
 ).replace(/\/+$/, '');
 
 const nextConfig = {

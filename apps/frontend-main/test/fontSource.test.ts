@@ -186,7 +186,7 @@ describe('font tự host - cổng canh nguồn', () => {
   });
 
   /**
-   * 3b. Font TIÊU ĐỀ của bản sắc sản phẩm (tsudev-standards v5.0.0) cũng phải tự host.
+   * 3b. Font TIÊU ĐỀ của bản sắc sản phẩm (tsumind-standards v5.0.0) cũng phải tự host.
    *
    * `--font-display` không nằm trong tokens.css mà trong `.standards/tokens/products.css`
    * (khối `[data-product="tsumind"]`). Bộ quy ước đổi `fontDisplay` của tsumind mà repo

@@ -102,7 +102,7 @@ export async function createRule(localPart: string, destination: string): Promis
     method: 'POST',
     body: JSON.stringify({
       enabled: true,
-      name: `tsudev: ${localPart}`,
+      name: `tsumind: ${localPart}`,
       matchers: [{ type: 'literal', field: 'to', value: addressOf(localPart) }],
       actions: [{ type: 'forward', value: [destination] }],
     }),

@@ -16,7 +16,7 @@
  * Kiểm trước khi ghi (sai một điều là DỪNG, không ghi):
  *   - `schema === 1` (hợp đồng của kho: đổi/bỏ trường thì tăng schema);
  *   - (APT/RPM) vân tay khoá ký khớp giá trị CỨNG dưới đây - không tin vân tay tải về;
- *   - tên gói `^[a-z][a-z0-9-]+$`, `homepage` là https://*.tsudev.com.
+ *   - tên gói `^[a-z][a-z0-9-]+$`, `homepage` là https://*.tsumind.com.
  */
 
 const fs = require('fs');
@@ -51,7 +51,8 @@ async function load(kind, url) {
   for (const p of cat.packages) {
     if (!/^[a-z][a-z0-9-]+$/.test(p.name || '')) fail(`${kind}: tên gói không hợp lệ: ${p.name}`);
     // Tên miền mới `*.tsumind.com`; `*.tsudev.com` còn hợp lệ cho gói chưa phát hành lại (TMNC-EXCEPTION: tên cũ tới TM11).
-    if (!/^https:\/\/[a-z0-9-]+\.(tsumind|tsudev)\.com\/?$/.test(p.homepage || ''))
+    const trangHe = /^https:\/\/[a-z0-9-]+\.(tsumind|tsudev)\.com\/?$/; // TMNC-EXCEPTION: gói cũ chưa phát hành lại
+    if (!trangHe.test(p.homepage || ''))
       fail(`${kind}/${p.name}: homepage ${p.homepage} không phải https://*.tsumind.com`);
     if (!Array.isArray(p.arch) || p.arch.length === 0) fail(`${kind}/${p.name}: thiếu arch`);
   }

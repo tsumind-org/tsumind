@@ -7,16 +7,16 @@ Khoá công khai nằm trong repo (`age-recipients.txt`); khoá RIÊNG chỉ ch�
 
 ```bash
 sudo apt install age postgresql-client-18      # pg_dump 18: Neon chạy Postgres 18
-age-keygen -o /media/<usb>/tsudev-backup.key     # KHÔNG để trên ổ máy dev
+age-keygen -o /media/<usb>/tsumind-backup.key     # KHÔNG để trên ổ máy dev
 # chép dòng "Public key: age1..." vào infrastructure/sao-luu/age-recipients.txt, mở PR
 ```
 
-Bản thứ hai của khoá riêng: in ra giấy (`cat tsudev-backup.key`) hoặc ổ thứ hai, cất chỗ khác.
+Bản thứ hai của khoá riêng: in ra giấy (`cat tsumind-backup.key`) hoặc ổ thứ hai, cất chỗ khác.
 
 ## G12 - sao lưu DB
 
 ```bash
-npm run db:backup          # hỏi DATABASE_URL (read -rsp), ghi ~/tsudev-backups/tsudev-<giờ>.dump.age
+npm run db:backup          # hỏi DATABASE_URL (read -rsp), ghi ~/tsumind-backups/tsumind-<giờ>.dump.age
 ```
 
 Dump đi thẳng qua ống vào `age` - không có tệp dạng rõ ở bước nào. Giữ 8 bản mới nhất. Script cảnh báo nếu thư

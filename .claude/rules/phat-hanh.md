@@ -32,6 +32,6 @@ paths:
   production.** `S3_PUBLIC_ENDPOINT` chỉ phục vụ một việc: làm endpoint **ký URL
   presign**. Ở dev phải tách vì `S3_ENDPOINT` trỏ `minio:9000` trong mạng docker,
   trình duyệt không với tới. Ở production dùng R2 thì endpoint S3 API của R2 vốn
-  đã công khai, nên cả hai cùng một giá trị. **Đừng đặt thành `cdn.tsudev.com`** -
+  đã công khai, nên cả hai cùng một giá trị. **Đừng đặt thành `cdn.tsumind.com`** -
   tên miền tuỳ chỉnh R2 không cài đặt giao thức chữ ký S3 (URL presign bị từ
   chối) và còn làm bucket thành công khai.

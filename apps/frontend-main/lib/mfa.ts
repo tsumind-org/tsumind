@@ -13,7 +13,7 @@
  */
 export const MFA_REQUIRED = 'MFA_REQUIRED';
 
-/** Đường dẫn TƯƠNG ĐỐI tới trang bật 2FA - tsudev chỉ có một origin. */
+/** Đường dẫn TƯƠNG ĐỐI tới trang bật 2FA - website chỉ có một origin. */
 export const MFA_SETUP_PATH = '/settings/security';
 
 export function isMfaRequired(status: number, body: unknown): boolean {

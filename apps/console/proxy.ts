@@ -35,7 +35,7 @@ function newNonce(): string {
 }
 
 // Tải tệp phát hành đi THẲNG từ trình duyệt lên R2 bằng URL presign (`ReleaseManager`) - đúng endpoint S3 của tài
-// khoản Cloudflare tsudev (không phải bí mật; trùng `CF_ACCOUNT` của scripts/deploy-frontend.js).
+// khoản Cloudflare TsuMIND (không phải bí mật; trùng `CF_ACCOUNT` của scripts/deploy-frontend.js).
 const R2_HOST = '9541f44e84433a32b013ec31bae14848.r2.cloudflarestorage.com';
 const UPLOAD_SRC = `https://${R2_HOST} https://*.${R2_HOST}`;
 

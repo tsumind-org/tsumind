@@ -93,10 +93,10 @@ if (-not $daemonReady) {
 }
 
 Write-Host 'Docker daemon is available.'
-Write-Host 'Running docker compose up for tsudev (repository root)...'
+Write-Host 'Running docker compose up for TsuMIND (repository root)...'
 try {
     Push-Location $PSScriptRoot\..    
-    docker compose --project-name tsudev up --build -d
+    docker compose --project-name tsumind up --build -d
     docker compose ps
     Pop-Location
 } catch { Write-Warning "docker compose up failed: $_" }

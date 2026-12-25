@@ -1,5 +1,5 @@
 /**
- * Danh mục sản phẩm của hệ sinh thái tsudev - các app có WEBSITE RIÊNG (*.tsumind.com)
+ * Danh mục sản phẩm của hệ sinh thái TsuMIND - các app có WEBSITE RIÊNG (*.tsumind.com)
  * hoặc trang phát hành riêng trên GitHub, nằm NGOÀI cơ sở dữ liệu của tsumind.com.
  *
  * Vì sao là dữ liệu tĩnh chứ không phải bảng `Project` trong DB:
@@ -14,7 +14,7 @@
  * của tsumind-org/linux-packages cài thật trên Ubuntu, Debian, Fedora - đo 11/11/2026). Thêm mục mới thì đo lại như vậy - một nút
  * "Tải về" trỏ vào trang 404 tệ hơn không có nút.
  *
- * Repo nằm ở `tsumind-org` (tên cũ `tsudev-org` trước 30/11/2026) - KHÔNG BAO GIỜ trỏ về tên cũ dưới `tsudev-tsudev`
+ * Repo nằm ở `tsumind-org` (tên cũ `tsudev-org` trước 30/11/2026) - KHÔNG BAO GIỜ trỏ về tên cũ dưới `tsudev-tsudev` (TMNC-EXCEPTION: tên cũ có thật)
  * (xem CLAUDE.md: tên repo cũ là bất khả xâm phạm).
  */
 
@@ -100,7 +100,7 @@ export type EcoApp = {
   /** Kiến trúc của gói `pkg` (vd. "Linux x86-64 · ARM64"), cùng nguồn với `pkg`. */
   pkgArch?: string;
   /**
-   * Nhãn OPEN (true) / PRIVATE (false) - KHÔNG gõ tay (tsudev-standards PRODUCT_POLICY 3.7.7, phiếu ECO2):
+   * Nhãn OPEN (true) / PRIVATE (false) - KHÔNG gõ tay (tsumind-standards PRODUCT_POLICY 3.7.7, phiếu ECO2):
    * suy từ `visibility` của `repo` trong bản chụp `contributors.json` (`npm run eco:contributors`, chạy
    * trong CI). Chỉ `public` mới là OPEN; không có `repo`, repo không đọc được hay private ⇒ PRIVATE.
    */
@@ -147,8 +147,8 @@ const ARCH_LABEL: Record<string, string> = { x64: 'x86-64', arm64: 'ARM64' };
 const ARCH_ORDER: string[] = ['x64', 'arm64'];
 
 /** So website theo dạng không có `/` cuối. */
-// Tên miền cũ `x.tsudev.com` và tên mới `x.tsumind.com` là cùng một sản phẩm: kho gói có thể còn ghi tên cũ.
-const siteKey = (u: string) => u.replace(/\/$/, '').replace(/\.tsudev\.com$/, '.tsumind.com');
+// Tên miền cũ và tên mới `x.tsumind.com` là cùng một sản phẩm: kho gói có thể còn ghi tên cũ.
+const siteKey = (u: string) => u.replace(/\/$/, '').replace(/\.tsudev\.com$/, '.tsumind.com'); // TMNC-EXCEPTION: kho gói có thể còn ghi tên miền cũ
 const sameSite = (a?: string, b?: string) => Boolean(a && b) && siteKey(a!) === siteKey(b!);
 
 /**
@@ -225,13 +225,13 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Tên sản phẩm TsuTramon từ 24/11/2026 (repo tsumind-org/tsutramon, phiếu 20261124-TM1).
       // GIỮ: id `trafficmonitor` (data-product, logo). Gói Scoop `tsutramon` từ 04/12/2026 (phiếu WEB-0004).
       // winget CHƯA có: đích là `tsumind.TsuTramon` (HD-0217, NAMING_CONVENTION 21.4 - PR mã cũ
-      // `tsudev.TrafficMonitor` #477193 đóng, nộp lại mã mới); đừng thêm trường `winget` trước khi gói vào kho.
+      // `tsudev.TrafficMonitor` #477193 đóng, nộp lại mã mới); đừng thêm trường `winget` trước khi gói vào kho. (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuTramon',
       tagline:
         'Theo dõi tốc độ mạng, CPU, RAM trên thanh tác vụ Windows - bản Việt hoá, gia cố bảo mật của TrafficMonitor.',
       category: 'system',
       platforms: ['windows'],
-      // Tên miền tsumind.com từ TM10 (đo 03/12/2026: tramon.tsudev.com 301 sang đây).
+      // Tên miền tsumind.com từ TM10 (đo 03/12/2026: tên miền cũ 301 sang đây).
       website: 'https://tramon.tsumind.com',
       repo: 'tsumind-org/tsutramon', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'zhongyang219/TrafficMonitor',
@@ -242,7 +242,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'cwico',
       // Tên sản phẩm TsuCwico từ 16/11/2026 (repo tsumind-org/tsucwico, phiếu 20261116-90).
-      // GIỮ: id `cwico`, logo. winget `tsudev.cwico` đổi sang `tsumind.TsuCwico` khi gói mới vào kho (HD-0217).
+      // GIỮ: id `cwico`, logo. winget `tsudev.cwico` đổi sang `tsumind.TsuCwico` khi gói mới vào kho (HD-0217). (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuCwico',
       tagline:
         'Rà quét sâu và gỡ phần mềm thừa trên Windows - chặn cứng thành phần hệ thống, tạo điểm khôi phục trước mỗi lần chạy.',
@@ -260,7 +260,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'swico',
       // Tên sản phẩm TsuSwico từ 16/11/2026 (ADR-0001 repo tsumind-org/tsuswico, phiếu 20261116-S1).
-      // GIỮ: id `swico`, lệnh swico.exe. winget `tsudev.SWICO` đổi sang `tsumind.TsuSwico` khi gói mới vào kho (HD-0217).
+      // GIỮ: id `swico`, lệnh swico.exe. winget `tsudev.SWICO` đổi sang `tsumind.TsuSwico` khi gói mới vào kho (HD-0217). (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuSwico',
       tagline:
         'Kiểm tra bản quyền Windows, Office và thu thập cấu hình phần cứng bằng một tệp .exe - dữ liệu không rời khỏi máy.',
@@ -343,7 +343,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'files',
       // Tên sản phẩm TsuFiles từ 12/11/2026 (ADR-0003 repo tsumind-org/tsufiles). Gói Scoop/Homebrew `tsufiles` từ
-      // 04/12/2026 (WEB-0004, LO-0011); gói APT/RPM vẫn `tsudev-files` - suy từ catalog, đừng gõ tay.
+      // 04/12/2026 (WEB-0004, LO-0011); gói APT/RPM vẫn `tsudev-files` - suy từ catalog, đừng gõ tay. (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuFiles',
       tagline:
         'Chuyển đổi tệp ngoại tuyến bằng kéo thả - hơn 260 định dạng, không tải tệp lên mạng.',
@@ -362,7 +362,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       id: 'lotus',
       // Đổi tên thành Lotus Share 12/11/2026 (phiếu ~/projects/logs/handover/20261112-02_yeu-cau-dong-goi-
       // doi-ten-lotus-share.md): repo, gói APT/RPM, Scoop, Homebrew đều là `lotus-share`; gói cũ
-      // `tsudev-lotus` chỉ còn là gói chuyển tiếp. Đo 12/11/2026. Đo 04/12/2026: lotus.tsumind.com 200 và cả hai tên
+      // `tsudev-lotus` chỉ còn là gói chuyển tiếp. Đo 12/11/2026. Đo 04/12/2026: lotus.tsumind.com 200 và cả hai tên (TMNC-EXCEPTION: tên cũ có thật)
       // khai canonical tên mới (tên cũ vẫn 200, là homepage gói ở kho). Phiếu WEB-0014 (09/12/2026): tagline theo câu mô tả ngắn
       // của website (bỏ "giao diện tiếng Việt" - mọi sản phẩm chỉ tiếng Việt, ADR-0021); chỉ liệt kê nền tảng đang làm (HD-0193).
       name: 'Lotus Share',
@@ -380,7 +380,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'sounddb',
       // Sản phẩm mới 17/11/2026 (phiếu 20261117-SD1, repo tsumind-org/sound-db, Apache-2.0). Đăng nhập bằng tài khoản
-      // tsudev qua OIDC (client `sounddb`). Logo riêng từ 20/11/2026 (phiếu LG1, lấy từ website app). Bản đầu v26.11.1704 (17/11/2026) vào cả ba kho gói ⇒ ngoại lệ C4 tạm đã gỡ.
+      // TsuMIND qua OIDC (client `sounddb`). Logo riêng từ 20/11/2026 (phiếu LG1, lấy từ website app). Bản đầu v26.11.1704 (17/11/2026) vào cả ba kho gói ⇒ ngoại lệ C4 tạm đã gỡ.
       name: 'Sound Db',
       tagline: 'Máy đo âm thanh chính xác: dB, phổ FFT, octave, cao độ - có cả bản chạy trên web.',
       category: 'utility',
@@ -434,7 +434,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
         'Chuyển danh bạ CSV sang vCard (.vcf) để nạp vào điện thoại, có xem trước từng trang.',
       category: 'files',
       platforms: ['windows'],
-      // Website lên 10/11/2026 (phiếu 20261110-04 của repo tsudev-contact; đo 200 + <title>).
+      // Website lên 10/11/2026 (phiếu 20261110-04 của repo tsucontact; đo 200 + <title>).
       website: 'https://contact.tsumind.com',
       repo: 'tsumind-org/tsucontact', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/contact.svg',
@@ -504,7 +504,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
 
 /**
  * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`) - chạy trên TRÌNH DUYỆT ở
- * `<id>.tsumind.com` (Cloudflare Pages; tên cũ `<id>.tsudev.com` vẫn 200 - đo 04/12/2026, trừ
+ * `<id>.tsumind.com` (Cloudflare Pages; tên miền cũ vẫn 200 - đo 04/12/2026, trừ
  * Núi Cấm 3D còn khai canonical tên cũ): không bản cài, không GitHub Releases, repo
  * private. Tách khỏi `ECOSYSTEM_APPS` vì không có lệnh cài, không lọc theo hệ điều hành.
  *
@@ -634,10 +634,10 @@ export const ECO_GAMES: EcoGame[] = (
 const ECO_GITHUB_OWNERS = new Set(
   [
     'tsumind-org',
-    'tsudev-org',
-    'tsudev-tsudev',
+    'tsudev-org', // TMNC-EXCEPTION: tên tài khoản GitHub cũ
+    'tsudev-tsudev', // TMNC-EXCEPTION: tên tài khoản GitHub cũ
     'tsumind-dev',
-    'tsumind-tsudev',
+    'tsumind-tsudev', // TMNC-EXCEPTION: tên tài khoản GitHub cũ
     'nguyentrangtinhsu',
     'TsuGameLabs',
     'TsuTmyLINK',
@@ -700,7 +700,7 @@ export const linuxCommand = (goi: string[]): string =>
 /** Các kênh gói một sản phẩm có thể có - dùng chung cho app và trò chơi. */
 export type Installable = Partial<Pick<EcoApp, 'winget' | 'scoop' | 'pkg'>>;
 
-/** Mọi lệnh cài bằng terminal của một app/game, theo thứ tự ưu tiên (tsudev-standards PACKAGING.md). */
+/** Mọi lệnh cài bằng terminal của một app/game, theo thứ tự ưu tiên (tsumind-standards PACKAGING.md). */
 export function installCommands(app: Installable): { channel: string; cmd: string }[] {
   const out: { channel: string; cmd: string }[] = [];
   if (app.winget) out.push({ channel: 'winget', cmd: `winget install --id ${app.winget} -e` });

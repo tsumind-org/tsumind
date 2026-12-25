@@ -1,4 +1,4 @@
-// tsudev là MỘT site. Trước đây có hai origin (trang chính và diễn đàn) nên mọi
+// TsuMIND là MỘT site. Trước đây có hai origin (trang chính và diễn đàn) nên mọi
 // link điều hướng phải là URL tuyệt đối dựng từ siteUrl(); bỏ diễn đàn rồi thì
 // link tương đối vừa đúng vừa gọn hơn - và không nhúng cứng origin vào HTML.
 //
@@ -11,12 +11,12 @@
 const stripSlash = (u: unknown): string => String(u || '').replace(/\/+$/, '');
 
 export const MAIN_URL = stripSlash(
-  process.env.NEXT_PUBLIC_MAIN_URL || 'http://tsudev.localhost:8080'
+  process.env.NEXT_PUBLIC_MAIN_URL || 'http://tsumind.localhost:8080'
 );
 
 /** Trạm điều hành (CP3, ADR-0005): mọi trang quản trị ở đó, khác origin với site công khai. */
 export const CONSOLE_URL = stripSlash(
-  process.env.NEXT_PUBLIC_CONSOLE_URL || 'http://console.tsudev.localhost:8080'
+  process.env.NEXT_PUBLIC_CONSOLE_URL || 'http://console.tsumind.localhost:8080'
 );
 
 /**
@@ -24,7 +24,7 @@ export const CONSOLE_URL = stripSlash(
  * dùng URL tuyệt đối dựng từ đây - tsumind.com chỉ còn chuyển hướng 308 (chuẩn "một cổng đăng nhập").
  */
 export const ID_URL = stripSlash(
-  process.env.NEXT_PUBLIC_ID_URL || 'http://id.tsudev.localhost:8080'
+  process.env.NEXT_PUBLIC_ID_URL || 'http://id.tsumind.localhost:8080'
 );
 
 /**

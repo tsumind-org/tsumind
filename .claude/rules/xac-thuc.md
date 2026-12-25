@@ -44,7 +44,7 @@ paths:
   `packages/types`). AUTHOR = tài khoản đăng bài (đặc quyền tối thiểu). `VIP`
   là vé vào Con dấu đã gỡ: còn trong enum (Postgres không `DROP VALUE`) nhưng
   KHÔNG cấp được nữa. **OWNER là trần,
-  chỉ tài khoản `tsumind` giữ (tên cũ `tsudev` bị chặn vĩnh viễn), và CẤP DUY NHẤT bằng seed/DB - không endpoint nào
+  chỉ tài khoản `tsumind` giữ (tên cũ bị chặn vĩnh viễn), và CẤP DUY NHẤT bằng seed/DB - không endpoint nào
   cấp được.** Đổi thang này nhớ chạy `db:generate` (enum Prisma) và thêm migration.
 - **MỘT đường nâng vai trò bằng dữ liệu: trang quản lý tài khoản**
   (`/api/identity/useradmin/*`, gác `requireOwner`) - chỉ OWNER, cấp tối đa

@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Bọc worker OpenNext để cache 404 của trang slug (lib/slug404Cache.ts - OpenNext không cache notFound).
   "main": "worker.js",
-  // Tên `tsumind` từ 09/12/2026 (ADR-0029, Phase TM-REN); Worker cũ `tsudev` giữ KHÔNG tên miền làm đường lùi tới TM11.
+  // Tên `tsumind` từ 09/12/2026 (ADR-0029, Phase TM-REN); Worker cũ giữ KHÔNG tên miền làm đường lùi tới TM11.
   "name": "tsumind",
   // Ghi rõ (wrangler mặc định BẬT khi thiếu): Worker cũ đã tắt cả hai trên dashboard, Worker mới phải giữ đúng như vậy.
   "workers_dev": false,
@@ -14,15 +14,15 @@
     "binding": "ASSETS",
   },
   // Tên miền tuỳ chỉnh. `custom_domain: true` khiến wrangler tự tạo luôn bản ghi
-  // DNS trong zone tsudev.com (zone phải nằm cùng tài khoản Cloudflare) - không
+  // DNS trong zone (zone phải nằm cùng tài khoản Cloudflare) - không
   // phải thêm tay. Cả hai host đều phục vụ; thẻ canonical do components/Seo.jsx
   // phát ra luôn trỏ về apex nên không có chuyện trùng lặp nội dung.
   "routes": [
     { "pattern": "tsudev.com", "custom_domain": true },
     { "pattern": "www.tsudev.com", "custom_domain": true },
-    // TM5b (ADR-0006, B9): tsumind.com CHÍNH tắc. tsudev.com + www. GIỮ route: proxy.ts phục vụ đường miễn trừ
+    // TM5b (ADR-0006, B9): tsumind.com CHÍNH tắc. Tên miền cũ + www. GIỮ route: proxy.ts phục vụ đường miễn trừ
     // (`/api/`, `/oidc/`, `/.well-known/`, `/install.*`) cho app đã cài, còn lại 301. wrangler deploy GỠ custom domain
-    // không khai ở đây - đừng xoá hai dòng tsudev.com tới TM11.
+    // không khai ở đây - đừng xoá hai dòng tên miền cũ tới TM11.
     { "pattern": "tsumind.com", "custom_domain": true },
     { "pattern": "www.tsumind.com", "custom_domain": true },
   ],

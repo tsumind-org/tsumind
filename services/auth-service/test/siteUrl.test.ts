@@ -1,6 +1,6 @@
 /**
  * TM5b: URL gốc chính tắc (issuer OIDC, kênh quyền lợi, link thư Pro) theo `SITE_URL`, thiếu thì `NEXT_PUBLIC_MAIN_URL`.
- * Trước đây ba nơi tự rơi về `https://tsudev.com` - đảo chính tắc mà Render thiếu `SITE_URL` thì issuer mới biến mất.
+ * Trước đây ba nơi tự rơi về tên miền cũ - đảo chính tắc mà Render thiếu `SITE_URL` thì issuer mới biến mất.
  */
 import { siteUrl } from '../src/siteUrls'
 

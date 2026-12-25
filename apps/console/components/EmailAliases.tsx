@@ -69,7 +69,7 @@ export function EmailAliases({
   onMfaRequired?: () => void;
 }) {
   const [rows, setRows] = useState<Alias[]>([]);
-  const [domain, setDomain] = useState('tsudev.com');
+  const [domain, setDomain] = useState('tsumind.com');
   const [configProblem, setConfigProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);

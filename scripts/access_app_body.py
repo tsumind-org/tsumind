@@ -3,7 +3,7 @@
 
 `PUT /access/apps/<id>` của Cloudflare THAY toàn bộ ứng dụng: trường nào không gửi là bị đặt lại. Bản cũ của
 `cloudflare-access-console.sh` gửi một thân dựng mới không có `destinations` ⇒ danh sách đích bị thay bằng mỗi
-`domain` ⇒ tên miền còn lại (console.tsumind.com hoặc console.tsudev.com) rơi khỏi Access, trạm điều hành mở
+`domain` ⇒ tên miền còn lại (tên mới hoặc tên cũ) rơi khỏi Access, trạm điều hành mở
 công khai. Ở đây: lấy ứng dụng ĐANG CÓ làm gốc, chỉ ghi đè các trường bảo mật cần ép, GIỮ `destinations`,
 `policies` (id + precedence) và mọi trường khác; đảm bảo `domain` nằm trong `destinations`.
 

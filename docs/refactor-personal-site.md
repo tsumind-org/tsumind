@@ -1,7 +1,7 @@
 # Kế hoạch tái cấu trúc: từ hệ sinh thái cộng đồng về website dự án cá nhân
 
 > 🗄️ Ghi chú 05/11/2026: kế hoạch này "giữ và làm sâu Con dấu tín nhiệm" - quyết
-> định đó đã bị thay: Con dấu gỡ hẳn tháng 11/2026 (`refactor-tsudev-2026-q4.md` §7).
+> định đó đã bị thay: Con dấu gỡ hẳn tháng 11/2026 (`refactor-tsumind-2026-q4.md` §7).
 
 Bỏ Diễn đàn và các chức năng cộng đồng đi kèm; giữ và làm sâu Con dấu tín nhiệm;
 thêm mục Dự án/Bản quyền làm trọng tâm mới. Đích đến là **một website dự án cá
@@ -392,7 +392,7 @@ Ba chỗ chỉ sửa được sau khi đo lại, không suy ra được:
 
 **Hai file cố ý không sửa:** `refactor-network-topology.md` là biên bản của đợt
 trước (cổng ghi trong đó đúng tại thời điểm đó - sửa là làm sai lịch sử), và
-`documents-tsudev.md` là **đặc tả yêu cầu**, không phải mô tả hiện trạng.
+`documents-tsumind.md` là **đặc tả yêu cầu**, không phải mô tả hiện trạng.
 
 ### Nghiệm thu cuối (đo được, chạy nguội)
 

@@ -1,6 +1,6 @@
 // Khoá công khai ký bản phát hành, phục vụ tại /.well-known/tsudev-release-jwks.json
 // (xem rewrite trong next.config.js). Công khai có chủ đích: người tải tự xác minh
-// chữ ký offline mà không cần tin API của tsudev. Nguồn: content-service.
+// chữ ký offline mà không cần tin API của TsuMIND. Nguồn: content-service.
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import { CONTENT, edgeHeaders } from '../../../lib/services';

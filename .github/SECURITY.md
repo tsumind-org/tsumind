@@ -21,7 +21,7 @@ muốn.
 
 Trong phạm vi:
 
-- `tsumind.com` (và tên miền cũ `tsudev.com`) cùng mã nguồn trong repo này;
+- `tsumind.com` (và tên miền cũ còn chuyển hướng về đó) cùng mã nguồn trong repo này;
 - **bản phát hành app tải từ `tsumind.com`**: chữ ký Ed25519 và SHA-256 của tệp
   do máy chủ tạo. Mọi cách làm một tệp không do chủ dự án phát hành mà vẫn qua
   được bước kiểm chữ ký đều được coi là nghiêm trọng nhất.

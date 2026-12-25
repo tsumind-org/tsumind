@@ -8,7 +8,22 @@ CHANGELOG.md:
 HANDOFF.md:
 docs/adr/
 docs/thiet-ke/
-documents-tsudev.md:
+# Kế hoạch và đề xuất đã đóng, giữ làm lịch sử quyết định.
+docs/refactor-tsumind-2026-q4\.md:
+docs/refactor-network-topology\.md:
+docs/refactor-personal-site\.md:
+docs/refactor-trust-invite-access\.md:
+docs/refactor-newsroom-agents\.md:
+docs/token-upstream-proposal\.md:
+docs/structure-upstream-proposal\.md:
+docs/de-xuat-bao-mat-cms-cai-bang-lenh\.md:
+tsudev-conventions/
+# Kế hoạch: CHỈ việc đã xong, dòng nối tiếp của nó, tiêu đề Phase và bảng ghi việc cũ. Việc đang mở phải dùng tên mới.
+docs/PLAN\.md:[0-9]*:\(  \)*- \[x\]
+docs/PLAN\.md:[0-9]*:      
+docs/PLAN\.md:[0-9]*:## 
+docs/PLAN\.md:[0-9]*:. 
+documents-tsumind.md:
 # Hai đặc tả gốc của chủ dự án (27/11/2026) trích nguyên văn tên cũ để định nghĩa phép đổi tên.
 20261127-TSUMIND-TECH-SPEC.md:
 20261127-TSUMIND_NAMING_CONVENTION.md:
@@ -81,3 +96,42 @@ scripts/tm5b/
 # --- Tuyên bố liên tục khoá ký của Tsu Cwico (WEB-0045): tệp đã KÝ, giữ nguyên byte; câu `statement` nhắc tên cũ cố ý ---
 apps/frontend-main/public/\.well-known/tsumind/key-continuity/tsucwico\.json:[0-9]*:
 apps/frontend-main/public/\.well-known/tsumind/key-continuity/tsutramon\.json:[0-9]*:
+
+# --- VĨNH VIỄN: chỗ giữ tên cũ mà không đặt được `TMNC-EXCEPTION` trên cùng dòng (HD-0007, 26/12/2026). Neo theo tệp + nội dung. ---
+# Tệp đã ký, giữ nguyên từng byte.
+apps/frontend-main/public/\.well-known/tsumind/key-continuity/\(tsumind\|tsufiles\|linux-packages\)\.json:[0-9]*:
+docs/key-continuity/tsumind\.json:[0-9]*:
+# Bản chép từ bộ quy ước (scripts/sync-standards.sh ghi đè): sửa ở repo tsumind-standards.
+scripts/check-standards\.sh:[0-9]*:
+# Tệp sinh theo kho gói thật: tên gói APT/RPM còn cũ tới khi linux-packages phát hành lại (HD-0217).
+packages/ui/src/lib/pkgCatalog\.generated\.ts:[0-9]*: *\(name\|homepage\): '
+# Tên bucket R2 thật của production; R2 không đổi tên bucket được.
+\.env\.production\.example:[0-9]*:S3_BUCKET=tsudev$
+package\.json:[0-9]*: *"r2:cors\(:list\)\?": "npx wrangler r2 bucket cors \(set\|list\) tsudev[ "]
+docs/\(release-signing\|security-plan\|development\)\.md:[0-9]*:.*bucket `tsudev`
+docs/release-signing\.md:[0-9]*:.*r2\.cloudflarestorage\.com/tsudev/
+# Thư mục đăng nhập OAuth của wrangler, có sẵn trên máy và dùng chung nhiều repo.
+docs/\(deployment\|console-access\|cloudflare-tokens\)\.md:[0-9]*:.*wrangler-tsudev
+AGENTS\.md:[0-9]*:.*OAuth `wrangler-tsudev`
+# `aud` của khẳng định danh tính Worker - Render (packages/identity-token).
+docs/\(auth\|console-access\)\.md:[0-9]*:.*tsudev-services:\(id\|console\)
+# Bốn service cũ ở Oregon mang đúng tên này trên Render.
+docs/deployment\.md:[0-9]*:.*`tsudev-trust`
+# Tên tài khoản và tổ chức GitHub cũ: quy tắc cấm tạo lại phải nêu đúng tên.
+AGENTS\.md:[0-9]*:.*tài khoản `tsudev-tsudev`
+AGENTS\.md:[0-9]*:.*chuyển từ `tsudev-tsudev`
+docs/THREAT_MODEL\.md:[0-9]*:.*`tsudev-tsudev/
+# Thông báo nhãn hiệu và bản quyền; tên gọi trước đây do chủ dự án cung cấp.
+README\.md:[0-9]*:.*\(tên cũ \*\*TsuDEV\*\*\|trước 30/11/2026: TsuDEV\)
+docs/ho-so-tac-gia\.md:[0-9]*:- Tên gọi
+# HSTS preload là bằng chứng đo trên chính tên miền cũ (tsumind.com chưa nộp).
+apps/frontend-main/data/trust\.json:[0-9]*:.*\(HSTS preload\|hstspreload\.org\)
+# Tên tệp bảng màu trong .standards/.
+tokens/extensions\.tsumind-web\.json:[0-9]*:.*tokens/products/tsudev\.json
+CLAUDE\.md:[0-9]*:.*\(tài khoản `tsudev-tsudev`\|`tsudev-cwico`\|`tsudev-trafficmonitor`) - kể cả fork\|đổi tên từ `tsudev-org`\)
+# Cổng bản quyền: phép đổi tên org cũ đã khai và test của chính phép đổi đó.
+config/ban-quyen\.json:[0-9]*: *\["@tsudev-org/chu-so-huu", "@tsumind-org/maintainers"\]
+scripts/bao-ve-ban-quyen\.test\.mjs:[0-9]*:
+# Lệnh chuyển máy dev khỏi tên cũ phải gọi đúng tên cũ.
+docs/development\.md:[0-9]*:pg_ctl -D ~/\.tsudev/pgdata stop$
+docs/development\.md:[0-9]*:sed -i -E .*s/tsudev/tsumind/g' \.env$

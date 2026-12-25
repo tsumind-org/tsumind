@@ -526,7 +526,7 @@ app.post(
 //
 // GỌI TỪ NextAuth phía server (không phải trình duyệt): sau khi bên thứ ba xác
 // thực xong, BFF gửi {provider, providerAccountId, email, name} xuống đây để tìm
-// hoặc TẠO User tsudev tương ứng và trả về danh tính CHÍNH TẮC (username/role/
+// hoặc TẠO User TsuMIND tương ứng và trả về danh tính CHÍNH TẮC (username/role/
 // sessionVersion). Không có bước này thì phiên OAuth không có vai trò, và không
 // tài khoản nào được ghi vào DB.
 //

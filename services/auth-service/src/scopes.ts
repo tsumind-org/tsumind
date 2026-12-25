@@ -1,6 +1,6 @@
 /**
- * Scope OIDC riêng của hệ (phiếu UIF1, TM5 mục scope): tên `tsumind.*` công bố SONG SONG tên cũ `tsudev.*`, cấp
- * cùng quyền, tới TM11. App đã cài (thư viện `tsumind_ui` < bản đổi tên) vẫn xin `tsudev.*`; bản mới xin `tsumind.*`.
+ * Scope OIDC riêng của hệ (phiếu UIF1, TM5 mục scope): tên `tsumind.*` công bố SONG SONG tên cũ, cấp
+ * cùng quyền, tới TM11. App đã cài (thư viện `tsumind_ui` < bản đổi tên) vẫn xin tên cũ; bản mới xin `tsumind.*`.
  *
  * - Bảng `OAuthClient.scopes` KHÔNG phải sửa: client được cấp một tên thì được xin cả tên kia (`expandClientScopes`),
  *   nên không cần thay đổi dữ liệu production.

@@ -1,5 +1,5 @@
 'use strict';
-// Realtime alerting for tsudev (TSD §4.2). Routes error/incident alerts to
+// Realtime alerting for TsuMIND (TSD §4.2). Routes error/incident alerts to
 // Telegram and email. Safe no-op when credentials are absent (local dev):
 // it logs what *would* be sent so the wiring is verifiable without secrets.
 //

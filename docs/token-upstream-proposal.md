@@ -12,7 +12,7 @@
 > chế độ vẫn dùng được để kiểm chứng lại giá trị hiện hành.
 >
 > **Hệ quả cho tsudev-web**: khối `color` cục bộ trong `tokens/design-tokens.json`
-> vẫn là bản v1.0.0 cũ, còn `extensions.tsudev-web` ghi đè lên nó - và giá trị ghi
+> vẫn là bản v1.0.0 cũ, còn `extensions.tsumind-web` ghi đè lên nó - và giá trị ghi
 > đè đó **trùng khít** giá trị chuẩn mới. Tức là gỡ phần ghi đè khi làm **QU-STD-1**
 > sẽ **không đổi một pixel nào** ở `text-muted`/`border-control`; mô tả "thay đổi
 > PHÁ VỠ" trong hàng đợi có từ thời `.standards/` còn là v1.0.0 và nay đã hết đúng
@@ -89,7 +89,7 @@ của một hàng, không phải bề mặt mà nút phụ hay ô nhập nằm l
 
 ## Vì sao không tự sửa ở tsudev-web rồi thôi
 
-Đang vá cục bộ thật (`extensions.tsudev-web`), và cục bộ thì **chạy được nhưng
+Đang vá cục bộ thật (`extensions.tsumind-web`), và cục bộ thì **chạy được nhưng
 không chữa được**: mọi app khác đọc cùng bảng chuẩn sẽ lặp lại đúng lỗi này, và
 mỗi nơi lại vá một kiểu. Giá trị đề xuất ở đây đã chạy trên production tsudev.com
 từ 20/08/2026 - nếu bên trung tâm nhận, tsudev-web xoá phần ghi đè và quay về

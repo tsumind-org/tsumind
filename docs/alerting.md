@@ -5,7 +5,7 @@
 
 ## Vì sao file này tồn tại
 
-Ngày 28/10/2026 đo được tsudev.com trả HTTP 200 ở mọi trang công khai với nội
+Ngày 28/10/2026 đo được tsumind.com trả HTTP 200 ở mọi trang công khai với nội
 dung **rỗng hoàn toàn** - `sitemap.xml` còn đúng 7 URL tĩnh, `feed.xml` 0 item.
 Việc đó sống **hai tháng**.
 
@@ -50,8 +50,8 @@ Mở Telegram, tìm **@BotFather**, gửi:
 
 Nó hỏi hai thứ:
 
-1. **Tên hiển thị** - gõ gì cũng được, ví dụ `tsudev canh site`
-2. **Username** - phải kết thúc bằng `bot`, ví dụ `tsudev_canh_site_bot`
+1. **Tên hiển thị** - gõ gì cũng được, ví dụ `tsumind canh site`
+2. **Username** - phải kết thúc bằng `bot`, ví dụ `tsumind_canh_site_bot`
 
 BotFather trả về token, dạng:
 
@@ -114,7 +114,7 @@ giá trị đó:
 ```bash
 curl -s "https://api.telegram.org/bot<TOKEN>/sendMessage" \
   -d chat_id="<CHAT_ID>" \
-  -d text="tsudev: thử kênh báo động"
+  -d text="tsumind: thử kênh báo động"
 ```
 
 Đạt khi: điện thoại bạn **nhận được tin**, và phản hồi chứa `"ok": true`.
@@ -187,7 +187,7 @@ npm run cron:tail
 Rồi chờ tới nhịp. Dòng cần thấy:
 
 ```
-[cron] đếm nội dung https://tsudev.com - TRƯỢT
+[cron] đếm nội dung https://tsumind.com - TRƯỢT
 [cron] báo động → Telegram 200
 ```
 

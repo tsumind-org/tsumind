@@ -124,7 +124,7 @@ function collectHits() {
  * chỗ thật: trang chủ vẽ một khối terminal in ":4001 healthy" và ":4002
  * healthy" - không có chữ "localhost" nên không hit nào được ghi, và dòng đó
  * sống trên production nhiều tháng. Nó sai hai lần: production không chạy bốn
- * cổng đó (bốn service đã gộp thành services/backend-bundle), và tsudev đối
+ * cổng đó (bốn service đã gộp thành services/backend-bundle), và website đối
  * ngoại chỉ có MỘT địa chỉ - in cổng nội bộ lên trang chủ là tự mâu thuẫn với
  * chính quy ước ấy.
  *
@@ -160,7 +160,7 @@ function checkUserFacingPorts(topo, errors) {
             if (!ports.has(Number(m[1]))) continue;
             errors.push(
               `${rel}:${i + 1} - in cổng nội bộ :${m[1]} ra giao diện người dùng.\n` +
-                `      Bỏ số cổng đi: đối ngoại tsudev chỉ có một địa chỉ (docs/url-convention.md).\n` +
+                `      Bỏ số cổng đi: đối ngoại website chỉ có một địa chỉ (docs/url-convention.md).\n` +
                 `      ${line.trim().slice(0, 100)}`
             );
           }

@@ -29,14 +29,14 @@ token trả tiền mà không dùng đến.
 | Vì sao chỉ còn một cổng vào ở dev                           | [refactor-network-topology.md](refactor-network-topology.md)                       |
 | _(hồ sơ đã đóng - Con dấu gỡ 04/11/2026)_ chế độ mời        | [refactor-trust-invite-access.md](refactor-trust-invite-access.md)                 |
 | _(hồ sơ đã đóng - Toà soạn gỡ 29/10/2026)_ Newsroom         | [refactor-newsroom-agents.md](refactor-newsroom-agents.md)                         |
-| Kế hoạch tái cấu trúc Q4/2026 (xong 05/11/2026)             | [refactor-tsudev-2026-q4.md](refactor-tsudev-2026-q4.md)                           |
+| Kế hoạch tái cấu trúc Q4/2026 (xong 05/11/2026)             | [refactor-tsumind-2026-q4.md](refactor-tsumind-2026-q4.md)                         |
 | Logo, favicon, avatar                                       | [../packages/brand/README.md](../packages/brand/README.md)                         |
 | Hạ tầng Cloudflare/giám sát (kế hoạch)                      | [../infrastructure/README.md](../infrastructure/README.md)                         |
 
 ## Tài liệu viết HOA là quy ước dùng chung, và chúng KHÔNG nằm ở đây
 
 Quy ước dùng chung của hệ sinh thái sống trong [`.standards/`](../.standards/) -
-bản sao chỉ-đọc đồng bộ từ repo `tsudev-standards`, phiên bản ghi ở
+bản sao chỉ-đọc đồng bộ từ repo `tsumind-standards`, phiên bản ghi ở
 [`.standards-version`](../.standards-version). Từ 24/08/2026 (QU-STD-2) thư mục
 `docs/` **không còn giữ bản sao nào** của chúng: hai bản `DESIGN_SYSTEM.md` và
 `PROJECT_STRUCTURE.md` từng nằm ở đây là v1.0.0 đã lỗi thời trong khi
@@ -55,7 +55,7 @@ thường phải ghi rõ mâu thuẫn và cách hoà giải, đừng im lặng �
 
 ## Đặc tả gốc
 
-[`documents-tsudev.md`](../documents-tsudev.md) ở thư mục gốc là **đặc tả kỹ
+[`documents-tsumind.md`](../documents-tsumind.md) ở thư mục gốc là **đặc tả kỹ
 thuật (TSD)** do chủ dự án ban hành - tài liệu **yêu cầu**, không phải mô tả
 hiện trạng. Khi TSD và mã nguồn mâu thuẫn, mã nguồn là hiện trạng còn TSD là
 đích đến; chênh lệch đáng kể được ghi ngay trong file đó.
@@ -63,7 +63,7 @@ hiện trạng. Khi TSD và mã nguồn mâu thuẫn, mã nguồn là hiện tr�
 ## Quy ước của thư mục này
 
 - Mỗi file trả lời **một** câu hỏi vận hành, đặt tên theo câu hỏi đó.
-- Viết hiện trạng đã kiểm chứng. Ý tưởng/lộ trình thuộc về `documents-tsudev.md`
+- Viết hiện trạng đã kiểm chứng. Ý tưởng/lộ trình thuộc về `documents-tsumind.md`
   hoặc issue, không nằm ở đây.
 - Không lưu nhật ký hội thoại, báo cáo "tôi vừa làm gì", hay danh sách
   "bước tiếp theo tôi có thể làm". Tài liệu là trạng thái, không phải biên bản.

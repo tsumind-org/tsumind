@@ -129,7 +129,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok', service: 'content-serv
 
 // Khoá công khai ký bản phát hành. CÔNG KHAI có chủ đích và nằm NGOÀI /api, nên
 // không dính cổng INTERNAL_API_TOKEN bên dưới: người tải tự xác minh chữ ký
-// offline mà không phải tin API của tsudev. Frontend rewrite
+// offline mà không phải tin API của TsuMIND. Frontend rewrite
 // /.well-known/tsudev-release-jwks.json về đây (qua /api/releases/jwks).
 app.get('/.well-known/tsudev-release-jwks.json', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600')
@@ -342,7 +342,10 @@ function readProjectBody(body: unknown, { partial }: { partial: boolean }): Read
   if (!partial || b.slug !== undefined) {
     const slug = (b.slug || '').toString().trim().toLowerCase()
     if (!SLUG_RE.test(slug))
-      return { ok: false, error: 'slug phải là chữ thường, số và dấu gạch nối (ví dụ: tsudev-cli)' }
+      return {
+        ok: false,
+        error: 'slug phải là chữ thường, số và dấu gạch nối (ví dụ: tsumind-cli)',
+      }
     data.slug = slug
   }
   if (!partial || b.name !== undefined) {
@@ -885,7 +888,7 @@ function kyLaiNeuCo(
 ): { signature: string | null; signingKid: string | null } {
   if (!m.sha256) return { signature: null, signingKid: null }
   const payload = {
-    typ: 'tsudev-release',
+    typ: 'tsudev-release', // TMNC-EXCEPTION: nằm trong chữ ký đã phát hành
     project: slug,
     version: m.version,
     platform: m.platform,

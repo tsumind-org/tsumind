@@ -1,4 +1,4 @@
-# Hệ thống giao diện - cách tsudev-web hiện thực bộ quy ước
+# Hệ thống giao diện - cách tsumind-web hiện thực bộ quy ước
 
 **Quy tắc là [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)** (v1.0.0, dùng chung cho mọi
 repo trong hệ sinh thái, thuộc nhóm bất khả xâm phạm). File này chỉ trả lời một
@@ -12,7 +12,7 @@ trong `apps/*` chỉ được phép khi nó thật sự chỉ dùng ở một ap
 
 ```
 .standards/tokens/design-tokens.json    ← NGUỒN CHÂN LÝ DUY NHẤT (chỉ-đọc)
-tokens/extensions.tsudev-web.json       ← phần riêng của web (sửa ở đây)
+tokens/extensions.tsumind-web.json       ← phần riêng của web (sửa ở đây)
    │  npm run tokens:sync   (ghép hai file, phần riêng đứng sau)
    ▼
 packages/ui/src/tokens.css         ← BẢN SINH RA, đừng sửa tay
@@ -78,7 +78,7 @@ Màu nền của hai chế độ bị chép ra hai file `.tsx` vì cả hai ch�
 ## Token riêng của repo này
 
 Bộ chuẩn v1.0.0 không có sẵn ba nhóm dưới đây; chúng nằm ở
-`extensions.tsudev-web` trong file JSON, tách bạch khỏi khối `color` bất khả xâm phạm.
+`extensions.tsumind-web` trong file JSON, tách bạch khỏi khối `color` bất khả xâm phạm.
 
 | Nhóm                                | Vì sao cần                                                                                                                                                              |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -90,9 +90,9 @@ Bộ chuẩn v1.0.0 không có sẵn ba nhóm dưới đây; chúng nằm ở
 
 Lịch sử: chàm + cam (05/11) → đen + xanh dương/xanh lá (10/11, phiên 46) → **đen
 tuyền `#0A0A0A` + tím `#A970FF`/`#7C3AED`** (10/11, phiên 47) → **đen tuyền `#0A0A0A` + xanh logo
-`#38BDF8`/`#0868C4`, nhấn `#3B9EFF`/`#0E7490`** (16/11, phiên 55 - lấy mẫu từ `logo-tsudev.png`: xanh lơ mạch
+`#38BDF8`/`#0868C4`, nhấn `#3B9EFF`/`#0E7490`** (16/11, phiên 55 - lấy mẫu từ logo cũ: xanh lơ mạch
 điện ~`#30C8F0`, xanh dương chữ "dev" ~`#1E90FF`). Giá trị bảng chuẩn
-KHÔNG bị sửa: khối `brand` trong `tokens/extensions.tsudev-web.json` ghi đè lúc sinh
+KHÔNG bị sửa: khối `brand` trong `tokens/extensions.tsumind-web.json` ghi đè lúc sinh
 (`colorFor()` trong `scripts/sync-tokens.js`), và script ném lỗi khi khối đó gõ sai
 tên khoá hoặc trùng khoá với khối mở rộng.
 
@@ -122,7 +122,7 @@ Wordmark SVG: `packages/brand/source/wordmark-{light,dark}.svg`.
 
 ⚠️ **Hai token của bảng chuẩn v1.0.0 KHÔNG đạt chính quy tắc bắt buộc của §1**, đo
 được bằng `contrast.test.ts` - số đo giữ ở `$accessibility_gap` trong
-`tokens/extensions.tsudev-web.json`:
+`tokens/extensions.tsumind-web.json`:
 
 - `text-muted` chỉ đạt 3.69-4.58:1 (ngưỡng AA là 4.5:1), và đây là token bị dùng
   nhiều nhất trong app.
@@ -137,7 +137,7 @@ sẵn cả hai giá trị và khối ghi đè đã bị gỡ - giao diện khôn
 
 ## Bản sắc sản phẩm: bố cục `cong`, hoạ tiết `quang-sang` (21/11/2026)
 
-tsudev-standards v5.0.0 (`.standards/docs/DESIGN_SYSTEM.md` mục 1.2) cho mỗi sản phẩm một bố cục, hoạ tiết
+tsumind-standards v5.0.0 (`.standards/docs/DESIGN_SYSTEM.md` mục 1.2) cho mỗi sản phẩm một bố cục, hoạ tiết
 và màu nhấn riêng, khai ở `.standards/tokens/products/tsumind.json` - KHÔNG khai lại ở repo này.
 
 - **Bố cục `cong`** (thân trang chủ): hero NGẮN (`data-layout="cong"`) + lưới thẻ danh mục 6 cột
@@ -186,11 +186,9 @@ Nguồn và giấy phép (bản `mono` 24×24 của [thesvg.org](https://thesvg.
 Mọi dấu hiệu vẫn là nhãn hiệu của chủ sở hữu; dùng chúng để báo "có bản cho nền
 tảng này" là cách dùng danh nghĩa, không phải nhận diện của TsuMIND.
 
-**Logo** (`Logo.tsx`, từ 13/11/2026) là NGUYÊN logo `packages/brand/source/logo-tsudev.png`
-(cú + chữ "TsuMIND"), chỉ xoá nền đen - chủ dự án chốt dùng logo hoàn chỉnh ở mọi chỗ, kể cả
-favicon, nên header không vẽ thêm chữ HTML. Tải qua `<picture>`: AVIF → WebP → PNG 256; bản
-`logo-tsudev-{48,96,144,192}.{avif,webp}` 2-20 kB do `packages/brand/build-assets.js` sinh,
-khung vuông `object-contain` nên không bao giờ kéo giãn. Khớp `.standards/docs/BRAND_ASSETS.md` mục 2 từ v3.6.0 (quy ước nhận lựa chọn này 13/11/2026).
+**Logo** (`Logo.tsx`) dùng bộ TsuMIND trong `apps/frontend-main/public/brand/` (`tsumind-lockup`, `-mark`, `-emblem`,
+`-wordmark`, `-wordmark-line`), sinh bằng `packages/brand/build-assets.js` từ `packages/brand/source/`. Header không vẽ
+thêm chữ HTML. Tải qua `<picture>`: AVIF, WebP rồi PNG; có bản riêng cho chế độ Sáng.
 
 **Biểu tượng app** trên `/apps` (`components/EcoIcon.tsx`): app có logo riêng dùng logo thật
 (`public/eco/*.webp`, sinh bằng `packages/brand/build-eco-icons.js` từ website của app hoặc từ
@@ -200,7 +198,7 @@ chưa có logo riêng (6 trò chơi) vẽ ô chuyển sắc `tint` + glyph trắ
 
 ## Nhắc đăng nhập tự động - ĐÃ GỠ (CP4, 27/11/2026)
 
-`<tsu-signin-reminder>` (LG3-a) đã bị xoá khỏi `packages/ui`: tsudev-standards v9 `AUTH_AND_ACCOUNT` 14.4.1 cấm mọi
+`<tsu-signin-reminder>` (LG3-a) đã bị xoá khỏi `packages/ui`: tsumind-standards v9 `AUTH_AND_ACCOUNT` 14.4.1 cấm mọi
 bề mặt tự mời/nhắc đăng nhập (phiếu LG4). Nó chưa từng gắn vào trang nào. Đừng dựng lại; lối vào đăng nhập là thụ động
 (liên kết "Đăng nhập" ở header/chân trang trỏ cổng `id.`).
 

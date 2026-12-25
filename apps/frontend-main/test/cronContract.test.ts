@@ -8,7 +8,7 @@
 // ấm và toà soạn đứng yên vĩnh viễn mà không gì báo lỗi.
 //
 // Nay nhịp đập của Toà soạn **đã bị gỡ** cùng toàn bộ cơ chế Toà soạn Agent AI
-// (docs/refactor-tsudev-2026-q4.md §8). Còn MỘT nhịp: giữ ấm Render.
+// (docs/refactor-tsumind-2026-q4.md §8). Còn MỘT nhịp: giữ ấm Render.
 //
 // Nhưng test này KHÔNG mất lý do tồn tại - nó chỉ đổi câu hỏi. Câu hỏi mới quan
 // trọng hơn câu cũ:

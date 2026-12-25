@@ -100,7 +100,7 @@ Worker cron nay có **hai nhịp, và điểm khác nhau là CHẠM DATABASE hay
 | `*/5 0-17,23 * * *` | `GET /health`     | Không (JSON tĩnh)            | giữ ấm Render         |
 | `23 1,13 * * *`     | 6 trang công khai | **Có** - nên chỉ 2 lượt/ngày | **cổng đếm nội dung** |
 
-Nhịp thứ hai thêm ngày 29/10/2026: nó đo xem người lạ mở tsudev.com lúc này thì
+Nhịp thứ hai thêm ngày 29/10/2026: nó đo xem người lạ mở tsumind.com lúc này thì
 THẤY được mấy bài, và báo động Telegram khi rỗng. Đó là bản chạy tự động của
 `npm run prod:dem-noi-dung` - cổng đã tồn tại nhưng **không có gì chạy nó**, và
 một cổng không chạy tự động thì không phải cổng.
@@ -111,7 +111,7 @@ một cổng không chạy tự động thì không phải cổng.
 **đúng cái bẫy đã làm site trống hai tháng, chỉ lần này do chính cổng canh gây
 ra.** Hai lượt/ngày ≈ 5 CU-giờ/tháng.
 
-Dày lên được CHỈ KHI đường đọc đã cache ở biên (`docs/refactor-tsudev-2026-q4.md`
+Dày lên được CHỈ KHI đường đọc đã cache ở biên (`docs/refactor-tsumind-2026-q4.md`
 §6.2-6.3), lúc đó các trang này không còn chạm Neon.
 
 Giờ 1 và 13 UTC đều nằm TRONG khung thức (0-17), nên lượt đo không đánh thức
@@ -119,7 +119,7 @@ Render khỏi khung nghỉ - nếu không thì mỗi lượt lại cộng ~15 ph
 
 Nhịp `"7 0-17,23 * * *"` - nhịp đập của Toà soạn Agent AI, gọi
 `POST /api/newsroom/tick` và **CÓ** truy vấn database - đã bị gỡ cùng toàn bộ cơ
-chế Toà soạn (`docs/refactor-tsudev-2026-q4.md` §8).
+chế Toà soạn (`docs/refactor-tsumind-2026-q4.md` §8).
 
 **Hệ quả lớn hơn việc bớt một nhịp**: nó là **nguồn đánh thức Neon theo LỊCH duy
 nhất** của cả hệ thống. Gỡ nó, cộng với bản vá vòng poll 3 giây của
@@ -257,7 +257,7 @@ script) thì chỉ mục chậm tới 6 giờ và slug mới 404 trong khoảng 
 purge URL theo runbook dưới. Test tích hợp tạo hàng thẳng bằng prisma nên chạy với `SLUG_INDEX=off` (`test/setupEnv.ts`).
 
 **Runbook - đăng/khôi phục bài trùng slug từng 404** (hoặc bài thêm bằng seed/sửa tay DB): slug đó còn 404 tới 7 ngày ở trung tâm Cloudflare đã ghi.
-Xoá toàn cục: Cloudflare dashboard → zone `tsumind.com` (và `tsudev.com` nếu cần) → Caching → Purge Cache → Custom Purge
+Xoá toàn cục: Cloudflare dashboard → zone `tsumind.com` (và tên miền cũ nếu cần) → Caching → Purge Cache → Custom Purge
 → URL `https://tsumind.com/blog/<slug>`. Theo tài liệu Cloudflare, purge theo URL áp dụng cho Cache API trên tên miền
 riêng - điều này CHƯA đo; lần đầu dùng thì đo `curl -I` trước/sau. `cache.delete` trong Worker chỉ xoá ở MỘT trung tâm.
 

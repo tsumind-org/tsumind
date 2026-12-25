@@ -206,7 +206,7 @@ const qrProvider = CredentialsProvider({
 });
 
 /**
- * CP4 - một nguồn, hai bản dựng: tệp này chạy ở Worker `tsudev` (tsumind.com) VÀ Worker cổng `tsumind-id`
+ * CP4 - một nguồn, hai bản dựng: tệp này chạy ở Worker `tsumind` (tsumind.com) VÀ Worker cổng `tsumind-id`
  * (`apps/id` tái xuất nguyên văn), phân biệt bằng `NEXTAUTH_ZONE`.
  *
  * - `id`: giữ mọi lối nhập thông tin đăng nhập - mật khẩu, passkey, QR. Chuẩn "một cổng đăng nhập"
@@ -337,7 +337,7 @@ async function freshSessionState(
 }
 
 /**
- * Đổi một danh tính OAuth (GitHub/Google) lấy User tsudev chính tắc.
+ * Đổi một danh tính OAuth (GitHub/Google) lấy User TsuMIND chính tắc.
  *
  * Chạy phía server (BFF trên Worker), gọi auth-service - nơi DUY NHẤT chạm
  * Postgres. Trả về null khi không liên kết được (không email, email đã thuộc
@@ -424,7 +424,7 @@ async function resolveOAuthEmail(
         headers: {
           Authorization: `Bearer ${accessToken}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'tsudev',
+          'User-Agent': 'tsumind',
         },
       });
       if (res.ok) {

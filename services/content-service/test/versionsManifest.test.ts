@@ -1,4 +1,4 @@
-// INT1-a - bản kê phiên bản có chữ ký (tsudev-standards APP_INTEGRITY 2.1, 6).
+// INT1-a - bản kê phiên bản có chữ ký (tsumind-standards APP_INTEGRITY 2.1, 6).
 //
 // Bốn bất biến, cả bốn hỏng IM LẶNG nếu mất:
 //  1. Chữ ký phủ ĐÚNG các byte phát ra - app kiểm `.sig` trên byte tải về; máy chủ mà

@@ -1,6 +1,6 @@
 /**
  * Chỉ giữ cookie của `oidc-provider` (`_interaction`, `_interaction_resume`, `_session`
- * và biến thể `.legacy`/`.sig`) để chuyển xuống auth-service. Cookie phiên tsudev KHÔNG
+ * và biến thể `.legacy`/`.sig`) để chuyển xuống auth-service. Cookie phiên TsuMIND KHÔNG
  * đi theo - service nhận danh tính qua khẳng định có chữ ký, không qua cookie.
  */
 export function oidcCookies(header: string | undefined): string {

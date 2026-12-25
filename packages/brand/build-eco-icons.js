@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Lấy LOGO THẬT của từng app trong hệ sinh thái về tsudev.com.
+ * Lấy LOGO THẬT của từng app trong hệ sinh thái về tsumind.com.
  *
  *   node packages/brand/build-eco-icons.js            # mọi sản phẩm
  *   node packages/brand/build-eco-icons.js game-nuicam3d  # chỉ vài id
  *
  * Vì sao tự lưu chứ không nhúng thẳng URL của website app: CSP `img-src` của
- * tsudev.com chỉ cho 'self' (và nên giữ vậy - một site con hỏng/bị chiếm không
+ * tsumind.com chỉ cho 'self' (và nên giữ vậy - một site con hỏng/bị chiếm không
  * được phép vẽ lên trang chủ). Vì vậy logo được tải về, chuẩn hoá thành WebP
  * vuông 128px (hiển thị 48px, đủ cho màn 2x-2.5x) và commit vào
  * `apps/frontend-main/public/eco/<id>.webp`.
@@ -17,7 +17,7 @@
  *     app đã tự phát hành logo của nó);
  *   - tệp trong `source/eco/` - logo chủ dự án giao trực tiếp, CHƯA lên website app.
  *     Khi repo app đã dùng logo đó trên website của nó, đổi dòng sang URL và xoá tệp
- *     (cwico, SWICO, tsudev-contact đã chuyển 13/11/2026 - tsudev-cwico#68, swico#18,
+ *     (cwico, SWICO, TsuContact đã chuyển 13/11/2026 - tsucwico#68, tsuswico#18,
  *     contact#23; bản trên website đã xử lý nền, nên dùng 'as-is').
  *
  * `mode` quyết định cách xử lý ảnh gốc:

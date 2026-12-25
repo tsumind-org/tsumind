@@ -8,7 +8,7 @@ import type { Role } from '@tsumind/types';
  * VÌ SAO TỒN TẠI
  *
  * Trước đây BFF nói cho service biết người gọi là ai bằng một header thuần:
- * `x-dev-user: tsudev`. Service chỉ đọc header đó khi `AUTH_DEV_BYPASS=true`,
+ * `x-dev-user: <tên>`. Service chỉ đọc header đó khi `AUTH_DEV_BYPASS=true`,
  * và biến đó KHÔNG được đặt ở production. Hệ quả là hai lỗi ngược chiều nhau,
  * cùng một gốc:
  *
@@ -30,9 +30,9 @@ import type { Role } from '@tsumind/types';
  */
 
 /** Ai ký. Kiểm ở phía service để một token từ hệ khác không dùng lại được. */
-export const ISSUER = 'tsudev-bff';
+export const ISSUER = 'tsudev-bff'; // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
 /** Ký cho ai - vùng `main` (Worker công khai `tsumind.com`). Giữ nguyên chuỗi cũ để khẳng định đang bay không gãy. */
-export const AUDIENCE = 'tsudev-services';
+export const AUDIENCE = 'tsudev-services'; // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
 
 /**
  * VÙNG KÝ (CP2, ADR-0005 mục 4, `.standards` CONTROL_PLANE.md mục 3 L5).
@@ -49,8 +49,8 @@ export type Zone = 'main' | 'console' | 'id';
 export const ZONES: readonly Zone[] = ['main', 'console', 'id'];
 export const ZONE_AUDIENCE: Record<Zone, string> = {
   main: AUDIENCE,
-  console: 'tsudev-services:console',
-  id: 'tsudev-services:id',
+  console: 'tsudev-services:console', // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
+  id: 'tsudev-services:id', // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
 };
 /** Biến môi trường mang khoá của từng vùng. */
 export const ZONE_SECRET_ENV: Record<Zone, string> = {

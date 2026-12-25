@@ -217,7 +217,7 @@ export default function ProjectDetail({
 /// và nó không đọc lại nữa vì ta đã trả lời 200 rất dứt khoát.
 ///
 /// Đã xảy ra thật: ngày 28/10/2026 Neon treo compute và toàn bộ nội dung
-/// tsudev.com biến mất khỏi mọi trang trong khi mọi trang vẫn 200 (xem
+/// website biến mất khỏi mọi trang trong khi mọi trang vẫn 200 (xem
 /// `lib/api.ts` § vì sao `Fetched` tồn tại).
 ///
 ///   gọi thất bại         -> 503, "không tải được"  -> crawler THỬ LẠI, không gỡ

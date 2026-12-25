@@ -6,7 +6,7 @@
 #   ./scripts/xoay-neon-api-key.sh --dat    # đo khoá mới đọc được hạn mức ⇒ đặt NEON_API_KEY + NEON_PROJECT_ID vào Worker
 #
 # Khoá cũ (Personal key tạo 05/11/2026, không hạn) KHÔNG có trên máy - chỉ nằm trong secret Worker (chỉ ghi) ⇒ không tạo được
-# khoá mới bằng API. Chủ dự án tạo khoá PROJECT-SCOPED (project `tsudev`) tên `canh-site-cron-YYYYMMDD` ở Neon Console rồi ghi
+# khoá mới bằng API. Chủ dự án tạo khoá PROJECT-SCOPED (project của website) tên `canh-site-cron-YYYYMMDD` ở Neon Console rồi ghi
 #   ~/.config/tsumind/neon-tsumind-chi-doc.env (600):  NEON_API_KEY=...   NEON_PROJECT_ID=...
 # Thứ tự (ADR-0003 - chuyển trước, thu hồi sau): --dat ⇒ đợi một nhịp cron (5 phút) ⇒ khoá MỚI có "Last used", không có báo động
 # "KHÔNG đọc được hạn mức Neon" ⇒ chủ dự án xoá khoá cũ ⇒ `so-han.py them` (xoay 90 ngày).

@@ -8,6 +8,6 @@ export default {
 
 export const Default = () => (
   <div className="sb-wrapper">
-    <SiteHeader title="tsudev" />
+    <SiteHeader title="TsuMIND" />
   </div>
 );

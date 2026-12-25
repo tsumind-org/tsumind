@@ -6,10 +6,10 @@
 
 ## 1. Một điểm vào, ở cả hai môi trường
 
-| Môi trường | Địa chỉ CHÍNH TẮC              | Ai được biết địa chỉ này |
-| ---------- | ------------------------------ | ------------------------ |
-| Dev        | `http://tsudev.localhost:8080` | người phát triển         |
-| Production | `https://tsudev.com`           | tất cả mọi người         |
+| Môi trường | Địa chỉ CHÍNH TẮC               | Ai được biết địa chỉ này |
+| ---------- | ------------------------------- | ------------------------ |
+| Dev        | `http://tsumind.localhost:8080` | người phát triển         |
+| Production | `https://tsumind.com`           | tất cả mọi người         |
 
 Ngoài hai dòng đó, **không có địa chỉ thứ ba nào được gõ tay**. Cụ thể:
 
@@ -33,11 +33,11 @@ lần cập nhật Node. Số cổng ở dev là cái giá đã cân nhắc, kh�
 `config/topology.json`). `www.tsumind.com` **chuyển hướng 308** về `tsumind.com`
 (`apps/frontend-main/proxy.ts`, hàm `canonicalHost`).
 
-**Tên cũ `tsudev.com` (+ `www.`) chỉ còn lớp mỏng** (`prod.legacyDomains`/`legacyExempt`, gỡ ở TM11): đường miễn
+**Tên cũ `tsumind.com` (+ `www.`) chỉ còn lớp mỏng** (`prod.legacyDomains`/`legacyExempt`, gỡ ở TM11): đường miễn
 trừ `/api/`, `/oidc/`, `/.well-known/`, `/install.sh`, `/install.ps1` PHỤC VỤ tại chỗ (app đã cài ghim issuer
-`tsudev.com/oidc`, JWKS, `/api/xd/*`, bản kê phiên bản, lệnh cài một dòng; kèm `noindex`), mọi đường khác
-**301** (GET/HEAD) hoặc 308 sang `tsumind.com` giữ path + query. `id.tsudev.com` và `console.tsudev.com` 301 sang tên
-mới. Issuer OIDC theo host: `tsumind.com/oidc` chính tắc, `tsudev.com/oidc` cho app cũ (`lib/issuerHost.ts`).
+`tsumind.com/oidc`, JWKS, `/api/xd/*`, bản kê phiên bản, lệnh cài một dòng; kèm `noindex`), mọi đường khác
+**301** (GET/HEAD) hoặc 308 sang `tsumind.com` giữ path + query. `id.` và `console.` của tên miền cũ 301 sang tên
+mới. Issuer OIDC theo host: `tsumind.com/oidc` chính tắc, `tsumind.com/oidc` cho app cũ (`lib/issuerHost.ts`).
 Test canh: `apps/frontend-main/test/legacyHost.test.ts`.
 
 Thẻ `<link rel="canonical">` là chưa đủ: nó là gợi ý cho công cụ tìm kiếm, không
@@ -55,7 +55,7 @@ nháp không đi tranh chỗ trong chỉ mục với bản thật.
 
 Ở dev, cùng file proxy chuyển hướng 307 mọi host nằm ngoài domain cookie về
 `NEXTAUTH_URL`. Đó là việc khác: nó cứu phiên đăng nhập chứ không phải cứu SEO
-(cookie mang `Domain=.tsudev.localhost` nên trình duyệt vứt nó ở host khác, và
+(cookie mang `Domain=.tsumind.localhost` nên trình duyệt vứt nó ở host khác, và
 triệu chứng là _thành công giả_ - đăng nhập trả 200 mà phiên không tồn tại).
 
 ## 3. Hình dạng đường dẫn
@@ -71,7 +71,7 @@ triệu chứng là _thành công giả_ - đăng nhập trả 200 mà phiên kh
   `MAIN_URL` của `@tsumind/ui` chỉ dành cho URL tuyệt đối thật sự cần: thẻ
   canonical, ảnh OG, `sitemap.xml`, `robots.txt`.
 - **`/api/*` là bề mặt máy gọi máy**, không phải trang. `robots.txt` chặn nó;
-  khu vực riêng tư (`/settings`; trang điều hành đã sang `console.tsudev.com` từ CP3) thì dùng thẻ `noindex` chứ
+  khu vực riêng tư (`/settings`; trang điều hành đã sang `console.tsumind.com` từ CP3) thì dùng thẻ `noindex` chứ
   KHÔNG dùng `Disallow` - lý do ghi ở đầu `pages/robots.txt.ts`.
 
 ## 4. Cổng chặn hồi quy

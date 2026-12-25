@@ -15,7 +15,7 @@ const { prisma } = require('../src/index')
 
 async function main() {
   // --- Users ---
-  // tsumind (tên cũ `tsudev`) là OWNER - quản trị cao nhất, bậc duy nhất tạo được tài khoản và cấp
+  // tsumind là OWNER - quản trị cao nhất, bậc duy nhất tạo được tài khoản và cấp
   // vai trò. `update.role` được đặt CÓ CHỦ ĐÍCH (khác các user khác dưới đây):
   // tài khoản tsumind đã tồn tại từ đợt seed cũ với role ADMIN, nên phải nâng nó
   // ở nhánh update, không chỉ nhánh create. Đây là đường DUY NHẤT cấp OWNER -
@@ -24,9 +24,9 @@ async function main() {
   // minh - đây là tài khoản gốc, không đi qua luồng đăng ký nên không có token
   // xác minh nào. Đặt ở CẢ create lẫn update vì tài khoản đã tồn tại từ đợt seed
   // cũ (emailVerifiedAt = NULL), cùng lý do với role.
-  // DB dev dựng trước 15/12/2026 còn tên cũ `tsudev`: đổi tên tại chỗ, đừng sinh OWNER thứ hai.
+  // DB dev dựng trước 15/12/2026 còn tên cũ: đổi tên tại chỗ, đừng sinh OWNER thứ hai.
   if (!(await prisma.user.findUnique({ where: { username: 'tsumind' } }))) {
-    await prisma.user.updateMany({ where: { username: 'tsudev' }, data: { username: 'tsumind' } })
+    await prisma.user.updateMany({ where: { username: 'tsudev' }, data: { username: 'tsumind' } }) // TMNC-EXCEPTION: tên cũ trong DB dev
   }
   const admin = await prisma.user.upsert({
     where: { username: 'tsumind' },
@@ -35,7 +35,7 @@ async function main() {
       username: 'tsumind',
       // Email giả cục bộ (ACC1): repo Public, không đặt hộp thư thật của OWNER vào đây.
       // Nhánh `update` không chạm email nên DB đã có giữ nguyên.
-      email: 'tsumind@tsudev.localhost',
+      email: 'tsumind@tsumind.localhost',
       displayName: 'Nguyễn Trang Tình Sử',
       role: 'OWNER',
       emailVerifiedAt: new Date(),
@@ -66,12 +66,12 @@ async function main() {
   // --- Blog posts ---
   const posts = [
     {
-      slug: 'welcome-to-tsudev',
+      slug: 'welcome-to-tsumind',
       title: 'Chào mừng đến với TsuMIND',
       excerpt: 'Nơi phát hành ứng dụng tự phát triển, kèm tài liệu cài đặt và blog kỹ thuật.',
       tags: ['thông báo', 'giới thiệu'],
       contentMd:
-        '# Chào mừng\n\ntsudev là website cá nhân để **phát hành các ứng dụng tự phát triển**: mỗi bản cài đặt kèm **SHA-256** do máy chủ tính và **chữ ký Ed25519** xác minh được bằng khoá công khai, cùng **tài liệu** cài đặt và **blog** kỹ thuật.\n\n> Decoding the Future, One Commit at a Time.',
+        '# Chào mừng\n\nTsuMIND là website cá nhân để **phát hành các ứng dụng tự phát triển**: mỗi bản cài đặt kèm **SHA-256** do máy chủ tính và **chữ ký Ed25519** xác minh được bằng khoá công khai, cùng **tài liệu** cài đặt và **blog** kỹ thuật.\n\n> Decoding the Future, One Commit at a Time.',
     },
     {
       slug: 'kien-truc-microservices',
@@ -125,7 +125,7 @@ async function main() {
   // hiện được cả ba nhánh hiển thị ngay từ lần chạy đầu.
   const projects = [
     {
-      slug: 'tsudev-platform',
+      slug: 'tsumind-platform',
       name: 'TsuMIND Platform',
       summary:
         'Nền tảng web monorepo: phát hành ứng dụng, blog, tài liệu, đăng nhập và object storage.',
@@ -141,7 +141,7 @@ async function main() {
       sortOrder: 1,
     },
     {
-      slug: 'tsudev-trust-crypto',
+      slug: 'tsumind-trust-crypto',
       name: 'Ký bản phát hành TsuMIND',
       summary:
         'Thư viện ký Ed25519 viết bằng Rust biên dịch sang WASM - ký checksum của mọi tệp cài đặt phát hành trên tsumind.com.',
@@ -159,7 +159,7 @@ async function main() {
       sortOrder: 2,
     },
     {
-      slug: 'tsudev-ui',
+      slug: 'tsumind-ui',
       name: '@tsumind/ui',
       summary:
         'Hệ thống thiết kế ba chế độ Sáng · Ấm · Tối: token màu, component dùng chung, Storybook.',
@@ -209,7 +209,7 @@ async function main() {
   // qua được chính phép kiểm của mình là một seed nói dối về hệ thống.
   const releases = [
     {
-      slug: 'tsudev-ui',
+      slug: 'tsumind-ui',
       version: '0.1.0',
       platform: 'SOURCE',
       externalUrl: 'https://tsumind.com/docs',
@@ -239,7 +239,7 @@ async function main() {
       minOsVersion: 'Windows 10 64-bit',
     },
     {
-      slug: 'tsudev-trust-crypto',
+      slug: 'tsumind-trust-crypto',
       version: '0.1.0',
       platform: 'SOURCE',
       externalUrl: 'https://tsumind.com/security',

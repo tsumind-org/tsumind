@@ -54,7 +54,7 @@ const call = (path: string, headers: Record<string, string>) => {
     {
       method: 'POST',
       query: { path: [path] },
-      headers: { 'cf-ipcountry': 'VN', cookie: 'tsudev.session-token=bi-mat', ...headers },
+      headers: { 'cf-ipcountry': 'VN', cookie: 'next-auth.session-token=bi-mat', ...headers },
       body: { id: 'x'.repeat(22) },
       socket: {},
     } as unknown as NextApiRequest,

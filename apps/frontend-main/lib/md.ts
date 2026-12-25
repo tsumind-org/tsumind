@@ -152,7 +152,8 @@ function embedFor(text: string): string | null {
 }
 
 const isExternal = (url: string): boolean =>
-  /^https?:\/\//i.test(url) && !/^https?:\/\/(?:[a-z0-9-]+\.)*tsudev\.com(?:[/:?#]|$)/i.test(url);
+  /^https?:\/\//i.test(url) &&
+  !/^https?:\/\/(?:[a-z0-9-]+\.)*(?:tsumind|tsudev)\.com(?:[/:?#]|$)/i.test(url); // TMNC-EXCEPTION: nội dung cũ còn liên kết tên miền cũ
 
 /** Trạng thái của MỘT lần vẽ (đồng bộ, nên biến mô-đun là đủ). */
 const state = { images: 0 };

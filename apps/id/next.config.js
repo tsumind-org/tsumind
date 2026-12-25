@@ -13,7 +13,7 @@
 // Site chính (hồ sơ công khai, ADR-0008 repo) - cùng cách suy như config của frontend-main.
 const MAIN_URL = (
   process.env.NEXT_PUBLIC_MAIN_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://tsumind.com' : 'http://tsudev.localhost:8080')
+  (process.env.NODE_ENV === 'production' ? 'https://tsumind.com' : 'http://tsumind.localhost:8080')
 ).replace(/\/+$/, '');
 
 const nextConfig = {

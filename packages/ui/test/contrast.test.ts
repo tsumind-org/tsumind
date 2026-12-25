@@ -194,7 +194,7 @@ const PAIRS: Array<[string, string, number, string]> = [
   // và ô nhập KHÔNG nhìn thấy được theo WCAG 1.4.11. Đó là khiếm khuyết của bảng
   // màu v1.0.0, không phải của app; nó đã được đẩy ngược lên repo token trung tâm
   // và bảng chuẩn từ v2.8.0 mang sẵn `border-control`. Số đo đầy đủ giữ ở
-  // `$accessibility_gap` trong tokens/extensions.tsudev-web.json.
+  // `$accessibility_gap` trong tokens/extensions.tsumind-web.json.
   ['--border-control', '--bg-base', 3, 'viền vùng tương tác trên nền trang'],
   ['--border-control', '--bg-surface', 3, 'viền vùng tương tác trên card'],
   ['--border-control', '--bg-subtle', 3, 'viền vùng tương tác trên khối lồng'],
@@ -325,7 +325,7 @@ function blendRgba(rgba: string, bg: string): string {
 }
 
 /**
- * Nhãn OPEN/PRIVATE (phiếu ECO2, tsudev-standards PRODUCT_POLICY 3.7.7): chữ phải đạt 4.5:1 trên MỌI
+ * Nhãn OPEN/PRIVATE (phiếu ECO2, tsumind-standards PRODUCT_POLICY 3.7.7): chữ phải đạt 4.5:1 trên MỌI
  * điểm của nền. Nền là chuyển sắc -from → -to rồi phủ lớp bóng `--ribbon-gloss` (mạnh nhất ở mép trên).
  * Nội suy sRGB giữa hai điểm đổi đơn điệu từng kênh ⇒ độ chói đơn điệu ⇒ điểm tệ nhất là một trong hai
  * đầu; đo cả hai đầu SAU KHI trộn lớp bóng ở alpha cao nhất (điểm sáng nhất có thể có).

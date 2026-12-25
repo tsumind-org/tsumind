@@ -42,7 +42,7 @@ describe('data/trust.json - bằng chứng tự kiểm chứng được', () => 
   });
 
   it('trang An toàn của sản phẩm trỏ đúng sản phẩm có trong danh bạ, bằng https', () => {
-    // Trang An toàn nằm dưới CHÍNH website của sản phẩm trong danh bạ - đổi tên miền (tsudev.com → tsumind.com, TM10)
+    // Trang An toàn nằm dưới CHÍNH website của sản phẩm trong danh bạ - đổi tên miền (TM10)
     // thì danh bạ và trust.json phải đổi cùng nhau, không ghim tên miền cứng ở đây.
     for (const [id, url] of Object.entries(trust.products)) {
       const app = ECOSYSTEM_APPS.find((a) => a.id === id);

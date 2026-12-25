@@ -11,7 +11,7 @@
 @layer theme, base, components, utilities;
 
 @import '../../../packages/ui/src/tokens.css' layer(base);
-/* Lớp BẢN SẮC SẢN PHẨM (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2): nạp SAU
+/* Lớp BẢN SẮC SẢN PHẨM (tsumind-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2): nạp SAU
    tokens.css, có hiệu lực nhờ <html data-product="tsumind"> ở pages/_document.tsx.
    Màu nhấn, bo góc (--radius-control) và font tiêu đề (--font-display) đến từ
    .standards/tokens/products/tsumind.json - KHÔNG khai lại ở repo này, trừ khối phông ngay dưới. */
@@ -19,7 +19,7 @@
 /* Font TỰ HOST. Đừng thay bằng @import từ fonts.googleapis.com - đã thử và nó
    IM LẶNG KHÔNG NẠP GÌ trong nhiều tháng.
 
-   CSP thật của production (đo 28/10/2026 bằng `curl -I https://tsudev.com/`):
+   CSP thật của production (đo 28/10/2026 bằng `curl -I https://tsumind.com/`):
 
      style-src 'self' 'unsafe-inline'
      font-src  'self' data:
@@ -592,7 +592,7 @@ html:has(.tsu-intro) .tsu-reveal-cell {
   -webkit-mask-image: radial-gradient(70% 90% at 50% 0%, #000 10%, transparent 75%);
 }
 
-/* Hoạ tiết chữ ký `quang-sang` của TsuMIND (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4;
+/* Hoạ tiết chữ ký `quang-sang` của TsuMIND (tsumind-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4;
    `.standards/tokens/products/tsumind.json` motif): quầng sáng ở ĐỈNH hero, TĨNH, vẽ bằng `--glow` và
    `--accent` của chính sản phẩm. Độ phủ ≤ 15%: `--glow` mang alpha 0.10/0.14, `--accent` pha tối đa 12%
    - chữ đè lên giữ nguyên tương phản. `test/quangSang.test.ts` canh cả hai điều đó (và cấm animation).
@@ -649,7 +649,7 @@ html:has(.tsu-intro) .tsu-reveal-cell {
   border-color: color-mix(in srgb, var(--sp) 60%, var(--border));
 }
 
-/* Nhãn OPEN / PRIVATE góc TRÊN PHẢI của thẻ app/trò chơi (ECO1-a; ECO2 25/11/2026 - tsudev-standards
+/* Nhãn OPEN / PRIVATE góc TRÊN PHẢI của thẻ app/trò chơi (ECO1-a; ECO2 25/11/2026 - tsumind-standards
    PRODUCT_POLICY 3.7.7): OPEN = repo GitHub công khai, PRIVATE = repo riêng tư (suy từ bản chụp
    `visibility`, không khai tay). Tam giác PHỦ KÍN tới sát góc thẻ (clip-path), chữ chạy chéo 45°. Khung tự
    cắt nên thẻ không phải overflow:hidden - focus ring và quầng bóng của thẻ giữ nguyên; góc bo theo thẻ.

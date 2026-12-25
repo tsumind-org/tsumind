@@ -16,7 +16,7 @@
 - [ ] Thêm endpoint trình duyệt gọi ⇒ đã mở rộng proxy `apps/*/pages/api/<domain>/[...path]`
 - [ ] Route ghi mới tự gọi `requireAdmin()`/`requireModerator()` (không dựa vào middleware)
 - [ ] Sửa `packages/trust-crypto/src/lib.rs` ⇒ đã dựng lại và commit `.wasm`
-- [ ] Đổi token màu ⇒ sửa `tokens/extensions.tsudev-web.json` rồi `npm run tokens:sync`
+- [ ] Đổi token màu ⇒ sửa `tokens/extensions.tsumind-web.json` rồi `npm run tokens:sync`
 - [ ] Xoá service/thư mục ⇒ đã chuyển các test nằm trong nó mà canh thứ ở ngoài
 - [ ] Không có em-dash (U+2014), không có secret thật trong file theo dõi
 - [ ] Cần deploy/việc tay sau merge ⇒ ghi vào phiếu bàn giao

@@ -54,8 +54,8 @@ describe('CSP', () => {
 
 describe('cấu hình phát hành', () => {
   const w = read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, '');
-  test('chỉ console.tsudev.com; workers.dev và preview tắt', () => {
-    expect(w).toContain('"console.tsudev.com"');
+  test('giữ tên miền cũ của console; workers.dev và preview tắt', () => {
+    expect(w).toContain('"console.tsudev.com"'); // TMNC-EXCEPTION: tên miền cũ còn phục vụ (ADR-0006)
     expect(w).toContain('"workers_dev": false');
     expect(w).toContain('"preview_urls": false');
   });
@@ -108,11 +108,11 @@ describe('proxy điều hành (CP3)', () => {
     expect(s).toContain('upstreamPath(parts)');
   });
   test('isSameOrigin: Sec-Fetch-Site thắng, thiếu cả hai thì từ chối', () => {
-    const host = 'console.tsudev.com';
+    const host = 'console.tsumind.com';
     expect(isSameOrigin({ host, 'sec-fetch-site': 'same-origin' })).toBe(true);
     expect(isSameOrigin({ host, 'sec-fetch-site': 'same-site' })).toBe(false);
     expect(isSameOrigin({ host, origin: `https://${host}` })).toBe(true);
-    expect(isSameOrigin({ host, origin: 'https://blog.tsudev.com' })).toBe(false);
+    expect(isSameOrigin({ host, origin: 'https://blog.tsumind.com' })).toBe(false);
     expect(isSameOrigin({ host, origin: 'null' })).toBe(false);
     expect(isSameOrigin({ host })).toBe(false);
   });

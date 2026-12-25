@@ -92,7 +92,7 @@ export function htmlToText(html: string): string {
 const from = () => process.env.MAIL_FROM || 'TsuMIND <no-reply@tsumind.com>'
 
 // Thư gửi từ `no-reply@` nên người nhận bấm "Trả lời" phải tới một hộp thư có người
-// đọc (tsudev-standards EMAIL.md v1.0.0, phiếu EM2).
+// đọc (tsumind-standards EMAIL.md v1.0.0, phiếu EM2).
 export const contactInbox = () => process.env.MAIL_REPLY_TO || 'contact@tsumind.com'
 
 /**

@@ -1,6 +1,6 @@
 # Danh sách loại trừ khi chuyển bản sao repo này sang máy khác:
 #
-#   rsync -az --exclude-from=.rsync-exclude <nguon>:projects/tsudev/ ~/projects/tsudev/
+#   rsync -az --exclude-from=.rsync-exclude <nguon>:projects/tsumind/ ~/projects/tsumind/
 #
 # ⚠️ ĐÂY KHÔNG PHẢI .gitignore. Nhiều thứ git bỏ qua thì VẪN PHẢI đi theo -
 # `.env`, `.env.bak-*`, `backup/`, `apps/frontend-main/.dev.vars`,

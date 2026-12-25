@@ -44,7 +44,7 @@ declare global {
 /**
  * Middleware xác thực.
  *
- * Kiểm KHẲNG ĐỊNH DANH TÍNH do BFF ký (xem @tsumind/identity-token) - tsudev
+ * Kiểm KHẲNG ĐỊNH DANH TÍNH do BFF ký (xem @tsumind/identity-token) - TsuMIND
  * không dùng nhà cung cấp danh tính ngoài nào. Người dùng không bao giờ giữ token này; BFF ký lại cho từng
  * request từ phiên next-auth, với hạn dùng 120 giây.
  *
@@ -130,12 +130,12 @@ export const isReadMethod = (req: Request): boolean =>
   req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
 
 /**
- * Tên đăng nhập ĐÃ BỎ, không ai dùng lại được. 15/12/2026: tài khoản OWNER đổi `tsudev` -> `tsumind`.
+ * Tên đăng nhập ĐÃ BỎ, không ai dùng lại được. 15/12/2026: tài khoản OWNER đổi sang `tsumind`.
  *
  * Hai lý do phải chặn: (1) cookie phiên phát trước lúc đổi vẫn mang tên cũ, nên `lookupUser` từ chối
  * thẳng dù DB có dòng nào mang tên đó; (2) người lạ đăng ký lại tên cũ là mạo danh được chủ dự án. GIỮ VÔ THỜI HẠN.
  */
-const RETIRED_USERNAMES: ReadonlySet<string> = new Set(['tsudev']);
+const RETIRED_USERNAMES: ReadonlySet<string> = new Set(['tsudev']); // TMNC-EXCEPTION: tên đăng nhập đã bỏ, chặn vĩnh viễn
 export const isRetiredUsername = (username: string): boolean =>
   RETIRED_USERNAMES.has(username.trim().toLowerCase());
 
@@ -290,7 +290,7 @@ export const STEP_UP_TTL_SECONDS = 5 * 60;
 /** Mã lỗi máy đọc được khi thiếu/sai/hết hạn step-up. Frontend bắt mã này để mở hộp nhập TOTP. */
 export const STEP_UP_REQUIRED = 'STEP_UP_REQUIRED';
 
-const STEP_UP_TYP = 'tsudev-step-up-v1';
+const STEP_UP_TYP = 'tsudev-step-up-v1'; // TMNC-EXCEPTION: nhãn dẫn khoá ký, hai đầu phải khớp
 
 const stepUpKey = (secret: string): Buffer =>
   createHmac('sha256', secret).update(STEP_UP_TYP).digest();

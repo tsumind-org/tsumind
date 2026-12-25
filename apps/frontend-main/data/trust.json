@@ -19,36 +19,36 @@
       "id": "E4",
       "name": "security.txt (RFC 9116)",
       "status": "có, hạn 24/11/2027",
-      "url": "https://tsudev.com/.well-known/security.txt",
-      "measured": "2026-11-25"
+      "url": "https://tsumind.com/.well-known/security.txt",
+      "measured": "2026-12-26"
     },
     {
       "id": "E5",
       "name": "Qualys SSL Labs",
       "status": "A+ (4/4 điểm cuối)",
-      "url": "https://www.ssllabs.com/ssltest/analyze.html?d=tsudev.com&hideResults=on",
-      "measured": "2026-11-25"
+      "url": "https://www.ssllabs.com/ssltest/analyze.html?d=tsumind.com&hideResults=on",
+      "measured": "2026-12-26"
     },
     {
       "id": "E6",
       "name": "Mozilla HTTP Observatory",
       "status": "A+ (130 điểm, 12/12 kiểm tra)",
-      "url": "https://developer.mozilla.org/en-US/observatory/analyze?host=tsudev.com",
-      "measured": "2026-11-25"
+      "url": "https://developer.mozilla.org/en-US/observatory/analyze?host=tsumind.com",
+      "measured": "2026-12-26"
     },
     {
       "id": "E7",
-      "name": "HSTS preload (tsudev.com và mọi tên miền con)",
-      "status": "đã nộp - đang chờ đưa vào danh sách (pending)",
+      "name": "HSTS preload (tên miền cũ tsudev.com và mọi tên miền con)",
+      "status": "đã vào danh sách (preloaded)",
       "url": "https://hstspreload.org/?domain=tsudev.com",
-      "measured": "2026-11-25"
+      "measured": "2026-12-26"
     }
   ],
   "notApplicable": [
     {
       "id": "E8",
       "name": "Ký mã Windows (SignPath)",
-      "reason": "tsudev.com là website, không phát hành tệp .exe của riêng nó; từng sản phẩm ghi mục này trên trang /security của mình."
+      "reason": "tsumind.com là website, không phát hành tệp .exe của riêng nó; từng sản phẩm ghi mục này trên trang /security của mình."
     },
     {
       "id": "E9",
@@ -72,6 +72,6 @@
     "alg": "EdDSA (Ed25519)",
     "x": "Lmc2G6nePByEzN9AFsJXoi_40OlMi4m-2XCjhLM7Jco",
     "measured": "2026-12-05",
-    "note": "Đo 05/12/2026: JWKS phát hành ở tsumind.com và tsudev.com trả CÙNG khoá này, và CHỈ khoá này. Thay khoá tsu-2026-08-efdb94 (nghi lộ, XK-0001) - khớp docs/key-continuity/tsumind.json."
+    "note": "Đo 05/12/2026: JWKS phát hành ở tsumind.com và tên miền cũ trả CÙNG khoá này, và CHỈ khoá này. Thay khoá tsu-2026-08-efdb94 (nghi lộ, XK-0001) - khớp docs/key-continuity/tsumind.json."
   }
 }
