@@ -2,6 +2,8 @@
 
 > 26/12/2026 - HD-0007 (TM7 B7) XONG: `check-naming` full 844 → 0, cổng full bật trong CI. 👤 Máy dev chạy một lần các lệnh ở `docs/development.md`
 > mục "Chuyển máy dev sang tên mới" (đổi tên trong `.env`, dựng lại DB dev): trước đó `pre-push` ở thư mục chính báo lệch topology.
+> `deploy-2026.12.26.2` (`tsumind.com` `86309a78`, `id.` `6ec259fe`, `console.` `e27e6fd0`, Render `f01363bd`, #836), đã đo; trong `console.` chưa đo (sau
+> Cloudflare Access). 👤 HSTS preload cho `tsumind.com` chưa nộp. Script không thấy token tầng 1 nhóm `workers` nên deploy qua OAuth `wrangler-tsudev` (TMNC-EXCEPTION).
 > 26/12/2026 - D-19 xong: La bàn trỏ `tsumind-org/app-la-ban`; chụp lại kho gói (TsuContact về `contact.tsumind.com`) và số người đóng góp (TsuFiles 104);
 > `SECURITY.md` cùng mẫu Issue ghi `tsumind.com`. `deploy-2026.12.26.1` (`tsumind.com` `2ab15d38`, `id.` `2c7111dd`, `console.` `12ceb1cb`, Render `3bbe2f96`, #833), đã đo; menu trong `console.` chưa đo (sau Cloudflare Access). Rà sâu: 0 vi phạm. Winget: 8 PR `tsumind.*` còn chờ Microsoft.
 > 25/12/2026 - WEB-0053: logo Quly Thu Chi không nền, hai bản Sáng/Tối; `contact.tsumind.com` đã chạy nên thẻ TsuContact và `network-egress.json` bỏ tên miền cũ. `deploy-2026.12.25.13` (`tsumind.com` `32858bd6`, #831), đã đo.
