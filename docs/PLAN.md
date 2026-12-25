@@ -320,7 +320,7 @@ Nghiệm thu: phiếu TM7 mục 6.
 
 ## Phase TM5 - Issuer theo host + `id.tsumind.com` + cắt canonical B9 (phiếu TM56/UIF1B, ADR-0006)
 
-Kế hoạch chủ dự án duyệt 01/12/2026. Mỗi Phase con một PR + một ngữ cảnh.
+Kế hoạch chủ dự án duyệt 01/12/2026. Mỗi Phase con một PR, làm liên tục (HD-0281).
 
 ### TM5a - backend hai issuer (hành vi đang chạy không đổi)
 
@@ -599,7 +599,7 @@ axe 0 critical/serious hai chế độ, 390 px không cuộn ngang, `budget:js` 
       16/12/2026: XONG modal chân trang + `?app=` + VietQR kèm số tiền (`lib/vietQrSoTien.ts`, `/api/ung-ho/vietqr`, rà opus). CÒN: liên kết
       quốc tế: PayPal.me lên trang 16/12/2026 (👤 còn gửi thử 1-2 USD). GitHub Sponsors: 👤 mở ngoại lệ ADR-0036 16/12/2026, đã ghim URL +
       biểu tượng, BẬT 16/12/2026 sau khi trang Sponsors được duyệt
-- [ ] ⏰ **15/12/2026** (👤 hẹn làm sau 14/12): agent nhắc + hướng dẫn chủ dự án dựng kênh quốc tế theo
+- [x] (BỎ 25/12/2026: ADR-0047 bộ quy ước bỏ mọi hình thức ủng hộ) **15/12/2026** (👤 hẹn làm sau 14/12): agent nhắc + hướng dẫn chủ dự án dựng kênh quốc tế theo
       `docs/huong-dan-kenh-ung-ho.md` (đã xoá) (dòng `⏰ KUH` ở STATE); nhận URL công khai ⇒ ghim vào ECO-d
 - [x] ECO-e (XONG 11/12/2026: #582, Neon đã migrate, deploy-2026.12.11.3): gỡ Pro theo ADR-0030 bộ quy ước (HD-0090 đóng ở PR #371, bản 13.73.0 - sync bản đó trước): migration DROP `Entitlement`/`EntitlementEvent`/`ProReminderSent`/
       `PaymentIntent` (Neon `pg_dump` 18 + `age` TRƯỚC, migrate TRƯỚC gộp); gỡ `entitlements.ts`, `entitlementRoutes.ts`, `paymentRoutes.ts`,
