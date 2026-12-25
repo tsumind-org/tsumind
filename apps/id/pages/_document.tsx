@@ -33,7 +33,7 @@ export default class IdDocument extends Document<Props> {
   override render() {
     const { nonce } = this.props;
     return (
-      <Html lang="vi" data-theme="dark" data-product="tsudev">
+      <Html lang="vi" data-theme="dark" data-product="tsumind">
         <Head nonce={nonce}>
           <script nonce={nonce} dangerouslySetInnerHTML={{ __html: TT_SCRIPT }} />
           <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

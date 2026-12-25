@@ -14,7 +14,7 @@ const ROOT = join(__dirname, '..');
 const REPO = join(ROOT, '..', '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const product = JSON.parse(
-  readFileSync(join(REPO, '.standards/tokens/products/tsudev.json'), 'utf8')
+  readFileSync(join(REPO, '.standards/tokens/products/tsumind.json'), 'utf8')
 ) as { layout: string; motif: string };
 
 /** Thân một luật CSS (khối đầu tiên khớp bộ chọn chính xác). */
@@ -24,11 +24,11 @@ function rule(css: string, selector: string): string {
   return css.slice(i, css.indexOf('}', i));
 }
 
-describe('bản sắc tsudev - bố cục cong + hoạ tiết quang-sang', () => {
+describe('bản sắc TsuMIND - bố cục cong + hoạ tiết quang-sang', () => {
   const css = read('styles/globals.css');
   const home = read('pages/index.tsx');
 
-  it('tsudev.json vẫn khai cong + quang-sang (đổi ở bộ quy ước ⇒ phải dựng lại trang chủ)', () => {
+  it('tsumind.json vẫn khai cong + quang-sang (đổi ở bộ quy ước ⇒ phải dựng lại trang chủ)', () => {
     expect(product.layout).toBe('cong');
     expect(product.motif).toBe('quang-sang');
   });
@@ -85,9 +85,9 @@ describe('bản sắc tsudev - bố cục cong + hoạ tiết quang-sang', () =>
     expect(body).not.toMatch(/animation|transition/);
   });
 
-  it('og-image sinh từ tsudev.json, cùng hoạ tiết, trần 15%', () => {
+  it('og-image sinh từ tsumind.json, cùng hoạ tiết, trần 15%', () => {
     const src = readFileSync(join(REPO, 'packages/brand/build-assets.js'), 'utf8');
-    expect(src).toMatch(/tokens', 'products', 'tsudev\.json'/);
+    expect(src).toMatch(/tokens', 'products', 'tsumind\.json'/);
     expect(src).toMatch(/motif !== 'quang-sang'/);
     expect(src).toMatch(/Math\.min\(Number\(m\[4\]\), 0\.15\)/);
   });

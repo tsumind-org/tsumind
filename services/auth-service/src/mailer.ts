@@ -275,6 +275,6 @@ export function securityAlertHtml(
   return `<p>Chào ${esc(displayName)},</p>
 <p>${esc(title)} trên tài khoản TsuMIND của bạn.</p>
 ${context ? `<p style="color:#555">${esc(context)}</p>` : ''}
-${notMeUrl ? `<p><a href="${esc(notMeUrl)}" style="display:inline-block;padding:10px 16px;background:#0868C4;color:#fff;border-radius:6px;text-decoration:none">Không phải tôi - đăng xuất mọi thiết bị</a></p>` : ''}
+${notMeUrl ? `<p><a href="${esc(notMeUrl)}" style="display:inline-block;padding:10px 16px;background:#046CB6;color:#fff;border-radius:6px;text-decoration:none">Không phải tôi - đăng xuất mọi thiết bị</a></p>` : ''}
 <p>Nếu KHÔNG phải bạn thực hiện, tài khoản của bạn có thể đã bị xâm nhập: hãy đổi mật khẩu của tài khoản Google hoặc GitHub bạn dùng để đăng nhập, rồi mở <a href="${esc(idUrl() || 'https://id.tsumind.com')}/settings/security">mục Bảo mật</a> để xoá passkey và liên kết lạ.</p>`
 }

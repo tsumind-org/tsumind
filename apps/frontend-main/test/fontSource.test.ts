@@ -189,24 +189,34 @@ describe('font tự host - cổng canh nguồn', () => {
    * 3b. Font TIÊU ĐỀ của bản sắc sản phẩm (tsudev-standards v5.0.0) cũng phải tự host.
    *
    * `--font-display` không nằm trong tokens.css mà trong `.standards/tokens/products.css`
-   * (khối `[data-product="tsudev"]`). Bộ quy ước đổi `fontDisplay` của tsudev mà repo
+   * (khối `[data-product="tsumind"]`). Bộ quy ước đổi `fontDisplay` của tsumind mà repo
    * không tải font mới thì tiêu đề lặng lẽ rơi về font dự phòng - hoặc tệ hơn, về
    * bản Inter cài sẵn trên máy người xem, mỗi máy một bản.
    */
-  test('họ font đầu của --font-display (data-product="tsudev") có @font-face', () => {
+  // Trình duyệt bỏ qua @import đứng sau một khối luật: chèn nhầm chỗ là mất cả Tailwind hoặc phông mà không báo lỗi.
+  test('mọi @import của globals.css đứng trước khối luật đầu tiên', () => {
+    const css = readFileSync(join(APP, 'styles/globals.css'), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      ''
+    );
+    expect(css.lastIndexOf('@import')).toBeGreaterThan(0);
+    expect(css.lastIndexOf('@import')).toBeLessThan(css.indexOf('{'));
+  });
+
+  test('họ font đầu của --font-display (data-product="tsumind") có @font-face', () => {
     const products = readFileSync(
       join(__dirname, '../../../.standards/tokens/products.css'),
       'utf8'
     );
     const fontsCss = readFileSync(join(APP, 'styles/fonts.css'), 'utf8');
     const _document = readFileSync(join(APP, 'pages/_document.tsx'), 'utf8');
-    expect(_document).toMatch(/data-product="tsudev"/);
+    expect(_document).toMatch(/data-product="tsumind"/);
 
     // globals.css ĐƯỢC PHÉP ghi đè font tiêu đề trong lúc chờ bộ quy ước nhận đề xuất (đã dùng
     // 25/11/2026 trước v6.0.0) - khi có thì nó mới là giá trị trình duyệt dùng, nên kiểm trước.
     const globals = readFileSync(join(APP, 'styles/globals.css'), 'utf8');
-    const ghiDe = globals.match(/:root\[data-product='tsudev'\]\s*\{([^}]+)\}/);
-    const khoi = ghiDe ?? products.match(/:root\[data-product="tsudev"\]\s*\{([^}]+)\}/);
+    const ghiDe = globals.match(/:root\[data-product='tsumind'\]\s*\{([^}]+)\}/);
+    const khoi = ghiDe ?? products.match(/:root\[data-product="tsumind"\]\s*\{([^}]+)\}/);
     expect(khoi).not.toBeNull();
     const m = (khoi?.[1] ?? '').match(/--font-display:\s*([^;]+);/);
     expect(m).not.toBeNull();

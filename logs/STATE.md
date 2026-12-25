@@ -2,6 +2,8 @@
 
 > 25/12/2026 - #822 vào `main`, Render đang chạy bản này: gỡ bí mật chung nâng bản kê. Hồ sơ OpenSSF trong repo đã đúng hiện trạng (TsuMIND, AGPL-3.0, không còn blog);
 > 👤 mở đường dẫn điền sẵn, sửa ô Homepage thành `https://tsumind.com`, bấm lưu. 👤 CodeQL #179 (`scripts/cloudflare-token.js`) là báo nhầm, chờ đồng ý đóng.
+> 25/12/2026 - XD4R: đổi bảng màu ba app sang lớp `tsumind`, chờ chủ dự án duyệt PR rồi deploy cả ba app và Render (màu nút trong email).
+> #822 chạy ở Render, #823 đã gộp, CodeQL #179 đã đóng là báo nhầm (chủ dự án đồng ý).
 > 📌 Chủ dự án 25/12/2026: KHÔNG chờ ngày hẹn tự đặt. Gặp dòng ⏰ thì đo điều kiện, đạt là làm ngay; chỉ giữ ngày khi đã hứa công khai, hạn pháp lý hoặc
 > chờ bên ngoài. Đã gỡ bí mật chung `VERSIONS_RAISE_TOKEN` trước hẹn (không repo nào còn dùng); 👤 xoá biến đó ở Render sau khi bản mới chạy.
 > Giữ 25/01/2027 cho TsuDisk và Sound Db (đã công bố ở `/privacy`, xoá dữ liệu không lấy lại được): máy chủ tự chạy, không chặn việc nào.
