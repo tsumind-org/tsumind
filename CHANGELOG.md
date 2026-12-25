@@ -15,6 +15,7 @@ phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyê
 <https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.25.11 - 25/12/2026 - Giữ con trỏ trong ô OTP ở `id.` và `console.`, thêm mục Ứng dụng vào menu (#825).
 - deploy-2026.12.25.10 - 25/12/2026 - Bảng màu TsuMIND cho `tsumind.com`, `id.`, `console.` (XD4R, #824).
 - deploy-2026.12.25.9 - 25/12/2026 - Báo trước việc ngừng tài khoản Sound Db từ 25/01/2027, cùng ngày với TsuDisk (#821).
 - deploy-2026.12.25.8 - 25/12/2026 - `/privacy` ghi đúng hạn lưu: nhật ký đăng nhập 90 ngày, nhật ký kiểm tra ứng dụng 12 tháng (#819).

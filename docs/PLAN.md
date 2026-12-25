@@ -11,7 +11,7 @@ Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng �
 
 ## Phase SKY1 - Nền thiên hà cho `tsumind.com` (chủ dự án quyết 25/12/2026, ADR-0007)
 
-- [x] `lib/galaxy.ts` + `components/SkyBackdrop.tsx`: thiên hà xoay, tinh vân, sao chớp, sao xẹt, sao chổi, vụ nổ sao; hai chế độ màu; giảm chuyển động thì đứng yên
+- [x] `lib/galaxy.ts` + `components/SkyBackdrop.tsx`: thiên hà xoay, tinh vân, sao chớp, sao xẹt, sao chổi, vụ nổ sao; hai chế độ màu; bụi sao theo con trỏ ở vùng trống; giảm chuyển động thì đứng yên
 - [ ] Duyệt PR, deploy `tsumind.com`, đo trang thật
 
 ## Kế hoạch huy hiệu

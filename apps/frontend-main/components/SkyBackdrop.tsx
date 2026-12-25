@@ -10,6 +10,9 @@ type Props = {
 const SPARE = 120;
 /** Người dùng vừa chạm/bấm/gõ: nền dừng chừng này để trang phản hồi trước. */
 const YIELD_MS = 400;
+/** Con trỏ đang ở trên những thứ này là đang đọc hoặc thao tác, không phải vùng trống: bụi sao không chạy theo. */
+const CONTENT =
+  'a, button, input, select, textarea, label, summary, article, header, footer, h1, h2, h3, h4, p, li, table, pre, form, [role="dialog"], .bg-surface';
 
 /**
  * Nền thiên hà của tsumind.com (chủ dự án 25/12/2026, ADR-0007). Chỉ khung + vòng đời; phần vẽ (`lib/galaxy.ts`) chạy ở
@@ -119,6 +122,27 @@ export default function SkyBackdrop({ full }: Props) {
         onVisible();
       }, YIELD_MS);
     };
+    // Chỉ chuột: ngón tay che mất hiệu ứng, và bút/cảm ứng kéo là để cuộn. Gộp về một tin mỗi khung hình.
+    let raf = 0;
+    let at: { x: number; y: number } | null = null;
+    const tell = () => {
+      if (raf || motion.matches) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        send({ type: 'point', at });
+      });
+    };
+    const onMove = (e: PointerEvent) => {
+      const free =
+        e.pointerType === 'mouse' && e.target instanceof Element && !e.target.closest(CONTENT);
+      if (!free && !at) return;
+      at = free ? { x: e.clientX, y: e.clientY } : null;
+      tell();
+    };
+    const onLeave = () => {
+      at = null;
+      tell();
+    };
     // Đã cuộn vào phần đọc: hạ độ sáng cả nền.
     const onScroll = () =>
       el.toggleAttribute('data-reading', window.scrollY > window.innerHeight * 0.35);
@@ -134,6 +158,8 @@ export default function SkyBackdrop({ full }: Props) {
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    root.addEventListener('pointerleave', onLeave);
     window.addEventListener('pointerdown', onInput, { passive: true, capture: true });
     window.addEventListener('keydown', onInput, { passive: true, capture: true });
     onScroll();
@@ -148,6 +174,9 @@ export default function SkyBackdrop({ full }: Props) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointerleave', onLeave);
+      window.cancelAnimationFrame(raf);
       window.removeEventListener('pointerdown', onInput, { capture: true });
       window.removeEventListener('keydown', onInput, { capture: true });
       window.clearTimeout(yielding);

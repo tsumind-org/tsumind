@@ -44,6 +44,12 @@ describe('nền thiên hà', () => {
     expect(Number(m?.[2]) / Number(m?.[1])).toBeLessThanOrEqual(12);
   });
 
+  it('con trỏ: chỉ chuột, chỉ ở vùng trống, tắt khi giảm chuyển động', () => {
+    expect(shell).toMatch(/pointerType === 'mouse'[^;]*!e\.target\.closest\(CONTENT\)/);
+    expect(shell).toMatch(/if \(raf \|\| motion\.matches\) return;/);
+    expect(shell).toMatch(/removeEventListener\('pointermove', onMove\)/);
+  });
+
   it('là trang trí: aria-hidden, dưới nội dung, không bắt chuột', () => {
     expect(shell).toMatch(/className="tsu-sky"[^>]*aria-hidden="true"/);
     const rule = css.slice(css.indexOf('.tsu-sky {'), css.indexOf('}', css.indexOf('.tsu-sky {')));

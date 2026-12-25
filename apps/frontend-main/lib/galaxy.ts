@@ -21,7 +21,10 @@ export type SkyLayers = {
 /** `lite`: điện thoại - cùng cảnh, ít nét hơn để dựng nhanh. */
 export type SkyOptions = { light: boolean; full: boolean; still: boolean; lite: boolean };
 export type SkySize = { w: number; h: number; dpr: number };
+/** Con trỏ chuột đang ở vùng trống (toạ độ khung nhìn); `null` = đang ở trên nội dung hoặc ra ngoài. */
+export type SkyPointer = { x: number; y: number } | null;
 export type Sky = {
+  point: (at: SkyPointer) => void;
   resize: (size: SkySize) => void;
   run: (on: boolean) => void;
   stop: () => void;
@@ -234,7 +237,23 @@ type Nova = {
 };
 type Comet = { x: number; y: number; vx: number; vy: number; t: number };
 
+/** Bụi sao rơi ra sau con trỏ. */
+type Dust = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  t: number;
+  life: number;
+  hue: number;
+};
+
 const NOVA_LIFE = 6.5;
+/** Con trỏ nối nét tới các ngôi sao trong tầm này, thành một chòm sao nhỏ đi theo tay. */
+const LINK = 150;
+const LINK_MAX = 6;
+const DUST_MAX = 120;
 const FRAME_MS = 31;
 
 /** Dựng cảnh. Đứng yên tới khi `run(true)`. */
@@ -257,6 +276,13 @@ export function createSky(layers: SkyLayers, opt: SkyOptions, first: SkySize): S
   let meteors: Meteor[] = [];
   let novae: Nova[] = [];
   let comet: Comet | null = null;
+  let dust: Dust[] = [];
+  let pointer: SkyPointer = null;
+  let from: SkyPointer = null; // vị trí con trỏ ở khung trước
+  let halo = 0; // độ sáng quầng quanh con trỏ, tăng giảm dần để không chớp
+  let idle = 0;
+  let trail = 0;
+  const seen = { x: 0, y: 0 };
   // Lần đầu tới sớm để người xem thấy ngay; sau đó thưa ra. Trang đọc chữ (`full` = false) thưa hơn nhiều.
   let nextMeteor = opt.full ? 1.2 : 4;
   let nextNova = opt.full ? 2.5 : 12;
@@ -407,6 +433,8 @@ export function createSky(layers: SkyLayers, opt: SkyOptions, first: SkySize): S
       if (c.x > w + 260) comet = null;
     }
 
+    drawPointer(dt);
+
     nextNova -= dt;
     if (nextNova <= 0) {
       addNova();
@@ -477,10 +505,77 @@ export function createSky(layers: SkyLayers, opt: SkyOptions, first: SkySize): S
     if (!opt.still && on) raf = requestAnimationFrame(loop);
   };
 
+  const drawPointer = (dt: number) => {
+    if (pointer) {
+      const x0 = from ? from.x : pointer.x;
+      const y0 = from ? from.y : pointer.y;
+      const moved = Math.hypot(pointer.x - x0, pointer.y - y0);
+      idle = moved > 1 ? 0 : idle + dt;
+      // Rải đều theo quãng đường, cộng dồn qua các khung (di chậm thì mỗi khung chỉ vài px); đứng yên thì không rơi bụi.
+      trail += moved;
+      const n = Math.min(9, Math.floor(trail / 6));
+      trail = n === 9 ? 0 : trail - n * 6;
+      for (let i = 0; i < n && dust.length < DUST_MAX; i++) {
+        const k = (i + Math.random()) / n;
+        dust.push({
+          x: x0 + (pointer.x - x0) * k + rnd(-4, 4),
+          y: y0 + (pointer.y - y0) * k + rnd(-4, 4),
+          vx: rnd(-14, 14),
+          vy: rnd(-6, 22),
+          r: rnd(0.8, 2.3),
+          t: 0,
+          life: rnd(0.9, 1.9),
+          hue: Math.floor(Math.random() * embers.length),
+        });
+      }
+      seen.x = pointer.x;
+      seen.y = pointer.y;
+      from = pointer;
+    } else from = null;
+
+    const goal = pointer && idle < 1.5 ? 1 : 0;
+    halo += (goal - halo) * Math.min(1, dt * 5);
+    if (halo > 0.02) {
+      stamp(g, ringGlow, seen.x, seen.y, 70, 0.2 * halo * p.gain);
+      stamp(g, flashGlow, seen.x, seen.y, 16, 0.45 * halo * p.gain);
+      const near = twinkles
+        .map((s) => ({ s, d: Math.hypot(s.x - seen.x, s.y - seen.y) }))
+        .filter((e) => e.d < LINK)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, LINK_MAX);
+      g.strokeStyle = rgba(p.ring, 1);
+      g.lineWidth = 0.8;
+      for (const { s, d } of near) {
+        const a = (1 - d / LINK) * halo;
+        g.globalAlpha = 0.55 * a;
+        g.beginPath();
+        g.moveTo(seen.x, seen.y);
+        g.lineTo(s.x, s.y);
+        g.stroke();
+        stamp(g, starGlow, s.x, s.y, 10, 0.6 * a);
+      }
+    }
+    dust = dust.filter((d) => (d.t += dt) < d.life);
+    for (const d of dust) {
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      const a = 1 - d.t / d.life;
+      stamp(g, embers[d.hue]!, d.x, d.y, d.r * 5, 0.65 * a);
+      g.globalAlpha = a * p.gain;
+      g.fillStyle = rgba(p.flash, 1);
+      g.beginPath();
+      g.arc(d.x, d.y, d.r * a, 0, TAU);
+      g.fill();
+    }
+  };
+
   resize(first);
   paintSpiral(layers.spiral, opt.light, opt.lite, p);
   return {
     resize,
+    point: (at) => {
+      pointer = at;
+    },
     run,
     stop: () => {
       cancelAnimationFrame(raf);
