@@ -15,6 +15,7 @@ phiên bản app của hệ tsudev); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyê
 <https://github.com/tsudev-org/tsudev/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.25.7 - 25/12/2026 - Trang quyền riêng tư của TsuLich ở `/privacy/tsulich`, dùng cho hồ sơ Google Play (#817).
 - deploy-2026.12.25.6 - 25/12/2026 - Báo trước việc ngừng tài khoản TsuDisk từ 25/01/2027; số mục ở các trang pháp lý hiện lại (trước đó trùng màu nền); icon trên Android không còn bị cắt tai cú (#813).
 - deploy-2026.12.25.5 - 25/12/2026 - Lưu thời điểm và phiên bản Điều khoản, Chính sách quyền riêng tư mà người dùng đã đồng ý khi đăng nhập; nhật ký quản trị tự xoá sau 24 tháng (#811).
 - deploy-2026.12.25.4 - 25/12/2026 - Chính sách quyền riêng tư theo Nghị định 356/2025 và 392/2026: phản hồi trong 2 ngày làm việc; nhật ký bảo mật tự xoá sau 90 ngày với mọi tài khoản (#810). Các bản từ 16/12 tới 25/12 chưa ghi ở đây: xem nội dung thẻ trên GitHub và `logs/STATE.md`.

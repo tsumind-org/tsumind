@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.
+> 25/12/2026 - HD-0267: `tsuswico` đã nâng bản kê thật; `compass` đã đăng ký, chờ bản đầu tiên có cổng.
 > 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. `sounddb` đã nâng thật, phiếu ĐÓNG. Còn ở repo app: `tsucontact` thiếu ruleset thẻ (👤).
 > 25/12/2026 - `deploy-2026.12.25.6` (`tsumind.com` `302daecc`, `id.` `9a19d994`, `console.` `a3c3f938`, Render `a1a82153`, #813): thông báo ngừng tài khoản
 > TsuDisk từ 25/01/2027, sửa chữ tàng hình ở trang pháp lý, icon Android. Đã đo. Vài giây sau deploy có tệp tĩnh trả 404, đo lại thì hết.

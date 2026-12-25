@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0099
 - **Từ**: tsumind-org/app-lich (máy `dell`) - **Đến**: tsumind-org/tsumind
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: ĐANG LÀM, trang ở PR #817, chờ deploy
+- **Trạng thái**: ĐÓNG 25/12/2026
 - **Ưu tiên / hạn**: cao - chặn việc nộp Google Play, mở từ 26/12/2026
 - **AKB**: không
 
@@ -50,5 +50,6 @@ https://lich.tsumind.com/privacy      200
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: chọn phương án trang riêng. Nội dung đối chiếu với manifest, `TaiVe.kt`, `KhoAnToan.kt` của app-lich `6006898`. Chưa lên production.
-- **Ngày**:
+- **Đã làm**: chọn phương án trang riêng. Nội dung đối chiếu với manifest, `TaiVe.kt`, `KhoAnToan.kt` của app-lich `6006898`. Lên production ở `deploy-2026.12.25.7` (#817): trả 200 không cần đăng nhập, nội dung của TsuLich.
+- **Lưu ý cho app-lich**: trang này ghi `privacy@tsumind.com`, trang ở `lich.tsumind.com/privacy` ghi `lienhe@tsumind.com`. `docs/store/google-play.md` mục 1 còn ghi "chưa có trang".
+- **Ngày**: 25/12/2026
