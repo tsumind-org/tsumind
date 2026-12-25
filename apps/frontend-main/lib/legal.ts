@@ -48,6 +48,7 @@ export const TERMS_DOC_DATES = {
 // 25/12/2026: nêu tên từng bên xử lý dữ liệu (phiếu NB1R, ADR-0010).
 // 25/12/2026: bỏ hai cam kết chưa có hồ sơ chứng minh (hợp đồng với từng bên, đã nộp hồ sơ chuyển dữ liệu).
 // 25/12/2026: thời hạn thực hiện quyền theo Điều 5 NĐ 356 (thay mốc 72 giờ của NĐ 13 đã hết hiệu lực); nhật ký 90 ngày.
+// 25/12/2026: bảng mục Đăng nhập tách nhật ký bảo mật của tài khoản (90 ngày) khỏi nhật ký kiểm tra ứng dụng (12 tháng).
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
   updated: '25/12/2026',

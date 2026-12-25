@@ -89,6 +89,14 @@ describe('/privacy: thời hạn khớp mã và luật hiện hành', () => {
       'SECURITY_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000'
     );
     expect(privacy).toContain('nhật ký bảo mật của tài khoản được lưu 90 ngày');
+    // Bảng ở mục Đăng nhập từng ghi lượt đăng nhập giữ 12 tháng, trái với mã (sửa 25/12/2026).
+    expect(privacy).toMatch(
+      /Nhật ký bảo mật của tài khoản: lượt đăng nhập[^<]*<\/td> <td>\(4\)<\/td> <td>90 ngày/
+    );
+    expect(read('services/auth-service/src/securityAudit.ts')).toContain('RETENTION_MONTHS = 12');
+    expect(privacy).toMatch(
+      /Nhật ký kiểm tra ứng dụng:[^<]*<\/td> <td>\(4\)<\/td> <td>Tối đa 12 tháng/
+    );
   });
 
   test('nhật ký quản trị 24 tháng: văn bản, lệnh dọn và trigger cùng một mốc', () => {

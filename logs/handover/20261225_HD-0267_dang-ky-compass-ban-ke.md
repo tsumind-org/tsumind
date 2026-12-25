@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0267
 - **Từ**: phiên điều phối `tsumind-org/tsumind-standards` - **Đến**: website chính `tsumind-org/tsumind`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: `tsuswico` XONG 25/12/2026; `compass` đã đăng ký, chờ lượt nâng đầu
 - **Ưu tiên**: cao với `tsuswico` (từ 01/01/2027 cổng phát hành chặn), vừa với `compass`
 - **Hạn**: `tsuswico` 31/12/2026, `compass` 15/01/2027
 
@@ -44,4 +44,7 @@ scripts/bi-mat-nang-ban-ke.sh --dat compass app-la-ban github,play
 
 ## 6. Kết quả xử lý
 
-(người xử lý ghi)
+- 25/12/2026: chủ dự án chạy hai lệnh ở mục 2, Render deploy `dep-dcmt2rivcj2c73bo7dp0` live. `dat-versions-env.sh --kiem`: cả hai repo ĐẠT.
+- API trả 401 khi không có bí mật ở cả 4 cặp sản phẩm và kênh.
+- `tsuswico`: run 51708043249 xanh, bản kê công khai có 26.11.2201 ở `github` và `scoop`.
+- `compass`: chưa nâng, chờ bản đầu tiên có cổng xuất bản. Nâng được thì đóng phiếu.

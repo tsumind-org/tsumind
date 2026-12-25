@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.
+> 25/12/2026 - HD-0267: `tsuswico` đã nâng bản kê thật; `compass` đã đăng ký, chờ bản đầu tiên có cổng.
 > 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. `sounddb` đã nâng thật, phiếu ĐÓNG. Còn ở repo app: `tsucontact` thiếu ruleset thẻ (👤).
 > 25/12/2026 - `deploy-2026.12.25.6` (`tsumind.com` `302daecc`, `id.` `9a19d994`, `console.` `a3c3f938`, Render `a1a82153`, #813): thông báo ngừng tài khoản
 > TsuDisk từ 25/01/2027, sửa chữ tàng hình ở trang pháp lý, icon Android. Đã đo. Vài giây sau deploy có tệp tĩnh trả 404, đo lại thì hết.
@@ -11,7 +13,7 @@
 > 25/12/2026 - `deploy-2026.12.25.2` (`7f66d8e5`: `tsumind.com` `cc934474`, `id.` `d22ef835`, `console.` `91cf7dad`, cron `20778931`; Render `3c18f953`): #806 lọc dữ liệu
 > cá nhân trong báo động, #807 gỡ `oldWebsites`. Đã đo CSP, Turnstile, OIDC, nội dung. Chưa đo: một báo động thật qua Telegram. Đo `/team` ngay sau deploy đỏ giả, đo lại thì đạt.
 > `test:cham` từng bỏ sót `apps/frontend-main` khi đổi `packages/ui`: nay đọc đồ thị từ mã thật. Còn: `contact.tsumind.com` chưa có DNS, chờ XD-0098 (tsucontact, hạn 01/02/2027).
-> [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo; hạn 60 ngày có thể đã qua.
+> [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo. Chủ dự án xác nhận 25/12/2026: mọi sản phẩm CHƯA có người dùng thực tế, nên hạn 60 ngày có căn cứ coi là chưa bắt đầu; nên nộp trước người dùng đầu tiên.
 > 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. NB1R ĐÓNG:
 > `network-egress.json` đạt cổng (#806); `/privacy` nêu tên bên xử lý dữ liệu đã lên production (#805, `deploy-2026.12.25.1`, Worker `90a36652`). Dọn build: 0 (giữ bản dựng cho lần deploy sau).
 > 24/12/2026 - CTX1 xong: `CLAUDE.md` còn 195 dòng, quy tắc theo vùng mã ở `.claude/rules/` (tự nạp khi dùng Read; đọc bằng Bash thì phải tự mở). Dọn build: 0 (không dựng gì).

@@ -158,8 +158,16 @@ const SECTIONS = [
               </tr>
               <tr>
                 <td>
-                  Nhật ký an ninh: đăng nhập, ứng dụng không qua được kiểm tra toàn vẹn, yêu cầu bị
-                  từ chối vì phiên bản cũ, địa chỉ IP rút gọn
+                  Nhật ký bảo mật của tài khoản: lượt đăng nhập, thay đổi bảo mật, địa chỉ IP, quốc
+                  gia, loại trình duyệt
+                </td>
+                <td>(4)</td>
+                <td>90 ngày</td>
+              </tr>
+              <tr>
+                <td>
+                  Nhật ký kiểm tra ứng dụng: yêu cầu bị từ chối vì phiên bản cũ hoặc không qua được
+                  kiểm tra, địa chỉ IP rút gọn
                 </td>
                 <td>(4)</td>
                 <td>Tối đa 12 tháng</td>
