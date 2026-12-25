@@ -208,11 +208,11 @@ function buildIco(entries) {
 
 /**
  * Ảnh xem trước khi chia sẻ link (1200x630). Nền tối là HẰNG thương hiệu (không theo chế độ của
- * người đọc - nền tảng chia sẻ cache một ảnh cho mọi người), nên lấy bảng TỐI của tsudev.
+ * người đọc - nền tảng chia sẻ cache một ảnh cho mọi người), nên lấy bảng TỐI của TsuMIND.
  *
  * Hoạ tiết chữ ký `quang-sang` (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4): cùng hoạ tiết
  * với nền hero trang chủ (`.tsu-quang-sang` ở globals.css) - quầng sáng ở ĐỈNH ảnh + vòng cung mảnh,
- * vẽ bằng `glow`/`accent` đọc THẲNG từ `.standards/tokens/products/tsudev.json` (không chép mã màu),
+ * vẽ bằng `glow`/`accent` đọc THẲNG từ `.standards/tokens/products/tsumind.json` (không chép mã màu),
  * độ phủ ≤ 15%.
  *
  *   node packages/brand/build-assets.js --chi-og   # chỉ sinh lại og-image.png
@@ -220,10 +220,10 @@ function buildIco(entries) {
 async function buildOg(lockup) {
   console.log('\n[5/5] Ảnh Open Graph 1200x630 - hoạ tiết quang-sang');
   const product = JSON.parse(
-    fs.readFileSync(path.join(ROOT, '.standards', 'tokens', 'products', 'tsudev.json'), 'utf8')
+    fs.readFileSync(path.join(ROOT, '.standards', 'tokens', 'products', 'tsumind.json'), 'utf8')
   );
   if (product.motif !== 'quang-sang')
-    throw new Error(`tsudev.json motif = ${product.motif}, og-image chỉ biết vẽ quang-sang`);
+    throw new Error(`tsumind.json motif = ${product.motif}, og-image chỉ biết vẽ quang-sang`);
   const dark = product.colors.dark;
   // glow là rgba(r, g, b, a) - tách để SVG dùng stop-opacity; chặn trần 15% theo chuẩn.
   const m = /rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)/.exec(dark.glow);

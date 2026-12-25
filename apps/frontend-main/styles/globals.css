@@ -12,9 +12,9 @@
 
 @import '../../../packages/ui/src/tokens.css' layer(base);
 /* Lớp BẢN SẮC SẢN PHẨM (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2): nạp SAU
-   tokens.css, có hiệu lực nhờ <html data-product="tsudev"> ở pages/_document.tsx.
-   Màu nhấn, bo góc (--radius-control) và font tiêu đề (--font-display) của tsudev
-   đến từ .standards/tokens/products/tsudev.json - KHÔNG khai lại ở repo này. */
+   tokens.css, có hiệu lực nhờ <html data-product="tsumind"> ở pages/_document.tsx.
+   Màu nhấn, bo góc (--radius-control) và font tiêu đề (--font-display) đến từ
+   .standards/tokens/products/tsumind.json - KHÔNG khai lại ở repo này, trừ khối phông ngay dưới. */
 @import '../../../.standards/tokens/products.css' layer(base);
 /* Font TỰ HOST. Đừng thay bằng @import từ fonts.googleapis.com - đã thử và nó
    IM LẶNG KHÔNG NẠP GÌ trong nhiều tháng.
@@ -38,7 +38,6 @@
    KHÔNG được nạp: DESIGN_SYSTEM.md §4 cấm dùng nó vì nét mảnh làm dấu tiếng Việt
    khó đọc. Nạp mà cấm dùng thì chỉ tổ mời người ta dùng. */
 @import './fonts.css' layer(base);
-
 @import 'tailwindcss';
 
 @source '../pages/**/*.{js,ts,jsx,tsx}';
@@ -245,6 +244,14 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* Lớp `tsumind` khai phông tiêu đề Exo 2; website GIỮ Be Vietnam Pro (ADR-0007 mục 2: thiết kế gốc cho tiếng Việt, và
+   Exo 2 chưa được tự host nên sẽ rơi về phông máy). Đặt trong layer base, sau products.css nên thắng nó. */
+@layer base {
+  :root[data-product='tsumind'] {
+    --font-display: 'Be Vietnam Pro', var(--font-family);
   }
 }
 
@@ -518,7 +525,7 @@ html:has(.tsu-intro) .tsu-reveal-cell {
 }
 
 /* Hoạ tiết chữ ký `quang-sang` của TsuMIND (tsudev-standards v5.0.0, DESIGN_SYSTEM.md mục 1.2.4;
-   `.standards/tokens/products/tsudev.json` motif): quầng sáng ở ĐỈNH hero, TĨNH, vẽ bằng `--glow` và
+   `.standards/tokens/products/tsumind.json` motif): quầng sáng ở ĐỈNH hero, TĨNH, vẽ bằng `--glow` và
    `--accent` của chính sản phẩm. Độ phủ ≤ 15%: `--glow` mang alpha 0.10/0.14, `--accent` pha tối đa 12%
    - chữ đè lên giữ nguyên tương phản. `test/quangSang.test.ts` canh cả hai điều đó (và cấm animation).
    Cùng hoạ tiết được vẽ vào og-image.png (packages/brand/build-assets.js). */
