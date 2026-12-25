@@ -334,9 +334,9 @@ export async function initOidc(): Promise<void> {
         introspection: { enabled: false },
         rpInitiatedLogout: { enabled: true },
       },
-      // CP4: giao diện tương tác nằm ở cổng `id.tsudev.com` (ADR-0005 mục 2) - issuer vẫn là tsudev.com/oidc.
+      // CP4: giao diện tương tác nằm ở cổng `id.tsumind.com` (ADR-0005 mục 2) - issuer vẫn ở website (`/oidc`).
       // Cổng đọc tóm tắt theo uid (`interactionSummary`), còn nút Cho phép/Từ chối POST về
-      // `tsudev.com/oidc/interaction/<uid>/confirm` để cookie `_interaction` (host tsudev.com) đi kèm - ràng buộc
+      // `tsumind.com/oidc/interaction/<uid>/confirm` để cookie `_interaction` (host website) đi kèm - ràng buộc
       // luồng vào ĐÚNG trình duyệt đã mở nó. Không suy được cổng ⇒ đường tương đối như trước.
       interactions: {
         url: (_ctx: unknown, i: { uid: string }) => `${idUrl()}/oidc/interaction/${i.uid}`,

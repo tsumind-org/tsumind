@@ -2,7 +2,7 @@
  * Cổng xác thực `id.tsumind.com` (CP4, ADR-0005, `.standards` CONTROL_PLANE.md mục 2 + AUTH_AND_ACCOUNT mục 2.1).
  *
  * Bản dựng RIÊNG, Worker riêng: nơi DUY NHẤT có giao diện đăng nhập, khôi phục, 2FA, passkey, QR, đồng ý
- * OIDC và bảo mật tài khoản. Issuer OIDC KHÔNG ở đây - vẫn là `https://tsudev.com/oidc`. Trang dùng lại thành phần của
+ * OIDC và bảo mật tài khoản. Issuer OIDC KHÔNG ở đây - vẫn là `https://tsumind.com/oidc`. Trang dùng lại thành phần của
  * `apps/frontend-main` qua `externalDir` (như console); đường không thuộc cổng được `proxy.ts` trả về tsumind.com.
  *
  * Mọi trang `no-store`; `noindex` ở mọi trang trừ `/login` (CONTROL_PLANE mục 2.4). CSP nonce + Trusted Types do

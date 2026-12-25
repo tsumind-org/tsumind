@@ -11,7 +11,7 @@ import { accountIsLocked, callerCountry, callerIp } from './throttle'
  * QR2b - vai XÁC NHẬN trong app (CROSS_DEVICE_LOGIN mục 1 + 7, Đ2 Kéo; phiếu 20261124-QR1).
  *
  * App Flutter đã đăng nhập quét QR ở màn đăng nhập máy tính rồi gọi:
- *   POST https://tsudev.com/api/xd/scan|approve|deny  (Authorization: Bearer <access token OIDC>)
+ *   POST https://tsumind.com/api/xd/scan|approve|deny  (Authorization: Bearer <access token OIDC>)
  * BFF thấy header `Authorization` ⇒ chuyển tới đây (`/ent/xd/*`), KHÔNG kèm cookie phiên hay INTERNAL_API_TOKEN.
  *
  * Gắn NGOÀI `/api` (như `/oidc`): người gọi là app, mỗi request tự xác thực bằng access token có scope

@@ -24,7 +24,7 @@ export type AliasRule = {
 }
 
 /** Tên miền thư nội bộ. Cấu hình chứ không cắm cứng - dev và prod khác nhau. */
-export const mailDomain = (): string => process.env.INTERNAL_MAIL_DOMAIN || 'tsudev.com'
+export const mailDomain = (): string => process.env.INTERNAL_MAIL_DOMAIN || 'tsudev.com' // TMNC-EXCEPTION: đi cùng CF_ZONE_ID trên Render, đổi cả hai một lượt (logs/STATE.md)
 
 export const addressOf = (localPart: string): string => `${localPart}@${mailDomain()}`
 

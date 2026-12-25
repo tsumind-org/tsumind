@@ -8,7 +8,7 @@ import { Panel } from './ui/Panel';
 import { StatusBadge } from './ui/StatusBadge';
 
 /**
- * Quản lý bí danh thư nội bộ `*@tsudev.com` (Cloudflare Email Routing).
+ * Quản lý bí danh thư nội bộ `*@tsumind.com` (Cloudflare Email Routing).
  *
  * Điều quan trọng nhất mà giao diện này phải nói đúng: **Cloudflare là nguồn sự
  * thật, bảng của ta chỉ là bản sao**. Vì thế mỗi hàng có cờ "đang sống", và có

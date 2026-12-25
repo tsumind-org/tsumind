@@ -32,7 +32,7 @@ paths:
   và biến dev tiếp theo sẽ mang tên khác. Vì thế deploy đi qua
   `scripts/deploy-frontend.js` - nó **dời `.env.local` ra khỏi đường lúc dựng**.
   Đừng gọi thẳng `opennextjs-cloudflare deploy`. Nghiệm thu mỗi lần:
-  `curl -s https://tsudev.com/api/auth/providers` phải CHỈ liệt kê provider đã
+  `curl -s https://tsumind.com/api/auth/providers` phải CHỈ liệt kê provider đã
   cấu hình thật.
 - **(cũ, vẫn đúng)** `NEXT_PUBLIC_*` được nội
   suy lúc build; `apps/*/.env.local` sinh tự động mỗi lần chạy dev và trỏ về
