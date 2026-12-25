@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - #827 đã gộp, chủ dự án đã xoá `VERSIONS_RAISE_TOKEN` ở Render. Đồng bộ bộ quy ước v13.159.1 (làm liên tục, không chờ ngày hẹn tự đặt), bản kê thông tin repo thêm
+> `app-la-ban`, `tsu2015`. Còn: PR nâng cổng bản quyền theo bản chuẩn; 👤 trang OpenSSF 16731 vẫn thông tin cũ (đo 25/12/2026), chỉ sửa được khi đăng nhập.
 > 25/12/2026 - #822 vào `main`, Render đang chạy bản này: gỡ bí mật chung nâng bản kê. Hồ sơ OpenSSF trong repo đã đúng hiện trạng (TsuMIND, AGPL-3.0, không còn blog);
 > 👤 mở đường dẫn điền sẵn, sửa ô Homepage thành `https://tsumind.com`, bấm lưu. 👤 CodeQL #179 (`scripts/cloudflare-token.js`) là báo nhầm, chờ đồng ý đóng.
 > 25/12/2026 - `deploy-2026.12.25.10` (`tsumind.com` `81e4505a`, `id.` `7c2d2953`, `console.` `b2571eab`, Render `21698e81`, #824): bảng màu TsuMIND (XD4R), đã đo ở hai chế độ.
