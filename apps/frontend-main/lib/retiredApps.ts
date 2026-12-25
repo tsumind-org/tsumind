@@ -5,6 +5,7 @@ export type RetiredApp = { clientId: string; name: string; date: string };
 
 export const RETIRED_APPS: RetiredApp[] = [
   { clientId: 'tsudisk', name: 'TsuDisk', date: '25/01/2027' },
+  { clientId: 'sounddb', name: 'Sound Db', date: '25/01/2027' },
 ];
 
 export const retiredAppNotice = (a: RetiredApp) =>
