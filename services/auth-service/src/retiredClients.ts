@@ -1,4 +1,4 @@
-// Ứng dụng đã bỏ hẳn tài khoản TsuMIND (phiếu XD-0017): ngừng nhận đăng nhập và xoá dữ liệu gắn với nó.
+// Ứng dụng đã bỏ hẳn tài khoản TsuMIND (phiếu XD-0017, HD-0273): ngừng nhận đăng nhập và xoá dữ liệu gắn với nó.
 //
 // Trước `retireAt` mọi thứ giữ nguyên để người dùng kịp đọc thông báo (`/privacy`, trang "Ứng dụng kết nối") và tải dữ
 // liệu. Ngày này cũng nằm ở `apps/frontend-main/lib/retiredApps.ts`; test ở đó bắt hai nơi lệch nhau.
@@ -7,6 +7,7 @@ import { prisma } from '@tsumind/db'
 
 export const RETIRED_CLIENTS: Readonly<Record<string, { retireAt: string }>> = {
   tsudisk: { retireAt: '2027-01-25T00:00:00+07:00' },
+  sounddb: { retireAt: '2027-01-25T00:00:00+07:00' },
 }
 
 export function isRetired(clientId: string, now: Date = new Date()): boolean {

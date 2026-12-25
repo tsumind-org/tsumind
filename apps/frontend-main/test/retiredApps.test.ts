@@ -13,7 +13,8 @@ test('mỗi ứng dụng trong thông báo có cùng ngày với máy chủ', ()
       (m) => [m[1], `${m[4]}/${m[3]}/${m[2]}`]
     )
   );
-  expect(dates.size).toBeGreaterThan(0);
+  // Máy chủ sẽ xoá ứng dụng nào thì thông báo phải có ứng dụng đó.
+  expect(RETIRED_APPS.map((a) => a.clientId).sort()).toEqual(Array.from(dates.keys()).sort());
   for (const a of RETIRED_APPS)
     expect([a.clientId, dates.get(a.clientId)]).toEqual([a.clientId, a.date]);
 });

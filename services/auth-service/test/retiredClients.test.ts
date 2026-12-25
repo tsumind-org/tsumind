@@ -69,6 +69,11 @@ test('mốc ngừng: đúng 00:00 ngày 25/01/2027 giờ Việt Nam', () => {
   expect(isRetired('tsudisk', SAU)).toBe(true)
 })
 
+test('Sound Db (HD-0273) ngừng cùng mốc, trước mốc vẫn đăng nhập được', () => {
+  expect(isRetired('sounddb', TRUOC)).toBe(false)
+  expect(isRetired('sounddb', SAU)).toBe(true)
+})
+
 test('ứng dụng khác và tên thuộc tính có sẵn của object không bao giờ bị coi là ngừng', () => {
   for (const id of ['tsulink', 'constructor', '__proto__', ''])
     expect(isRetired(id, new Date(RETIRE * 2))).toBe(false)

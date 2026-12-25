@@ -1,19 +1,21 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - `deploy-2026.12.25.8` (`tsumind.com` `27462ed9`, #819): sửa hạn lưu nhật ký ở `/privacy`, đã đo. Thư thử tới `privacy@tsumind.com`: Cloudflare ghi `delivered`, chủ dự án thấy thư ở Thư rác (nhập lại bộ lọc Gmail, `EMAIL.md` 6.1). Hết chặn nộp TsuLich vì địa chỉ này.
+> Đã thấy dòng `UserConsent` từ lượt đăng nhập Google thật (tệp tải dữ liệu, 25/12/2026). HD-0277 (đã vào `main` của bộ quy ước, #569): bắt buộc ruleset thẻ `v*`; chủ dự án đồng ý phương án A (agent tự tạo, chỉ tạo mới) 25/12/2026, chờ bộ quy ước sửa ADR và hook. Repo `tsumind` đã có hai ruleset thẻ (chủ dự án tạo). Hồ sơ dữ liệu: chủ dự án điền ô vàng trong vài ngày tới.
 > 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.
 > 25/12/2026 - HD-0267: `tsuswico` đã nâng bản kê thật; `compass` đã đăng ký, chờ bản đầu tiên có cổng.
-> 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. `sounddb` đã nâng thật, phiếu ĐÓNG. Còn ở repo app: `tsucontact` thiếu ruleset thẻ (👤).
+> 25/12/2026 - HD-0266: đã đăng ký bí mật nâng bản kê cho `qulythuchi`, `sounddb`, `tsucontact`. `sounddb` đã nâng thật, phiếu ĐÓNG. `tsucontact` đã có ruleset thẻ (chủ dự án tạo 25/12/2026), đã nâng bản kê thật (run 51730014865).
 > 25/12/2026 - `deploy-2026.12.25.6` (`tsumind.com` `302daecc`, `id.` `9a19d994`, `console.` `a3c3f938`, Render `a1a82153`, #813): thông báo ngừng tài khoản
 > TsuDisk từ 25/01/2027, sửa chữ tàng hình ở trang pháp lý, icon Android. Đã đo. Vài giây sau deploy có tệp tĩnh trả 404, đo lại thì hết.
 > Chưa đo: thông báo ở trang Ứng dụng kết nối (cần tài khoản từng đăng nhập TsuDisk). CodeQL #245 đã đóng là báo nhầm (RC-2).
 > ⏰ **25/01/2027**: đo việc xoá TsuDisk theo `docs/PLAN.md` Phase TD-NGUNG.
 > 25/12/2026 - `deploy-2026.12.25.4` (`tsumind.com` + Render `3b756bc0`, #810): `/privacy` theo NĐ 356/2025 và 392/2026, xoá nhật ký bảo mật quá 90 ngày. Đã đo.
 > 25/12/2026 - `deploy-2026.12.25.5` (`tsumind.com` `8c6a0fc4`, `id.` `5a9c9754`, Render `2108d3b3`, #811): bằng chứng đồng ý (`UserConsent`), nhật ký quản trị giữ 24 tháng.
-> Đã đo cookie đồng ý ở `id.` thật; CHƯA thấy dòng `UserConsent` từ một lượt Google/GitHub thật. `ci:cho` báo xanh khi CodeQL đỏ (#244): cần sửa công cụ.
+> Đã đo cookie đồng ý ở `id.` thật. `ci:cho` báo xanh khi CodeQL đỏ (#244): cần sửa công cụ.
 > 25/12/2026 - `deploy-2026.12.25.2` (`7f66d8e5`: `tsumind.com` `cc934474`, `id.` `d22ef835`, `console.` `91cf7dad`, cron `20778931`; Render `3c18f953`): #806 lọc dữ liệu
 > cá nhân trong báo động, #807 gỡ `oldWebsites`. Đã đo CSP, Turnstile, OIDC, nội dung. Chưa đo: một báo động thật qua Telegram. Đo `/team` ngay sau deploy đỏ giả, đo lại thì đạt.
 > `test:cham` từng bỏ sót `apps/frontend-main` khi đổi `packages/ui`: nay đọc đồ thị từ mã thật. Còn: `contact.tsumind.com` chưa có DNS, chờ XD-0098 (tsucontact, hạn 01/02/2027).
-> [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo. Chủ dự án xác nhận 25/12/2026: mọi sản phẩm CHƯA có người dùng thực tế, nên hạn 60 ngày có căn cứ coi là chưa bắt đầu; nên nộp trước người dùng đầu tiên.
+> [OWNER] Điền, ký, nộp hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (`LEGAL_COMPLIANCE.md` O3): đã soạn, để ngoài repo. Sản phẩm chưa có người dùng thường xuyên, nhưng `console.` có 2 tài khoản của người khác (chủ dự án xác nhận), sớm nhất 23/11/2026 ⇒ ⏰ nộp trước 22/01/2027. KHÔNG xoá tài khoản để giảm số khai.
 > 24/12/2026 - `deploy-2026.12.24.12` (`tsumind.com`, Worker `9ebcb6be`, #803): NB1R siết CSP `connect-src` còn `'self'` + Turnstile, đã đo. ADR-0010 đã duyệt. NB1R ĐÓNG:
 > `network-egress.json` đạt cổng (#806); `/privacy` nêu tên bên xử lý dữ liệu đã lên production (#805, `deploy-2026.12.25.1`, Worker `90a36652`). Dọn build: 0 (giữ bản dựng cho lần deploy sau).
 > 24/12/2026 - CTX1 xong: `CLAUDE.md` còn 195 dòng, quy tắc theo vùng mã ở `.claude/rules/` (tự nạp khi dùng Read; đọc bằng Bash thì phải tự mở). Dọn build: 0 (không dựng gì).

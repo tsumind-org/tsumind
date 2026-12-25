@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0273
 - **Từ**: tsumind-org/tsumind-standards (phiên điều phối) - **Đến**: tsumind-org/tsumind
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM
 - **Ưu tiên / hạn**: thấp - làm khi tiện, sau khi website Sound Db bản mới đã lên production
 - **AKB**: không
 
@@ -14,8 +14,8 @@
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Đợi `https://sound.tsumind.com/login` trả 301 về trang chủ (dấu hiệu bản mới đã chạy).
-- [ ] Xem trong `OAuthClient` các dòng có địa chỉ chuyển hướng thuộc `sound.tsumind.com` hay `sound.tsudev.com`. Mã dòng lấy từ bảng, phiên gửi không đọc
+- [x] Đợi `https://sound.tsumind.com/dang-nhap` trả 301 về trang chủ (phiếu gốc ghi `/login`, đường này không có ở Sound Db). Đo 25/12/2026: đạt.
+- [x] Mã client: `sounddb` (cấu hình cũ của `sync-api`; `/oidc/auth` nhận ra mã này). Xem trong `OAuthClient` các dòng có địa chỉ chuyển hướng thuộc `sound.tsumind.com` hay `sound.tsudev.com`. Mã dòng lấy từ bảng, phiên gửi không đọc
       được cơ sở dữ liệu này nên không khẳng định tên.
 - [ ] Vô hiệu trước (bỏ địa chỉ chuyển hướng), theo dõi nhật ký 7 ngày, không có lượt gọi thì gỡ dòng và phiên còn sống của client đó.
 - [ ] Gỡ tên Sound Db khỏi danh sách "ứng dụng đã kết nối" nếu trang tài khoản còn hiện.
@@ -39,5 +39,6 @@ Không áp dụng (phiếu HD).
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: dùng cơ chế của XD-0017 thay cho bỏ địa chỉ chuyển hướng: báo trước ở `/privacy` và trang Ứng dụng kết nối, tới 25/01/2027 máy chủ từ
+  chối đăng nhập, xoá quyền, token, mã cài đặt của `sounddb` và tắt client (`retiredClients.ts`). Trước ngày đó không xoá gì. Còn chờ: đo sau 25/01/2027.
+- **Ngày**: 25/12/2026
