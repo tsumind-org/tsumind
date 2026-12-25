@@ -23,3 +23,25 @@ test('đủ các ý mà tờ khai An toàn dữ liệu của TsuLich dựa vào'
   ])
     expect(p).toContain(y);
 });
+
+test('/privacy/compass còn đó và có trong sitemap', () => {
+  expect(existsSync(join(APP, 'pages/privacy/compass.tsx'))).toBe(true);
+  expect(read('pages/sitemap.xml.ts')).toContain("path: '/privacy/compass'");
+});
+
+test('đủ các ý mà tờ khai An toàn dữ liệu của La bàn dựa vào (XD-0105)', () => {
+  const p = read('pages/privacy/compass.tsx');
+  for (const y of [
+    'không có tài khoản, không quảng cáo, không thống kê sử dụng và không giám sát',
+    'Android Keystore',
+    'Gỡ ứng dụng cũng xoá toàn bộ dữ liệu',
+    'compass-map.tsumind.com',
+    'thấy địa chỉ IP của bạn, vùng bản đồ được yêu cầu',
+    'không lưu nhật ký các yêu cầu này',
+    'theo thời hạn của họ',
+    'từ 0.1.0-beta.5 đến 0.1.0-beta.17 có gửi',
+    'Hình chỉ hiển thị trên màn hình',
+    'OPERATOR.privacyEmail',
+  ])
+    expect(p).toContain(y);
+});

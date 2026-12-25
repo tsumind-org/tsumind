@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0105
 - **Từ**: tsumind-org/app-la-ban (máy `vp`) - **Đến**: tsumind-org/tsumind
 - **Thời điểm**: 26/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ - trang đã viết, chờ triển khai
 - **Ưu tiên / hạn**: cao - chặn tờ An toàn dữ liệu của Google Play
 - **AKB**: không
 
@@ -45,5 +45,5 @@ Các ý phải có, vì tờ khai An toàn dữ liệu dựa vào đó:
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: trang `pages/privacy/compass.tsx`, sitemap, test giữ các ý ở mục 2. Còn: triển khai và đo 200.
+- **Ngày**: 26/12/2026
