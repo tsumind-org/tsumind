@@ -220,9 +220,8 @@ mật, body `{"latest_pre":"26.12.1301-beta.2","url":"https://github.com/<chủ>
 - Bí mật của sản phẩm A không nâng được sản phẩm B (tra theo `<sp>` của URL); có danh sách kênh ⇒ kênh khác 403
   `channel_not_allowed`; bí mật trình lên < 32 hoặc > 512 ký tự ⇒ 401. Mục sai định dạng / khai trùng ⇒ bị bỏ + log lỗi
   (fail closed cho sản phẩm đó), backend vẫn chạy.
-- Giai đoạn chuyển: bí mật chung `VERSIONS_RAISE_TOKEN` chỉ còn nâng được sản phẩm CHƯA có mục riêng, chỉ trước
-  **15/01/2027** (hằng `LEGACY_UNTIL` trong mã - lùi hạn phải qua PR); mỗi lượt dùng ghi `TrustAuditLog` actor
-  `pipeline-chung` + ghi chú "CẢNH BÁO: bí mật chung" ⇒ biết repo nào chưa chuyển. Hết hạn: gỡ biến + nhánh mã đó.
+- Bí mật chung `VERSIONS_RAISE_TOKEN` đã gỡ 25/12/2026 (đo: không workflow nào ở 27 repo còn dùng). Sản phẩm chưa có mục riêng
+  ⇒ 401; ADMIN vẫn nâng tay được ở `console.`.
 - Sinh + phân phối: `scripts/bi-mat-nang-ban-ke.sh` (bản gốc `~/.config/tsumind/versions-raise-<sp>.env` quyền 600; đặt
   băm lên Render, bí mật vào secret `TSU_VERSIONS_TOKEN` của Environment `versions` ở repo sản phẩm - không in giá trị).
   Xoay một sản phẩm = chạy lại cho riêng sản phẩm đó; các sản phẩm khác không bị chạm.

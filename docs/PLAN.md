@@ -659,7 +659,8 @@ Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một re
 - [x] Giai đoạn chuyển: bí mật chung còn nhận tới hạn ghi rõ, mỗi lượt dùng ghi cảnh báo kiểm toán; hết hạn gỡ
 - [x] Sinh + phân phối (`~/.config/tsumind/versions-raise-<sp>.env` 600, đặt máy chủ + Environment `versions` không in giá trị): tsudisk + tsufiles + tsuscan (WEB-0016) trước
 - [x] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
-- [ ] ⏰ 15/01/2027: gỡ `VERSIONS_RAISE_TOKEN` (Render, `render.yaml`, nhánh mã bí mật chung); trước đó cấp bí mật riêng cho repo còn lại (tsutmylink)
+- [x] (25/12/2026, sớm hơn hẹn vì không repo nào còn dùng) Gỡ `VERSIONS_RAISE_TOKEN` khỏi mã và `render.yaml`
+- [ ] 👤 Xoá biến `VERSIONS_RAISE_TOKEN` ở Render sau khi bản này chạy (biến đã vô tác dụng)
 - [ ] Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn
 
 Nghiệm thu: tiêu chí mục 6 phiếu HD-0065.

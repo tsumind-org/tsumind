@@ -117,16 +117,16 @@ Cột "Tồn dư" chỉ ghi điều CÒN mở; `-` = không còn đường đã 
 
 ## 4. Rủi ro tồn dư (theo dõi)
 
-| #   | Rủi ro                                                                        | Mức        | Hướng xử lý / nơi theo dõi                                                     |
-| --- | ----------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
-| R1  | Máy dựng nhiễm mã độc mà VirusTotal chưa nhận diện ⇒ tệp độc có chữ ký hợp lệ | Cao        | Dựng app trong CI có attestation (phạm vi từng repo app)                       |
-| R2  | Nhật ký chỉ-thêm không chống được chủ CSDL; xoá dòng cuối chuỗi không lộ      | Trung bình | Neo băm chuỗi ra ngoài (`security-plan.md` giai đoạn 3)                        |
-| R3  | Step-up chỉ TOTP, chưa passkey                                                | Thấp       | `security-plan.md` giai đoạn 3                                                 |
-| R4  | Backend và máy agent dùng chung role `neondb_owner`                           | Trung bình | Phase TK2c (tách `tsumind_backend` + role migrate)                             |
-| R5  | Hạn mức 0đ (Neon compute, Render giờ instance) là điểm DoS chi phí            | Trung bình | Phase NEON-HM; canh hạn mức + Telegram                                         |
-| R6  | `VERSIONS_RAISE_TOKEN` dùng chung giữa CI các app                             | Thấp       | ĐÃ GIẢM (VR1): bí mật riêng từng sản phẩm, chung hết hạn 15/01/2027; đích OIDC |
-| R7  | Deploy production chạy từ máy agent (tầng 1), chưa qua CI tầng 0              | Trung bình | Phase TK2b                                                                     |
-| R8  | Khoá bản kê cũ `tsu-versions-2026` nghi lộ còn được bản app cũ tin            | Trung bình | Phase XK1 / HD-0197: app phát hành bản ghim chỉ khoá mới                       |
+| #   | Rủi ro                                                                        | Mức        | Hướng xử lý / nơi theo dõi                                                       |
+| --- | ----------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------- |
+| R1  | Máy dựng nhiễm mã độc mà VirusTotal chưa nhận diện ⇒ tệp độc có chữ ký hợp lệ | Cao        | Dựng app trong CI có attestation (phạm vi từng repo app)                         |
+| R2  | Nhật ký chỉ-thêm không chống được chủ CSDL; xoá dòng cuối chuỗi không lộ      | Trung bình | Neo băm chuỗi ra ngoài (`security-plan.md` giai đoạn 3)                          |
+| R3  | Step-up chỉ TOTP, chưa passkey                                                | Thấp       | `security-plan.md` giai đoạn 3                                                   |
+| R4  | Backend và máy agent dùng chung role `neondb_owner`                           | Trung bình | Phase TK2c (tách `tsumind_backend` + role migrate)                               |
+| R5  | Hạn mức 0đ (Neon compute, Render giờ instance) là điểm DoS chi phí            | Trung bình | Phase NEON-HM; canh hạn mức + Telegram                                           |
+| R6  | `VERSIONS_RAISE_TOKEN` dùng chung giữa CI các app                             | Thấp       | ĐÃ GIẢM (VR1): bí mật riêng từng sản phẩm, gỡ bí mật chung 25/12/2026; đích OIDC |
+| R7  | Deploy production chạy từ máy agent (tầng 1), chưa qua CI tầng 0              | Trung bình | Phase TK2b                                                                       |
+| R8  | Khoá bản kê cũ `tsu-versions-2026` nghi lộ còn được bản app cũ tin            | Trung bình | Phase XK1 / HD-0197: app phát hành bản ghim chỉ khoá mới                         |
 
 ## 5. Rủi ro chấp nhận / cảnh báo đã dismiss
 
