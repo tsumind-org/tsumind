@@ -1721,16 +1721,12 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
 // HAI route, mỗi route MỘT cổng (khuôn của /api/internal/releases/integrity - không rẽ nhánh
 // xác thực theo header): pipeline phát hành các repo gọi `/api/pipeline/versions/...` với
 // `x-versions-token` = bí mật RIÊNG của đúng sản phẩm (`VERSIONS_RAISE_TOKENS`, VR1 - xem
-// `versionsRaiseAuth.ts`; bí mật chung `VERSIONS_RAISE_TOKEN` chỉ còn nhận tới hạn, mỗi lượt ghi
-// cảnh báo kiểm toán; vẫn phải qua chốt chặn đo URL; thiếu cấu hình ⇒ 503); ADMIN gọi `/api/admin/versions/...`
+// `versionsRaiseAuth.ts`; vẫn phải qua chốt chặn đo URL; thiếu cấu hình ⇒ 503); ADMIN gọi `/api/admin/versions/...`
 // qua BFF (requireAdmin: vai trò từ DB + 2FA). Chốt chặn theo kênh
 // (MUST): máy chủ tự GET `url` - 404/không thấy phiên bản ⇒ 409, KHÔNG nâng. Không hạ
 // phiên bản (409 `version_not_newer`): hạ là mở khoá lại bản cũ đã bị chặn vì lý do nào đó.
 // Mỗi lần nâng ghi TrustAuditLog (ai, từ đâu lên đâu, url, IP) - bất biến.
-const raiseCfg = raiseAuth.parseRaiseConfig(
-  process.env.VERSIONS_RAISE_TOKENS || '',
-  process.env.VERSIONS_RAISE_TOKEN || ''
-)
+const raiseCfg = raiseAuth.parseRaiseConfig(process.env.VERSIONS_RAISE_TOKENS || '')
 for (const e of raiseCfg.errors) console.error(`[versions] VERSIONS_RAISE_TOKENS bỏ một mục: ${e}`)
 
 // Giới hạn RIÊNG cho hai route này (ngoài directLimit/accountLimit chung của /api): mỗi lượt
@@ -1759,8 +1755,7 @@ app.get(
 async function nangPhienBan(
   req: FlatParamsRequest,
   res: Response,
-  actor: { id: string; name: string },
-  ghiChu = ''
+  actor: { id: string; name: string }
 ) {
   const { product, channel } = req.params
   const latest = typeof req.body?.latest === 'string' ? req.body.latest.trim() : ''
@@ -1810,7 +1805,7 @@ async function nangPhienBan(
       targetType: 'AppVersionChannel',
       targetId: `${product}/${channel}`,
       targetLabel: `${product}/${channel}`,
-      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url || '-'} | ip: ${peerIp(req)}${ghiChu}`,
+      note: `${prev?.latest ?? 'chưa có'} -> ${latest} | url: ${url || '-'} | ip: ${peerIp(req)}`,
     },
   })
   versions.invalidate()
@@ -1821,8 +1816,7 @@ async function nangPhienBan(
 async function nangBanThu(
   req: FlatParamsRequest,
   res: Response,
-  actor: { id: string; name: string },
-  ghiChu = ''
+  actor: { id: string; name: string }
 ) {
   const { product, channel } = req.params
   const latest = typeof req.body?.latest_pre === 'string' ? req.body.latest_pre.trim() : ''
@@ -1873,7 +1867,7 @@ async function nangBanThu(
         targetType: 'AppVersionChannel',
         targetId: dich,
         targetLabel: dich,
-        note: `${cur?.latest ?? 'chưa có'} -> ${latest} | url: ${url} | ip: ${peerIp(req)}${ghiChu}`,
+        note: `${cur?.latest ?? 'chưa có'} -> ${latest} | url: ${url} | ip: ${peerIp(req)}`,
       },
     })
     return { row }
@@ -1884,8 +1878,8 @@ async function nangBanThu(
 }
 
 /** Chọn nhánh theo thân yêu cầu; người gọi ĐÃ qua đúng một cổng xác thực ở route. */
-const nang: typeof nangPhienBan = (req, res, actor, ghiChu) =>
-  (req.body?.latest_pre !== undefined ? nangBanThu : nangPhienBan)(req, res, actor, ghiChu)
+const nang: typeof nangPhienBan = (req, res, actor) =>
+  (req.body?.latest_pre !== undefined ? nangBanThu : nangPhienBan)(req, res, actor)
 
 app.post(
   '/api/admin/versions/:product/:channel',
@@ -1906,18 +1900,7 @@ app.post(
     const { product = '', channel = '' } = req.params
     const kq = raiseAuth.checkRaiseToken(raiseCfg, product, channel, req.get('x-versions-token'))
     if (!kq.ok) return res.status(kq.status).json({ error: kq.error })
-    let ghiChu = ''
-    if (kq.legacy) {
-      // Biết repo nào chưa chuyển sang bí mật riêng (HD-0065 giai đoạn chuyển).
-      ghiChu = ` | CẢNH BÁO: bí mật chung VERSIONS_RAISE_TOKEN (nhận tới ${raiseAuth.LEGACY_UNTIL_LABEL})`
-      // Chỉ in khi tham số đúng khuôn (không có xuống dòng giả dòng log); sai khuôn thì nangPhienBan trả 400.
-      if (versions.PRODUCT_RE.test(product) && versions.CHANNEL_RE.test(channel)) {
-        console.warn(
-          `[versions] ${product}/${channel} nâng bằng bí mật chung - chuyển sang bí mật riêng (HD-0065)`
-        )
-      }
-    }
-    return nang(req, res, { id: kq.actor, name: kq.actor }, ghiChu)
+    return nang(req, res, { id: kq.actor, name: kq.actor })
   })
 )
 

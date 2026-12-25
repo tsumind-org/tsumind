@@ -10,7 +10,7 @@
 export {}
 process.env.NODE_ENV = 'test'
 process.env.INTERNAL_IDENTITY_SECRET = 'khoa-test-du-dai-cho-hmac-256-bit!!'
-// VR1: bí mật RIÊNG từng sản phẩm (máy chủ giữ băm) + bí mật chung còn trong giai đoạn chuyển.
+// VR1: bí mật RIÊNG từng sản phẩm (máy chủ giữ băm). Biến bí mật chung cũ vẫn đặt để chứng minh nó hết tác dụng.
 const SECRET_APP = 'bi-mat-rieng-test-vm-app-du-dai-0123456789'
 const SECRET_KHAC = 'bi-mat-rieng-test-vm-khac-du-dai-012345678'
 const sha = (x: string) => require('crypto').createHash('sha256').update(x).digest('hex')
@@ -548,7 +548,7 @@ describe('POST /api/admin/versions/:product/:channel + GET bản kê', () => {
     expect(r.body.error).toBe('version_not_newer')
   })
 
-  test('VR1: bí mật sản phẩm khác 401; bí mật chung không còn nâng được sản phẩm đã có bí mật riêng', async () => {
+  test('VR1: bí mật sản phẩm khác 401; bí mật chung đã gỡ cũng 401', async () => {
     global.fetch = fakeFetch({ [TAG]: res(200) }) as never
     const body = { latest: '26.11.2601', url: TAG }
     expect((await raise(body, { 'x-versions-token': SECRET_KHAC })).status).toBe(401)
@@ -566,17 +566,14 @@ describe('POST /api/admin/versions/:product/:channel + GET bản kê', () => {
     expect(r.body.error).toBe('channel_not_allowed')
   })
 
-  test('VR1: sản phẩm chưa có bí mật riêng còn dùng bí mật chung ⇒ nâng được + cảnh báo kiểm toán', async () => {
+  test('VR1: sản phẩm chưa có bí mật riêng ⇒ bí mật chung cũ 401, không ghi gì', async () => {
     global.fetch = fakeFetch({ [TAG]: res(200) }) as never
     const r = await request(app)
       .post('/api/pipeline/versions/test-vm-cu/github')
       .set(LEGACY)
       .send({ latest: '26.11.2601', url: TAG })
-    expect(r.status).toBe(200)
-    expect(r.body.data).toMatchObject({ raisedBy: 'pipeline-chung' })
-    const log = await prisma.trustAuditLog.findFirst({ where: { targetId: 'test-vm-cu/github' } })
-    expect(log?.actorName).toBe('pipeline-chung')
-    expect(log?.note).toMatch(/CẢNH BÁO: bí mật chung VERSIONS_RAISE_TOKEN/)
+    expect(r.status).toBe(401)
+    expect(await prisma.appVersionChannel.count({ where: { product: 'test-vm-cu' } })).toBe(0)
   })
 
   test('token sai 401; không danh tính 401; MEMBER 403; latest bản thử 400', async () => {

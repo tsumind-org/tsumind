@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 📌 Chủ dự án 25/12/2026: KHÔNG chờ ngày hẹn tự đặt. Gặp dòng ⏰ thì đo điều kiện, đạt là làm ngay; chỉ giữ ngày khi đã hứa công khai, hạn pháp lý hoặc
+> chờ bên ngoài. Đã gỡ bí mật chung `VERSIONS_RAISE_TOKEN` trước hẹn (không repo nào còn dùng); 👤 xoá biến đó ở Render sau khi bản mới chạy.
+> Giữ 25/01/2027 cho TsuDisk và Sound Db (đã công bố ở `/privacy`, xoá dữ liệu không lấy lại được): máy chủ tự chạy, không chặn việc nào.
+> Đo 25/12/2026: chưa gói `tsumind.*` nào vào winget-pkgs (6 sản phẩm chờ Microsoft; TsuDisk #509408 cần ký CLA); `contact.tsumind.com` chưa có DNS.
 > 25/12/2026 - `deploy-2026.12.25.9` (`tsumind.com` `29adede6`, `id.` `e505e739`, Render `05fabf4a`, #821): báo trước việc ngừng tài khoản Sound Db (HD-0273), đã đo.
 > LO-0071 (`ci:cho` bỏ sót CodeQL) đã sửa ở bộ quy ước v13.157.0, chờ đồng bộ về repo này.
 > 25/12/2026 - `deploy-2026.12.25.8` (`tsumind.com` `27462ed9`, #819): sửa hạn lưu nhật ký ở `/privacy`, đã đo. Thư thử tới `privacy@tsumind.com`: Cloudflare ghi `delivered`, chủ dự án thấy thư ở Thư rác (nhập lại bộ lọc Gmail, `EMAIL.md` 6.1). Hết chặn nộp TsuLich vì địa chỉ này.

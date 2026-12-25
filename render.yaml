@@ -107,17 +107,13 @@ services:
         sync: false
       # INT1-a: khoá RIÊNG ký bản kê /.well-known/tsudev/versions.json (APP_INTEGRITY 2.1),
       # kid tsu-versions-2026. Thiếu ⇒ ba đường bản kê trả 503, service VẪN khởi động (app giữ
-      # bản đệm). VERSIONS_RAISE_TOKEN: token của pipeline phát hành các repo (nâng `latest`,
-      # vẫn qua chốt chặn đo URL). Tệp gốc: ~/.config/tsudev/keys/tsu-versions-2026.env.
+      # bản đệm). Tệp gốc: ~/.config/tsudev/keys/tsu-versions-2026.env.
       - key: VERSIONS_SIGNING_KEY
         sync: false
       - key: VERSIONS_SIGNING_KEY_ID
         sync: false
-      - key: VERSIONS_RAISE_TOKEN
-        sync: false
       # VR1 (HD-0065): bí mật nâng bản kê RIÊNG từng sản phẩm - `<sp>:<sha256 hex>[:<kênh>,...]`, cách nhau `;`.
-      # Máy chủ chỉ giữ BĂM. Sản phẩm có mục riêng thì VERSIONS_RAISE_TOKEN (chung) không nâng được nó nữa;
-      # bí mật chung chỉ nhận tới 15/01/2027 (hằng trong versionsRaiseAuth.ts). Sinh/đặt: scripts/bi-mat-nang-ban-ke.sh.
+      # Máy chủ chỉ giữ BĂM. Sản phẩm không có mục riêng thì pipeline không nâng được. Sinh/đặt: scripts/bi-mat-nang-ban-ke.sh.
       - key: VERSIONS_RAISE_TOKENS
         sync: false
       # XD-0089: token GitHub CHỈ ĐỌC dữ liệu công khai, để kiểm pre-release khi nâng `latest_pre`. Thiếu ⇒ gọi ẩn danh
