@@ -1,5 +1,7 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 25/12/2026 - `deploy-2026.12.25.9` (`tsumind.com` `29adede6`, `id.` `e505e739`, Render `05fabf4a`, #821): báo trước việc ngừng tài khoản Sound Db (HD-0273), đã đo.
+> LO-0071 (`ci:cho` bỏ sót CodeQL) đã sửa ở bộ quy ước v13.157.0, chờ đồng bộ về repo này.
 > 25/12/2026 - `deploy-2026.12.25.8` (`tsumind.com` `27462ed9`, #819): sửa hạn lưu nhật ký ở `/privacy`, đã đo. Thư thử tới `privacy@tsumind.com`: Cloudflare ghi `delivered`, chủ dự án thấy thư ở Thư rác (nhập lại bộ lọc Gmail, `EMAIL.md` 6.1). Hết chặn nộp TsuLich vì địa chỉ này.
 > Đã thấy dòng `UserConsent` từ lượt đăng nhập Google thật (tệp tải dữ liệu, 25/12/2026). HD-0277 (đã vào `main` của bộ quy ước, #569): bắt buộc ruleset thẻ `v*`; chủ dự án đồng ý phương án A (agent tự tạo, chỉ tạo mới) 25/12/2026, chờ bộ quy ước sửa ADR và hook. Repo `tsumind` đã có hai ruleset thẻ (chủ dự án tạo). Hồ sơ dữ liệu: chủ dự án điền ô vàng trong vài ngày tới.
 > 25/12/2026 - `deploy-2026.12.25.7` (`tsumind.com` `a0687bfd`, #817): trang `/privacy/tsulich` cho hồ sơ Google Play, đã đo, XD-0099 ĐÓNG. `/privacy/tsuscan` chưa có, làm khi TsuScan sắp nộp.
@@ -8,7 +10,7 @@
 > 25/12/2026 - `deploy-2026.12.25.6` (`tsumind.com` `302daecc`, `id.` `9a19d994`, `console.` `a3c3f938`, Render `a1a82153`, #813): thông báo ngừng tài khoản
 > TsuDisk từ 25/01/2027, sửa chữ tàng hình ở trang pháp lý, icon Android. Đã đo. Vài giây sau deploy có tệp tĩnh trả 404, đo lại thì hết.
 > Chưa đo: thông báo ở trang Ứng dụng kết nối (cần tài khoản từng đăng nhập TsuDisk). CodeQL #245 đã đóng là báo nhầm (RC-2).
-> ⏰ **25/01/2027**: đo việc xoá TsuDisk theo `docs/PLAN.md` Phase TD-NGUNG.
+> ⏰ **25/01/2027**: đo việc xoá TsuDisk và Sound Db theo `docs/PLAN.md` Phase TD-NGUNG.
 > 25/12/2026 - `deploy-2026.12.25.4` (`tsumind.com` + Render `3b756bc0`, #810): `/privacy` theo NĐ 356/2025 và 392/2026, xoá nhật ký bảo mật quá 90 ngày. Đã đo.
 > 25/12/2026 - `deploy-2026.12.25.5` (`tsumind.com` `8c6a0fc4`, `id.` `5a9c9754`, Render `2108d3b3`, #811): bằng chứng đồng ý (`UserConsent`), nhật ký quản trị giữ 24 tháng.
 > Đã đo cookie đồng ý ở `id.` thật. `ci:cho` báo xanh khi CodeQL đỏ (#244): cần sửa công cụ.
