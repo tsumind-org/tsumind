@@ -16,10 +16,10 @@ phát hành của app sẽ dừng ở bước `nang-ban-ke.py --kiem-da-noi`.
 
 Đăng ký theo `APP_INTEGRITY.md` mục 2.1.3 điểm 5:
 
-| Mã sản phẩm | Repo                     | Kênh             | Nền tảng  |
-| ----------- | ------------------------ | ---------------- | --------- |
+| Mã sản phẩm | Repo                     | Kênh              | Nền tảng  |
+| ----------- | ------------------------ | ----------------- | --------- |
 | `tsuswico`  | `tsumind-org/tsuswico`   | `github`, `scoop` | `windows` |
-| `compass`   | `tsumind-org/app-la-ban` | `github`, `play` | `android` |
+| `compass`   | `tsumind-org/app-la-ban` | `github`, `play`  | `android` |
 
 ```bash
 scripts/bi-mat-nang-ban-ke.sh --dat tsuswico tsuswico github,scoop --khong-deploy
