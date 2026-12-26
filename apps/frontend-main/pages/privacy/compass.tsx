@@ -18,7 +18,7 @@ const SECTIONS = [
             La bàn không có tài khoản, không quảng cáo, không thống kê sử dụng và không giám sát
             thiết bị.
           </strong>{' '}
-          Điểm mốc và vị trí của bạn nằm trong máy bạn.
+          Điểm mốc và toạ độ chính xác của bạn nằm trong máy bạn.
         </p>
         <p>
           Chính sách này áp dụng cho ứng dụng La bàn trên Android, do {OPERATOR.legalName} phát
@@ -44,13 +44,16 @@ const SECTIONS = [
             <strong>Cài đặt và vị trí gần nhất</strong> nằm trong vùng riêng của ứng dụng.
           </li>
           <li>
-            <strong>Vị trí</strong> chỉ được xử lý trên máy để tính bắc thực, toạ độ và dẫn đường.
-            Vị trí chỉ rời khỏi máy khi chính bạn chia sẻ một điểm mốc.
+            <strong>Vị trí:</strong> Toạ độ chính xác chỉ được xử lý trên máy để tính bắc thực, toạ
+            độ và dẫn đường; chỉ rời khỏi máy khi chính bạn chia sẻ một điểm mốc. Khi bạn mở bản đồ,
+            ứng dụng tải các ô bản đồ quanh vùng đang xem, có thể là nơi bạn đang đứng, nên máy chủ
+            bản đồ biết vị trí gần đúng của vùng đó (ô nhỏ nhất khoảng 5 km²). Không mở bản đồ thì
+            không có yêu cầu này.
           </li>
         </ul>
         <p>
-          Dữ liệu này không được gửi về máy chủ của chúng tôi và không nằm trong bản sao lưu tự
-          động.
+          Điểm mốc, cài đặt và toạ độ chính xác không được gửi về máy chủ của chúng tôi và không nằm
+          trong bản sao lưu tự động.
         </p>
         <p>
           <strong>Xuất và xoá dữ liệu:</strong> vào Cài đặt &gt; Quyền riêng tư để xuất dữ liệu ra
@@ -69,14 +72,14 @@ const SECTIONS = [
             <strong>Kiểm tra bản mới</strong> tại tsumind.com.
           </li>
           <li>
-            <strong>Tải ô bản đồ</strong> của vùng bạn xem từ máy chủ của chúng tôi,
-            compass-map.tsumind.com.
+            <strong>Tải ô bản đồ</strong> của vùng bạn xem từ máy chủ bản đồ riêng của chúng tôi,
+            thuộc tsumind.com.
           </li>
         </ul>
         <p>
           Máy chủ bản đồ thấy địa chỉ IP của bạn, vùng bản đồ được yêu cầu và thông tin kỹ thuật mà
-          thư viện bản đồ gửi kèm, như phiên bản thư viện và hệ điều hành. Máy chủ này không nhận vị
-          trí hay điểm mốc của bạn, và chúng tôi không lưu nhật ký các yêu cầu này.
+          thư viện bản đồ gửi kèm, như phiên bản thư viện và hệ điều hành. Máy chủ này không nhận
+          toạ độ chính xác hay điểm mốc của bạn, và chúng tôi không lưu nhật ký các yêu cầu này.
         </p>
         <p>
           Cloudflare, nhà cung cấp hạ tầng, chuyển các yêu cầu đó và có thể giữ dữ liệu vận hành, sự
@@ -96,7 +99,7 @@ const SECTIONS = [
         <ul>
           <li>
             <strong>Vị trí:</strong> chỉ hỏi khi bạn dùng tính năng cần vị trí, để tính bắc thực,
-            toạ độ và dẫn đường.
+            toạ độ, dẫn đường và hiện vị trí của bạn trên bản đồ.
           </li>
           <li>
             <strong>Máy ảnh:</strong> chỉ hỏi khi bạn mở tính năng xem hướng trên hình máy ảnh. Hình
@@ -177,7 +180,7 @@ export default function CompassPrivacyPage() {
       active="/privacy/compass"
       eyebrow="Pháp lý"
       title="Chính sách quyền riêng tư của La bàn"
-      lead="Điểm mốc và vị trí của bạn nằm trong máy bạn. Ứng dụng chỉ dùng mạng để kiểm tra bản mới và tải bản đồ."
+      lead="Điểm mốc và toạ độ chính xác của bạn nằm trong máy bạn. Ứng dụng chỉ dùng mạng để kiểm tra bản mới và tải bản đồ."
       effective={UPDATED}
       updated={UPDATED}
       sections={SECTIONS}
