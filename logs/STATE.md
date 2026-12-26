@@ -1,5 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 27/12/2026 - Bàn giao: việc kế tiếp nằm ở phiếu `BG-0045`, bắt đầu từ đo khoá Neon của cron sau 08:34. Ngưỡng tự nén ngữ cảnh đổi sang 200K (bộ quy ước `v13.170.0`, #606).
 > 27/12/2026 - `deploy-2026.12.27.1` (chỉ `tsumind.com` `5475e534`, Render `3318a393`, #850): nâng bản kê nhận thêm token OIDC của GitHub Actions, chạy song song bí mật cũ. Đã đo:
 > trang công khai, bản kê, danh sách đăng nhập, token giả đều 401. CHƯA có lượt nâng thật từ GitHub Actions: chờ bộ quy ước sửa `nang-ban-ke.py` (XD-0113).
 > `/team` lại đỏ giả ngay sau deploy, đo lại hai lần đều đạt. CodeQL #247 đóng là báo nhầm (RC-3).
