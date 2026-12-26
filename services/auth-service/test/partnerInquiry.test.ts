@@ -53,6 +53,12 @@ describe('route', () => {
   const sendMail = jest.fn()
   let app: unknown
   beforeAll(async () => {
+    // Tự nạp .env như rateLimitStore.test.ts: không có thì chỉ xanh khi một tệp khác chạy trước trong cùng worker.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    require('dotenv').config({
+      quiet: true,
+      path: require('path').join(__dirname, '../../../.env'),
+    })
     // Trần tổng lưu bền trong DB: xoá phần của lượt chạy trước.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     await require('@tsumind/db').prisma.rateLimitBucket.deleteMany({
