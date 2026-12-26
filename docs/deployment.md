@@ -18,28 +18,20 @@ npm --workspace apps/frontend-main run deploy    # build + deploy
 npm --workspace apps/frontend-main run cf-typegen  # sinh lại cloudflare-env.d.ts
 ```
 
-### Tài khoản Cloudflare: token tầng 1, dự phòng cấu hình wrangler RIÊNG
+### Token Cloudflare: lấy từ kho
 
-Từ Phase TK2 (ADR-0003): `scripts/deploy-frontend.js` dùng token theo thứ tự `CLOUDFLARE_API_TOKEN` trong môi trường
-(tầng 0, CI) → `~/.config/tsumind/cloudflare-tsumind-workers.env` (tầng 1) → OAuth `wrangler-tsudev` (dưới đây), sau khi
-kiểm CHỈ ĐỌC token sống, đúng account ghim, đủ quyền cho Worker đó (`scripts/cloudflare-token.js`). Kiểm trước mỗi lần
-deploy: `npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem` (không dựng, không ghi).
-Worker `tsumind` cần thêm R2 (`tsudev-next-cache`); token `workers` hiện chưa có quyền đó
-(đo 03/12/2026) nên Worker này vẫn đi đường OAuth dưới đây tới khi 👤 chủ dự án thêm quyền.
-
-`~/.config/.wrangler` (đăng nhập OAuth của wrangler) dùng CHUNG cho mọi phiên trên máy dev, và phiên của dự án
-khác có thể đăng nhập nó sang tài khoản khác bất cứ lúc nào (đã xảy ra 12/11/2026). Hệ TsuMIND dùng cấu hình riêng,
-trỏ tới tài khoản `9541f44e…`:
+Chạy lệnh deploy như trên là đủ. `scripts/deploy-frontend.js` tự lấy token nhóm `workers` (bó `cloudflare-tsumind-workers`)
+từ kho Bitwarden qua `tsu-kv`, không ghi ra đĩa. Trước khi dựng, nó kiểm token còn hiệu lực, đúng tài khoản `9541f44e…` và
+đọc được Worker, bucket cần dùng. Kiểm riêng, không dựng, không ghi:
 
 ```bash
-XDG_CONFIG_HOME=$HOME/.config/wrangler-tsudev npm --workspace apps/frontend-main run deploy
+npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem
 ```
 
-Sai tài khoản thì deploy KHÔNG báo "sai tài khoản": `node_modules/.cache/wrangler/wrangler-account.json` ghim
-`9541f44e…`, nên mọi lệnh gọi R2 nhận 403, và bước đẩy cache của OpenNext thử lại VÔ HẠN với thông báo
-`Failed to send request to R2 worker: The operation was aborted due to timeout`. `scripts/deploy-frontend.js` nay
-kiểm `wrangler whoami --json` TRƯỚC khi dựng và dừng kèm hướng dẫn. Đừng chạy `wrangler login` trên cấu hình
-chung, vì lệnh đó đổi tài khoản của mọi phiên khác.
+Máy chưa nối kho: `scripts/kv/README.md` trong `tsumind-standards`. CI đặt sẵn `CLOUDFLARE_API_TOKEN` thì script dùng luôn.
+Kho hoặc token hỏng thì script dừng. KHÔNG chạy `wrangler login` để lách: đăng nhập đó dùng chung cho mọi phiên trên máy và
+từng bị đổi sang tài khoản khác (12/11/2026). Khi ấy R2 trả 403, còn OpenNext thử lại vô hạn với thông báo
+`Failed to send request to R2 worker: The operation was aborted due to timeout`.
 
 Worker tên `tsumind`. `wrangler.jsonc` có **service binding tự trỏ về chính nó**
 (`WORKER_SELF_REFERENCE`) mà OpenNext cần cho tầng cache - tên binding phải khớp
@@ -68,7 +60,7 @@ tự dọn tàn dư). Chặn từng biến một là trò đuổi bắt - mỗi 
 `.env` lại là một lỗ mới.
 
 ```bash
-XDG_CONFIG_HOME=$HOME/.config/wrangler-tsudev npm --workspace apps/frontend-main run deploy
+npm --workspace apps/frontend-main run deploy
 ```
 
 **Nghiệm thu sau mỗi lần deploy** - một lệnh, đáng chạy mọi lần:

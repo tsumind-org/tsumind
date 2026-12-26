@@ -28,13 +28,11 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { loadTopology, prodUrl, legacyProdUrls } = require('./topology/load');
-const { chonToken, kiemToken, TANG1 } = require('./cloudflare-token');
+const { chonToken, kiemToken, chayLaiQuaKho } = require('./cloudflare-token');
 
 const ROOT = path.resolve(__dirname, '..');
 // `--app console` (CP2): cùng một đường phát hành an toàn (dời .env.local, kiểm tài khoản) cho Worker thứ hai.
 // `--app id` (CP4): cổng xác thực `id.tsumind.com`.
-// Thư mục đăng nhập OAuth của wrangler, có sẵn trên máy và dùng chung nhiều repo.
-const OAUTH_DIR = 'wrangler-tsudev'; // TMNC-EXCEPTION: đổi tên là mất đăng nhập
 const APPS = ['frontend-main', 'console', 'id'];
 const appFlag = process.argv.indexOf('--app');
 const APP_NAME = appFlag > 0 ? process.argv[appFlag + 1] : 'frontend-main';
@@ -58,59 +56,25 @@ if (!['deploy', 'preview', 'upload'].includes(action)) {
 // Chạy cả bước kiểm tài khoản rồi dừng, không dựng/không deploy: `npm --workspace apps/<app> run deploy -- --kiem`.
 const KIEM = process.argv.includes('--kiem');
 
-// Tài khoản + token Cloudflare TRƯỚC khi dựng (ADR-0003, scripts/cloudflare-token.js). Lịch sử: `~/.config/.wrangler`
-// dùng CHUNG cho mọi phiên trên máy và ngày 12/11/2026 bị đăng nhập sang tài khoản khác. Khi đó deploy không báo
-// "sai tài khoản": bước đẩy cache R2 thử lại VÔ HẠN với lỗi "Failed to send request to R2 worker ... timeout" (thật
-// ra là 403). Nay ưu tiên token (tầng 0 môi trường → tầng 1 `cloudflare-tsumind-workers.env`), kiểm CHỈ ĐỌC đủ quyền
-// cho đúng Worker; thiếu quyền ở tầng 1 thì quay về OAuth trong cấu hình RIÊNG `~/.config/${OAUTH_DIR}`.
+// Tài khoản + token Cloudflare TRƯỚC khi dựng (scripts/cloudflare-token.js). Ngày 12/11/2026 đăng nhập OAuth dùng chung
+// trên máy bị đổi sang tài khoản khác, và deploy không báo "sai tài khoản": bước đẩy cache R2 thử lại VÔ HẠN với lỗi
+// "Failed to send request to R2 worker ... timeout" (thật ra là 403). Nay chỉ dùng token, kiểm CHỈ ĐỌC trước.
 async function chuanBiTaiKhoan() {
-  let cf;
+  let token;
   try {
-    cf = chonToken(CF_ACCOUNT);
+    token = chonToken(CF_ACCOUNT);
   } catch (e) {
     console.error(`✘ ${e.message}`);
     process.exit(1);
   }
-  if (cf.token) {
-    const ten =
-      cf.nguon === 'env' ? 'CLOUDFLARE_API_TOKEN (môi trường, tầng 0)' : `${cf.tep} (tầng 1)`;
-    const k = await kiemToken({ token: cf.token, account: CF_ACCOUNT, app: APP_NAME });
-    if (k.ok) {
-      console.log(
-        `⇢ token ${ten}: hợp lệ, tài khoản ${CF_ACCOUNT.slice(0, 8)}…, đủ quyền cho ${APP_NAME}`
-      );
-      return { CLOUDFLARE_API_TOKEN: cf.token, CLOUDFLARE_ACCOUNT_ID: CF_ACCOUNT };
-    }
-    if (cf.nguon === 'env') {
-      console.error(`✘ ${ten}: ${k.lyDo}`);
-      process.exit(1);
-    }
-    console.warn(
-      `⚠ ${ten}: ${k.lyDo}.\n  👤 Thêm quyền cho token nhóm workers (docs/cloudflare-tokens.md mục 1). Tạm dùng OAuth ${OAUTH_DIR}.`
-    );
-  }
-  let accounts = [];
-  try {
-    const out = execFileSync('npx', ['wrangler', 'whoami', '--json'], {
-      cwd: APP,
-      env: process.env,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    accounts = (JSON.parse(out).accounts || []).map((a) => a.id);
-  } catch {
-    // chưa đăng nhập ⇒ accounts rỗng ⇒ dừng ở dưới với hướng dẫn
-  }
-  if (!accounts.includes(CF_ACCOUNT)) {
-    console.error(
-      `✘ Không có token tầng 1 đủ quyền, và wrangler OAuth không thấy tài khoản Cloudflare của tsumind (${CF_ACCOUNT.slice(0, 8)}…); đang thấy: ${
-        accounts.map((a) => a.slice(0, 8)).join(', ') || '(chưa đăng nhập)'
-      }.\n  Cách 1 (đích ADR-0003): token ${TANG1} đủ quyền.\n  Cách 2 (tạm): XDG_CONFIG_HOME=$HOME/.config/${OAUTH_DIR} npm --workspace apps/${APP_NAME} run deploy\n  KHÔNG chạy \`wrangler login\` trên cấu hình chung - nó đổi tài khoản của mọi phiên khác.`
-    );
+  if (!token) process.exit(chayLaiQuaKho());
+  const k = await kiemToken({ token, account: CF_ACCOUNT, app: APP_NAME });
+  if (!k.ok) {
+    console.error(`✘ ${k.lyDo}. Sửa quyền hoặc xoay token: docs/cloudflare-tokens.md`);
     process.exit(1);
   }
-  console.log(`⇢ OAuth ${OAUTH_DIR}: tài khoản Cloudflare ${CF_ACCOUNT.slice(0, 8)}… - khớp`);
-  return {};
+  console.log(`⇢ token hợp lệ, tài khoản ${CF_ACCOUNT.slice(0, 8)}…, đủ quyền đọc cho ${APP_NAME}`);
+  return { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: CF_ACCOUNT };
 }
 
 function chayDeploy(cfEnv) {
@@ -198,11 +162,10 @@ function chayDeploy(cfEnv) {
   // trùng origin/main, cây bẩn) chỉ cảnh báo - Worker đã lên rồi, đừng báo thất bại.
   // Thẻ deploy-* đánh dấu bản của site công khai (CHANGELOG) - console không gắn thẻ riêng.
   if (action === 'deploy' && APP_NAME === 'frontend-main') {
-    // BỎ XDG_CONFIG_HOME: deploy chạy với cấu hình wrangler riêng
-    // (XDG_CONFIG_HOME=~/.config/${OAUTH_DIR}), và `gh` - trình cấp thông tin đăng
-    // nhập cho `git push` - cũng đọc cấu hình theo biến đó ⇒ không thấy phiên GitHub
-    // ⇒ "could not read Username" (thẻ v2026.11.16.1 và .2 đều phải đẩy tay vì thế).
+    // Gắn thẻ chỉ cần git: không đưa token Cloudflare vào. Bỏ XDG_CONFIG_HOME vì `gh` (cấp đăng nhập cho `git push`)
+    // cũng đọc cấu hình theo biến đó, trỏ chỗ khác là không thấy phiên GitHub.
     const tagEnv = { ...process.env };
+    delete tagEnv.CLOUDFLARE_API_TOKEN;
     delete tagEnv.XDG_CONFIG_HOME;
     execFileSync(process.execPath, [path.join(__dirname, 'release-tag.js'), '--from-deploy'], {
       cwd: ROOT,

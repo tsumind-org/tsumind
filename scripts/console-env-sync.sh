@@ -9,10 +9,7 @@
 # Bản gốc: ~/.config/tsumind/keys/noi-bo.env (600, từ XK1 05/12/2026 - do scripts/xoay-bi-mat.sh sinh). KHÔNG in giá trị ra màn hình/log. Không `source` tệp bí mật.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Token tầng 1 (ADR-0003, XK1): Cloudflare API, KHÔNG `wrangler login` dùng chung.
-set -a
-. "$HOME/.config/tsumind/cloudflare-tsumind-workers.env"
-set +a
+. scripts/token-kho.sh # token Cloudflare từ kho, đúng tài khoản ghim
 CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
 KEYS="$HOME/.config/tsumind/keys"
 FILE="$KEYS/noi-bo.env"

@@ -19,9 +19,8 @@ KHOA="$HOME/.config/tsumind/neon-tsumind-chi-doc.env"
 MODE="${1:-}"
 [[ $MODE == --kiem || $MODE == --dat ]] || { echo "dùng: $0 --kiem | --dat" >&2; exit 2; }
 
-set -a
-. "$HOME/.config/tsumind/cloudflare-tsumind-workers.env"
-set +a
+cd "$(dirname "$0")/.."
+. scripts/token-kho.sh # token Cloudflare từ kho, đúng tài khoản ghim
 CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
 cf() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
 

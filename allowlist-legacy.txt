@@ -109,9 +109,6 @@ packages/ui/src/lib/pkgCatalog\.generated\.ts:[0-9]*: *\(name\|homepage\): '
 package\.json:[0-9]*: *"r2:cors\(:list\)\?": "npx wrangler r2 bucket cors \(set\|list\) tsudev[ "]
 docs/\(release-signing\|security-plan\|development\)\.md:[0-9]*:.*bucket `tsudev`
 docs/release-signing\.md:[0-9]*:.*r2\.cloudflarestorage\.com/tsudev/
-# Thư mục đăng nhập OAuth của wrangler, có sẵn trên máy và dùng chung nhiều repo.
-docs/\(deployment\|console-access\|cloudflare-tokens\)\.md:[0-9]*:.*wrangler-tsudev
-AGENTS\.md:[0-9]*:.*OAuth `wrangler-tsudev`
 # `aud` của khẳng định danh tính Worker - Render (packages/identity-token).
 # Bốn service cũ ở Oregon mang đúng tên này trên Render.
 docs/deployment\.md:[0-9]*:.*`tsudev-trust`

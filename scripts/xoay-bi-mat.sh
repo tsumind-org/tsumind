@@ -6,9 +6,9 @@
 #   ./scripts/xoay-bi-mat.sh --buoc1   # sinh khoá mới; Render: <TÊN>_PREV = giá trị ĐANG CHẠY, <TÊN> = mới; deploy
 #   ./scripts/xoay-bi-mat.sh --buoc2   # Worker: <TÊN> = mới (sau khi Render đã live ở bước 1); gỡ secret đã chết
 #   ./scripts/xoay-bi-mat.sh --buoc3   # Render: xoá mọi <TÊN>_PREV; deploy (sau khi đã đo bước 2)
-#   ./scripts/xoay-bi-mat.sh --don-chet [--thu]   # gỡ biến/secret không còn mã nào đọc (CHET, CHET_RENDER); --thu = chỉ liệt kê
+#   ./scripts/xoay-bi-mat.sh --don-chet [--thu]   # gỡ biến/secret không còn mã nào đọc (CHET, CHET_RENDER); --thu = chỉ liệt kê; cần kho cả khi chỉ dọn Render
 #
-# Token tầng 1 (ADR-0003): ~/.config/tsumind/cloudflare-tsumind-workers.env, ~/.config/tsumind/render.env.
+# Token: Cloudflare từ kho qua tsu-kv (ADR-0058); Render còn ở ~/.config/tsumind/render.env tới khi kho có bó Render.
 # Giá trị cũ lấy THẲNG từ Render API (tệp trên máy có thể lỗi thời - đo 05/12/2026), không qua tệp.
 # Khoá mới: ~/.config/tsumind/keys/noi-bo.env (600) - bản gốc từ nay; KHÔNG in giá trị ra màn hình/log.
 # Bên kiểm nhận `_PREV`: packages/auth (edge.ts, index.ts), identity-token, content-service (test xoayPrev.test.ts).
@@ -35,13 +35,19 @@ CHET=("tsudev-newsroom-cron:NEWSROOM_TICK_TOKEN" "tsumind-canh-site-cron:POST_VI
 # Biến Render không còn mã nào đọc: storage-service và bộ đếm lượt xem gỡ 24/12/2026 (#779, #781, #782).
 CHET_RENDER=(POST_VIEWS_TOKEN STORAGE_SERVICE_URL S3_MEDIA_BUCKET S3_MEDIA_PUBLIC_URL S3_MEDIA_ACCESS_KEY S3_MEDIA_SECRET_KEY)
 
+case "${1:-}" in
+  --kiem | --buoc1 | --buoc2 | --buoc3 | --don-chet) ;;
+  *)
+    sed -n '3,9p' "$0"
+    exit 2
+    ;;
+esac
+cd "$(dirname "$0")/.."
+. scripts/token-kho.sh # token Cloudflare từ kho, đúng tài khoản ghim
 set -a
-# --don-chet chạy được khi máy không có token Cloudflare tầng 1: phần Worker khi đó chỉ nhắc, không làm.
-CF_ENV="$HOME/.config/tsumind/cloudflare-tsumind-workers.env"
-if [ -e "$CF_ENV" ] || [ "${1:-}" != --don-chet ]; then . "$CF_ENV"; fi
 . "$HOME/.config/tsumind/render.env"
 set +a
-CF="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:-}/workers/scripts"
+CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
 RD="https://api.render.com/v1/services/$RENDER_SERVICE"
 cf() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
 rd() { curl -sS -H "Authorization: Bearer $RENDER_API_KEY" -H 'accept: application/json' "$@"; }
@@ -153,19 +159,11 @@ case "${1:-}" in
     done
     # Dựng lại ngay: thiếu biến mà không khởi động được thì phải lộ lúc này, không phải ở lần gộp sau.
     [ "${2:-}" = --thu ] || render_deploy
-    [ -n "${CLOUDFLARE_API_TOKEN:-}" ] || {
-      echo "! Không có token Cloudflare: gỡ tay bằng wrangler secret delete: ${CHET[*]}"
-      exit 0
-    }
     for d in "${CHET[@]}"; do
       s=$(cf "$CF/${d%%:*}/secrets" | jq -r '[.result[]?.name] | join(" ")')
       [[ " $s " == *" ${d#*:} "* ]] || { echo "- Worker ${d%%:*}: ${d#*:} không có"; continue; }
       [ "${2:-}" = --thu ] && { echo "? Worker ${d%%:*}: sẽ gỡ ${d#*:}"; continue; }
       cf_del "${d%%:*}" "${d#*:}" && echo "✓ Worker ${d%%:*}: gỡ ${d#*:}"
     done
-    ;;
-  *)
-    sed -n '3,9p' "$0"
-    exit 2
     ;;
 esac

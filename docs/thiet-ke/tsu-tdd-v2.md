@@ -1772,11 +1772,11 @@ zizmor canh - các mục "CI/CD" của v1.0 đã có.
 
 ### 21.3. Phát hành
 
-| Thành phần        | Cách phát hành (giữ)                                                                                                                                                                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend (Worker) | `scripts/deploy-frontend.js` từ máy dev (dời `.env.local`), `XDG_CONFIG_HOME=~/.config/wrangler-tsudev`, thẻ `deploy-YYYY.MM.DD.N`; nghiệm thu `curl -s https://tsudev.com/api/auth/providers` + đo trang sau 1 phút |
-| Backend (Render)  | tự dựng từ `main`; migration lên Neon TRƯỚC merge                                                                                                                                                                    |
-| Cron Worker       | `wrangler deploy` trong `infrastructure/canh-site-cron`                                                                                                                                                              |
+| Thành phần        | Cách phát hành (giữ)                                                                                                                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend (Worker) | `scripts/deploy-frontend.js` từ máy dev (dời `.env.local`), token từ kho qua `tsu-kv`, thẻ `deploy-YYYY.MM.DD.N`; nghiệm thu `curl -s https://tsudev.com/api/auth/providers` + đo trang sau 1 phút |
+| Backend (Render)  | tự dựng từ `main`; migration lên Neon TRƯỚC merge                                                                                                                                                  |
+| Cron Worker       | `wrangler deploy` trong `infrastructure/canh-site-cron`                                                                                                                                            |
 
 v1.0 đòi staging + canary 10% + tự rollback: ✖ (không staging 0đ). Thay: cờ bật/tắt bằng biến môi trường cho khu vực
 mới lớn (`STUDIO_V2=1` ở Worker vars) trong 1-2 tuần đầu P4, rollback = `wrangler rollback` về phiên bản Worker trước
