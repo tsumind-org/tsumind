@@ -104,8 +104,12 @@ dat() { # MODE SP REPO KÊNH
   bo=$(bo_cua "$sp")
   ds_bo=$(bo_co) || exit 1
   if [ "$mode" = xoay ] || ! grep -qx "$bo" <<<"$ds_bo"; then
+    [ "$mode" = xoay ] || echo "! kho chưa có $bo: sinh bí mật MỚI, thay bí mật $repo đang dùng (nếu có)"
+    # Chỉ --xoay mới được đè giá trị đang có; --dat gặp bó đã tồn tại thì tsu-kv từ chối.
+    local de=()
+    [ "$mode" != xoay ] || de=(--ghi-de)
     openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n' |
-      kv ghi "$bo" VERSIONS_RAISE_SECRET --ghi-de --ghi-chu "Nang ban ke $sp; han=khong"
+      kv ghi "$bo" VERSIONS_RAISE_SECRET "${de[@]}" --ghi-chu "Nang ban ke $sp; han=khong"
   else
     echo "• dùng lại bí mật đã có của $sp (bó $bo)"
   fi

@@ -11,27 +11,25 @@
 #   Từ chối nếu kid là khoá đang ký, hoặc DB production còn bản phát hành ký bằng kid đó
 #   (đếm qua bó `neon-tsumind` trong kho; không đọc được ⇒ dừng, không đoán).
 set -euo pipefail; umask 077
-if [ "${1:-}" = "--go-kid" ]; then
-  KHO_BO="render-tsumind-tao-token neon-tsumind" KHO_BIEN="RENDER_API_KEY NEON_DATABASE_URL"
-else
-  KHO_BO="render-tsumind-tao-token" KHO_BIEN="RENDER_API_KEY"
-fi
+KHO_BO="render-tsumind-tao-token" KHO_BIEN="RENDER_API_KEY"
 . "$(dirname "$0")/token-kho.sh"
+# `--fail` + `set -e`: một lệnh ghi hỏng là dừng trước khi đặt khoá kế tiếp và trước khi deploy.
 S=https://api.render.com/v1/services/srv-da0buctbedkc73ae1kmg
-rd() { curl -sS -H "Authorization: Bearer $RENDER_API_KEY" -H 'accept: application/json' "$@"; }
+rd() { curl -sS --fail -H "Authorization: Bearer $RENDER_API_KEY" -H 'accept: application/json' "$@"; }
 J=$(rd "$S/env-vars?limit=100")
 get() { printf '%s' "$J" | jq -j --arg k "$1" '.[]|select(.envVar.key==$k)|.envVar.value'; }
 put() { jq -Rs '{value:.}' | rd -o /dev/null -w "PUT $1 %{http_code}\n" -X PUT -H 'content-type: application/json' --data-binary @- "$S/env-vars/$1"; }
 deploy() {
   D=$(rd -X POST -H 'content-type: application/json' -d '{}' "$S/deploys" | jq -r .id); echo "deploy $D"
-  for i in $(seq 1 90); do st=$(rd "$S/deploys/$D" | jq -r .status); case $st in live|*failed|canceled) break;; esac; sleep 10; done; echo "$st"
+  for i in $(seq 1 90); do st=$(rd "$S/deploys/$D" | jq -r .status); case $st in live|*failed|canceled) break;; esac; sleep 10; done
+  echo "$st"; [ "$st" = live ]
 }
 if [ "${1:-}" = "--go-kid" ]; then
   KID="${2:?thiếu kid cần gỡ}"
   [[ "$KID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "kid không hợp lệ" >&2; exit 1; }
   [ "$KID" != "$(get RELEASE_SIGNING_KEY_ID)" ] || { echo "từ chối: $KID là khoá ĐANG ký" >&2; exit 1; }
   ( N=$(printf '%s\n' 'select count(*) from "ProjectRelease" where "signingKid" = :'"'"'kid'"'"';' \
-      | psql "$NEON_DATABASE_URL" -At -v ON_ERROR_STOP=1 -v kid="$KID")
+      | env -u NEON_DATABASE_URL "$(dirname "$0")/neon.sh" psql -At -v kid="$KID") # luôn lấy chuỗi từ kho
     [[ "$N" =~ ^[0-9]+$ ]] || { echo "không đếm được bản phát hành" >&2; exit 1; }
     [ "$N" = 0 ] || { echo "từ chối: còn $N bản ký bằng $KID - ký lại trước" >&2; exit 1; }
     echo "DB: 0 bản ký bằng $KID" )

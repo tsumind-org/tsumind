@@ -2,6 +2,7 @@
 
   tsu-kv --tai-khoan may-agent-ghi chay neon-tsumind-tao-token -- python3 -I scripts/neon_khoa_con.py <tên> | tsu-kv ... ghi ...
 
+Bước ghi hỏng thì khoá vừa tạo mất giá trị nhưng còn sống ở Neon: thu hồi theo id đã in, rồi tạo tên khác.
 Từ chối khi stdout là màn hình, hoặc đã có khoá trùng tên. Chỉ in tên và id ra stderr.
 """
 import json

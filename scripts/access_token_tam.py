@@ -95,6 +95,8 @@ def don_theo_ten(goi, goc, ten, cho):
             if lan < 3:
                 cho(2)
             continue
+        if len(ds) >= 50 and all(t["name"] != ten for t in ds):  # có thể nằm ở trang sau
+            return False
         return all([thu_hoi(goi, goc, t["id"], cho) for t in ds if t["name"] == ten])
     return False
 
@@ -141,6 +143,9 @@ def chay(goc, che_do, lenh, goi=goi_that, cho=time.sleep):
             ma = 128 + TIN_HIEU[0]
     finally:
         sach = thu_hoi(goi, goc, id_, cho)
+        if not sach and sys.exc_info()[0]:  # lỗi đang bay ra: vẫn phải thoát mã 3
+            print(f"⚠ CHƯA thu hồi được {ten}: xoá tay ở Account API Tokens", file=sys.stderr)
+            raise ChuaThuHoi("token tạm không dùng được và chưa thu hồi được") from None
         print("đã thu hồi token tạm" if sach else f"⚠ CHƯA thu hồi được {ten}: xoá tay ở Account API Tokens", file=sys.stderr)
     return ma if sach else 3
 
