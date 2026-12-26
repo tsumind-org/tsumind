@@ -87,7 +87,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 2. Ghi lại tệp mốc mà script đọc (`trang-thai-hang-ngay/dat-cuoi`, `snapshot-moi-nhat`) theo snapshot mới - mốc cũ làm timer báo trượt nhầm.
 3. Ghi `SAOLUU_DELL.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
 4. Đạt khi `trang-thai-sao-luu --ngan` mã 0 và LM thấy `POST /maychinh/snapshots/<id>` trong nhật ký rest-server.
-5. Máy không sao lưu sang LM mà có giữ khoá: 👤 chạy `scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat` (`SECURITY_BASELINE.md` mục 12.12 điểm 6). Đạt khi `--kiem` mã 0.
+5. Máy không sao lưu sang LM mà có giữ khoá: chạy `scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat`, rồi 👤 cất khoá giải mã (`SECURITY_BASELINE.md` mục 12.12 điểm 6). Đạt khi `--kiem` mã 0.
 
 ## 8. Gỡ đường vào dựng lúc cứu máy
 

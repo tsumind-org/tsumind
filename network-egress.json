@@ -49,6 +49,11 @@
       "purpose": "lấy email đã xác minh, đọc bản thử nghiệm"
     },
     {
+      "hosts": ["token.actions.githubusercontent.com"],
+      "from": "server",
+      "purpose": "khoá công khai để kiểm token nâng bản kê phiên bản"
+    },
+    {
       "hosts": ["api.pwnedpasswords.com"],
       "from": "server",
       "purpose": "kiểm mật khẩu đã lộ, chỉ gửi 5 ký tự đầu mã băm"

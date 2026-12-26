@@ -933,7 +933,7 @@ else
   fi
 fi
 
-# 5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1, HD-0271): tên gói, quyền, giới hạn ký tự. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+# 5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1, HD-0271): tên gói, quyền, giới hạn ký tự, tờ khai dữ liệu so network-egress.json. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 #     Phần cần mạng và ngày đối chiếu chính sách chỉ chạy lúc sắp gửi: check-store-declarations.py --truoc-khi-gui.
 echo
 echo "5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1)"

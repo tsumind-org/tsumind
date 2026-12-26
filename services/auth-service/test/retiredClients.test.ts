@@ -2,6 +2,8 @@
 export {}
 
 process.env.NODE_ENV = 'test'
+// Tự nạp .env như rateLimitStore.test.ts: không có thì chỉ xanh khi một tệp khác chạy trước trong cùng worker.
+require('dotenv').config({ quiet: true, path: require('path').join(__dirname, '../../../.env') })
 
 const { prisma } = require('@tsumind/db')
 const { RETIRED_CLIENTS, isRetired, purgeRetiredClient } = require('../src/retiredClients')

@@ -10,6 +10,8 @@ import { CONTENT, edgeHeaders, internalHeaders } from '../../../lib/services';
  *   GET  versions.json | versions.json.sig | versions-jwks.json  → content-service
  *   POST raise/<sản phẩm>/<kênh>  (pipeline, header `x-versions-token`)
  *        → content-service `POST /api/pipeline/versions/<sản phẩm>/<kênh>`
+ *   POST raise-oidc/<sản phẩm>/<kênh>  (pipeline, header `x-versions-oidc`: token OIDC của GitHub Actions)
+ *        → content-service `POST /api/pipeline/versions-oidc/<sản phẩm>/<kênh>`
  *
  * Chữ ký phủ ĐÚNG các byte của versions.json, nên ở đây chuyển BYTE NGUYÊN VĂN - không
  * parse/serialize lại. `.json` và `.sig` được lấy THEO CẶP và đệm cùng nhau trong isolate:
@@ -25,6 +27,20 @@ const FRESH_MS = 5 * 60_000;
 const FILES = new Set(['versions.json', 'versions.json.sig', 'versions-jwks.json']);
 const PRODUCT_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const CHANNEL_RE = /^[a-z][a-z0-9-]{1,23}$/;
+
+// Hai đường nâng, mỗi đường một header và một route backend: bằng chứng của đường này không dùng được ở đường kia.
+const RAISE = {
+  raise: {
+    header: 'x-versions-token',
+    to: '/api/pipeline/versions',
+    error: 'invalid_versions_token',
+  },
+  'raise-oidc': {
+    header: 'x-versions-oidc',
+    to: '/api/pipeline/versions-oidc',
+    error: 'invalid_versions_oidc',
+  },
+} as const;
 
 type Pair = { body: Buffer; sig: Buffer; at: number };
 let pair: Pair | null = null;
@@ -149,22 +165,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).send(file === 'versions.json' ? p.body : p.sig);
   }
 
-  if (req.method === 'POST' && segs.length === 3 && segs[0] === 'raise') {
+  const way = segs[0] === 'raise' || segs[0] === 'raise-oidc' ? RAISE[segs[0]] : null;
+  if (req.method === 'POST' && segs.length === 3 && way) {
     const [, product, channel] = segs as [string, string, string];
     if (!PRODUCT_RE.test(product) || !CHANNEL_RE.test(channel)) {
       return res.status(400).json({ error: 'invalid_target' });
     }
-    const token = req.headers['x-versions-token'];
+    const token = req.headers[way.header];
     if (typeof token !== 'string' || !token) {
-      return res.status(401).json({ error: 'invalid_versions_token' });
+      return res.status(401).json({ error: way.error });
     }
+    const url = `${CONTENT}${way.to}/${product}/${channel}`;
     try {
-      const r = await fetch(`${CONTENT}/api/pipeline/versions/${product}/${channel}`, {
+      const r = await fetch(url, {
         method: 'POST',
         headers: {
-          ...internalHeaders('POST', `${CONTENT}/api/pipeline/versions/${product}/${channel}`),
+          ...internalHeaders('POST', url),
           'Content-Type': 'application/json',
-          'x-versions-token': token,
+          [way.header]: token,
         },
         // Trường `undefined` bị JSON.stringify bỏ: thân cũ (chỉ latest) không đổi. latest_pre: bản thử (HD-0212).
         body: JSON.stringify({

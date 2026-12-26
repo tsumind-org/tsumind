@@ -16,6 +16,8 @@ const SECRET_KHAC = 'bi-mat-rieng-test-vm-khac-du-dai-012345678'
 const sha = (x: string) => require('crypto').createHash('sha256').update(x).digest('hex')
 process.env.VERSIONS_RAISE_TOKENS = `test-vm-app:${sha(SECRET_APP)}; test-vm-khac:${sha(SECRET_KHAC)}:scoop`
 process.env.VERSIONS_RAISE_TOKEN = 'token-nang-phien-ban-chung-du-dai-cho-test-0123'
+// Tệp này gọi hai nhóm route nâng hơn 30 lượt trong một phút (trần mặc định).
+process.env.RATE_LIMIT_VERSIONS_MAX = '200'
 delete process.env.INTERNAL_API_TOKEN
 delete process.env.VERSIONS_SIGNING_KEY
 
@@ -25,6 +27,7 @@ const { signIdentity } = require('@tsumind/identity-token')
 const { app } = require('../src/index')
 const v = require('../src/versionsManifest')
 const pre = require('../src/versionsPre')
+const oidc = require('../src/versionsRaiseOidc')
 
 const P = 'test-vm-app'
 const MEMBER = 'test-vm-member'
@@ -554,6 +557,30 @@ describe('POST /api/admin/versions/:product/:channel + GET bản kê', () => {
     expect((await raise(body, { 'x-versions-token': SECRET_KHAC })).status).toBe(401)
     expect((await raise(body, LEGACY)).status).toBe(401)
     expect(await prisma.appVersionChannel.count({ where: { product: P } })).toBe(0)
+  })
+
+  test('VR1 OIDC: route riêng, chỉ nhận x-versions-oidc; đạt thì nâng và ghi số lượt chạy', async () => {
+    global.fetch = fakeFetch({ [TAG]: res(200) }) as never
+    const gui = (headers: Record<string, string>) =>
+      request(app)
+        .post(`/api/pipeline/versions-oidc/${P}/github`)
+        .set(headers)
+        .send({ latest: '26.11.2601', url: TAG })
+    // Bí mật dài hạn đúng của sản phẩm không mở được cổng OIDC.
+    expect((await gui(TOKEN)).status).toBe(401)
+    expect((await gui({ 'x-versions-oidc': 'a.b.c' })).status).toBe(401)
+    expect(await prisma.appVersionChannel.count({ where: { product: P } })).toBe(0)
+
+    const name = `pipeline:${P} (oidc run 9)`
+    const spy = jest
+      .spyOn(oidc, 'checkRaiseOidc')
+      .mockResolvedValue({ ok: true, id: `pipeline:${P}`, name })
+    const r = await gui({ 'x-versions-oidc': 'token' })
+    expect(spy.mock.calls[0]?.slice(1)).toEqual([P, 'github', 'token'])
+    spy.mockRestore()
+    expect(r.status).toBe(200)
+    const log = await prisma.trustAuditLog.findFirst({ where: { targetId: `${P}/github` } })
+    expect(log).toMatchObject({ actorId: `pipeline:${P}`, actorName: name })
   })
 
   test('VR1: bí mật giới hạn kênh ⇒ kênh ngoài danh sách 403 channel_not_allowed', async () => {

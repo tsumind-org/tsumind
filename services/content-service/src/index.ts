@@ -30,6 +30,7 @@ import * as releaseSigning from './releaseSigning'
 import * as versions from './versionsManifest'
 import * as versionsPre from './versionsPre'
 import * as raiseAuth from './versionsRaiseAuth'
+import * as raiseOidc from './versionsRaiseOidc'
 import * as anNinh from './releaseSecurity'
 import { createSlugIndex } from './slugIndex'
 import {
@@ -1721,7 +1722,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
 }
 // ---------------- INT1-a: nâng `latest` của một kênh ----------------
 //
-// HAI route, mỗi route MỘT cổng (khuôn của /api/internal/releases/integrity - không rẽ nhánh
+// BA route, mỗi route MỘT cổng (khuôn của /api/internal/releases/integrity - không rẽ nhánh
 // xác thực theo header): pipeline phát hành các repo gọi `/api/pipeline/versions/...` với
 // `x-versions-token` = bí mật RIÊNG của đúng sản phẩm (`VERSIONS_RAISE_TOKENS`, VR1 - xem
 // `versionsRaiseAuth.ts`; vẫn phải qua chốt chặn đo URL; thiếu cấu hình ⇒ 503); ADMIN gọi `/api/admin/versions/...`
@@ -1732,7 +1733,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
 const raiseCfg = raiseAuth.parseRaiseConfig(process.env.VERSIONS_RAISE_TOKENS || '')
 for (const e of raiseCfg.errors) console.error(`[versions] VERSIONS_RAISE_TOKENS bỏ một mục: ${e}`)
 
-// Giới hạn RIÊNG cho hai route này (ngoài directLimit/accountLimit chung của /api): mỗi lượt
+// Giới hạn RIÊNG cho các route này (ngoài directLimit/accountLimit chung của /api): mỗi lượt
 // nâng làm máy chủ gọi ra ngoài tới 12 request đo URL.
 const versionsLimit = createRateLimit({
   name: 'versions-admin',
@@ -1904,6 +1905,23 @@ app.post(
     const kq = raiseAuth.checkRaiseToken(raiseCfg, product, channel, req.get('x-versions-token'))
     if (!kq.ok) return res.status(kq.status).json({ error: kq.error })
     return nang(req, res, { id: kq.actor, name: kq.actor })
+  })
+)
+
+app.post(
+  // Cùng việc với route trên, cổng khác: token OIDC ngắn hạn của GitHub Actions (`versionsRaiseOidc.ts`).
+  '/api/pipeline/versions-oidc/:product/:channel',
+  versionsLimit,
+  asyncHandler(async (req, res) => {
+    const { product = '', channel = '' } = req.params
+    const kq = await raiseOidc.checkRaiseOidc(
+      raiseCfg,
+      product,
+      channel,
+      req.get('x-versions-oidc')
+    )
+    if (!kq.ok) return res.status(kq.status).json({ error: kq.error, reason: kq.reason })
+    return nang(req, res, { id: kq.id, name: kq.name })
   })
 )
 

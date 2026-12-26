@@ -34,18 +34,19 @@ Mọi `fetch` khác của trình duyệt đều cùng origin, qua route proxy.
 
 ### Máy chủ gọi ra ngoài
 
-| Đích                                         | Mục đích                                    | Dữ liệu cá nhân gửi đi                    |
-| -------------------------------------------- | ------------------------------------------- | ----------------------------------------- |
-| Neon (PostgreSQL), Cloudflare R2             | lưu trữ chính                               | toàn bộ dữ liệu tài khoản                 |
-| `api.resend.com`                             | thư xác minh, đặt lại mật khẩu, thư hợp tác | email người nhận, nội dung thư            |
-| `challenges.cloudflare.com`                  | kiểm mã Turnstile                           | mã Turnstile, IP                          |
-| Google, GitHub, `api.github.com/user/emails` | OAuth, lấy email đã xác minh                | mã uỷ quyền, token tạm                    |
-| `api.pwnedpasswords.com`                     | kiểm mật khẩu đã lộ                         | 5 ký tự đầu của SHA-1, không gửi mật khẩu |
-| `api.telegram.org`                           | báo động cho chủ dự án                      | nội dung lỗi, đã che dữ liệu cá nhân      |
-| `api.cloudflare.com`                         | bí danh thư nội bộ                          | địa chỉ thư nội bộ                        |
-| `www.virustotal.com`                         | quét bản phát hành                          | không (chỉ SHA-256 của tệp)               |
-| `api.github.com/repos/...`                   | đọc bản thử nghiệm                          | không                                     |
-| `console.neon.tech`                          | cổng hạn mức của `canh-site-cron`           | không                                     |
+| Đích                                         | Mục đích                                                   | Dữ liệu cá nhân gửi đi                    |
+| -------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| Neon (PostgreSQL), Cloudflare R2             | lưu trữ chính                                              | toàn bộ dữ liệu tài khoản                 |
+| `api.resend.com`                             | thư xác minh, đặt lại mật khẩu, thư hợp tác                | email người nhận, nội dung thư            |
+| `challenges.cloudflare.com`                  | kiểm mã Turnstile                                          | mã Turnstile, IP                          |
+| Google, GitHub, `api.github.com/user/emails` | OAuth, lấy email đã xác minh                               | mã uỷ quyền, token tạm                    |
+| `api.pwnedpasswords.com`                     | kiểm mật khẩu đã lộ                                        | 5 ký tự đầu của SHA-1, không gửi mật khẩu |
+| `api.telegram.org`                           | báo động cho chủ dự án                                     | nội dung lỗi, đã che dữ liệu cá nhân      |
+| `api.cloudflare.com`                         | bí danh thư nội bộ                                         | địa chỉ thư nội bộ                        |
+| `www.virustotal.com`                         | quét bản phát hành                                         | không (chỉ SHA-256 của tệp)               |
+| `api.github.com/repos/...`                   | đọc bản thử nghiệm                                         | không                                     |
+| `token.actions.githubusercontent.com`        | khoá công khai để kiểm token nâng bản kê (thêm 27/12/2026) | không                                     |
+| `console.neon.tech`                          | cổng hạn mức của `canh-site-cron`                          | không                                     |
 
 ### Không phải đường mạng của website đang chạy
 
