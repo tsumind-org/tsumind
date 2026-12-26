@@ -396,7 +396,7 @@ Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy 
 
 - [ ] 👤 GitHub Environment `production` (chỉ nhánh `main`, required reviewer chủ dự án - dữ liệu D2) + secret `CLOUDFLARE_API_TOKEN` (token CI RIÊNG, nhóm workers + R2 + D1, hạn <= 30 ngày, ghi sổ hạn)
 - [ ] Workflow `deploy.yml` (`workflow_dispatch` + `environment: production`, action ghim SHA) gọi `scripts/deploy-frontend.js` - đường token môi trường đã có; ⛔ chạm workflow ⇒ cổng Bảo vệ bản quyền
-- [ ] Bỏ đường OAuth `wrangler-tsudev` khi tầng 0/1 đủ <!-- TMNC-EXCEPTION: thư mục OAuth có sẵn trên máy -->
+- [x] (26/12/2026, HD-0286) Bỏ đường OAuth `wrangler-tsudev`: deploy tự lấy token `workers` từ kho qua `tsu-kv`, đủ quyền cho cả ba Worker
 
 ## Phase TK2c - Token Render/Neon sau HD7W (phiếu `20261203-HD7W`, 03/12/2026)
 

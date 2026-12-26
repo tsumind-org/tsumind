@@ -19,9 +19,10 @@ KHOA="$HOME/.config/tsumind/neon-tsumind-chi-doc.env"
 MODE="${1:-}"
 [[ $MODE == --kiem || $MODE == --dat ]] || { echo "dùng: $0 --kiem | --dat" >&2; exit 2; }
 
-set -a
-. "$HOME/.config/tsumind/cloudflare-tsumind-workers.env"
-set +a
+cd "$(dirname "$0")/.."
+# Token Cloudflare lấy từ kho (ADR-0058): chưa có trong môi trường thì chạy lại chính script này dưới tsu-kv.
+[ -n "${CLOUDFLARE_API_TOKEN:-}" ] ||
+  exec tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- "$PWD/scripts/$(basename "$0")" "$@"
 CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
 cf() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
 

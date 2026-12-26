@@ -1,64 +1,66 @@
 // Chọn + kiểm token Cloudflare cho deploy (`scripts/cloudflare-token.js`, ADR-0003 bộ quy ước, phiếu TK1-ADR3).
 // Không cần mạng: fetch được thay bằng bản giả. Sống ở đây để chạy trong CI cùng bộ test frontend-main.
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 
 const MODULE = path.join(__dirname, '../../../scripts/cloudflare-token.js');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { chonToken, kiemToken, docTepEnv, CAN } = require(MODULE);
+const { chonToken, kiemToken, chayLaiQuaKho, CAN } = require(MODULE);
 
 const GHIM = '9541f44e84433a32b013ec31bae14848';
 const KHAC = '098cc741000000000000000000000000';
-const thuMuc = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-token-'));
-const tep = (ten: string, noiDung: string) => {
-  const p = path.join(thuMuc, ten);
-  fs.writeFileSync(p, noiDung, { mode: 0o600 });
-  return p;
-};
-const envGoc = { ...process.env };
 const fetchGoc = globalThis.fetch;
 afterEach(() => {
-  process.env = { ...envGoc };
   globalThis.fetch = fetchGoc;
 });
 
-test('docTepEnv: KEY=VALUE, bỏ chú thích, bỏ nháy, chấp nhận export', () => {
-  const p = tep('a.env', '# x\nexport A="1"\nB=\'2\'\n\nC=3\n');
-  expect(docTepEnv(p)).toEqual({ A: '1', B: '2', C: '3' });
-});
-
-test('môi trường có token ⇒ tầng 0; account môi trường khác ghim ⇒ ném', () => {
-  process.env.CLOUDFLARE_API_TOKEN = 'test-token-not-real';
-  delete process.env.CLOUDFLARE_ACCOUNT_ID;
-  expect(chonToken(GHIM, '/khong/co').nguon).toBe('env');
-  process.env.CLOUDFLARE_ACCOUNT_ID = KHAC;
-  expect(() => chonToken(GHIM, '/khong/co')).toThrow(/khác tài khoản ghim/);
-});
-
-test('tầng 1: đọc tệp; account khác ghim ⇒ ném; thiếu khoá ⇒ ném; không tệp ⇒ oauth', () => {
-  delete process.env.CLOUDFLARE_API_TOKEN;
-  const ok = tep(
-    'ok.env',
-    `CLOUDFLARE_API_TOKEN=test-token-not-real\nCLOUDFLARE_ACCOUNT_ID=${GHIM}\n`
+test('token chỉ lấy từ môi trường; account khác ghim ⇒ ném; không có ⇒ null', () => {
+  const CLOUDFLARE_API_TOKEN = 'test-token-not-real';
+  expect(chonToken(GHIM, { CLOUDFLARE_API_TOKEN })).toBe(CLOUDFLARE_API_TOKEN);
+  expect(chonToken(GHIM, { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID: GHIM })).toBe(
+    CLOUDFLARE_API_TOKEN
   );
-  expect(chonToken(GHIM, ok)).toEqual({ nguon: 'tang1', token: 'test-token-not-real', tep: ok });
-  const sai = tep(
-    'sai.env',
-    `CLOUDFLARE_API_TOKEN=test-token-not-real\nCLOUDFLARE_ACCOUNT_ID=${KHAC}\n`
+  expect(() => chonToken(GHIM, { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID: KHAC })).toThrow(
+    /khác tài khoản ghim/
   );
-  expect(() => chonToken(GHIM, sai)).toThrow(/khác tài khoản ghim/);
-  expect(() => chonToken(GHIM, tep('rong.env', 'X=1\n'))).toThrow(/thiếu khoá/);
-  expect(chonToken(GHIM, path.join(thuMuc, 'khong-co.env')).nguon).toBe('oauth');
+  expect(chonToken(GHIM, {})).toBeNull();
 });
 
-test('mã (bỏ chú thích) không trỏ tới token hạ tầng cloudflare.env', () => {
+test('chưa có token ⇒ chạy lại đúng lệnh dưới tsu-kv, giữ tham số và mã thoát', () => {
+  const chay = jest.fn(() => ({ status: 3 }));
+  expect(chayLaiQuaKho(['node', '/x/deploy.js', 'deploy', '--app', 'id'], chay)).toBe(3);
+  expect(chay).toHaveBeenCalledWith(
+    'tsu-kv',
+    [
+      '--tai-khoan',
+      'may-agent-ghi',
+      'chay',
+      'cloudflare-tsumind-workers',
+      '--',
+      process.execPath,
+      '/x/deploy.js',
+      'deploy',
+      '--app',
+      'id',
+    ],
+    { stdio: 'inherit' }
+  );
+});
+
+test('kho không gọi được hoặc bị tín hiệu dừng ⇒ mã lỗi, không lùi về đường khác', () => {
+  const loi = jest.spyOn(console, 'error').mockImplementation(() => {});
+  expect(chayLaiQuaKho([], () => ({ error: { code: 'ENOENT' }, status: null }))).toBe(1);
+  expect(chayLaiQuaKho([], () => ({ status: null }))).toBe(1);
+  loi.mockRestore();
+});
+
+test('mã (bỏ chú thích) không đọc tệp token nào trên máy', () => {
   const src = fs
     .readFileSync(MODULE, 'utf8')
     .split('\n')
     .filter((d) => !d.trim().startsWith('//'))
     .join('\n');
-  expect(src).not.toMatch(/['"`/]cloudflare\.env['"`]/);
+  expect(src).not.toMatch(/readFile|require\('fs'\)|\.config\//);
 });
 
 function giaFetch(maTheoDuong: Record<string, number>) {

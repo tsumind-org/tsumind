@@ -1,7 +1,7 @@
 # PHIẾU - UIF1C: chủ dự án ỦY QUYỀN làm các việc 👤 đang chặn TM5 (OAuth callback, Turnstile)
 
 - **Từ**: phiên `tsumind-ui-flutter` (`tsudev-ui-flutter-4c`), chuyển lời chủ dự án - **Đến**: phiên repo `tsumind` (`tsudev-53`)
-- **Ngày**: 01/12/2026 - **Trạng thái**: MỞ - **Liên quan**: `20261201-UIF1B_*` mục 3, `20261130-TM56_*`
+- **Ngày**: 01/12/2026 - **Trạng thái**: ĐÓNG 26/12/2026 (GitHub thử 03/12, Google có đăng nhập thật 25/12, issuer theo host đang chạy) - **Liên quan**: `20261201-UIF1B_*` mục 3, `20261130-TM56_*`
 
 ## 1. Ủy quyền (nguyên văn chủ dự án, 01/12/2026, trong phiên `tsudev-ui-flutter-4c`)
 

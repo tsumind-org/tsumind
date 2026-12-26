@@ -1,31 +1,16 @@
 'use strict';
-// Chọn token Cloudflare cho deploy theo ADR-0003 bộ quy ước (tài khoản × nhóm quyền, SECURITY_BASELINE 12.6).
+// Token Cloudflare cho deploy (ADR-0003, ADR-0058 bộ quy ước).
 //
-// Thứ tự:
-//   1. `CLOUDFLARE_API_TOKEN` đã có trong môi trường  ⇒ tầng 0 (CI, Environment secret `production`).
-//   2. `~/.config/tsumind/cloudflare-tsumind-workers.env` ⇒ tầng 1 máy agent, nhóm quyền `workers`.
-//   3. Không có token ⇒ đăng nhập OAuth của wrangler trong cấu hình RIÊNG `~/.config/wrangler-tsudev` (TMNC-EXCEPTION: thư mục OAuth có sẵn trên máy)
-//      (đường cũ, chỉ để không gián đoạn tới khi tầng 1 đủ quyền cho mọi Worker).
+//   1. `CLOUDFLARE_API_TOKEN` đã có trong môi trường (CI, hoặc lệnh đang chạy dưới `tsu-kv chay`) ⇒ dùng luôn.
+//   2. Chưa có ⇒ `chayLaiQuaKho()` chạy lại đúng lệnh này dưới `tsu-kv`: token nhóm `workers` đi thẳng từ kho vào môi
+//      trường tiến trình con, không ghi đĩa. Kho không truy cập được thì DỪNG, không lùi về tệp hay OAuth.
 //
-// KHÔNG BAO GIỜ đọc `~/.config/tsumind/cloudflare.env`: đó là token hạ tầng (Zone/DNS/Access) của `tsumind-infra`,
-// ADR-0003 cấm dùng để deploy. Giá trị token không bao giờ được in - chỉ tên tệp, tên biến, mã lỗi.
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
+// Token hạ tầng (Zone/DNS/Access) là bó khác, ADR-0003 cấm dùng để deploy. Giá trị token không bao giờ được in.
+const { spawnSync } = require('child_process');
 
-const TANG1 = path.join(os.homedir(), '.config/tsumind/cloudflare-tsumind-workers.env');
+const TAI_KHOAN = 'may-agent-ghi';
+const BO = 'cloudflare-tsumind-workers';
 const API = 'https://api.cloudflare.com/client/v4';
-
-// Đọc tệp KEY=VALUE vào bộ nhớ (không `source`, không in). Bỏ dòng trống/chú thích, bỏ nháy bao ngoài.
-function docTepEnv(tep) {
-  const out = {};
-  for (const dong of fs.readFileSync(tep, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(dong);
-    if (!m) continue;
-    out[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-  return out;
-}
 
 // Quyền cần theo Worker (khớp binding trong `apps/<app>/wrangler.jsonc`).
 const CAN = {
@@ -65,28 +50,29 @@ async function kiemToken({ token, account, app }) {
     : { ok: true, thieu };
 }
 
-// Trả { nguon: 'env' | 'tang1' | 'oauth', token?, tep? }. Ném lỗi khi tầng 1 ghim sai tài khoản.
-function chonToken(accountGhim, tep = TANG1) {
-  if (process.env.CLOUDFLARE_API_TOKEN) {
-    const acc = process.env.CLOUDFLARE_ACCOUNT_ID;
-    if (acc && acc !== accountGhim) {
-      throw new Error(
-        `CLOUDFLARE_ACCOUNT_ID trong môi trường (${acc.slice(0, 8)}…) khác tài khoản ghim`
-      );
-    }
-    return { nguon: 'env', token: process.env.CLOUDFLARE_API_TOKEN };
+// Token trong môi trường, hoặc `null`. Ném lỗi khi môi trường ghim sai tài khoản.
+function chonToken(accountGhim, env = process.env) {
+  if (!env.CLOUDFLARE_API_TOKEN) return null;
+  const acc = env.CLOUDFLARE_ACCOUNT_ID;
+  if (acc && acc !== accountGhim) {
+    throw new Error(
+      `CLOUDFLARE_ACCOUNT_ID trong môi trường (${acc.slice(0, 8)}…) khác tài khoản ghim`
+    );
   }
-  if (fs.existsSync(tep)) {
-    const kv = docTepEnv(tep);
-    if (!kv.CLOUDFLARE_API_TOKEN) throw new Error(`${tep} thiếu khoá CLOUDFLARE_API_TOKEN`);
-    if (kv.CLOUDFLARE_ACCOUNT_ID && kv.CLOUDFLARE_ACCOUNT_ID !== accountGhim) {
-      throw new Error(
-        `${tep}: CLOUDFLARE_ACCOUNT_ID (${kv.CLOUDFLARE_ACCOUNT_ID.slice(0, 8)}…) khác tài khoản ghim`
-      );
-    }
-    return { nguon: 'tang1', token: kv.CLOUDFLARE_API_TOKEN, tep };
-  }
-  return { nguon: 'oauth' };
+  return env.CLOUDFLARE_API_TOKEN;
 }
 
-module.exports = { chonToken, kiemToken, docTepEnv, TANG1, CAN };
+// Chạy lại lệnh Node hiện tại dưới `tsu-kv chay`, trả mã thoát. Không ném.
+function chayLaiQuaKho(argv = process.argv, chay = spawnSync) {
+  const doi = ['--tai-khoan', TAI_KHOAN, 'chay', BO, '--', process.execPath, ...argv.slice(1)];
+  const kq = chay('tsu-kv', doi, { stdio: 'inherit' });
+  if (kq.error) {
+    console.error(
+      `✘ Không gọi được tsu-kv (${kq.error.code}). Cài: scripts/kv/cai-kv.sh trong tsumind-standards.`
+    );
+    return 1;
+  }
+  return kq.status ?? 1;
+}
+
+module.exports = { chonToken, kiemToken, chayLaiQuaKho, CAN, BO };
