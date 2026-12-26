@@ -1,15 +1,15 @@
 # Token API Cloudflare - tạo, sửa, lưu, kiểm
 
 Hướng dẫn cho chủ dự án. Agent KHÔNG tự tạo/xoay token Cloudflare (cấp token = quyền cao nhất); agent chỉ dùng token đã có,
-trong kho qua `tsu-kv` hoặc (Access, hạ tầng) trong tệp, không in giá trị. Chuẩn: tsumind-standards `SECURITY_BASELINE.md` mục 12.
+trong kho qua `tsu-kv` hoặc (hạ tầng) trong tệp, không in giá trị. Chuẩn: tsumind-standards `SECURITY_BASELINE.md` mục 12.
 
 ## 1. Các token của repo này
 
-| Bó kho hoặc tệp (`~/.config/tsumind/`, quyền 600)           | Khoá                                            | Dùng cho                                                                                                                                                        | Quyền tối thiểu                                                                                                                                |
-| ----------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bó kho `cloudflare-tsumind-workers` (không có tệp trên máy) | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | deploy Worker `tsumind`/`tsumind-id`/`tsumind-console`, đặt secret Worker, R2 `tsudev-next-cache` (cache ISR); script tự gọi `tsu-kv --tai-khoan may-agent-ghi` | Account › Workers Scripts: Edit · Workers R2 Storage: Edit · D1: Edit · Zone › Workers Routes: Edit · Zone: Read (`tsumind.com`, `tsudev.com`) |
-| `cloudflare.env` (token hạ tầng `tsumind-infra`)            | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | KHÔNG dùng để deploy (ADR-0003). `npm run r2:cors` (một lần)                                                                                                    | Zone/DNS/Rulesets/Access                                                                                                                       |
-| `cloudflare-access.env`                                     | `CLOUDFLARE_ACCESS_TOKEN`                       | `scripts/cloudflare-access-console.sh` (Access cho `console.*`, team `purple-cake-8f2a`)                                                                        | Account › Access: Organizations, Identity Providers, and Groups: Edit · Account › Access: Apps and Policies: Edit                              |
+| Bó kho hoặc tệp (`~/.config/tsumind/`, quyền 600)           | Khoá                                            | Dùng cho                                                                                                                                                                   | Quyền tối thiểu                                                                                                                                |
+| ----------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bó kho `cloudflare-tsumind-workers` (không có tệp trên máy) | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | deploy Worker `tsumind`/`tsumind-id`/`tsumind-console`, đặt secret Worker, R2 `tsudev-next-cache` (cache ISR); script tự gọi `tsu-kv --tai-khoan may-agent-ghi`            | Account › Workers Scripts: Edit · Workers R2 Storage: Edit · D1: Edit · Zone › Workers Routes: Edit · Zone: Read (`tsumind.com`, `tsudev.com`) |
+| `cloudflare.env` (token hạ tầng `tsumind-infra`)            | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | KHÔNG dùng để deploy (ADR-0003). `npm run r2:cors` (một lần)                                                                                                               | Zone/DNS/Rulesets/Access                                                                                                                       |
+| Token Access tạm (không lưu)                                | `CLOUDFLARE_ACCESS_TOKEN`                       | `scripts/cloudflare-access-console.sh` (Access cho `console.*`, team `purple-cake-8f2a`): tự tạo từ bó `cloudflare-tsumind-tao-token`, sống tối đa 1 giờ, xong thì thu hồi | Account › Access: Organizations, Identity Providers, and Groups · Account › Access: Apps and Policies. Xem trước: Read; `--ap-dung`: Edit      |
 
 - Account ID của tsumind: `9541f44e84433a32b013ec31bae14848` (không phải bí mật; đã ghim trong `cloudflare-access-console.sh`
   và `wrangler.jsonc`). Token tạo ở account khác thì script báo lỗi thay vì ghi nhầm.
@@ -40,7 +40,7 @@ dữ liệu, không giá trị): `~/.local/share/tsumind/so-han.tsv` (hook nhắ
 - **Đổi quyền / tài nguyên / hạn**: API Tokens › dòng token › `...` › **Edit** › sửa › **Continue to summary** ›
   **Update Token**. Giá trị token KHÔNG đổi - kho và tệp giữ nguyên, không phải làm gì thêm.
 - **Đổi giá trị (xoay, khi lộ hoặc sắp hết hạn)**: `...` › **Roll** › xác nhận › **Copy** giá trị mới. Giá trị cũ chết ngay
-  ⇒ ghi giá trị mới TRƯỚC lần dùng kế tiếp: token `workers` vào kho (mục 4), token còn ở tệp thì mục 4a-4c.
+  ⇒ ghi giá trị mới TRƯỚC lần dùng kế tiếp: token `workers` vào kho (mục 4), token còn ở tệp thì mục 4a hoặc 4b.
 - **Token hết hạn**: không gia hạn được bằng Roll khi TTL đã qua - Edit đặt End mới rồi Roll, hoặc tạo token mới (mục 2)
   và **Delete** token cũ.
 - **Thu hồi**: `...` › **Delete**. Làm ngay với token tạm hoặc token đã thay thế.
@@ -51,44 +51,23 @@ dữ liệu, không giá trị): `~/.local/share/tsumind/so-han.tsv` (hook nhắ
 `CLOUDFLARE_TSUMIND_WORKERS__CLOUDFLARE_API_TOKEN`, dán giá trị mới, sửa ngày `han=` ở ghi chú rồi lưu. Kiểm:
 `npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem`.
 
-Token còn ở tệp (`cloudflare.env`, `cloudflare-access.env`): chọn MỘT trong hai cách. Cả hai đều không đưa giá trị vào lịch sử shell, màn hình hay cuộc trò chuyện.
+Token còn ở tệp (`cloudflare.env`): chọn MỘT trong hai cách. Cả hai đều không đưa giá trị vào lịch sử shell, màn hình hay cuộc trò chuyện.
 
 ### 4a. Qua clipboard (khuyến nghị - agent chạy được, chủ dự án chỉ bấm Copy)
 
 ```bash
-# Token Access
-tsu-nhan-bi-mat --min 35 --max 90 --bien CLOUDFLARE_ACCESS_TOKEN \
+tsu-nhan-bi-mat --min 35 --max 90 --bien CLOUDFLARE_API_TOKEN \
   --kiem 'curl -sf -H "Authorization: Bearer $TSU_SECRET" https://api.cloudflare.com/client/v4/user/tokens/verify' \
-  --luu ~/.config/tsumind/cloudflare-access.env
+  --stdout | <lệnh thay một dòng ở mục 4b, đọc stdin>
 ```
 
 Lệnh chờ clipboard đổi (tối đa 8 phút), kiểm token sống, ghi `KEY=VALUE` quyền 600, rồi xoá clipboard + lịch sử Win+V.
 Token thuộc account (mục 2 bước 1) thì đổi URL `--kiem` thành
 `https://api.cloudflare.com/client/v4/accounts/9541f44e84433a32b013ec31bae14848/tokens/verify`.
 
-`--luu` GHI ĐÈ cả tệp. Với `cloudflare.env` (hai khoá) dùng cách 4b, hoặc `--stdout` vào lệnh thay một dòng ở mục 4c.
+Đừng dùng `--luu` với `cloudflare.env`: nó GHI ĐÈ cả tệp, mất khoá còn lại.
 
-### 4b. Gõ ở terminal RIÊNG của chủ dự án (không phải ô chat của agent) - đường chính khi 4a không nhận clipboard
-
-```bash
-tsu-ghi-token-cloudflare                                                         # cloudflare.env
-tsu-ghi-token-cloudflare CLOUDFLARE_ACCESS_TOKEN ~/.config/tsumind/cloudflare-access.env
-```
-
-Lệnh ẩn ký tự khi dán, kiểm token sống với Cloudflare TRƯỚC khi ghi, chỉ thay đúng dòng đó, quyền 600. Làm tay tương đương:
-
-Tạo tệp mới:
-
-```bash
-umask 077; mkdir -p ~/.config/tsumind && chmod 700 ~/.config/tsumind
-read -rsp 'Dán token (không hiện): ' T; echo
-printf 'CLOUDFLARE_ACCESS_TOKEN=%s\n' "$T" > ~/.config/tsumind/cloudflare-access.env
-unset T; chmod 600 ~/.config/tsumind/cloudflare-access.env
-```
-
-`read -s` không hiện ký tự; `printf` là lệnh có sẵn của bash nên giá trị không nằm trong danh sách tiến trình.
-
-### 4c. Thay MỘT khoá trong tệp đã có nhiều khoá (vd. `cloudflare.env` sau Roll)
+### 4b. Gõ ở terminal RIÊNG của chủ dự án: thay một khoá trong `cloudflare.env`
 
 ```bash
 read -rsp 'Dán token mới: ' T; echo
@@ -110,11 +89,10 @@ Agent làm được cùng việc mà không cần chủ dự án gõ: `tsu-nhan-
 ## 5. Kiểm sau khi ghi (chỉ xem siêu dữ liệu, không xem giá trị)
 
 ```bash
-python3 ~/.claude/hooks/noleak-inspect.py ~/.config/tsumind/cloudflare-access.env   # phải: KEY=VALUE, quyền 0o600
-( set -a; . ~/.config/tsumind/cloudflare-access.env; set +a
-  curl -s -H "Authorization: Bearer $CLOUDFLARE_ACCESS_TOKEN" \
-    https://api.cloudflare.com/client/v4/user/tokens/verify | jq '{success, status: .result.status, expires: .result.expires_on}' )
-bash scripts/cloudflare-access-console.sh   # mặc định chạy thử: chỉ đọc, ghi khi thêm --ap-dung
+python3 ~/.claude/hooks/noleak-inspect.py ~/.config/tsumind/cloudflare.env   # phải: KEY=VALUE, quyền 0o600
+tsu-kv --tai-khoan may-dieu-phoi xac-minh    # token trong kho còn sống, hạn khớp ghi chú
+npm --workspace apps/id run deploy -- --kiem # token workers đủ quyền, chỉ đọc
+./scripts/cloudflare-access-console.sh       # Access: xem trước, chỉ đọc
 ```
 
 Kết quả đúng: `"success": true`, `"status": "active"`. `10000 Authentication error` = token sai, đã Roll hoặc hết hạn.

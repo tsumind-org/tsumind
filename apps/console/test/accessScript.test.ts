@@ -121,3 +121,63 @@ describe('cloudflare-access-console.sh', () => {
     expect(() => execFileSync('bash', ['-n', SCRIPT])).not.toThrow();
   });
 });
+
+// Token Access tạm: chạy hàm thật với API giả - không mạng, không token thật.
+describe('access_token_tam.py', () => {
+  const TAM = join(ROOT, 'scripts', 'access_token_tam.py');
+  const MA = `
+import importlib.util, json, os, sys
+s = importlib.util.spec_from_file_location("t", sys.argv[1]); t = importlib.util.module_from_spec(s); s.loader.exec_module(t)
+nk, hong = [], sys.argv[4]
+os.environ["CLOUDFLARE_API_TOKEN"] = "goc"
+def goi(tok, m, d, than=None):
+    nk.append([tok, m, d, than])
+    if m == hong or (hong == "tam" and tok == "con"): raise t.Loi("gia")
+    if "permission_groups" in d:
+        return [{"id": n + q, "name": n + " " + q, "scopes": [p]}
+                for n in t.NHOM for q in ("Read", "Write") for p in (t.PHAM_VI, t.PHAM_VI + ".zone")]
+    return {"id": "tk1", "value": "con"}
+try: ma = t.chay("goc", sys.argv[2], json.loads(sys.argv[3]), goi, lambda _: None)
+except t.Loi: ma = "loi"
+print(json.dumps({"ma": ma, "nk": nk}))`;
+  type NhatKy = [string, string, string, { policies: { permission_groups: { id: string }[] }[] }][];
+  const chay = (cheDo: string, lenh: string[], hong = '') => {
+    const p = spawnSync('python3', ['-I', '-c', MA, TAM, cheDo, JSON.stringify(lenh), hong], {
+      encoding: 'utf8',
+    });
+    const { ma, nk } = JSON.parse(p.stdout) as { ma: number | string; nk: NhatKy };
+    const tao = nk.find((x) => x[1] === 'POST')?.[3];
+    return {
+      ma,
+      err: p.stderr,
+      xoa: nk.filter((x) => x[1] === 'DELETE').map((x) => x[2]),
+      quyen: tao?.policies[0]?.permission_groups.map((g) => /(Read|Write)$/.exec(g.id)?.[0]),
+    };
+  };
+
+  test('xem trước chỉ xin quyền đọc; lệnh con không thấy token gốc; xong thì thu hồi', () => {
+    const kiem =
+      '[ "$CLOUDFLARE_ACCESS_TOKEN" = con ] && [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && exit 7';
+    const kq = chay('doc', ['bash', '-c', kiem]);
+    expect(kq.ma).toBe(7);
+    expect(kq.quyen).toEqual(['Read', 'Read']);
+    expect(kq.xoa).toEqual(['/tokens/tk1']);
+  });
+  test('--ap-dung xin quyền ghi', () => {
+    expect(chay('ghi', ['true']).quyen).toEqual(['Write', 'Write']);
+  });
+  test('token tạm không dùng được ⇒ báo lỗi và vẫn thu hồi', () => {
+    const kq = chay('doc', ['true'], 'tam');
+    expect(kq.ma).toBe('loi');
+    expect(kq.xoa).toEqual(['/tokens/tk1']);
+  });
+  test('thu hồi hỏng ⇒ nói rõ tên token để xoá tay', () => {
+    expect(chay('doc', ['true'], 'DELETE').err).toMatch(
+      /CHƯA thu hồi được tsumind-access-tam-doc-/
+    );
+  });
+  test('script console tự xin đúng mức quyền theo --ap-dung', () => {
+    const src = readFileSync(SCRIPT, 'utf8');
+    expect(src).toMatch(/CHE_DO=doc\n\s*\[ \$APPLY = 0 \] \|\| CHE_DO=ghi/);
+  });
+});

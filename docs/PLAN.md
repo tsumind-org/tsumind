@@ -318,7 +318,7 @@ Hạn: sync trong 7 ngày (tới 10/12/2026). Làm SAU khi HD9B gộp.
 
 Còn giữ tên cũ, đổi khi đủ điều kiện:
 
-- [ ] `iss`/`aud` của khẳng định danh tính Worker - Render: đã ký tên mới từ `deploy-2026.12.26.5` (#842). Còn gỡ tên cũ ở bên kiểm, sau khi 👤 đăng nhập và mở `console.` thấy bình thường
+- [x] (26/12/2026) `iss`/`aud` của khẳng định danh tính Worker - Render: ký tên mới từ `deploy-2026.12.26.5` (#842), `console.` đã đo sau đăng nhập; bên kiểm bỏ tên cũ
 - [ ] Mã winget và tên gói APT/RPM: đổi khi kho mới có gói (HD-0217)
 - [ ] 👤 HSTS preload cho `tsumind.com` chưa nộp (đo 26/12/2026: `unknown`; tên miền cũ đã `preloaded`). Nộp là áp cho MỌI tên miền con, khó rút lại
 
