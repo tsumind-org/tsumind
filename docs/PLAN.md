@@ -233,6 +233,9 @@ Nghiệm thu: `/gioi-thieu` 200; phiên không còn `image`; header `id.` hiện
       (`cwico-core/src/integrity/mod.rs`); `tsutramon` chỉ trong `tools/check_urls.py`. Bản ĐÃ CÀI vẫn gọi tên cũ ⇒ giữ miễn trừ
 - [ ] ⛔ CHƯA bật 301 cho `tsudev.com/oidc/*` và `/api/me/entitlements` (phiên tsutramon báo 24/12/2026): TsuTramon v26.12.2402 thôi gọi, nhưng bản
       26.12.0101 trở về trước còn gọi và Windows 32-bit dừng ở 0101. Chỉ bật khi lưu lượng đo được về 0
+- Đo 7 ngày tới 27/12/2026 (Cloudflare Analytics, tên miền cũ): `/oidc/.well-known/openid-configuration` 28 lượt 200, có ứng dụng Dart và một máy chủ không ghi
+  User-Agent; `/oidc/jwks` 3; bản kê phiên bản 5. Chưa về 0 nên GIỮ. `/install.*` chỉ còn bot, nhưng là tệp tĩnh Cloudflare trả trước `proxy.ts`: gỡ khỏi
+  danh sách không đổi gì ở production, muốn 301 phải đặt quy tắc ở zone tên miền cũ
 - [ ] Bỏ `LEGACY_EXEMPT` dần theo nhóm khi bên gọi đã chuyển; cuối cùng 301 giữ đường dẫn cho mọi đường TRỪ
       `/.well-known/webauthn` (05/12: passkey rpID `tsudev.com` chỉ dùng được trên tên mới nhờ Related Origin Requests - trình duyệt tải
       tệp này tại CHÍNH rpID cũ; giữ 200 tới khi mọi passkey cũ đã đăng ký lại, đo bằng truy vấn đếm passkey theo rpID)
@@ -319,7 +322,7 @@ Hạn: sync trong 7 ngày (tới 10/12/2026). Làm SAU khi HD9B gộp.
 Còn giữ tên cũ, đổi khi đủ điều kiện:
 
 - [x] (26/12/2026) `iss`/`aud` của khẳng định danh tính Worker - Render: ký tên mới từ `deploy-2026.12.26.5` (#842), `console.` đã đo sau đăng nhập; bên kiểm bỏ tên cũ
-- [ ] Mã winget và tên gói APT/RPM: đổi khi kho mới có gói (HD-0217)
+- [ ] Mã winget và tên gói APT/RPM: đổi khi kho mới có gói (HD-0217). Đo 27/12/2026: 5 PR `tsumind.*` ở winget-pkgs còn mở, APT chưa có gói tên mới
 - [ ] 👤 HSTS preload cho `tsumind.com` chưa nộp (đo 26/12/2026: `unknown`; tên miền cũ đã `preloaded`). Nộp là áp cho MỌI tên miền con, khó rút lại
 
 Nghiệm thu: phiếu TM7 mục 6.
@@ -392,10 +395,10 @@ Nghiệm thu: CI xanh, hai điều đo ở trên đạt.
 
 Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy thật đạt; bảng tầng ở `AGENTS.md` B.1.
 
-## Phase TK2b - Tầng 0: deploy production qua CI (đích ADR-0003)
+## Phase TK2b - Tầng 0: deploy production qua CI - HUỶ 27/12/2026
 
-- [ ] 👤 GitHub Environment `production` (chỉ nhánh `main`, required reviewer chủ dự án - dữ liệu D2) + secret `CLOUDFLARE_API_TOKEN` (token CI RIÊNG, nhóm workers + R2 + D1, hạn <= 30 ngày, ghi sổ hạn)
-- [ ] Workflow `deploy.yml` (`workflow_dispatch` + `environment: production`, action ghim SHA) gọi `scripts/deploy-frontend.js` - đường token môi trường đã có; ⛔ chạm workflow ⇒ cổng Bảo vệ bản quyền
+- [x] (HUỶ: chủ dự án chọn giữ agent deploy từ máy, HD-0253) GitHub Environment `production` (chỉ nhánh `main`, required reviewer chủ dự án - dữ liệu D2) + secret `CLOUDFLARE_API_TOKEN` (token CI RIÊNG, nhóm workers + R2 + D1, hạn <= 30 ngày, ghi sổ hạn)
+- [x] (HUỶ, cùng lý do) Workflow `deploy.yml` (`workflow_dispatch` + `environment: production`, action ghim SHA) gọi `scripts/deploy-frontend.js` - đường token môi trường đã có; ⛔ chạm workflow ⇒ cổng Bảo vệ bản quyền
 - [x] (26/12/2026, HD-0286) Bỏ đường OAuth `wrangler-tsudev`: deploy tự lấy token `workers` từ kho qua `tsu-kv`, đủ quyền cho cả ba Worker
 
 ## Phase TK2c - Token Render/Neon sau HD7W (phiếu `20261203-HD7W`, 03/12/2026)
@@ -672,7 +675,8 @@ Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một re
 - [x] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
 - [x] (25/12/2026, sớm hơn hẹn vì không repo nào còn dùng) Gỡ `VERSIONS_RAISE_TOKEN` khỏi mã và `render.yaml`
 - [x] (25/12/2026, chủ dự án xoá) Biến `VERSIONS_RAISE_TOKEN` ở Render; đo lại endpoint nâng bản kê vẫn trả 401 khi không có bí mật
-- [ ] Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn
+- [ ] OIDC GitHub Actions thay bí mật dài hạn: mã máy chủ xong ở nhánh `feat/VR1-oidc-nang-ban-ke`. 👤 chờ duyệt máy chủ `token.actions.githubusercontent.com` vào
+      bảng mục 4 ADR-0054 (chỉ tải khoá công khai, không gửi dữ liệu); rồi các repo sản phẩm chuyển theo phiếu XD-0113
 
 Nghiệm thu: tiêu chí mục 6 phiếu HD-0065.
 

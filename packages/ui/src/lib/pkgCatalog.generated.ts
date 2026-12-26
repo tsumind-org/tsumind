@@ -64,7 +64,7 @@ export const PKG_CATALOG = {
     },
     {
       name: 'tsufiles',
-      version: '26.12.2401',
+      version: '26.12.2602',
       arch: ['any'],
       homepage: 'https://files.tsumind.com',
     },
