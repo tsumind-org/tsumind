@@ -30,9 +30,9 @@ import type { Role } from '@tsumind/types';
  */
 
 /** Ai ký. Kiểm ở phía service để một token từ hệ khác không dùng lại được. */
-export const ISSUER = 'tsudev-bff'; // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
-/** Ký cho ai - vùng `main` (Worker công khai `tsumind.com`). Giữ nguyên chuỗi cũ để khẳng định đang bay không gãy. */
-export const AUDIENCE = 'tsudev-services'; // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
+export const ISSUER = 'tsumind-bff';
+/** Ký cho ai - vùng `main` (Worker công khai `tsumind.com`). */
+export const AUDIENCE = 'tsumind-services';
 
 /**
  * VÙNG KÝ (CP2, ADR-0005 mục 4, `.standards` CONTROL_PLANE.md mục 3 L5).
@@ -49,9 +49,15 @@ export type Zone = 'main' | 'console' | 'id';
 export const ZONES: readonly Zone[] = ['main', 'console', 'id'];
 export const ZONE_AUDIENCE: Record<Zone, string> = {
   main: AUDIENCE,
-  console: 'tsudev-services:console', // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
-  id: 'tsudev-services:id', // TMNC-EXCEPTION: hợp đồng Worker - Render, đổi một phía là gãy đăng nhập
+  console: 'tsumind-services:console',
+  id: 'tsumind-services:id',
 };
+/**
+ * Tên cũ, bên KIỂM còn nhận tới khi cả ba Worker ký tên mới (Render lên trước, Worker lên sau). Mỗi vùng chỉ nhận
+ * `aud` cũ của CHÍNH nó nên ranh giới vùng giữ nguyên.
+ */
+const ISSUER_CU = 'tsudev-bff'; // TMNC-EXCEPTION: gỡ sau khi ba Worker đã ký tên mới
+const TIEN_TO_CU = 'tsudev-services'; // TMNC-EXCEPTION: gỡ sau khi ba Worker đã ký tên mới
 /** Biến môi trường mang khoá của từng vùng. */
 export const ZONE_SECRET_ENV: Record<Zone, string> = {
   main: 'INTERNAL_IDENTITY_SECRET',
@@ -154,8 +160,8 @@ export async function verifyIdentity(
 ): Promise<IdentityClaims | null> {
   try {
     const { payload } = await jwtVerify(token, key(secret), {
-      issuer: ISSUER,
-      audience: ZONE_AUDIENCE[zone],
+      issuer: [ISSUER, ISSUER_CU],
+      audience: [ZONE_AUDIENCE[zone], ZONE_AUDIENCE[zone].replace(AUDIENCE, TIEN_TO_CU)],
       // Không có dung sai đồng hồ. Hạn dùng đã là 120s; cộng thêm dung sai chỉ
       // nới cửa sổ mà không giải quyết vấn đề nào có thật ở đây.
       clockTolerance: 0,

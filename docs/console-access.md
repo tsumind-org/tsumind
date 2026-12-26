@@ -11,7 +11,7 @@ Mã: `apps/console` (Worker `tsumind-console`).
 | L2 JWT Access        | `apps/console/proxy.ts` + backend `requireConsole()` (`packages/auth/src/console.ts`); `CF_ACCESS_MODE=tat\|ghi\|chan`                      | `ghi`                        |
 | L3 tài khoản         | phiên đăng nhập ở `tsumind.com` (cookie `Domain=.tsumind.com`), OWNER bắt buộc TOTP; cổng `id.` là CP4                                      | chặn                         |
 | L4 vai trò từ DB     | `requireOwner` ở auth-service                                                                                                               | chặn                         |
-| L5 vùng ký           | `INTERNAL_IDENTITY_SECRET_CONSOLE` + `aud=tsudev-services:console`                                                                          | chặn **khi backend có biến** |
+| L5 vùng ký           | `INTERNAL_IDENTITY_SECRET_CONSOLE` + `aud=tsumind-services:console`                                                                         | chặn **khi backend có biến** |
 | L6 step-up           | TOTP ≤ 5 phút cho đổi vai trò, tạm khoá, xoá                                                                                                | chặn (lý do bắt buộc: CP5)   |
 | Khoá origin          | console ký `X-Tsu-Edge` bằng khoá riêng; chữ ký hợp lệ thay `INTERNAL_API_TOKEN`                                                            | `ghi`                        |
 
