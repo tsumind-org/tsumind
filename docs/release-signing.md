@@ -221,7 +221,7 @@ mật, body `{"latest_pre":"26.12.1301-beta.2","url":"https://github.com/<chủ>
   (fail closed cho sản phẩm đó), backend vẫn chạy.
 - Bí mật chung `VERSIONS_RAISE_TOKEN` đã gỡ 25/12/2026 (đo: không workflow nào ở 27 repo còn dùng). Sản phẩm chưa có mục riêng
   ⇒ 401; ADMIN vẫn nâng tay được ở `console.`.
-- Sinh + phân phối: `scripts/bi-mat-nang-ban-ke.sh` (bản gốc `~/.config/tsumind/versions-raise-<sp>.env` quyền 600; đặt
+- Sinh + phân phối: `scripts/bi-mat-nang-ban-ke.sh` (bản gốc ở bó `versions-raise-<sp>` trong kho; đặt
   băm lên Render, bí mật vào secret `TSU_VERSIONS_TOKEN` của Environment `versions` ở repo sản phẩm - không in giá trị).
   Xoay một sản phẩm = chạy lại cho riêng sản phẩm đó; các sản phẩm khác không bị chạm.
 - Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn.

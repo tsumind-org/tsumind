@@ -67,13 +67,16 @@ test.each([
   'console-env-sync.sh',
   'xoay-bi-mat.sh',
   'xoay-neon-api-key.sh',
-])('%s: mã không đọc tệp token Cloudflare trên máy', (ten) => {
+  'xoay-khoa-phat-hanh.sh',
+  'chuyen-khoa-ban-ke.sh',
+  'bi-mat-nang-ban-ke.sh',
+])('%s: mã không đọc tệp token trên máy', (ten) => {
   const src = fs
     .readFileSync(path.join(path.dirname(MODULE), ten), 'utf8')
     .split('\n')
     .filter((d) => !/^\s*(\/\/|#)/.test(d))
     .join('\n');
-  expect(src).not.toMatch(/cloudflare[\w-]*\.env\b|wrangler-tsudev/); // TMNC-EXCEPTION: canh đường OAuth cũ
+  expect(src).not.toMatch(/(cloudflare|render|neon|versions-raise)[\w-]*\.env\b|wrangler-tsudev/); // TMNC-EXCEPTION: canh đường OAuth cũ
 });
 
 function giaFetch(maTheoDuong: Record<string, number>) {
@@ -111,7 +114,10 @@ test('token-kho.sh: chạy lại đúng một lần, giữ tham số, chặn tà
     path.join(path.dirname(MODULE), 'token-kho.sh'),
     path.join(goc, 'scripts/token-kho.sh')
   );
-  ghi('scripts/thu.sh', 'set -euo pipefail\n. scripts/token-kho.sh\necho "xong $*"');
+  ghi(
+    'scripts/thu.sh',
+    'set -euo pipefail\nKHO_BO="a b" KHO_BIEN="CLOUDFLARE_API_TOKEN"\n. "$(dirname "$0")/token-kho.sh"\necho "xong $*"'
+  );
   ghi('tsu-kv', 'echo goi >> dem; while [ "$1" != -- ]; do shift; done; shift; env $BIEN_GIA "$@"');
   const chay = (BIEN_GIA: string) => {
     fs.rmSync(path.join(goc, 'dem'), { force: true });

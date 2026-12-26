@@ -2,31 +2,29 @@
 #
 # bi-mat-nang-ban-ke.sh - bí mật nâng bản kê phiên bản RIÊNG từng sản phẩm (VR1, phiếu HD-0065).
 #
-#   ./scripts/bi-mat-nang-ban-ke.sh --kiem                       # chỉ đọc: sản phẩm có mục ở Render, tệp gốc, secret repo
-#   ./scripts/bi-mat-nang-ban-ke.sh --dat <sp> <repo> <kênh,...> # sinh (nếu chưa có tệp gốc), đặt repo + Render, deploy
+#   ./scripts/bi-mat-nang-ban-ke.sh --kiem                       # chỉ đọc: sản phẩm có mục ở Render, bó trong kho, secret repo
+#   ./scripts/bi-mat-nang-ban-ke.sh --dat <sp> <repo> <kênh,...> # sinh (nếu kho chưa có), đặt repo + Render, deploy
 #   ./scripts/bi-mat-nang-ban-ke.sh --xoay <sp> <repo> <kênh,...> # như --dat nhưng LUÔN sinh bí mật mới (xoay)
 #   ./scripts/bi-mat-nang-ban-ke.sh --deploy                     # chỉ deploy Render (sau nhiều lượt --dat --khong-deploy)
 #
 # Thêm `--khong-deploy` vào --dat/--xoay để gom nhiều sản phẩm rồi deploy một lần.
 #
-# Bản gốc: ~/.config/tsumind/versions-raise-<sp>.env (600, `VERSIONS_RAISE_SECRET=`). Render giữ CHỈ băm trong
+# Bản gốc: bó `versions-raise-<sp>` trong kho (biến `VERSIONS_RAISE_SECRET`), ghi bằng `tsu-kv ghi`, không có tệp. Render giữ CHỈ băm trong
 # `VERSIONS_RAISE_TOKENS` (`<sp>:<sha256>[:<kênh>,...]`, cách nhau `;`); repo giữ bí mật ở secret `TSU_VERSIONS_TOKEN`
 # của Environment `versions`. KHÔNG in giá trị bí mật ra màn hình/log. Thứ tự: repo TRƯỚC, Render SAU - khi mục Render
 # có hiệu lực thì bí mật chung thôi nâng được sản phẩm đó (versionsRaiseAuth.ts bất biến 1), nên repo phải có bí mật mới sẵn.
-# Token: ~/.config/tsumind/render.env (tầng 1), GitHub `GH_TOKEN=$(gh auth token --user tsumind-dev)`.
+# Token: Render từ kho (bó `render-tsumind-tao-token`), GitHub `GH_TOKEN=$(gh auth token --user tsumind-dev)`.
 set -euo pipefail
 umask 077
 
 RENDER_SERVICE=srv-da0buctbedkc73ae1kmg
 ORG=tsumind-org
-CFG_DIR="$HOME/.config/tsumind"
 KEY=VERSIONS_RAISE_TOKENS
 PRODUCT_RE='^[a-z0-9][a-z0-9-]{1,39}$'
 CHANNEL_RE='^[a-z][a-z0-9-]{1,23}$'
 
-set -a
-. "$CFG_DIR/render.env"
-set +a
+KHO_BO="render-tsumind-tao-token" KHO_BIEN="RENDER_API_KEY"
+. "$(dirname "$0")/token-kho.sh"
 RD="https://api.render.com/v1/services/$RENDER_SERVICE"
 # Khoá Render qua --config từ process substitution (printf là builtin) - KHÔNG nằm trong đối số curl (ps, /proc).
 rd() { curl -sS --config <(printf 'header = "Authorization: Bearer %s"\n' "$RENDER_API_KEY") -H 'accept: application/json' "$@"; }
@@ -71,8 +69,14 @@ render_deploy() {
 
 # Tách mục y như parseRaiseConfig của máy chủ: `;`, khoảng trắng, xuống dòng.
 tach() { tr -s '; \t\r\n' '\n' | sed '/^$/d'; }
-tep_goc() { echo "$CFG_DIR/versions-raise-$1.env"; }
-bi_mat() { sed -n 's/^VERSIONS_RAISE_SECRET=//p' "$(tep_goc "$1")" | tr -d '\r\n'; }
+kv() { tsu-kv --tai-khoan may-agent-ghi "$@"; }
+bo_cua() { echo "versions-raise-$1"; }
+# Danh sách bó versions-raise-*. Kho lỗi thì DỪNG: coi lỗi là "chưa có" sẽ sinh bí mật mới đè bản đang dùng.
+bo_co() {
+  local ds
+  ds=$(kv liet-ke) || { echo "✘ không đọc được kho" >&2; return 1; }
+  awk -F'\t' '$1 ~ /^versions-raise-/ && $2 == "VERSIONS_RAISE_SECRET" {print $1}' <<<"$ds"
+}
 
 kiem() {
   local cur sp r
@@ -80,11 +84,8 @@ kiem() {
   echo "Render $KEY - sản phẩm có mục riêng (chỉ tên + kênh):"
   tach <<<"$cur" | awk -F: 'NF>=2 {print "  - " $1 (NF==3 ? " [" $3 "]" : " [mọi kênh]")}'
   if [ -n "$(render_get VERSIONS_RAISE_TOKEN)" ]; then echo "Render VERSIONS_RAISE_TOKEN (chung): CÓ"; else echo "Render VERSIONS_RAISE_TOKEN (chung): không"; fi
-  echo "Tệp gốc:"
-  for f in "$CFG_DIR"/versions-raise-*.env; do
-    [ -e "$f" ] || continue
-    echo "  - $(basename "$f") quyền $(stat -c %a "$f")"
-  done
+  echo "Bó trong kho:"
+  bo_co | sed 's/^/  - /'
   for r in "$@"; do
     if gh_ api "repos/$ORG/$r/environments/versions/secrets" --jq '.secrets | map(.name) | join(",")' 2>/dev/null |
       grep -q TSU_VERSIONS_TOKEN; then echo "  $r: Environment versions có TSU_VERSIONS_TOKEN"; else echo "  $r: THIẾU"; fi
@@ -92,7 +93,7 @@ kiem() {
 }
 
 dat() { # MODE SP REPO KÊNH
-  local mode=$1 sp=$2 repo=$3 kenh=$4 f hash cur moi c
+  local mode=$1 sp=$2 repo=$3 kenh=$4 bo ds_bo dai hash cur moi c
   [[ $sp =~ $PRODUCT_RE ]] || { echo "✘ mã sản phẩm sai khuôn: $sp" >&2; exit 2; }
   IFS=',' read -ra ds <<<"$kenh"
   [ ${#ds[@]} -gt 0 ] || { echo "✘ cần danh sách kênh (vd. github,scoop)" >&2; exit 2; }
@@ -100,20 +101,21 @@ dat() { # MODE SP REPO KÊNH
   gh_ api "repos/$ORG/$repo/environments/versions" --jq .name >/dev/null 2>&1 ||
     { echo "✘ $ORG/$repo chưa có Environment versions" >&2; exit 1; }
 
-  f=$(tep_goc "$sp")
-  if [ "$mode" = xoay ] || [ ! -s "$f" ]; then
-    printf 'VERSIONS_RAISE_SECRET=%s\n' "$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n')" >"$f.moi"
-    chmod 600 "$f.moi"
-    mv -f "$f.moi" "$f"
-    echo "✓ sinh bí mật mới cho $sp ($(basename "$f"), 600)"
+  bo=$(bo_cua "$sp")
+  ds_bo=$(bo_co) || exit 1
+  if [ "$mode" = xoay ] || ! grep -qx "$bo" <<<"$ds_bo"; then
+    openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n' |
+      kv ghi "$bo" VERSIONS_RAISE_SECRET --ghi-de --ghi-chu "Nang ban ke $sp; han=khong"
   else
-    echo "• dùng lại bí mật đã có của $sp ($(basename "$f"))"
+    echo "• dùng lại bí mật đã có của $sp (bó $bo)"
   fi
-  [ "$(bi_mat "$sp" | wc -c)" -ge 32 ] || { echo "✘ bí mật trong $(basename "$f") ngắn hơn 32" >&2; exit 1; }
-  hash=$(bi_mat "$sp" | tr -d '\n' | sha256sum | cut -d' ' -f1)
+  # Giá trị chỉ nằm trong tiến trình con của tsu-kv: ra ngoài là độ dài và băm.
+  read -r dai hash <<<"$(kv chay "$bo" -- bash -c 'printf "%s %s\n" "${#VERSIONS_RAISE_SECRET}" "$(printf %s "$VERSIONS_RAISE_SECRET" | sha256sum | cut -d" " -f1)"')"
+  [ "${dai:-0}" -ge 32 ] && [[ $hash =~ ^[0-9a-f]{64}$ ]] || { echo "✘ bí mật ở bó $bo ngắn hơn 32 hoặc không đọc được" >&2; exit 1; }
 
   # 1) Repo TRƯỚC (giá trị qua stdin, không qua đối số dòng lệnh).
-  bi_mat "$sp" | gh_ secret set TSU_VERSIONS_TOKEN --env versions -R "$ORG/$repo" >/dev/null
+  GH_TOKEN=$(gh auth token --user tsumind-dev) kv chay "$bo" -- \
+    bash -c 'printf %s "$VERSIONS_RAISE_SECRET" | gh secret set TSU_VERSIONS_TOKEN --env versions -R "$1"' _ "$ORG/$repo" >/dev/null
   echo "✓ $ORG/$repo: TSU_VERSIONS_TOKEN (Environment versions) đã đặt"
 
   # 2) Render: thay mục của sp, giữ nguyên mục khác.

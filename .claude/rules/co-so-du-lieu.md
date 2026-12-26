@@ -14,4 +14,4 @@ paths:
 - **Thứ tự phát hành migration: `db:migrate` lên Neon TRƯỚC, merge SAU.** Backend
   có `migrationGate` thoát 1 khi DB thiếu migration ⇒ cả site trống (sự cố 05/11:
   #93 merge mà chưa migrate). Migration có DROP thì `pg_dump` trước nữa - Neon
-  chạy Postgres 18, `pg_dump` 16 từ chối: `/usr/lib/postgresql/18/bin/pg_dump`.
+  chạy Postgres 18, `pg_dump` 16 từ chối: `/usr/lib/postgresql/18/bin/pg_dump`. Production: `./scripts/neon.sh dump|migrate`.

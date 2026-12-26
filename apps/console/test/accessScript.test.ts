@@ -134,6 +134,8 @@ os.environ["CLOUDFLARE_API_TOKEN"] = "goc"
 def goi(tok, m, d, than=None):
     nk.append([tok, m, d, than])
     if hong == "tin-hieu" and m == "POST": os.kill(os.getpid(), 15)
+    if hong == "da-xoa" and m == "DELETE": raise t.Loi("HTTP 404 ở DELETE")
+    if hong == "mat-mang" and (m == "POST" or d.startswith("/tokens?")): raise t.Loi("gia")
     if m == hong or (hong == "tam" and tok == "con"): raise t.Loi("gia")
     if d.startswith("/tokens?"): return [{"id": "khac", "name": "khac"}, {"id": "tk2", "name": next(x[3]["name"] for x in nk if x[3])}]
     if "permission_groups" in d:
@@ -141,6 +143,7 @@ def goi(tok, m, d, than=None):
                 for n in t.NHOM for q in ("Read", "Write") for p in (t.PHAM_VI, t.PHAM_VI + ".zone")]
     return {"id": "tk1", "value": "con"}
 try: ma = t.chay("goc", sys.argv[2], json.loads(sys.argv[3]), goi, lambda _: None)
+except t.ChuaThuHoi: ma = "chua-thu-hoi"
 except t.Loi: ma = "loi"
 print(json.dumps({"ma": ma, "nk": nk}))`;
   type NhatKy = [string, string, string, { policies: { permission_groups: { id: string }[] }[] }][];
@@ -184,6 +187,16 @@ print(json.dumps({"ma": ma, "nk": nk}))`;
     const kq = chay('doc', ['true'], 'POST');
     expect(kq.ma).toBe('loi');
     expect(kq.xoa).toEqual(['/tokens/tk2']);
+  });
+  test('mất mạng cả lúc tạo lẫn lúc tìm lại ⇒ nói rõ tên token cần kiểm', () => {
+    const kq = chay('doc', ['true'], 'mat-mang');
+    expect(kq.ma).toBe('chua-thu-hoi');
+    expect(kq.err).toMatch(/CHƯA chắc đã thu hồi tsumind-access-tam-doc-/);
+  });
+  test('xoá trả 404 ⇒ coi là đã thu hồi, không thử lại', () => {
+    const kq = chay('doc', ['true'], 'da-xoa');
+    expect(kq.ma).toBe(0);
+    expect(kq.xoa).toHaveLength(1);
   });
   test('bị SIGTERM lúc đang tạo ⇒ không chạy lệnh con, vẫn thu hồi', () => {
     const kq = chay('ghi', ['bash', '-c', 'echo DA-CHAY >&2'], 'tin-hieu');

@@ -30,6 +30,10 @@ class Loi(Exception):
     pass
 
 
+class ChuaThuHoi(Loi):
+    pass
+
+
 def goi_that(token, method, duong, than=None):
     rq = urllib.request.Request(
         API + duong,
@@ -74,9 +78,24 @@ def thu_hoi(goi, goc, id_, cho):
         try:
             goi(goc, "DELETE", f"/tokens/{id_}")
             return True
+        except Loi as e:
+            if str(e).startswith("HTTP 404 "):  # lần trước đã xoá nhưng mất phản hồi
+                return True
+            if lan < 3:
+                cho(2)
+    return False
+
+
+def don_theo_ten(goi, goc, ten, cho):
+    """Tạo mất phản hồi: tìm token theo tên rồi thu hồi. -> True khi chắc chắn không còn sót."""
+    for lan in range(4):
+        try:
+            ds = goi(goc, "GET", "/tokens?per_page=50")
         except Loi:
             if lan < 3:
                 cho(2)
+            continue
+        return all([thu_hoi(goi, goc, t["id"], cho) for t in ds if t["name"] == ten])
     return False
 
 
@@ -95,9 +114,9 @@ def tao(goc, che_do, goi, cho):
         })
         return ten, kq["id"], kq["value"]
     except Loi:  # mất phản hồi: Cloudflare có thể đã tạo ⇒ tìm theo tên rồi thu hồi
-        for t in goi(goc, "GET", "/tokens?per_page=50"):
-            if t["name"] == ten and not thu_hoi(goi, goc, t["id"], cho):
-                print(f"⚠ CHƯA thu hồi được {ten}: xoá tay ở Account API Tokens", file=sys.stderr)
+        if not don_theo_ten(goi, goc, ten, cho):
+            print(f"⚠ CHƯA chắc đã thu hồi {ten}: kiểm và xoá tay ở Account API Tokens", file=sys.stderr)
+            raise ChuaThuHoi("tạo token hỏng, chưa xác nhận được đã thu hồi") from None
         raise
 
 
@@ -108,6 +127,7 @@ def chay(goc, che_do, lenh, goi=goi_that, cho=time.sleep):
         for lan in range(10):  # token mới cần vài giây mới có hiệu lực
             try:
                 goi(token, "GET", "/tokens/verify")
+                goi(token, "GET", "/access/apps")  # quyền có hiệu lực chậm hơn token
                 break
             except Loi:
                 if lan == 9:
@@ -141,7 +161,7 @@ def main(argv):
         return chay(goc, argv[0], argv[1:])
     except Loi as e:
         print(f"✘ {e}", file=sys.stderr)
-        return 1
+        return 3 if isinstance(e, ChuaThuHoi) else 1
 
 
 if __name__ == "__main__":

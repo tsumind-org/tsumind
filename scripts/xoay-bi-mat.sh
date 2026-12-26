@@ -8,7 +8,7 @@
 #   ./scripts/xoay-bi-mat.sh --buoc3   # Render: xoá mọi <TÊN>_PREV; deploy (sau khi đã đo bước 2)
 #   ./scripts/xoay-bi-mat.sh --don-chet [--thu]   # gỡ biến/secret không còn mã nào đọc (CHET, CHET_RENDER); --thu = chỉ liệt kê; cần kho cả khi chỉ dọn Render
 #
-# Token: Cloudflare từ kho qua tsu-kv (ADR-0058); Render còn ở ~/.config/tsumind/render.env tới khi kho có bó Render.
+# Token Cloudflare và Render lấy từ kho qua tsu-kv (ADR-0058).
 # Giá trị cũ lấy THẲNG từ Render API (tệp trên máy có thể lỗi thời - đo 05/12/2026), không qua tệp.
 # Khoá mới: ~/.config/tsumind/keys/noi-bo.env (600) - bản gốc từ nay; KHÔNG in giá trị ra màn hình/log.
 # Bên kiểm nhận `_PREV`: packages/auth (edge.ts, index.ts), identity-token, content-service (test xoayPrev.test.ts).
@@ -42,11 +42,9 @@ case "${1:-}" in
     exit 2
     ;;
 esac
+KHO_BO="cloudflare-tsumind-workers render-tsumind-tao-token" KHO_BIEN="CLOUDFLARE_API_TOKEN RENDER_API_KEY"
+. "$(dirname "$0")/token-kho.sh"
 cd "$(dirname "$0")/.."
-. scripts/token-kho.sh # token Cloudflare từ kho, đúng tài khoản ghim
-set -a
-. "$HOME/.config/tsumind/render.env"
-set +a
 CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
 RD="https://api.render.com/v1/services/$RENDER_SERVICE"
 cf() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }

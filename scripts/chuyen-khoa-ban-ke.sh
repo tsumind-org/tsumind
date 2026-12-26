@@ -2,16 +2,18 @@
 # Chuyển ký bản kê phiên bản sang tsu-versions-2026b trên Render và GỠ tsu-versions-2026 khỏi JWKS (HD-0197, XK1).
 # Khoá cũ nghi lộ nên KHÔNG vào VERSIONS_SIGNING_KEYS_RETIRED. Không in giá trị bí mật. CHỦ DỰ ÁN chạy:
 #   ./scripts/chuyen-khoa-ban-ke.sh <tệp .env khoá 2026b> [--kiem]
-# --kiem: chỉ đối chiếu, không ghi. Token: ~/.config/tsumind/render.env.
+# --kiem: chỉ đối chiếu, không ghi. Token Render lấy từ kho (ADR-0058).
 set -euo pipefail; umask 077
 KID=tsu-versions-2026b
 X_MONG=6WL-wocmhJK_ULIwy9UUcedAKT5jJZ3tEIliytVk4q0 # khoá công khai đã công bố + app đã ghim (HD-0029)
 KEYFILE="${1:?thiếu đường dẫn tệp .env của khoá $KID}"
 [ -f "$KEYFILE" ] || { echo "không thấy $KEYFILE" >&2; exit 1; }
+KHO_BO="render-tsumind-tao-token" KHO_BIEN="RENDER_API_KEY"
+. "$(dirname "$0")/token-kho.sh"
 set -a
 # Ẩn stderr: tệp sai dạng làm bash in luôn nội dung khoá ("command not found").
 { . "$KEYFILE"; } 2>/dev/null || { echo "tệp khoá không đúng dạng KEY=VALUE" >&2; exit 1; }
-. ~/.config/tsumind/render.env; set +a
+set +a
 KEY="${VERSIONS_SIGNING_KEY:-}"
 [ -n "$KEY" ] || { echo "tệp khoá thiếu VERSIONS_SIGNING_KEY" >&2; exit 1; }
 X=$(printf '%s' "$KEY" | node -e '

@@ -424,7 +424,7 @@ là **migration TRƯỚC, merge SAU** - Render autoDeploy dựng lại ngay khi 
 đổi, nên đảo thứ tự là tự tạo một khoảng lệch schema.
 
 ```bash
-DATABASE_URL='<neon-prod-url>' npm run db:migrate
+./scripts/neon.sh migrate   # chuỗi kết nối lấy từ kho
 ```
 
 Từ 26/08/2026 `backend-bundle` **từ chối khởi động** khi DB thiếu migration đã

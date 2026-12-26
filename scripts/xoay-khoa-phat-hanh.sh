@@ -5,13 +5,18 @@
 #   node services/content-service/scripts/genkey.js > ~/.config/tsumind/khoa-ky/release-<YYYY-MM>/key.env  (600)
 # rồi:  ./scripts/xoay-khoa-phat-hanh.sh ~/.config/tsumind/khoa-ky/release-<YYYY-MM>/key.env
 # Sau đó OWNER ký lại từng bản đang công bố (Trung tâm an ninh → "Ký lại", cần TOTP), rồi gỡ kid cũ khỏi RETIRED
-# (khoá cũ coi như đã lộ - XK-0001). Token tầng 1: ~/.config/tsumind/render.env.
+# (khoá cũ coi như đã lộ - XK-0001). Token Render lấy từ kho (ADR-0058).
 #
 # Gỡ kid cũ:  ./scripts/xoay-khoa-phat-hanh.sh --go-kid <kid>
 #   Từ chối nếu kid là khoá đang ký, hoặc DB production còn bản phát hành ký bằng kid đó
-#   (đếm qua ~/.config/tsumind/neon-tsumind.env; thiếu tệp ⇒ dừng, không đoán).
+#   (đếm qua bó `neon-tsumind` trong kho; không đọc được ⇒ dừng, không đoán).
 set -euo pipefail; umask 077
-set -a; . ~/.config/tsumind/render.env; set +a
+if [ "${1:-}" = "--go-kid" ]; then
+  KHO_BO="render-tsumind-tao-token neon-tsumind" KHO_BIEN="RENDER_API_KEY NEON_DATABASE_URL"
+else
+  KHO_BO="render-tsumind-tao-token" KHO_BIEN="RENDER_API_KEY"
+fi
+. "$(dirname "$0")/token-kho.sh"
 S=https://api.render.com/v1/services/srv-da0buctbedkc73ae1kmg
 rd() { curl -sS -H "Authorization: Bearer $RENDER_API_KEY" -H 'accept: application/json' "$@"; }
 J=$(rd "$S/env-vars?limit=100")
@@ -25,8 +30,7 @@ if [ "${1:-}" = "--go-kid" ]; then
   KID="${2:?thiếu kid cần gỡ}"
   [[ "$KID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "kid không hợp lệ" >&2; exit 1; }
   [ "$KID" != "$(get RELEASE_SIGNING_KEY_ID)" ] || { echo "từ chối: $KID là khoá ĐANG ký" >&2; exit 1; }
-  ( set -a; . ~/.config/tsumind/neon-tsumind.env; set +a; [ -n "${NEON_DATABASE_URL:-}" ]
-    N=$(printf '%s\n' 'select count(*) from "ProjectRelease" where "signingKid" = :'"'"'kid'"'"';' \
+  ( N=$(printf '%s\n' 'select count(*) from "ProjectRelease" where "signingKid" = :'"'"'kid'"'"';' \
       | psql "$NEON_DATABASE_URL" -At -v ON_ERROR_STOP=1 -v kid="$KID")
     [[ "$N" =~ ^[0-9]+$ ]] || { echo "không đếm được bản phát hành" >&2; exit 1; }
     [ "$N" = 0 ] || { echo "từ chối: còn $N bản ký bằng $KID - ký lại trước" >&2; exit 1; }

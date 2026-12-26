@@ -5,22 +5,21 @@
 #   ./scripts/xoay-neon-api-key.sh --kiem   # chỉ đọc: Worker có NEON_API_KEY/NEON_PROJECT_ID (tên), khoá mới đọc được project
 #   ./scripts/xoay-neon-api-key.sh --dat    # đo khoá mới đọc được hạn mức ⇒ đặt NEON_API_KEY + NEON_PROJECT_ID vào Worker
 #
-# Khoá cũ (Personal key tạo 05/11/2026, không hạn) KHÔNG có trên máy - chỉ nằm trong secret Worker (chỉ ghi) ⇒ không tạo được
-# khoá mới bằng API. Chủ dự án tạo khoá PROJECT-SCOPED (project của website) tên `canh-site-cron-YYYYMMDD` ở Neon Console rồi ghi
-#   ~/.config/tsumind/neon-tsumind-chi-doc.env (600):  NEON_API_KEY=...   NEON_PROJECT_ID=...
+# Khoá mới là khoá PROJECT-SCOPED, nằm ở bó `neon-tsumind-chi-doc`. Tạo từ token gốc, giá trị đi thẳng vào kho:
+#   tsu-kv --tai-khoan may-agent-ghi chay neon-tsumind-tao-token -- python3 -I scripts/neon_khoa_con.py canh-site-cron-YYYYMMDD |
+#     tsu-kv --tai-khoan may-agent-ghi ghi neon-tsumind-chi-doc NEON_API_KEY --ghi-de --ghi-chu "<quyền>; han=YYYY-MM-DD"
 # Thứ tự (ADR-0003 - chuyển trước, thu hồi sau): --dat ⇒ đợi một nhịp cron (5 phút) ⇒ khoá MỚI có "Last used", không có báo động
-# "KHÔNG đọc được hạn mức Neon" ⇒ chủ dự án xoá khoá cũ ⇒ `so-han.py them` (xoay 90 ngày).
+# "KHÔNG đọc được hạn mức Neon" ⇒ thu hồi khoá cũ ⇒ `so-han.py them` (xoay 90 ngày).
 # KHÔNG in giá trị khoá ra màn hình/log.
 
 set -euo pipefail
 
 WORKER=tsumind-canh-site-cron
-KHOA="$HOME/.config/tsumind/neon-tsumind-chi-doc.env"
 MODE="${1:-}"
 [[ $MODE == --kiem || $MODE == --dat ]] || { echo "dùng: $0 --kiem | --dat" >&2; exit 2; }
 
-cd "$(dirname "$0")/.."
-. scripts/token-kho.sh # token Cloudflare từ kho, đúng tài khoản ghim
+KHO_BO="cloudflare-tsumind-workers neon-tsumind-chi-doc" KHO_BIEN="CLOUDFLARE_API_TOKEN NEON_API_KEY NEON_PROJECT_ID"
+. "$(dirname "$0")/token-kho.sh"
 CF="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
 cf() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
 
@@ -28,16 +27,6 @@ ten=$(cf "$CF/$WORKER/secrets" | jq -r '[.result[]?.name] | join(" ")')
 for n in NEON_API_KEY NEON_PROJECT_ID; do
   [[ " $ten " == *" $n "* ]] && echo "✓ Worker $WORKER có $n" || echo "! Worker $WORKER THIẾU $n"
 done
-
-if [ ! -f "$KHOA" ]; then
-  echo "✘ chưa có $KHOA - 👤 tạo khoá project-scoped rồi ghi tệp (xem đầu script)" >&2
-  exit 1
-fi
-[ "$(stat -c %a "$KHOA")" = 600 ] || { echo "✘ $KHOA phải chmod 600" >&2; exit 1; }
-set -a
-. "$KHOA"
-set +a
-[ -n "${NEON_API_KEY:-}" ] && [ -n "${NEON_PROJECT_ID:-}" ] || { echo "✘ $KHOA thiếu NEON_API_KEY hoặc NEON_PROJECT_ID" >&2; exit 1; }
 
 # Đúng lời gọi của canhHanMucNeon (infrastructure/canh-site-cron/src/index.ts): đọc project ⇒ có trường hạn mức.
 tam=$(mktemp)
@@ -58,4 +47,4 @@ dat() { # TÊN GIÁ-TRỊ-qua-biến (không in)
 }
 dat NEON_PROJECT_ID "$NEON_PROJECT_ID"
 dat NEON_API_KEY "$NEON_API_KEY"
-echo "→ đợi một nhịp cron (≤ 5 phút): Neon Console khoá MỚI có 'Last used', không báo động; rồi 👤 xoá khoá cũ + so-han.py them"
+echo "→ đợi một nhịp cron (≤ 5 phút): Neon Console khoá MỚI có 'Last used', không báo động; rồi thu hồi khoá cũ + so-han.py them"
