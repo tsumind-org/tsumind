@@ -62,7 +62,7 @@ API="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_PINNED/access"
 # cf <METHOD> <đường> [thân JSON] - in JSON trả về; token đi qua header từ tệp tạm, không lên dòng lệnh của tiến trình khác.
 HDR=$(mktemp); trap 'rm -f "$HDR"' EXIT; chmod 600 "$HDR"
 printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_ACCESS_TOKEN" > "$HDR"
-cf() { curl -sS -X "$1" -H @"$HDR" -H 'Content-Type: application/json' "$API$2" ${3:+--data "$3"}; }
+cf() { curl -sS --max-time 60 -X "$1" -H @"$HDR" -H 'Content-Type: application/json' "$API$2" ${3:+--data "$3"}; }
 ok() { python3 -c 'import json,sys;d=json.load(sys.stdin);sys.exit(0 if d.get("success") else 1)'; }
 err() { python3 -c 'import json,sys;d=json.load(sys.stdin);print("; ".join(str(e.get("code"))+" "+e.get("message","") for e in d.get("errors",[])))'; }
 jq_() { python3 -c "import json,sys;d=json.load(sys.stdin);$1"; }

@@ -129,10 +129,13 @@ describe('access_token_tam.py', () => {
 import importlib.util, json, os, sys
 s = importlib.util.spec_from_file_location("t", sys.argv[1]); t = importlib.util.module_from_spec(s); s.loader.exec_module(t)
 nk, hong = [], sys.argv[4]
+import signal; signal.signal(15, t.ghi_nhan)
 os.environ["CLOUDFLARE_API_TOKEN"] = "goc"
 def goi(tok, m, d, than=None):
     nk.append([tok, m, d, than])
+    if hong == "tin-hieu" and m == "POST": os.kill(os.getpid(), 15)
     if m == hong or (hong == "tam" and tok == "con"): raise t.Loi("gia")
+    if d.startswith("/tokens?"): return [{"id": "khac", "name": "khac"}, {"id": "tk2", "name": next(x[3]["name"] for x in nk if x[3])}]
     if "permission_groups" in d:
         return [{"id": n + q, "name": n + " " + q, "scopes": [p]}
                 for n in t.NHOM for q in ("Read", "Write") for p in (t.PHAM_VI, t.PHAM_VI + ".zone")]
@@ -171,10 +174,27 @@ print(json.dumps({"ma": ma, "nk": nk}))`;
     expect(kq.ma).toBe('loi');
     expect(kq.xoa).toEqual(['/tokens/tk1']);
   });
-  test('thu hồi hỏng ⇒ nói rõ tên token để xoá tay', () => {
-    expect(chay('doc', ['true'], 'DELETE').err).toMatch(
-      /CHƯA thu hồi được tsumind-access-tam-doc-/
-    );
+  test('thu hồi hỏng ⇒ thử lại, nói rõ tên token để xoá tay, mã thoát 3', () => {
+    const kq = chay('doc', ['true'], 'DELETE');
+    expect(kq.err).toMatch(/CHƯA thu hồi được tsumind-access-tam-doc-/);
+    expect(kq.ma).toBe(3);
+    expect(kq.xoa).toHaveLength(4);
+  });
+  test('tạo token mất phản hồi ⇒ tìm theo tên rồi thu hồi, không đụng token khác', () => {
+    const kq = chay('doc', ['true'], 'POST');
+    expect(kq.ma).toBe('loi');
+    expect(kq.xoa).toEqual(['/tokens/tk2']);
+  });
+  test('bị SIGTERM lúc đang tạo ⇒ không chạy lệnh con, vẫn thu hồi', () => {
+    const kq = chay('ghi', ['bash', '-c', 'echo DA-CHAY >&2'], 'tin-hieu');
+    expect(kq.ma).toBe(143);
+    expect(kq.err).not.toContain('DA-CHAY');
+    expect(kq.xoa).toEqual(['/tokens/tk1']);
+  });
+  test('bị SIGTERM lúc lệnh con đang chạy ⇒ đợi lệnh con xong rồi thu hồi', () => {
+    const kq = chay('ghi', ['bash', '-c', 'kill -TERM $PPID; sleep 0.3; echo XONG-CON >&2']);
+    expect(kq.ma).toBe(143);
+    expect(kq.err).toMatch(/XONG-CON[\s\S]*đã thu hồi/);
   });
   test('script console tự xin đúng mức quyền theo --ap-dung', () => {
     const src = readFileSync(SCRIPT, 'utf8');

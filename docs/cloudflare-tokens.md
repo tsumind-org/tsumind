@@ -1,7 +1,7 @@
 # Token API Cloudflare - tạo, sửa, lưu, kiểm
 
-Hướng dẫn cho chủ dự án. Agent KHÔNG tự tạo/xoay token Cloudflare (cấp token = quyền cao nhất); agent chỉ dùng token đã có,
-trong kho qua `tsu-kv` hoặc (hạ tầng) trong tệp, không in giá trị. Chuẩn: tsumind-standards `SECURITY_BASELINE.md` mục 12.
+Hướng dẫn cho chủ dự án. Agent KHÔNG tự tạo/xoay token trong bảng dưới, trừ token con tạo từ bó token gốc
+theo ADR-0031; agent chỉ dùng token đã có, trong kho qua `tsu-kv` hoặc (hạ tầng) trong tệp, không in giá trị. Chuẩn: tsumind-standards `SECURITY_BASELINE.md` mục 12.
 
 ## 1. Các token của repo này
 
@@ -40,7 +40,7 @@ dữ liệu, không giá trị): `~/.local/share/tsumind/so-han.tsv` (hook nhắ
 - **Đổi quyền / tài nguyên / hạn**: API Tokens › dòng token › `...` › **Edit** › sửa › **Continue to summary** ›
   **Update Token**. Giá trị token KHÔNG đổi - kho và tệp giữ nguyên, không phải làm gì thêm.
 - **Đổi giá trị (xoay, khi lộ hoặc sắp hết hạn)**: `...` › **Roll** › xác nhận › **Copy** giá trị mới. Giá trị cũ chết ngay
-  ⇒ ghi giá trị mới TRƯỚC lần dùng kế tiếp: token `workers` vào kho (mục 4), token còn ở tệp thì mục 4a hoặc 4b.
+  ⇒ ghi giá trị mới TRƯỚC lần dùng kế tiếp: xem mục 4.
 - **Token hết hạn**: không gia hạn được bằng Roll khi TTL đã qua - Edit đặt End mới rồi Roll, hoặc tạo token mới (mục 2)
   và **Delete** token cũ.
 - **Thu hồi**: `...` › **Delete**. Làm ngay với token tạm hoặc token đã thay thế.
@@ -51,23 +51,8 @@ dữ liệu, không giá trị): `~/.local/share/tsumind/so-han.tsv` (hook nhắ
 `CLOUDFLARE_TSUMIND_WORKERS__CLOUDFLARE_API_TOKEN`, dán giá trị mới, sửa ngày `han=` ở ghi chú rồi lưu. Kiểm:
 `npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem`.
 
-Token còn ở tệp (`cloudflare.env`): chọn MỘT trong hai cách. Cả hai đều không đưa giá trị vào lịch sử shell, màn hình hay cuộc trò chuyện.
-
-### 4a. Qua clipboard (khuyến nghị - agent chạy được, chủ dự án chỉ bấm Copy)
-
-```bash
-tsu-nhan-bi-mat --min 35 --max 90 --bien CLOUDFLARE_API_TOKEN \
-  --kiem 'curl -sf -H "Authorization: Bearer $TSU_SECRET" https://api.cloudflare.com/client/v4/user/tokens/verify' \
-  --stdout | <lệnh thay một dòng ở mục 4b, đọc stdin>
-```
-
-Lệnh chờ clipboard đổi (tối đa 8 phút), kiểm token sống, ghi `KEY=VALUE` quyền 600, rồi xoá clipboard + lịch sử Win+V.
-Token thuộc account (mục 2 bước 1) thì đổi URL `--kiem` thành
-`https://api.cloudflare.com/client/v4/accounts/9541f44e84433a32b013ec31bae14848/tokens/verify`.
-
-Đừng dùng `--luu` với `cloudflare.env`: nó GHI ĐÈ cả tệp, mất khoá còn lại.
-
-### 4b. Gõ ở terminal RIÊNG của chủ dự án: thay một khoá trong `cloudflare.env`
+Token còn ở tệp (`cloudflare.env`): gõ ở terminal RIÊNG của chủ dự án (không phải ô chat của agent). Giá trị không vào lịch
+sử shell, màn hình hay cuộc trò chuyện; lệnh chỉ thay đúng một dòng, giữ khoá còn lại.
 
 ```bash
 read -rsp 'Dán token mới: ' T; echo
@@ -83,8 +68,6 @@ print("da ghi", k)
 PY
 unset T; chmod 600 ~/.config/tsumind/cloudflare.env
 ```
-
-Agent làm được cùng việc mà không cần chủ dự án gõ: `tsu-nhan-bi-mat --bien X --stdout | <lệnh python trên, đọc stdin>`.
 
 ## 5. Kiểm sau khi ghi (chỉ xem siêu dữ liệu, không xem giá trị)
 
