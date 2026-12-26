@@ -174,14 +174,16 @@ rồi so `payload.sha256` với kết quả `sha256sum`.
 Chuẩn: `.standards/docs/APP_INTEGRITY.md` mục 2.1. Mã: `services/content-service/src/versionsManifest.ts`,
 proxy `apps/frontend-main/pages/api/versions/[...path].ts`, bảng `AppVersionChannel`.
 
-| Đường                                                           | Việc                                                                  |
-| --------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET https://tsumind.com/.well-known/tsudev/versions.json`      | bản kê (byte đã ký, cache 300 s)                                      |
-| `GET https://tsumind.com/.well-known/tsudev/versions.json.sig`  | chữ ký tách của đúng các byte trên                                    |
-| `GET https://tsumind.com/.well-known/tsudev/versions-jwks.json` | khoá công khai `tsu-versions-2026` (app ghim lúc dựng)                |
-| `POST https://tsumind.com/api/versions/raise/<sản phẩm>/<kênh>` | pipeline nâng `latest` - header `x-versions-token`                    |
-| `GET/POST /api/admin/versions[/<sản phẩm>/<kênh>]` (backend)    | ADMIN (vai trò từ DB + 2FA) xem/nâng                                  |
-| `POST /api/pipeline/versions/<sản phẩm>/<kênh>` (backend)       | đích của proxy pipeline; chỉ `x-versions-token`, thiếu cấu hình ⇒ 503 |
+| Đường                                                                | Việc                                                                   |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `GET https://tsumind.com/.well-known/tsudev/versions.json`           | bản kê (byte đã ký, cache 300 s)                                       |
+| `GET https://tsumind.com/.well-known/tsudev/versions.json.sig`       | chữ ký tách của đúng các byte trên                                     |
+| `GET https://tsumind.com/.well-known/tsudev/versions-jwks.json`      | khoá công khai `tsu-versions-2026` (app ghim lúc dựng)                 |
+| `POST https://tsumind.com/api/versions/raise/<sản phẩm>/<kênh>`      | pipeline nâng `latest` - header `x-versions-token`                     |
+| `GET/POST /api/admin/versions[/<sản phẩm>/<kênh>]` (backend)         | ADMIN (vai trò từ DB + 2FA) xem/nâng                                   |
+| `POST /api/pipeline/versions/<sản phẩm>/<kênh>` (backend)            | đích của proxy pipeline; chỉ `x-versions-token`, thiếu cấu hình ⇒ 503  |
+| `POST https://tsumind.com/api/versions/raise-oidc/<sản phẩm>/<kênh>` | như trên bằng token OIDC của GitHub Actions - header `x-versions-oidc` |
+| `POST /api/pipeline/versions-oidc/<sản phẩm>/<kênh>` (backend)       | đích của proxy OIDC; chỉ `x-versions-oidc`                             |
 
 **Định dạng `.sig`**: JWS compact tách nội dung (RFC 7515 phụ lục F) `<b64url(header)>..<b64url(chữ ký)>`, header
 `{"alg":"EdDSA","kid":"tsu-versions-2026"}`. App kiểm Ed25519 trên `b64url(header) + "." + b64url(byte versions.json)`
@@ -224,7 +226,16 @@ mật, body `{"latest_pre":"26.12.1301-beta.2","url":"https://github.com/<chủ>
 - Sinh + phân phối: `scripts/bi-mat-nang-ban-ke.sh` (bản gốc ở bó `versions-raise-<sp>` trong kho; đặt
   băm lên Render, bí mật vào secret `TSU_VERSIONS_TOKEN` của Environment `versions` ở repo sản phẩm - không in giá trị).
   Xoay một sản phẩm = chạy lại cho riêng sản phẩm đó; các sản phẩm khác không bị chạm.
-- Phase sau: OIDC GitHub Actions (claim `repository`/`environment`) thay bí mật dài hạn.
+
+**OIDC thay bí mật dài hạn** (27/12/2026, mã `versionsRaiseOidc.ts`): workflow xin token của GitHub với `audience` =
+`https://tsumind.com/api/versions/raise-oidc` rồi gửi ở header `x-versions-oidc`, thân như trên. Chạy song song với bí mật tới khi
+mọi repo chuyển xong. Job cần `permissions: id-token: write` và `environment: versions`.
+
+- Máy chủ kiểm chữ ký RS256 bằng JWKS của GitHub, `iss`, `aud`, `exp`, tuổi token <= 15 phút; rồi `repository_id` + `repository_owner_id`
+  phải đúng repo của sản phẩm (bảng `REPOS`), `environment` = `versions`, `ref` là `main` hoặc thẻ `v*`.
+- Sai ⇒ 401 `invalid_versions_oidc` (`reason` nêu claim sai khi chữ ký đúng); không tải được khoá của GitHub ⇒ 503 `oidc_keys_unavailable`.
+- Giới hạn kênh và trạng thái vô hiệu ở `VERSIONS_RAISE_TOKENS` áp cho cả đường này. Nhật ký ghi thêm số lượt chạy (`oidc run <id>`).
+- Sản phẩm mới: thêm một dòng vào `REPOS`, không cần sinh hay đặt bí mật. Repo chuyển chủ hoặc tạo lại ⇒ ID đổi, phải sửa bảng.
 
 Ví dụ bước cuối của workflow phát hành (secret `TSU_VERSIONS_TOKEN` = bí mật riêng của sản phẩm):
 

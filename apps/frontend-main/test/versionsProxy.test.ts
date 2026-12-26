@@ -168,3 +168,20 @@ test('POST raise: thiếu token 401, đích sai 400, đường lạ 404', async 
   expect((await call('POST', ['raise', 'Q!', 'github'], { body: {} })).status).toBe(400);
   expect((await call('GET', ['khac.json'])).status).toBe(404);
 });
+
+test('POST raise-oidc: chuyển đúng header sang đường OIDC; bí mật dài hạn không dùng được ở đây', async () => {
+  const f = jest.fn(async () => new Response('{}', { status: 200 }));
+  global.fetch = f as never;
+  const body = { latest: '26.12.2701', url: 'https://github.com/a/b' };
+  const gui = (headers: Record<string, string>) =>
+    call('POST', ['raise-oidc', 'tsudisk', 'github'], { headers, body });
+  expect((await gui({ 'x-versions-token': 'token-gia-cho-test' })).status).toBe(401);
+  expect(f).not.toHaveBeenCalled();
+  expect((await gui({ 'x-versions-oidc': 'jwt-gia' })).status).toBe(200);
+  const [url, init] = (
+    f.mock.calls as unknown as [string, { headers: Record<string, string> }][]
+  )[0]!;
+  expect(url).toMatch(/\/api\/pipeline\/versions-oidc\/tsudisk\/github$/);
+  expect(init.headers['x-versions-oidc']).toBe('jwt-gia');
+  expect(init.headers).not.toHaveProperty('x-versions-token');
+});
