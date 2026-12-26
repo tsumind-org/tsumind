@@ -52,12 +52,6 @@ export const ZONE_AUDIENCE: Record<Zone, string> = {
   console: 'tsumind-services:console',
   id: 'tsumind-services:id',
 };
-/**
- * Tên cũ, bên KIỂM còn nhận tới khi cả ba Worker ký tên mới (Render lên trước, Worker lên sau). Mỗi vùng chỉ nhận
- * `aud` cũ của CHÍNH nó nên ranh giới vùng giữ nguyên.
- */
-const ISSUER_CU = 'tsudev-bff'; // TMNC-EXCEPTION: gỡ sau khi ba Worker đã ký tên mới
-const TIEN_TO_CU = 'tsudev-services'; // TMNC-EXCEPTION: gỡ sau khi ba Worker đã ký tên mới
 /** Biến môi trường mang khoá của từng vùng. */
 export const ZONE_SECRET_ENV: Record<Zone, string> = {
   main: 'INTERNAL_IDENTITY_SECRET',
@@ -160,8 +154,8 @@ export async function verifyIdentity(
 ): Promise<IdentityClaims | null> {
   try {
     const { payload } = await jwtVerify(token, key(secret), {
-      issuer: [ISSUER, ISSUER_CU],
-      audience: [ZONE_AUDIENCE[zone], ZONE_AUDIENCE[zone].replace(AUDIENCE, TIEN_TO_CU)],
+      issuer: ISSUER,
+      audience: ZONE_AUDIENCE[zone],
       // Không có dung sai đồng hồ. Hạn dùng đã là 120s; cộng thêm dung sai chỉ
       // nới cửa sổ mà không giải quyết vấn đề nào có thật ở đây.
       clockTolerance: 0,

@@ -51,7 +51,7 @@ describe('identity-token: readSecrets + verifyIdentityAny', () => {
     expect(await verifyIdentityAny(moi, [CUR, PREV], 'id')).toBeNull()
   })
 
-  test('đổi tên iss/aud: ký tên mới, còn nhận tên cũ của đúng vùng', async () => {
+  test('iss/aud: ký đúng vùng, từ chối tên cũ và tên lạ', async () => {
     const { ZONES } = require('@tsumind/identity-token')
     const ISS_CU = 'tsudev-bff' // TMNC-EXCEPTION: tên cũ đang kiểm
     const AUD_CU = 'tsudev-services' // TMNC-EXCEPTION: tên cũ đang kiểm
@@ -66,14 +66,14 @@ describe('identity-token: readSecrets + verifyIdentityAny', () => {
       const [, than] = (await signIdentity({ sub: 'u1' }, CUR, zone)).split('.')
       const moi = JSON.parse(Buffer.from(than, 'base64url').toString())
       expect([moi.iss, moi.aud]).toEqual(['tsumind-bff', `tsumind-services${duoi}`])
-      const token = ky(`${AUD_CU}${duoi}`, ISS_CU)
-      for (const kiem of ZONES)
-        expect((await verifyIdentityAny(token, [CUR], kiem))?.sub).toBe(
-          kiem === zone ? 'u1' : undefined
-        )
+      const aud = `tsumind-services${duoi}`
+      const nhan = (token: string) => verifyIdentityAny(token, [CUR], zone)
+      expect((await nhan(ky(aud, 'tsumind-bff')))?.sub).toBe('u1')
+      expect(await nhan(ky(aud, ISS_CU))).toBeNull()
+      expect(await nhan(ky(`${AUD_CU}${duoi}`, 'tsumind-bff'))).toBeNull()
     }
     expect(await verifyIdentityAny(ky('tsumind-services', 'la'), [CUR], 'main')).toBeNull()
-    expect(await verifyIdentityAny(ky('la', ISS_CU), [CUR], 'main')).toBeNull()
+    expect(await verifyIdentityAny(ky('la', 'tsumind-bff'), [CUR], 'main')).toBeNull()
   })
 })
 

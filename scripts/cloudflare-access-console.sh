@@ -5,12 +5,9 @@
 # thứ đã có thì giữ, danh sách email của policy thì đồng bộ theo tệp.
 #
 # Cần (KHÔNG commit, quyền 600), trong <CFG> = ~/.config/tsumind (thư mục tên cũ còn là dự phòng tới TM11):
-#   <CFG>/cloudflare-access.env   CLOUDFLARE_ACCESS_TOKEN=<token API>
-#       quyền token (Account): "Access: Organizations, Identity Providers, and Groups: Edit",
-#                              "Access: Apps and Policies: Edit"
 #   <CFG>/console-access-emails.txt   mỗi dòng một email được vào console. (KHÔNG dùng đuôi tên miền)
-# Account ID GHIM trong script (phiếu TK1 - không phải bí mật; trước đây đọc từ cloudflare.env, tệp token đã hết hạn).
-# Ghi đè bằng biến môi trường CLOUDFLARE_ACCOUNT_ID khi cần.
+# Token: không lưu ở đâu. Script tự chạy lại dưới `tsu-kv` với token gốc `cloudflare-tsumind-tao-token`, tạo token Access tạm
+# (xem trước: chỉ đọc; --ap-dung: ghi; tối đa 1 giờ) rồi thu hồi (scripts/access_token_tam.py). Account ID ghim trong script.
 #
 # Ghi ra: <CFG>/keys/console-access.env (600)
 #   CF_ACCESS_TEAM_DOMAIN=<team>.cloudflareaccess.com
@@ -26,6 +23,7 @@
 # destinations, policies, AUD) rồi GET lại đối chiếu - lệch là thoát 1.
 set -euo pipefail
 
+THAM_SO=("$@")
 APPLY=0
 TEAM=tsumind
 DOMAIN=console.tsumind.com
@@ -43,24 +41,28 @@ done
 # ghi nhầm - đúng tinh thần "ghim định danh tài khoản trong repo".
 ACCOUNT_PINNED=9541f44e84433a32b013ec31bae14848
 CFG=~/.config/tsumind
-[ -f "$CFG/cloudflare-access.env" ] || CFG=~/.config/tsudev # TMNC-EXCEPTION: thư mục cũ, dự phòng tới TM11
-# Tệp thiếu/không đọc được: KHÔNG để `pipefail` + `set -e` thoát im lặng mã 2 (lỗi cũ) - trả rỗng rồi báo rõ bên dưới.
-val() { [ -r "$1" ] || return 0; { grep -E "^$2=" "$1" 2>/dev/null || true; } | head -1 | cut -d= -f2- | tr -d ' \r\n"'; }
-# Ưu tiên biến môi trường (chạy qua kho bí mật: `tsu-kv chay <bo> -- ./scripts/cloudflare-access-console.sh`, ADR-0007).
-TOKEN=${CLOUDFLARE_ACCESS_TOKEN:-$(val "$CFG/cloudflare-access.env" CLOUDFLARE_ACCESS_TOKEN)}
-ACCOUNT=${CLOUDFLARE_ACCOUNT_ID:-$ACCOUNT_PINNED}
+[ -s "$CFG/console-access-emails.txt" ] || [ ! -s ~/.config/tsudev/console-access-emails.txt ] || CFG=~/.config/tsudev # TMNC-EXCEPTION: thư mục cũ, dự phòng tới TM11
 EMAILS_FILE="$CFG/console-access-emails.txt"
-[ -n "$TOKEN" ] || { echo "Thiếu CLOUDFLARE_ACCESS_TOKEN (biến môi trường hoặc $CFG/cloudflare-access.env)" >&2; exit 1; }
-[[ "$ACCOUNT" =~ ^[0-9a-f]{32}$ ]] || { echo "CLOUDFLARE_ACCOUNT_ID không hợp lệ" >&2; exit 1; }
-[ -s "$EMAILS_FILE" ] || { echo "Thiếu $EMAILS_FILE (mỗi dòng một email)" >&2; exit 1; }
-chmod 600 "$EMAILS_FILE"
-[ -f "$CFG/cloudflare-access.env" ] && chmod 600 "$CFG/cloudflare-access.env"
+if [ -s "$EMAILS_FILE" ]; then
+  chmod 600 "$EMAILS_FILE"
+elif [ $APPLY = 1 ]; then
+  echo "Thiếu $EMAILS_FILE (mỗi dòng một email)" >&2
+  exit 1
+fi
+if [ -z "${CLOUDFLARE_ACCESS_TOKEN:-}" ]; then
+  CHE_DO=doc
+  [ $APPLY = 0 ] || CHE_DO=ghi
+  THU_MUC=$(cd "$(dirname "$0")" && pwd)
+  exec tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-tao-token -- \
+    python3 -I "$THU_MUC/access_token_tam.py" "$CHE_DO" "$THU_MUC/$(basename "$0")" ${THAM_SO[@]+"${THAM_SO[@]}"}
+fi
+[ "${CLOUDFLARE_ACCOUNT_ID:-$ACCOUNT_PINNED}" = "$ACCOUNT_PINNED" ] || { echo "CLOUDFLARE_ACCOUNT_ID khác tài khoản ghim" >&2; exit 1; }
 
-API="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/access"
+API="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_PINNED/access"
 # cf <METHOD> <đường> [thân JSON] - in JSON trả về; token đi qua header từ tệp tạm, không lên dòng lệnh của tiến trình khác.
 HDR=$(mktemp); trap 'rm -f "$HDR"' EXIT; chmod 600 "$HDR"
-printf 'Authorization: Bearer %s\n' "$TOKEN" > "$HDR"
-cf() { curl -sS -X "$1" -H @"$HDR" -H 'Content-Type: application/json' "$API$2" ${3:+--data "$3"}; }
+printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_ACCESS_TOKEN" > "$HDR"
+cf() { curl -sS --max-time 60 -X "$1" -H @"$HDR" -H 'Content-Type: application/json' "$API$2" ${3:+--data "$3"}; }
 ok() { python3 -c 'import json,sys;d=json.load(sys.stdin);sys.exit(0 if d.get("success") else 1)'; }
 err() { python3 -c 'import json,sys;d=json.load(sys.stdin);print("; ".join(str(e.get("code"))+" "+e.get("message","") for e in d.get("errors",[])))'; }
 jq_() { python3 -c "import json,sys;d=json.load(sys.stdin);$1"; }
@@ -128,6 +130,10 @@ else
   echo "  ${APP_ID:-(sẽ tạo)}"
 fi
 
+if [ ! -s "$EMAILS_FILE" ]; then
+  echo "== Policy: máy này không có $EMAILS_FILE nên không so được; cần tệp trước khi --ap-dung"
+  exit 0
+fi
 echo "== Policy Allow theo danh sách email ($(grep -c . "$EMAILS_FILE") email)"
 POL=$(python3 - "$EMAILS_FILE" <<'EOF'
 import json, re, sys
@@ -145,7 +151,7 @@ if [ $APPLY = 1 ]; then
   if [ -n "$PID" ]; then R=$(cf PUT "/apps/$APP_ID/policies/$PID" "$POL"); else R=$(cf POST "/apps/$APP_ID/policies" "$POL"); fi
   echo "$R" | ok || { echo "  LỖI policy: $(echo "$R" | err)" >&2; exit 1; }
   echo "  đã đồng bộ"
-  OUT="$CFG/keys/console-access.env"
+  OUT="$CFG/keys/console-access.env" # TEP-TOKEN-NGOAI-LE: team domain và AUD là định danh công khai, không phải token
   ( umask 177; printf 'CF_ACCESS_TEAM_DOMAIN=%s\nCF_ACCESS_AUD_CONSOLE=%s\n' "$TEAM_DOMAIN" "$AUD" > "$OUT" )
   echo "== Ghi $OUT (600). Kiểm: mở https://$DOMAIN ở cửa sổ ẩn danh ⇒ màn đăng nhập của Cloudflare Access."
 else

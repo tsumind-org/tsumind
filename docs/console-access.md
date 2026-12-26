@@ -20,7 +20,7 @@ Giao diện: CSP nonce + `strict-dynamic`, Trusted Types, `no-store`, `noindex`,
 ## 2. Dựng lần đầu
 
 1. `./scripts/cloudflare-access-console.sh --ap-dung` (đã chạy 26/11/2026; đổi email ở
-   `~/.config/tsumind/console-access-emails.txt` rồi chạy lại).
+   `~/.config/tsumind/console-access-emails.txt` rồi chạy lại; tệp này không có thì chỉ xem trước được).
 2. `npm --workspace apps/console run deploy`. Bước đẩy treo không in gì
    (gặp ở lần dựng đầu 26/11/2026) ⇒ dừng và chạy lại với `CI=true` đặt trước lệnh, thêm `< /dev/null` ở cuối.
 3. `./scripts/console-env-sync.sh --xoay-nextauth` - Worker console cần CÙNG `NEXTAUTH_SECRET` với Worker `tsumind`;
