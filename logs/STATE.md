@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 27/12/2026 - Rà mục mở ở `docs/PLAN.md`: TK2b HUỶ (chủ dự án giữ agent deploy từ máy, HD-0253). OIDC nâng bản kê viết xong ở nhánh `feat/VR1-oidc-nang-ban-ke` (PR nháp),
+> 👤 chờ duyệt máy chủ `token.actions.githubusercontent.com` ở ADR-0054 mục 4 (XD-0113). Đường đăng nhập ở tên miền cũ còn lưu lượng thật nên giữ `LEGACY_EXEMPT`.
+> 👤 Dời thư mục repo sang `~/projects/tsumind-org/tsumind` (ADR-0049): đóng mọi phiên rồi chạy `projects-move.py` từ `~`.
 > 26/12/2026 - Mọi script lấy token từ kho (HD-0286): Render, Neon, `versions-raise-<sp>`. DB production: `./scripts/neon.sh psql|dump|migrate`. Cron dùng khoá Neon
 > `canh-site-cron-20261226` (đo ở lượt 01:23 UTC 27/12). Đã xoá `render.env` và 7 tệp `versions-raise-*.env`, thu hồi khoá Neon `tsumind-may-agent-20261223`. Đã xoá cả `neon-tsumind-agent.env` (khoá chết). Còn khoá cũ `tsudev-cron-han-muc`: đo cron rồi xin thu hồi, cách đo ở phiếu HD-0286. `bi-mat-nang-ban-ke.sh --xoay` nay ghi thẳng vào kho.
 > 26/12/2026 - Backend thôi nhận `iss`/`aud` tên cũ: KHÔNG lùi Worker về trước `deploy-2026.12.26.5` (đăng nhập sẽ 401) trừ khi lùi Render trước.
