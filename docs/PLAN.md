@@ -675,8 +675,9 @@ Thay `VERSIONS_RAISE_TOKEN` chung (một giá trị ở N repo ⇒ lộ một re
 - [x] Test: bí mật sản phẩm A bị từ chối ở sản phẩm B; `docs/release-signing.md`; điền "Kết quả" HD-0065 + báo KN-0050
 - [x] (25/12/2026, sớm hơn hẹn vì không repo nào còn dùng) Gỡ `VERSIONS_RAISE_TOKEN` khỏi mã và `render.yaml`
 - [x] (25/12/2026, chủ dự án xoá) Biến `VERSIONS_RAISE_TOKEN` ở Render; đo lại endpoint nâng bản kê vẫn trả 401 khi không có bí mật
-- [ ] OIDC GitHub Actions thay bí mật dài hạn: mã máy chủ xong ở nhánh `feat/VR1-oidc-nang-ban-ke`. 👤 chờ duyệt máy chủ `token.actions.githubusercontent.com` vào
-      bảng mục 4 ADR-0054 (chỉ tải khoá công khai, không gửi dữ liệu); rồi các repo sản phẩm chuyển theo phiếu XD-0113
+- [x] (27/12/2026) Máy chủ nhận token OIDC của GitHub Actions ở `/api/versions/raise-oidc/*`, song song với bí mật (`docs/release-signing.md`). Chủ dự án đã duyệt máy chủ khoá
+      ở ADR-0054 mục 4 (`v13.167.1`)
+- [ ] Các repo sản phẩm chuyển sang OIDC theo phiếu XD-0113 (làm ở bộ quy ước trước); chuyển hết thì gỡ `VERSIONS_RAISE_TOKENS`
 
 Nghiệm thu: tiêu chí mục 6 phiếu HD-0065.
 
