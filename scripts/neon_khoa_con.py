@@ -2,6 +2,8 @@
 
   tsu-kv --tai-khoan may-agent-ghi chay neon-tsumind-tao-token -- python3 -I scripts/neon_khoa_con.py <tên> | tsu-kv ... ghi ...
 
+Xem khoá đang có (chỉ đọc: id, tên, lần dùng cuối), thay phần sau `--` bằng: python3 -I scripts/neon_khoa_con.py --ds
+
 Bước ghi hỏng thì khoá vừa tạo mất giá trị nhưng còn sống ở Neon: thu hồi theo id đã in, rồi tạo tên khác.
 Từ chối khi stdout là màn hình, hoặc đã có khoá trùng tên. Chỉ in tên và id ra stderr.
 """
@@ -30,6 +32,10 @@ def goi(khoa, than=None):
 
 
 def main(argv):
+    if argv == ["--ds"]:
+        for k in goi(os.environ.pop("NEON_API_KEY", "")):
+            print(k["id"], k["name"], k.get("project_id"), k.get("last_used_at"))
+        return
     if len(argv) != 1 or not re.fullmatch(r"[a-z0-9-]{4,60}", argv[0]):
         sys.exit(__doc__)
     if sys.stdout.isatty():
