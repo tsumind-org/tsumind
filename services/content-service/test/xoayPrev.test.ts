@@ -50,6 +50,33 @@ describe('identity-token: readSecrets + verifyIdentityAny', () => {
     // Không lẫn vùng: khoá đúng, `aud` sai.
     expect(await verifyIdentityAny(moi, [CUR, PREV], 'id')).toBeNull()
   })
+
+  test('đổi tên iss/aud: ký tên mới, còn nhận tên cũ của đúng vùng', async () => {
+    const { SignJWT, decodeJwt } = require('jose')
+    const { ZONES } = require('@tsumind/identity-token')
+    const ISS_CU = 'tsudev-bff' // TMNC-EXCEPTION: tên cũ đang kiểm
+    const AUD_CU = 'tsudev-services' // TMNC-EXCEPTION: tên cũ đang kiểm
+    const ky = (aud: string, iss: string) =>
+      new SignJWT({})
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject('u1')
+        .setIssuer(iss)
+        .setAudience(aud)
+        .setExpirationTime('1m')
+        .sign(new TextEncoder().encode(CUR))
+    for (const zone of ZONES) {
+      const duoi = zone === 'main' ? '' : `:${zone}`
+      const moi = decodeJwt(await signIdentity({ sub: 'u1' }, CUR, zone))
+      expect([moi.iss, moi.aud]).toEqual(['tsumind-bff', `tsumind-services${duoi}`])
+      const token = await ky(`${AUD_CU}${duoi}`, ISS_CU)
+      for (const kiem of ZONES)
+        expect((await verifyIdentityAny(token, [CUR], kiem))?.sub).toBe(
+          kiem === zone ? 'u1' : undefined
+        )
+    }
+    expect(await verifyIdentityAny(await ky('tsumind-services', 'la'), [CUR], 'main')).toBeNull()
+    expect(await verifyIdentityAny(await ky('la', ISS_CU), [CUR], 'main')).toBeNull()
+  })
 })
 
 describe('@tsumind/auth: tokenMatchesAny + internalTokenMatches', () => {
