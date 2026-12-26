@@ -99,7 +99,7 @@ const SECTIONS = [
         <ul>
           <li>
             <strong>Vị trí:</strong> chỉ hỏi khi bạn dùng tính năng cần vị trí, để tính bắc thực,
-            toạ độ và dẫn đường.
+            toạ độ, dẫn đường và hiện vị trí của bạn trên bản đồ.
           </li>
           <li>
             <strong>Máy ảnh:</strong> chỉ hỏi khi bạn mở tính năng xem hướng trên hình máy ảnh. Hình
