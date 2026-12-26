@@ -15,6 +15,7 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.27.1 - 27/12/2026 - đường nâng bản kê phiên bản nhận thêm token OIDC của GitHub Actions (XD-0113)
 - deploy-2026.12.26.5 - 26/12/2026 - Khẳng định danh tính giữa Worker và Render ký bằng tên mới `tsumind-*`; cổng `id.` và `console.` cập nhật cùng lượt (TM7, #842).
 - deploy-2026.12.26.4 - 26/12/2026 - Trang quyền riêng tư của La bàn nói đúng về vị trí gần đúng khi tải bản đồ (XD-0112, #840).
 - deploy-2026.12.26.3 - 26/12/2026 - Trang quyền riêng tư của La bàn ở `/privacy/compass`, dùng cho hồ sơ Google Play (XD-0105, #838).
