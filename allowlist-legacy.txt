@@ -110,7 +110,6 @@ package\.json:[0-9]*: *"r2:cors\(:list\)\?": "npx wrangler r2 bucket cors \(set\
 docs/\(release-signing\|security-plan\|development\)\.md:[0-9]*:.*bucket `tsudev`
 docs/release-signing\.md:[0-9]*:.*r2\.cloudflarestorage\.com/tsudev/
 # `aud` của khẳng định danh tính Worker - Render (packages/identity-token).
-docs/\(auth\|console-access\)\.md:[0-9]*:.*tsudev-services:\(id\|console\)
 # Bốn service cũ ở Oregon mang đúng tên này trên Render.
 docs/deployment\.md:[0-9]*:.*`tsudev-trust`
 # Tên tài khoản và tổ chức GitHub cũ: quy tắc cấm tạo lại phải nêu đúng tên.
