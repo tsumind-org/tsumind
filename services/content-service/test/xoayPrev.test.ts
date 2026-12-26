@@ -5,7 +5,7 @@
 //  2. Khẳng định ký bằng khoá lạ vẫn bị từ chối khi có `_PREV`.
 //  3. `VERSIONS_SIGNING_KEYS_NEXT` xuất hiện trong JWKS nhưng máy chủ vẫn KÝ bằng khoá hiện hành.
 export {}
-import { generateKeyPairSync } from 'crypto'
+import { createHmac, generateKeyPairSync } from 'crypto'
 
 const CUR = 'khoa-hien-hanh-du-dai-cho-hmac-256-bit-0001'
 const PREV = 'khoa-cu-dang-xoay-du-dai-cho-hmac-256-bit-02'
@@ -52,30 +52,28 @@ describe('identity-token: readSecrets + verifyIdentityAny', () => {
   })
 
   test('đổi tên iss/aud: ký tên mới, còn nhận tên cũ của đúng vùng', async () => {
-    const { SignJWT, decodeJwt } = require('jose')
     const { ZONES } = require('@tsumind/identity-token')
     const ISS_CU = 'tsudev-bff' // TMNC-EXCEPTION: tên cũ đang kiểm
     const AUD_CU = 'tsudev-services' // TMNC-EXCEPTION: tên cũ đang kiểm
-    const ky = (aud: string, iss: string) =>
-      new SignJWT({})
-        .setProtectedHeader({ alg: 'HS256' })
-        .setSubject('u1')
-        .setIssuer(iss)
-        .setAudience(aud)
-        .setExpirationTime('1m')
-        .sign(new TextEncoder().encode(CUR))
+    const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
+    const ky = (aud: string, iss: string) => {
+      const exp = Math.floor(Date.now() / 1000) + 60
+      const than = `${b64({ alg: 'HS256' })}.${b64({ sub: 'u1', iss, aud, exp })}`
+      return `${than}.${createHmac('sha256', CUR).update(than).digest('base64url')}`
+    }
     for (const zone of ZONES) {
       const duoi = zone === 'main' ? '' : `:${zone}`
-      const moi = decodeJwt(await signIdentity({ sub: 'u1' }, CUR, zone))
+      const [, than] = (await signIdentity({ sub: 'u1' }, CUR, zone)).split('.')
+      const moi = JSON.parse(Buffer.from(than, 'base64url').toString())
       expect([moi.iss, moi.aud]).toEqual(['tsumind-bff', `tsumind-services${duoi}`])
-      const token = await ky(`${AUD_CU}${duoi}`, ISS_CU)
+      const token = ky(`${AUD_CU}${duoi}`, ISS_CU)
       for (const kiem of ZONES)
         expect((await verifyIdentityAny(token, [CUR], kiem))?.sub).toBe(
           kiem === zone ? 'u1' : undefined
         )
     }
-    expect(await verifyIdentityAny(await ky('tsumind-services', 'la'), [CUR], 'main')).toBeNull()
-    expect(await verifyIdentityAny(await ky('la', ISS_CU), [CUR], 'main')).toBeNull()
+    expect(await verifyIdentityAny(ky('tsumind-services', 'la'), [CUR], 'main')).toBeNull()
+    expect(await verifyIdentityAny(ky('la', ISS_CU), [CUR], 'main')).toBeNull()
   })
 })
 
