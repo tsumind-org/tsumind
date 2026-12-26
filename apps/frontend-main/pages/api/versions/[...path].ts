@@ -30,8 +30,16 @@ const CHANNEL_RE = /^[a-z][a-z0-9-]{1,23}$/;
 
 // Hai đường nâng, mỗi đường một header và một route backend: bằng chứng của đường này không dùng được ở đường kia.
 const RAISE = {
-  raise: { header: 'x-versions-token', to: 'versions', error: 'invalid_versions_token' },
-  'raise-oidc': { header: 'x-versions-oidc', to: 'versions-oidc', error: 'invalid_versions_oidc' },
+  raise: {
+    header: 'x-versions-token',
+    to: '/api/pipeline/versions',
+    error: 'invalid_versions_token',
+  },
+  'raise-oidc': {
+    header: 'x-versions-oidc',
+    to: '/api/pipeline/versions-oidc',
+    error: 'invalid_versions_oidc',
+  },
 } as const;
 
 type Pair = { body: Buffer; sig: Buffer; at: number };
@@ -167,7 +175,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (typeof token !== 'string' || !token) {
       return res.status(401).json({ error: way.error });
     }
-    const url = `${CONTENT}/api/pipeline/${way.to}/${product}/${channel}`;
+    const url = `${CONTENT}${way.to}/${product}/${channel}`;
     try {
       const r = await fetch(url, {
         method: 'POST',

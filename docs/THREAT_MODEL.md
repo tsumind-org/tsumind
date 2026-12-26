@@ -150,6 +150,13 @@ Mỗi dòng: cảnh báo (công cụ, luật, vị trí) - vì sao không sửa 
   mọi `/api/identity`; CodeQL chỉ nhận `express-rate-limit`. #245 là #244 báo lại khi quét `main`.
 - **Mở lại khi**: route rời khỏi `/api/identity`, hoặc `identity-chung` bị gỡ hay chuyển xuống sau `auth`.
 
+### RC-3 - CodeQL `js/missing-rate-limiting` ở `/api/pipeline/versions-oidc` (cảnh báo #247)
+
+- **Luồng bị báo**: route kiểm token OIDC mà CodeQL không thấy bộ giới hạn lượt gọi.
+- **Vì sao chấp nhận**: báo nhầm. `versionsLimit` (`@tsumind/ratelimit`, 30 lượt/phút/IP) đứng trước bước kiểm token;
+  `versionsOidcRateLimit.test.ts` chứng minh quá trần thì trả 429 và không kiểm token. CodeQL chỉ nhận `express-rate-limit`.
+- **Mở lại khi**: `versionsLimit` bị gỡ khỏi route hay chuyển xuống sau `checkRaiseOidc`.
+
 ### RC-3 - Rà sâu định kỳ thiếu `tsuguard` trên máy Linux
 
 - **Vi phạm**: `gh-ra-quet.sh --sau` báo "chưa đủ công cụ (tsuguard=-)".
