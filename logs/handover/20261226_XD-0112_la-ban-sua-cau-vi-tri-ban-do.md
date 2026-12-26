@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0112
 - **Từ**: tsumind-org/app-la-ban (máy `dell`) - **Đến**: tsumind-org/tsumind
 - **Thời điểm**: 26/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ - trang đã sửa ở PR #840, chờ triển khai
 - **Ưu tiên / hạn**: cao - chặn việc gửi La bàn cho Google Play xem xét
 - **AKB**: không
 
@@ -15,9 +15,9 @@ Trang `https://tsumind.com/privacy/compass` (XD-0105) đã chạy. Khi rà lại
 
 Ở `apps/frontend-main/pages/privacy/compass.tsx` (kèm `test/appPrivacy.test.ts` nếu có câu bị so):
 
-- [ ] Phần mở đầu và Tóm tắt: đổi "Điểm mốc và vị trí của bạn nằm trong máy bạn" thành "Điểm mốc và toạ độ chính xác của bạn nằm trong máy bạn".
-- [ ] Mục 2, Vị trí: thay bằng "Toạ độ chính xác chỉ được xử lý trên máy để tính bắc thực, toạ độ và dẫn đường; chỉ rời khỏi máy khi chính bạn chia sẻ một điểm mốc. Khi bạn mở bản đồ, ứng dụng tải các ô bản đồ quanh vùng đang xem, có thể là nơi bạn đang đứng, nên máy chủ bản đồ biết vị trí gần đúng của vùng đó (ô nhỏ nhất khoảng 5 km²). Không mở bản đồ thì không có yêu cầu này."
-- [ ] Mục 3: đổi "Máy chủ này không nhận vị trí hay điểm mốc của bạn" thành "Máy chủ này không nhận toạ độ chính xác hay điểm mốc của bạn".
+- [x] Phần mở đầu và Tóm tắt: đổi "Điểm mốc và vị trí của bạn nằm trong máy bạn" thành "Điểm mốc và toạ độ chính xác của bạn nằm trong máy bạn".
+- [x] Mục 2, Vị trí: thay bằng "Toạ độ chính xác chỉ được xử lý trên máy để tính bắc thực, toạ độ và dẫn đường; chỉ rời khỏi máy khi chính bạn chia sẻ một điểm mốc. Khi bạn mở bản đồ, ứng dụng tải các ô bản đồ quanh vùng đang xem, có thể là nơi bạn đang đứng, nên máy chủ bản đồ biết vị trí gần đúng của vùng đó (ô nhỏ nhất khoảng 5 km²). Không mở bản đồ thì không có yêu cầu này."
+- [x] Mục 3: đổi "Máy chủ này không nhận vị trí hay điểm mốc của bạn" thành "Máy chủ này không nhận toạ độ chính xác hay điểm mốc của bạn".
 - [ ] Triển khai, rồi báo lại bằng mục 5.
 
 Nguồn đối chiếu: `web/landing/src/i18n/noi-dung.ts` mục `rieng` của app-la-ban, PR #175.

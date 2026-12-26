@@ -38,6 +38,8 @@ test('đủ các ý mà tờ khai An toàn dữ liệu của La bàn dựa vào 
     'máy chủ bản đồ riêng của chúng tôi, thuộc tsumind.com',
     'thấy địa chỉ IP của bạn, vùng bản đồ được yêu cầu',
     'không lưu nhật ký các yêu cầu này',
+    'máy chủ bản đồ biết vị trí gần đúng của vùng đó',
+    'không nhận toạ độ chính xác hay điểm mốc của bạn',
     'theo thời hạn của họ',
     'từ 0.1.0-beta.5 đến 0.1.0-beta.17 có gửi',
     'Hình chỉ hiển thị trên màn hình',
