@@ -13,7 +13,7 @@ viec=$1
 shift
 # Tách chuỗi thành biến PG*: mật khẩu không nằm trong đối số (ps), và tham số lạ trong chuỗi không đè được chế độ chỉ đọc.
 [[ $NEON_DATABASE_URL =~ ^postgres(ql)?://([^:/@]+):([^@/]+)@([a-z0-9.-]+\.neon\.tech)/([A-Za-z0-9_]+)(\?.*)?$ ]] &&
-  [[ ${BASH_REMATCH[3]} != *%* ]] || { echo "✘ chuỗi kết nối Neon sai khuôn - dừng" >&2; exit 1; }
+  [[ ${BASH_REMATCH[2]}${BASH_REMATCH[3]} != *%* ]] || { echo "✘ chuỗi kết nối Neon sai khuôn - dừng" >&2; exit 1; }
 export PGUSER="${BASH_REMATCH[2]}" PGPASSWORD="${BASH_REMATCH[3]}" PGHOST="${BASH_REMATCH[4]}" PGDATABASE="${BASH_REMATCH[5]}"
 export PGSSLMODE=verify-full PGSSLROOTCERT=system
 unset PGOPTIONS PGHOSTADDR PGPORT PGSERVICE

@@ -8,7 +8,7 @@
 # Khoá mới là khoá PROJECT-SCOPED, nằm ở bó `neon-tsumind-chi-doc`. Tạo từ token gốc, giá trị đi thẳng vào kho:
 #   tsu-kv --tai-khoan may-agent-ghi chay neon-tsumind-tao-token -- python3 -I scripts/neon_khoa_con.py canh-site-cron-YYYYMMDD |
 #     tsu-kv --tai-khoan may-agent-ghi ghi neon-tsumind-chi-doc NEON_API_KEY --ghi-de --ghi-chu "<quyền>; han=YYYY-MM-DD"
-# Thứ tự (ADR-0003 - chuyển trước, thu hồi sau): --dat ⇒ đợi một nhịp cron (5 phút) ⇒ khoá MỚI có "Last used", không có báo động
+# Thứ tự (ADR-0003 - chuyển trước, thu hồi sau): --dat ⇒ đợi lượt đọc hạn mức kế tiếp của cron (01:23 và 13:23 UTC) ⇒ khoá MỚI có "Last used", không có báo động
 # "KHÔNG đọc được hạn mức Neon" ⇒ thu hồi khoá cũ ⇒ `so-han.py them` (xoay 90 ngày).
 # KHÔNG in giá trị khoá ra màn hình/log.
 
@@ -47,4 +47,4 @@ dat() { # TÊN GIÁ-TRỊ-qua-biến (không in)
 }
 dat NEON_PROJECT_ID "$NEON_PROJECT_ID"
 dat NEON_API_KEY "$NEON_API_KEY"
-echo "→ đợi một nhịp cron (≤ 5 phút): Neon Console khoá MỚI có 'Last used', không báo động; rồi thu hồi khoá cũ + so-han.py them"
+echo "→ đợi lượt đọc hạn mức kế tiếp (01:23 hoặc 13:23 UTC): Neon Console khoá MỚI có 'Last used' đúng giờ đó, không báo động; rồi thu hồi khoá cũ + so-han.py them"
