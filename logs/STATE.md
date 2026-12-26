@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 26/12/2026 - `deploy-2026.12.26.5` (`tsumind.com` `65c886ed`, `id.` `e8cf400d`, `console.` `75909aed`, Render `498daf39`, #842): Worker ký `iss`/`aud` tên mới,
+> backend nhận cả hai tên. Đã đo trang công khai, tệp tĩnh, danh sách đăng nhập. CHƯA đo thao tác sau đăng nhập: 👤 đăng nhập và mở `console.` một lần,
+> ổn thì gỡ `ISSUER_CU`/`TIEN_TO_CU` ở `packages/identity-token`. Lùi Render về trước `498daf39` thì phải lùi ba Worker trước.
+> Deploy nay tự lấy token từ kho, bỏ OAuth (HD-0286 phần 1/3; phần còn lại chờ 👤 thêm bó Render, Neon, Access).
 > 26/12/2026 - `deploy-2026.12.26.4` (chỉ `tsumind.com` `4bd771b1`, #840): sửa câu về vị trí ở trang riêng tư của La bàn (XD-0112 xong), đã đo. Worktree mới phải chạy
 > `npm ci`, `db:generate`, `build:ts` trước khi deploy.
 > 26/12/2026 - `deploy-2026.12.26.3` (chỉ `tsumind.com`, #838): trang quyền riêng tư của La bàn, đã đo (XD-0105 xong). Token deploy lấy qua `tsu-kv --tai-khoan may-agent-ghi chay
