@@ -403,8 +403,8 @@ Nghiệm thu: `--kiem` đạt cả 3 Worker bằng tầng 1; một lần deploy 
 - [x] `AGENTS.md` B.1: `render.env` → `~/.config/tsumind/render.env`, `neon.env` → `~/.config/tsumind/neon-tsumind.env` (+ cách nạp/thử, bẫy
       `channel_binding`, xoay Neon phải sửa Render cùng lúc); script/tài liệu vận hành trong repo không còn trỏ đường cũ (grep 03/12: chỉ
       nhật ký/phiếu cũ - giữ nguyên làm lịch sử)
-- [ ] Xác nhận key Neon `20261105-api-key-neon` là secret `NEON_API_KEY` của Worker `canh-site-cron` (đối chiếu "Last used" sau một nhịp cron)
-- [ ] 👤 Tạo key Neon project-scoped (project của website, chỉ đọc hạn mức) tên `canh-site-cron-YYYYMMDD` ⇒ `scripts/xoay-neon-api-key.sh --dat` (XK1 nhóm B) ⇒ đo cổng
+- [x] (đóng 26/12/2026: khoá cá nhân đã xoá 07/12, cron dùng khoá project-scoped - XK1 nhóm B) Xác nhận key Neon `20261105-api-key-neon` là secret `NEON_API_KEY` của Worker `canh-site-cron` (đối chiếu "Last used" sau một nhịp cron)
+- [x] (xong ở XK1 nhóm B, 07/12) Tạo key Neon project-scoped (project của website, chỉ đọc hạn mức) tên `canh-site-cron-YYYYMMDD` ⇒ `scripts/xoay-neon-api-key.sh --dat` (XK1 nhóm B) ⇒ đo cổng
       hạn mức chạy ⇒ xoá key cũ (chuyển trước, thu hồi sau) ⇒ `so-han.py them` (xoay 90 ngày)
 - [ ] Tách role Neon: `tsumind_backend` (Render) và role máy agent (migrate) thay `neondb_owner` dùng chung - tối thiểu quyền 12.4; cần
       migration quyền + 👤 sửa `DATABASE_URL` Render
