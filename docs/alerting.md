@@ -138,10 +138,9 @@ npm run cron:secret-telegram
 
 Lệnh hỏi lần lượt `TELEGRAM_BOT_TOKEN` rồi `TELEGRAM_CHAT_ID`. Dán giá trị, Enter.
 
-> Cần `wrangler` đã đăng nhập. Nếu nó báo `Not logged in` thì chạy
-> `npx wrangler login` **trong một terminal thật** - nó cần TTY, gọi qua tầng
-> khác sẽ thoát ngay. Và phải mở URL bằng trình duyệt **trên chính máy đó**: luồng
-> OAuth quay về `http://localhost:8976`.
+> `wrangler` báo `Not logged in` thì thêm phía trước lệnh:
+> `tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers --`. Không dùng `wrangler login`
+> (`docs/deployment.md`). Chạy trong một terminal thật vì lệnh cần TTY để hỏi giá trị.
 
 Kiểm đã nhận:
 

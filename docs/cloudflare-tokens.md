@@ -1,11 +1,11 @@
 # Token API Cloudflare - tạo, sửa, lưu, kiểm
 
-Hướng dẫn cho chủ dự án. Agent KHÔNG tự tạo/xoay token Cloudflare (cấp token = quyền cao nhất); agent chỉ dùng tệp token
-đã có, qua `set -a; . <tệp>; set +a`, không in giá trị. Chuẩn: tsumind-standards `SECURITY_BASELINE.md` mục 12.
+Hướng dẫn cho chủ dự án. Agent KHÔNG tự tạo/xoay token Cloudflare (cấp token = quyền cao nhất); agent chỉ dùng token đã có,
+trong kho qua `tsu-kv` hoặc (Access, hạ tầng) trong tệp, không in giá trị. Chuẩn: tsumind-standards `SECURITY_BASELINE.md` mục 12.
 
-## 1. Các tệp token của repo này
+## 1. Các token của repo này
 
-| Tệp (`~/.config/tsumind/`, quyền 600)                       | Khoá                                            | Dùng cho                                                                                                                                                        | Quyền tối thiểu                                                                                                                                |
+| Bó kho hoặc tệp (`~/.config/tsumind/`, quyền 600)           | Khoá                                            | Dùng cho                                                                                                                                                        | Quyền tối thiểu                                                                                                                                |
 | ----------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Bó kho `cloudflare-tsumind-workers` (không có tệp trên máy) | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | deploy Worker `tsumind`/`tsumind-id`/`tsumind-console`, đặt secret Worker, R2 `tsudev-next-cache` (cache ISR); script tự gọi `tsu-kv --tai-khoan may-agent-ghi` | Account › Workers Scripts: Edit · Workers R2 Storage: Edit · D1: Edit · Zone › Workers Routes: Edit · Zone: Read (`tsumind.com`, `tsudev.com`) |
 | `cloudflare.env` (token hạ tầng `tsumind-infra`)            | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | KHÔNG dùng để deploy (ADR-0003). `npm run r2:cors` (một lần)                                                                                                    | Zone/DNS/Rulesets/Access                                                                                                                       |
@@ -38,16 +38,20 @@ dữ liệu, không giá trị): `~/.local/share/tsumind/so-han.tsv` (hook nhắ
 ## 3. Sửa token đã có (dashboard)
 
 - **Đổi quyền / tài nguyên / hạn**: API Tokens › dòng token › `...` › **Edit** › sửa › **Continue to summary** ›
-  **Update Token**. Giá trị token KHÔNG đổi - tệp `.env` giữ nguyên, không phải làm gì thêm.
+  **Update Token**. Giá trị token KHÔNG đổi - kho và tệp giữ nguyên, không phải làm gì thêm.
 - **Đổi giá trị (xoay, khi lộ hoặc sắp hết hạn)**: `...` › **Roll** › xác nhận › **Copy** giá trị mới. Giá trị cũ chết ngay
-  ⇒ ghi giá trị mới vào tệp (mục 4) TRƯỚC lần dùng kế tiếp.
+  ⇒ ghi giá trị mới TRƯỚC lần dùng kế tiếp: token `workers` vào kho (mục 4), token còn ở tệp thì mục 4a-4c.
 - **Token hết hạn**: không gia hạn được bằng Roll khi TTL đã qua - Edit đặt End mới rồi Roll, hoặc tạo token mới (mục 2)
   và **Delete** token cũ.
 - **Thu hồi**: `...` › **Delete**. Làm ngay với token tạm hoặc token đã thay thế.
 
-## 4. Ghi giá trị vào tệp (không lộ)
+## 4. Ghi giá trị (không lộ)
 
-Chọn MỘT trong hai cách. Cả hai đều không đưa giá trị vào lịch sử shell, màn hình hay cuộc trò chuyện.
+**Token `workers` (deploy): ghi vào kho, không ghi tệp.** Trong Bitwarden Secrets Manager mở bí mật
+`CLOUDFLARE_TSUMIND_WORKERS__CLOUDFLARE_API_TOKEN`, dán giá trị mới, sửa ngày `han=` ở ghi chú rồi lưu. Kiểm:
+`npm --workspace apps/<frontend-main|id|console> run deploy -- --kiem`.
+
+Token còn ở tệp (`cloudflare.env`, `cloudflare-access.env`): chọn MỘT trong hai cách. Cả hai đều không đưa giá trị vào lịch sử shell, màn hình hay cuộc trò chuyện.
 
 ### 4a. Qua clipboard (khuyến nghị - agent chạy được, chủ dự án chỉ bấm Copy)
 

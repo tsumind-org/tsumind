@@ -10,6 +10,7 @@ const { spawnSync } = require('child_process');
 
 const TAI_KHOAN = 'may-agent-ghi';
 const BO = 'cloudflare-tsumind-workers';
+const DA_CHAY_LAI = 'TSU_KV_DA_CHAY_LAI';
 const API = 'https://api.cloudflare.com/client/v4';
 
 // Quyền cần theo Worker (khớp binding trong `apps/<app>/wrangler.jsonc`).
@@ -62,10 +63,17 @@ function chonToken(accountGhim, env = process.env) {
   return env.CLOUDFLARE_API_TOKEN;
 }
 
-// Chạy lại lệnh Node hiện tại dưới `tsu-kv chay`, trả mã thoát. Không ném.
-function chayLaiQuaKho(argv = process.argv, chay = spawnSync) {
+// Chạy lại lệnh Node hiện tại dưới `tsu-kv chay`, trả mã thoát. Không ném. Chỉ chạy lại MỘT lần: kho thiếu biến thì dừng,
+// không lồng tiến trình vô hạn.
+function chayLaiQuaKho(argv = process.argv, chay = spawnSync, env = process.env) {
+  if (env[DA_CHAY_LAI]) {
+    console.error(
+      `✘ bó ${BO} trong kho thiếu CLOUDFLARE_API_TOKEN - xem docs/cloudflare-tokens.md`
+    );
+    return 1;
+  }
   const doi = ['--tai-khoan', TAI_KHOAN, 'chay', BO, '--', process.execPath, ...argv.slice(1)];
-  const kq = chay('tsu-kv', doi, { stdio: 'inherit' });
+  const kq = chay('tsu-kv', doi, { stdio: 'inherit', env: { ...env, [DA_CHAY_LAI]: '1' } });
   if (kq.error) {
     console.error(
       `✘ Không gọi được tsu-kv (${kq.error.code}). Cài: scripts/kv/cai-kv.sh trong tsumind-standards.`

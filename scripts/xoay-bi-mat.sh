@@ -6,7 +6,7 @@
 #   ./scripts/xoay-bi-mat.sh --buoc1   # sinh khoá mới; Render: <TÊN>_PREV = giá trị ĐANG CHẠY, <TÊN> = mới; deploy
 #   ./scripts/xoay-bi-mat.sh --buoc2   # Worker: <TÊN> = mới (sau khi Render đã live ở bước 1); gỡ secret đã chết
 #   ./scripts/xoay-bi-mat.sh --buoc3   # Render: xoá mọi <TÊN>_PREV; deploy (sau khi đã đo bước 2)
-#   ./scripts/xoay-bi-mat.sh --don-chet [--thu]   # gỡ biến/secret không còn mã nào đọc (CHET, CHET_RENDER); --thu = chỉ liệt kê
+#   ./scripts/xoay-bi-mat.sh --don-chet [--thu]   # gỡ biến/secret không còn mã nào đọc (CHET, CHET_RENDER); --thu = chỉ liệt kê; cần kho cả khi chỉ dọn Render
 #
 # Token: Cloudflare từ kho qua tsu-kv (ADR-0058); Render còn ở ~/.config/tsumind/render.env tới khi kho có bó Render.
 # Giá trị cũ lấy THẲNG từ Render API (tệp trên máy có thể lỗi thời - đo 05/12/2026), không qua tệp.
@@ -43,9 +43,7 @@ case "${1:-}" in
     ;;
 esac
 cd "$(dirname "$0")/.."
-# Token Cloudflare lấy từ kho (ADR-0058): chưa có trong môi trường thì chạy lại chính script này dưới tsu-kv.
-[ -n "${CLOUDFLARE_API_TOKEN:-}" ] ||
-  exec tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- "$PWD/scripts/$(basename "$0")" "$@"
+. scripts/token-kho.sh # token Cloudflare từ kho, đúng tài khoản ghim
 set -a
 . "$HOME/.config/tsumind/render.env"
 set +a

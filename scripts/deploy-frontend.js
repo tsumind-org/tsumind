@@ -162,9 +162,11 @@ function chayDeploy(cfEnv) {
   // trùng origin/main, cây bẩn) chỉ cảnh báo - Worker đã lên rồi, đừng báo thất bại.
   // Thẻ deploy-* đánh dấu bản của site công khai (CHANGELOG) - console không gắn thẻ riêng.
   if (action === 'deploy' && APP_NAME === 'frontend-main') {
-    // Gắn thẻ chỉ cần git: không đưa token Cloudflare vào tiến trình đó.
+    // Gắn thẻ chỉ cần git: không đưa token Cloudflare vào. Bỏ XDG_CONFIG_HOME vì `gh` (cấp đăng nhập cho `git push`)
+    // cũng đọc cấu hình theo biến đó, trỏ chỗ khác là không thấy phiên GitHub.
     const tagEnv = { ...process.env };
     delete tagEnv.CLOUDFLARE_API_TOKEN;
+    delete tagEnv.XDG_CONFIG_HOME;
     execFileSync(process.execPath, [path.join(__dirname, 'release-tag.js'), '--from-deploy'], {
       cwd: ROOT,
       stdio: 'inherit',
