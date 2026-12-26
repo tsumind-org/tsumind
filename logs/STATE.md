@@ -1,8 +1,10 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 27/12/2026 - Rà mục mở ở `docs/PLAN.md`: TK2b HUỶ (chủ dự án giữ agent deploy từ máy, HD-0253). OIDC nâng bản kê viết xong ở nhánh `feat/VR1-oidc-nang-ban-ke` (PR nháp),
-> 👤 chờ duyệt máy chủ `token.actions.githubusercontent.com` ở ADR-0054 mục 4 (XD-0113). Đường đăng nhập ở tên miền cũ còn lưu lượng thật nên giữ `LEGACY_EXEMPT`.
-> 👤 Dời thư mục repo sang `~/projects/tsumind-org/tsumind` (ADR-0049): đóng mọi phiên rồi chạy `projects-move.py` từ `~`.
+> 27/12/2026 - `deploy-2026.12.27.1` (chỉ `tsumind.com` `5475e534`, Render `3318a393`, #850): nâng bản kê nhận thêm token OIDC của GitHub Actions, chạy song song bí mật cũ. Đã đo:
+> trang công khai, bản kê, danh sách đăng nhập, token giả đều 401. CHƯA có lượt nâng thật từ GitHub Actions: chờ bộ quy ước sửa `nang-ban-ke.py` (XD-0113).
+> `/team` lại đỏ giả ngay sau deploy, đo lại hai lần đều đạt. CodeQL #247 đóng là báo nhầm (RC-3).
+> 27/12/2026 - Rà mục mở ở `docs/PLAN.md`: TK2b HUỶ (chủ dự án giữ agent deploy từ máy, HD-0253). Đường đăng nhập ở tên miền cũ còn lưu lượng thật nên giữ `LEGACY_EXEMPT`.
+> 👤 Dời thư mục repo sang `~/projects/tsumind-org/tsumind` (HD-0289, ADR-0049): làm sau khi đo xong khoá Neon, đóng mọi phiên rồi chạy `projects-move.py` từ `~`.
 > 26/12/2026 - Mọi script lấy token từ kho (HD-0286): Render, Neon, `versions-raise-<sp>`. DB production: `./scripts/neon.sh psql|dump|migrate`. Cron dùng khoá Neon
 > `canh-site-cron-20261226` (đo ở lượt 01:23 UTC 27/12). Đã xoá `render.env` và 7 tệp `versions-raise-*.env`, thu hồi khoá Neon `tsumind-may-agent-20261223`. Đã xoá cả `neon-tsumind-agent.env` (khoá chết). Còn khoá cũ `tsudev-cron-han-muc`: đo cron rồi xin thu hồi, cách đo ở phiếu HD-0286. `bi-mat-nang-ban-ke.sh --xoay` nay ghi thẳng vào kho.
 > 26/12/2026 - Backend thôi nhận `iss`/`aud` tên cũ: KHÔNG lùi Worker về trước `deploy-2026.12.26.5` (đăng nhập sẽ 401) trừ khi lùi Render trước.
