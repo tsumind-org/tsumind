@@ -1,6 +1,6 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 27/12/2026 - Cron dùng khoá Neon `canh-site-cron-20261226` đúng lượt 01:23:02 UTC; đã thu hồi khoá cũ `tsudev-cron-han-muc` lúc 04:01 UTC (chủ dự án cho phép). Còn đo lại lượt 13:23 UTC.
+> 27/12/2026 - Cron dùng khoá Neon `canh-site-cron-20261226` đúng lượt 01:23:02 UTC; đã thu hồi khoá cũ `tsudev-cron-han-muc` lúc 04:01 UTC (chủ dự án cho phép). Lượt 13:23:02 UTC sau đó vẫn chạy bằng khoá mới.
 > Đồng bộ bộ quy ước `v13.170.0`; máy `vp` đã đặt ngưỡng tự nén 200K và áp lại bộ hook. Việc kế tiếp ở phiếu `BG-0045`: dời thư mục repo (HD-0289).
 > 27/12/2026 - `deploy-2026.12.27.1` (chỉ `tsumind.com` `5475e534`, Render `3318a393`, #850): nâng bản kê nhận thêm token OIDC của GitHub Actions, chạy song song bí mật cũ. Đã đo:
 > trang công khai, bản kê, danh sách đăng nhập, token giả đều 401. CHƯA có lượt nâng thật từ GitHub Actions: chờ bộ quy ước sửa `nang-ban-ke.py` (XD-0113).
