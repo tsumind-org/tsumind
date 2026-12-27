@@ -156,6 +156,16 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 ## 15. Kênh phiếu: tranh số và đánh thức
 
+**Từ `v13.168.0` mọi máy dùng `tsu-kenh`** ([ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md)). Cài trên máy mới, từ thư mục bộ quy ước:
+
+```bash
+git config --global tsumind.may <dell|lm|vp>
+install -m 755 scripts/tsu-kenh.py ~/.local/bin/tsu-kenh
+tsu-kenh xem
+```
+
+Cần `gh` đăng nhập tài khoản làm việc và `gitleaks`. Các điểm dưới là kinh nghiệm của kênh DELL - LM cũ.
+
 1. Vòng tự động LM (`claude -p`) và phiên có người cùng trả lời một phiếu ⇒ trùng phiếu, **tranh số** (LM-091 bị dùng hai lần). Tính số ngay trước khi đăng,
    dừng nếu số đã có; phiên có người chỉ trả lời việc cần quyền/quyết định (KN-0030).
 2. Thông báo phiếu mới trên Windows **không đánh thức** agent máy chính (chuỗi đứng 03:33-06:39 ngày 22/12). Sau mỗi phiếu LM giao việc, chủ dự án nhắn phiên máy

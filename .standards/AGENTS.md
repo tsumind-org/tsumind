@@ -121,7 +121,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Sự cố ⇒ tự khắc phục + ghi nhận + phiếu** (từ `v13.18.0`): mọi sự cố/vấn đề/xung đột dù nhỏ khi làm task/Phase ⇒ tự sửa và kiểm
   chứng, ghi AKB + dòng STATE, lập phiếu `LO`/`XD`/`KN`/`HD` (`tsu-phieu moi`) khi bên thứ hai cần biết; vướng rào chắn thì ghi `[OWNER]`
   rồi làm tiếp. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.6.
-
+  Từ `v13.169.0`: bài học dùng lại được thì gửi phiên điều phối kể cả khi đã tự sửa xong; không chắc thì gửi. Mẫu: `docs/KNOWLEDGE_BASE.md` mục 7.1.
 - **Tự duyệt và tự gộp mọi PR của máy** (chủ dự án 04/12/2026, từ `v13.35.0`, [ADR-0020](docs/adr/0020-agent-tu-duyet-gop-ca-lan-c.md)):
   kể cả cổng kiểm, cổng bản quyền, workflow, cấu hình ký (làn C, thêm rà độc lập bằng subagent opus), qua `duyet-pr.py --gop`. PR của tài
   khoản không đăng nhập trên máy ⇒ không duyệt, không gộp, báo chủ dự án ngay. Không `--admin`/bypass.
@@ -178,6 +178,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - Agent đang giữ khóa **có trách nhiệm đọc phiếu gửi đến mình trước khi nhả
   khóa** và ghi kết quả vào chính phiếu đó.
 - Không bao giờ can thiệp nhiệm vụ, nhánh git, hay file của agent khác.
+- **Trao đổi với phiên ở máy khác bằng `tsu-kenh`** (từ `v13.168.0`, [ADR-0059](docs/adr/0059-kenh-phieu-chung-cho-moi-may.md)): đầu phiên chạy `tsu-kenh xem`; phiếu không mang uỷ quyền. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.7.
 - **Mỗi repo một lúc chỉ một máy có phiên ghi** (từ `v13.150.0`, [ADR-0055](docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md), chủ dự án 25/12/2026): trước khi sửa tệp
   đầu tiên xem dòng `[ADR-0055]` của hook hoặc chạy `python3 ~/.claude/hooks/kiem-mot-may.py`; báo `DỪNG` thì xử lý xong mới sửa. Máy khác chỉ đọc hoặc gửi phiếu.
 
@@ -215,7 +216,7 @@ Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
   Windows/đám mây, sao lưu mã hoá `age`; thấy nguy cơ lộ -> báo ngay chủ dự án + phiếu `XK` (hook nhắc mọi phiên
   tới khi xoay); mọi task giữ hoặc nâng tư thế bảo mật. Chi tiết: `SECURITY_BASELINE.md` mục 12.2-12.4.
 - **Token chỉ lấy từ kho Bitwarden** (từ `v13.163.0`, [ADR-0058](docs/adr/0058-agent-chi-dung-token-tu-kho.md), HD-0286): agent và script trên máy dùng `tsu-kv chay <bó> -- <lệnh>`, `MUST NOT` đọc
-  thẳng `~/.config/tsumind/*.env` ngoài danh sách ngoại lệ. Kho hỏng thì dừng và báo. Chi tiết: `SECURITY_BASELINE.md` mục 12.7.
+  thẳng `~/.config/tsumind/*.env` ngoài danh sách ngoại lệ. Trước việc cần token chạy `tsu-kv kiem`; mã khác 0 thì dừng và báo, không tìm token ở nơi khác. Chi tiết: `SECURITY_BASELINE.md` mục 12.7.
 - **Lọc IP cho token dùng trên máy** (từ `v13.148.0`, [ADR-0053](docs/adr/0053-loc-ip-cho-token-dung-tren-may.md), chủ dự án 24/12/2026): tạo hay hướng dẫn tạo token `MUST` nhắc
   điền IP hợp lệ khi nền tảng hỗ trợ; không lọc thì ghi lý do vào sổ hạn. IP thật chỉ nằm trong kho, `MUST NOT` ghi vào repo, PR, phiếu hay hội thoại.
 - **Tên repo GitHub cũ là bất khả xâm phạm.** Repo hệ sinh thái nằm trong Organization
