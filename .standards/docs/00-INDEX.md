@@ -90,6 +90,7 @@
 - [ADR-0055](adr/0055-mot-repo-mot-may-co-phien-ghi.md) - **mỗi repo một lúc chỉ một máy có phiên ghi**, kiểm bản cũ bằng `kiem-mot-may.py` trước khi sửa
 - [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **chặn dùng khi app bị can thiệp**: ĐỀ XUẤT, chờ chủ dự án chọn phương án
 - [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) - **ngoại lệ "ô bản đồ từ máy chủ riêng của hệ"**: La bàn tải bản đồ, máy chủ không lưu nhật ký; khối `map_tiles`, `v13.161.0`
+- [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md) - **kênh phiếu chung cho mọi máy** trên Issues của repo riêng tư, công cụ `tsu-kenh`, `v13.168.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 

@@ -1,13 +1,14 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
-> 27/12/2026 - Bàn giao: việc kế tiếp nằm ở phiếu `BG-0045`, bắt đầu từ đo khoá Neon của cron sau 08:34. Ngưỡng tự nén ngữ cảnh đổi sang 200K (bộ quy ước `v13.170.0`, #606).
+> 27/12/2026 - Cron dùng khoá Neon `canh-site-cron-20261226` đúng lượt 01:23:02 UTC; đã thu hồi khoá cũ `tsudev-cron-han-muc` lúc 04:01 UTC (chủ dự án cho phép). Còn đo lại lượt 13:23 UTC.
+> Đồng bộ bộ quy ước `v13.170.0`; máy `vp` đã đặt ngưỡng tự nén 200K và áp lại bộ hook. Việc kế tiếp ở phiếu `BG-0045`: dời thư mục repo (HD-0289).
 > 27/12/2026 - `deploy-2026.12.27.1` (chỉ `tsumind.com` `5475e534`, Render `3318a393`, #850): nâng bản kê nhận thêm token OIDC của GitHub Actions, chạy song song bí mật cũ. Đã đo:
 > trang công khai, bản kê, danh sách đăng nhập, token giả đều 401. CHƯA có lượt nâng thật từ GitHub Actions: chờ bộ quy ước sửa `nang-ban-ke.py` (XD-0113).
 > `/team` lại đỏ giả ngay sau deploy, đo lại hai lần đều đạt. CodeQL #247 đóng là báo nhầm (RC-3).
 > 27/12/2026 - Rà mục mở ở `docs/PLAN.md`: TK2b HUỶ (chủ dự án giữ agent deploy từ máy, HD-0253). Đường đăng nhập ở tên miền cũ còn lưu lượng thật nên giữ `LEGACY_EXEMPT`.
 > 👤 Dời thư mục repo sang `~/projects/tsumind-org/tsumind` (HD-0289, ADR-0049): làm sau khi đo xong khoá Neon, đóng mọi phiên rồi chạy `projects-move.py` từ `~`.
 > 26/12/2026 - Mọi script lấy token từ kho (HD-0286): Render, Neon, `versions-raise-<sp>`. DB production: `./scripts/neon.sh psql|dump|migrate`. Cron dùng khoá Neon
-> `canh-site-cron-20261226` (đo ở lượt 01:23 UTC 27/12). Đã xoá `render.env` và 7 tệp `versions-raise-*.env`, thu hồi khoá Neon `tsumind-may-agent-20261223`. Đã xoá cả `neon-tsumind-agent.env` (khoá chết). Còn khoá cũ `tsudev-cron-han-muc`: đo cron rồi xin thu hồi, cách đo ở phiếu HD-0286. `bi-mat-nang-ban-ke.sh --xoay` nay ghi thẳng vào kho.
+> `canh-site-cron-20261226` (đã đo ở lượt 01:23 UTC 27/12). Đã xoá `render.env` và 7 tệp `versions-raise-*.env`, thu hồi khoá Neon `tsumind-may-agent-20261223`. Đã xoá cả `neon-tsumind-agent.env` (khoá chết). Khoá cũ `tsudev-cron-han-muc` đã thu hồi 27/12/2026. `bi-mat-nang-ban-ke.sh --xoay` nay ghi thẳng vào kho.
 > 26/12/2026 - Backend thôi nhận `iss`/`aud` tên cũ: KHÔNG lùi Worker về trước `deploy-2026.12.26.5` (đăng nhập sẽ 401) trừ khi lùi Render trước.
 > Access dùng token tạm, không cần bó riêng. Máy này thiếu `console-access-emails.txt`: `cloudflare-access-console.sh` chỉ xem trước được, `--ap-dung` thì dừng.
 > 26/12/2026 - `deploy-2026.12.26.5` (`tsumind.com` `65c886ed`, `id.` `e8cf400d`, `console.` `75909aed`, Render `498daf39`, #842): Worker ký `iss`/`aud` tên mới,
