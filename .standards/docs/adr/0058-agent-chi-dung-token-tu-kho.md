@@ -3,6 +3,7 @@
 - **Trạng thái**: CHẤP NHẬN, áp dụng theo bước - phiên điều phối chọn phương án theo uỷ quyền làm liền mạch của chủ dự án (phiếu `HD-0286`), bộ quy ước `v13.163.0`.
   Mục 5: chủ dự án quyết ngày 26/12/2026 (`v13.165.0`)
 - **Ngày**: 26/12/2026
+- **Thay một phần bởi**: [ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md) (27/12/2026): thêm kho mã hoá trên OneDrive cho khoá ký và làm nguồn dự phòng của token (mục 2 điểm 1, 5; mục 3 dòng 2)
 - **Thay**: [ADR-0007](0007-kho-bi-mat-cli-may-agent.md) mục 3 điểm 8, câu "Tệp `.env` cũ giữ nguyên tới lần xoay kế tiếp". Phần còn lại của ADR-0007 giữ nguyên
 - **Liên quan**: ADR-0003 (tầng token), ADR-0031 (token gốc), ADR-0052 (ba máy), ADR-0053 (lọc IP), `SECURITY_BASELINE.md` mục 12.6, 12.7
 

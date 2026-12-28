@@ -34,7 +34,7 @@
 | **M2** Dọn việc dở | Repo đang có phiên: phiếu tới phiên đó, chờ báo sẵn sàng. Repo không có phiên: phiên điều phối rà tệp chưa theo dõi và commit chưa đẩy | 0 tệp đang sửa |
 | **M3** Thí điểm | `tsusync` (đã ngừng), rồi `tsumind-infra` | Mục 4 đạt cho cả hai |
 | **M4** Theo lô 3-5 repo | Thư viện, kênh phân phối, website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND | Mục 4 đạt cho từng repo |
-| **M5** Sửa nơi trỏ cứng | Script, timer, đường dẫn sao lưu, hook (chủ dự án áp phần hook), AKB, tài liệu; tạo tệp tầng L1, L1b theo mẫu | Chạy đúng khi tạm không có symlink |
+| **M5** Sửa nơi trỏ cứng | Script, timer, đường dẫn sao lưu, hook (chủ dự án áp phần hook), AKB, tài liệu; tạo `~/projects/CLAUDE.md` theo mẫu (ADR-0061) | Chạy đúng khi tạm không có symlink |
 | **M6** Khoá | Sau 30 ngày: gỡ symlink không còn ai trỏ, dọn thư mục vỏ rỗng | `projects-inventory.sh --tom-tat` thoát 0 |
 
 Bộ quy ước dời gần cuối vì hook và công cụ của máy trỏ vào đó; dời từ một phiên mở ở `~`, không phải từ trong repo.
