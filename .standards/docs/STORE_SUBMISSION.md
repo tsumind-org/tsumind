@@ -1,4 +1,4 @@
-# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.8.0)
+# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.9.0)
 
 > Quyết định chủ dự án 19/11/2026: agent của từng dự án `MUST` có quy trình **đề xuất chủ dự án mở một phiên riêng**
 > trong đó agent **tự mở trình duyệt và tự điền** từng trường của các biểu mẫu nộp duyệt (Google Play Console,
@@ -80,9 +80,8 @@ Lệch ⇒ sửa nguồn rồi mới điền.
 **Công cụ:** trình duyệt do agent điều khiển được (tiện ích Claude in Chrome, hoặc Playwright/Chrome DevTools MCP chạy
 hồ sơ trình duyệt riêng). Trên máy Windows + WSL của TsuMIND, trình duyệt mặc định cho phiên nộp là
 **Microsoft Edge** với **hồ sơ riêng** (`--user-data-dir` trỏ thư mục `edge-chu-so-huu` cho tài khoản chủ sở hữu, `edge-agent` cho tài khoản agent; hai cổng gỡ lỗi khác nhau, chỉ nghe `127.0.0.1`; không dùng hồ sơ cá
-nhân của 👤. Tên cũ `tsudev-edge-nop-duyet` không dùng nữa: máy còn thư mục này thì 👤 đăng xuất rồi xoá. Hai thư mục trên là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
-`channel: "msedge"`). Cách nối đã kiểm chứng (cổng, chế độ mạng WSL) ghi vào AKB `dieu-phoi` ngay phiên đầu tiên làm
-được, các phiên sau `akb search "edge cdp"`. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
+nhân của 👤. Tên cũ `tsudev-edge-nop-duyet` không dùng nữa: máy còn thư mục này thì 👤 đăng xuất rồi xoá. Hai thư mục trên là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở và điều khiển Edge bằng công cụ [`scripts/trinh-duyet-nop/`](../scripts/trinh-duyet-nop/README.md)
+(`tsb.sh open|run|fields|close`): công cụ tự tách hồ sơ, chặn nút gửi, xoá, mời người dùng và tên miền lạ, `close` xoá hồ sơ. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
 
 1. **Chuẩn bị (trước khi mở trình duyệt):** agent dựng/cập nhật tệp hồ sơ `docs/store/<kenh>.md` trong repo - mỗi
    trường của biểu mẫu một dòng: tên trường đúng như trên trang, giá trị sẽ điền, nguồn (tệp/mã trong repo chứng minh

@@ -53,7 +53,7 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    - `tsu-kv so-sanh <bo> <tệp>`: báo khớp/không khớp từng biến (đối chiếu sau di chuyển), không in giá trị.
    - Mọi lệnh ghi một dòng nhật ký cục bộ `~/.local/state/tsumind/kv-nhat-ky.tsv` (giờ, lệnh, bó, thư mục, kết quả - không giá trị).
 5. **Ranh giới cứng**:
-   - Khoá ký phát hành (updater, keystore APK, code signing, GPG kho gói) KHÔNG lên kho đám mây - giữ chế độ `SECURITY_BASELINE` 12.2/12.3.
+   - Khoá ký phát hành (updater, keystore APK, code signing, GPG kho gói) KHÔNG lên kho Bitwarden. Từ 27/12/2026 cất ở kho mã hoá trên OneDrive ([ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md)).
    - Token ghi production của CI tầng 0 KHÔNG lấy từ kho này - giữ Environment secret từng repo + OIDC (tránh một khoá mở mọi repo).
    - Dự án tài khoản khách (`ubnd*`, `wedding-sumy`...) KHÔNG vào tổ chức TsuMIND - giữ tầng 2 tệp riêng hoặc tổ chức Free riêng của khách
      (điểm 9).
