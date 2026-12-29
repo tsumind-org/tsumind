@@ -503,10 +503,9 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
   .map(withGithub);
 
 /**
- * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`) - chạy trên TRÌNH DUYỆT ở
- * `<id>.tsumind.com` (Cloudflare Pages; tên miền cũ vẫn 200 - đo 04/12/2026, trừ
- * Núi Cấm 3D còn khai canonical tên cũ): không bản cài, không GitHub Releases, repo
- * private. Tách khỏi `ECOSYSTEM_APPS` vì không có lệnh cài, không lọc theo hệ điều hành.
+ * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Năm trò chơi là APP ANDROID, trang giới thiệu và
+ * tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026); riêng Núi Cấm 3D
+ * chơi trên trình duyệt. Tách khỏi `ECOSYSTEM_APPS` vì trang tải tự chọn tệp theo thiết bị, không có lệnh cài.
  *
  * Nguồn sự thật: `danh-muc.json` của repo `TsuGameLabs/tsumind-game-kit` (phiếu
  * 20261112-02). `tagline` chép NGUYÊN VĂN `mo_ta` của tệp đó. Đã đo 12/11/2026: trang
@@ -523,6 +522,8 @@ export type EcoGame = {
   genre: string;
   tagline: string;
   website: string;
+  // Nơi chơi: `android` = cài APK từ trang `website`; `web` = mở `website` là chơi.
+  platform: 'android' | 'web';
   openSource: false;
   /**
    * Bản cài máy tính trong kho APT/RPM (Tauri, repo `TsuGameLabs/tsumind-<id>-releases`) -
@@ -552,7 +553,8 @@ export const ECO_GAMES: EcoGame[] = (
       genre: 'Trò chơi khám phá',
       tagline:
         'Trò chơi khám phá vùng Núi Cấm (An Giang): ghép các ô cùng cấp trên lưới để nâng dần lên các biểu tượng của Núi Cấm. Phù hợp trẻ em, đồ hoạ tươi sáng, âm thanh nhẹ nhàng.',
-      website: 'https://xin-chao-nui-cam.tsumind.com',
+      website: 'https://game.tsumind.com/xin-chao-nui-cam/',
+      platform: 'android',
       openSource: false,
       logo: '/eco/game-xin-chao-nui-cam.webp',
       logoLight: '/eco/game-xin-chao-nui-cam-light.webp',
@@ -565,7 +567,8 @@ export const ECO_GAMES: EcoGame[] = (
       genre: 'Trò chơi hành động',
       tagline:
         'Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.',
-      website: 'https://chu-chim-vo-canh.tsumind.com',
+      website: 'https://game.tsumind.com/chu-chim-vo-canh/',
+      platform: 'android',
       openSource: false,
       logo: '/eco/game-chu-chim-vo-canh.webp',
       logoLight: '/eco/game-chu-chim-vo-canh-light.webp',
@@ -578,7 +581,8 @@ export const ECO_GAMES: EcoGame[] = (
       genre: 'Trò chơi giải đố',
       tagline:
         'Lật thẻ tìm cặp hình giống nhau qua nhiều cấp độ và chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.',
-      website: 'https://lat-manh-ghep.tsumind.com',
+      website: 'https://game.tsumind.com/lat-manh-ghep/',
+      platform: 'android',
       openSource: false,
       logo: '/eco/game-lat-manh-ghep.webp',
       tint: ['#c026d3', '#701a75'],
@@ -590,7 +594,8 @@ export const ECO_GAMES: EcoGame[] = (
       genre: 'Trò chơi trí tuệ',
       tagline:
         'Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.',
-      website: 'https://noi-hinh-giong-nhau.tsumind.com',
+      website: 'https://game.tsumind.com/noi-hinh-giong-nhau/',
+      platform: 'android',
       openSource: false,
       logo: '/eco/game-noi-hinh-giong-nhau.webp',
       tint: ['#0d9488', '#134e4a'],
@@ -604,7 +609,8 @@ export const ECO_GAMES: EcoGame[] = (
       // (PRODUCT_POLICY 3.7.7) - câu gốc nói về dự án thượng nguồn, dễ đọc thành chính trò chơi này.
       tagline:
         'Luyện gõ phím ngoại tuyến: đo WPM, độ chính xác, theo dõi tiến bộ cục bộ. Phát triển từ một dự án theo giấy phép MIT.',
-      website: 'https://luyen-go-phim.tsumind.com',
+      website: 'https://game.tsumind.com/luyen-go-phim/',
+      platform: 'android',
       openSource: false,
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
@@ -618,6 +624,7 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Tham quan xã Núi Cấm trong thế giới 3D (three.js + Rapier), có studio World Editor riêng.',
       website: 'https://nuicam3d.tsumind.com',
+      platform: 'web',
       openSource: false,
       logo: '/eco/game-nuicam3d.webp',
       logoLight: '/eco/game-nuicam3d-light.webp',

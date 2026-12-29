@@ -77,6 +77,8 @@ const SOURCES = {
   // ECO-a0 (chủ dự án 10/12/2026: logo KHÔNG nền trên thẻ): sáu trò chơi chỉ phục vụ ô nền đặc
   // bo góc ⇒ 'cut-bg' xoá ô ở kích thước gốc 512px; bản Sáng/Tối riêng khi nét chìm vào nền trang. Repo sản
   // phẩm có dấu trong suốt (phiếu HD-0092 + LO gửi từng repo) ⇒ đổi sang URL đó, bỏ 'cut-bg'.
+  // 29/12/2026: năm địa chỉ /brand/mark-512.png dưới đây không còn trả ảnh (301 sang game.tsumind.com). Trước khi chạy lại, lấy
+  // logo 512px từ repo game; logo WebP đang dùng trong /eco/ không bị ảnh hưởng.
   'game-xin-chao-nui-cam': {
     src: 'https://xin-chao-nui-cam.tsumind.com/brand/mark-512.png',
     mode: 'cut-bg',
