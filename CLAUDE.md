@@ -1,5 +1,7 @@
 # CLAUDE.md - tsumind
 
+@AGENTS.md
+
 Website cá nhân để **phát hành file cài đặt của các app tự phát triển** (SHA-256
 do máy chủ tính + chữ ký Ed25519), kèm dự án & bản quyền, hướng dẫn cài đặt, xác
 thực. Monorepo npm workspaces. Toà soạn Agent AI (gỡ 29/10/2026) và Con dấu tín
@@ -10,7 +12,7 @@ Repo: Public (từ 21/08/2026), `github.com/tsumind-org/tsumind`.
 > tuân thủ suốt phiên. **Đừng sửa file này giữa phiên** - sửa là bust cache toàn
 > bộ phía sau. Cần sửa thì dồn về cuối phiên.
 
-⚠️ **Bắt đầu phiên: đọc [`AGENTS.md`](AGENTS.md), rồi
+⚠️ **Bắt đầu phiên: `AGENTS.md` đã nạp ở dòng đầu; đọc tiếp
 [`logs/STATE.md`](logs/STATE.md) và phiếu MỞ mới nhất trong `logs/handover/`.**
 Hàng đợi việc nằm ở đó, không còn ở `HANDOFF.md`. Khoá file mình sẽ sửa vào
 `logs/LOCKS.md` trước khi bắt tay.
