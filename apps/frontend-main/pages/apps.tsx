@@ -111,7 +111,7 @@ export default function AppsPage() {
     );
   }, [q, platform, category]);
 
-  // Trò chơi chạy trên trình duyệt (mọi nền tảng) - chỉ ô tìm áp lên mục này;
+  // Trò chơi (app Android hoặc chơi trên trình duyệt) - chỉ ô tìm áp lên mục này;
   // chip nền tảng / nhóm là bộ lọc của app cài đặt.
   const games = useMemo(() => {
     const nq = viNormalizeText(q);
@@ -243,8 +243,7 @@ export default function AppsPage() {
               Trò chơi
             </h2>
             <p className="text-sm text-fg-muted">
-              {games.length} / {ECO_GAMES.length} trò chơi · chơi ngay trên trình duyệt, không cần
-              cài
+              {games.length} / {ECO_GAMES.length} trò chơi · app Android hoặc chơi trên trình duyệt
             </p>
           </div>
           {games.length === 0 ? (

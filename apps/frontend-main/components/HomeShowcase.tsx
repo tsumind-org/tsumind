@@ -43,8 +43,8 @@ const ITEMS: Item[] = [
   },
   {
     tone: 'games',
-    title: 'Trò chơi trên web',
-    desc: 'Trò chơi nhẹ chạy ngay trên trình duyệt - không cần cài, không quảng cáo. Bấm mũi tên để xem từng trò.',
+    title: 'Trò chơi',
+    desc: 'Trò chơi nhẹ cho máy Android, không quảng cáo; Núi Cấm 3D chơi ngay trên trình duyệt. Bấm mũi tên để xem từng trò.',
     href: '/apps#tro-choi',
     cta: 'Xem tất cả trò chơi',
     icon: 'play',

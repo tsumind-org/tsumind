@@ -72,7 +72,7 @@ function tiles(): Tile[] {
     key: 'games',
     href: '#tro-choi',
     motion: 'nudge',
-    title: 'Trò chơi trên web',
+    title: 'Trò chơi',
     note: `${ECO_GAMES.length} trò chơi`,
     icon: 'play',
     marks: ECO_GAMES,

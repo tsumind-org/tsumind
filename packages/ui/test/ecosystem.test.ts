@@ -51,12 +51,17 @@ describe('lệnh cài từ kho APT/RPM pkg.tsumind.com', () => {
 });
 
 describe('mục Trò chơi (phiếu 20261112-02)', () => {
-  it('sáu game, id duy nhất, website https://<id>.tsumind.com', () => {
+  it('sáu game, id duy nhất; app Android ở game.tsumind.com/<id>/, game web ở <id>.tsumind.com', () => {
     expect(ECO_GAMES).toHaveLength(6);
     expect(new Set(ECO_GAMES.map((g) => g.id)).size).toBe(ECO_GAMES.length);
     for (const g of ECO_GAMES) {
-      expect(g.website).toBe(`https://${g.id}.tsumind.com`);
+      expect(g.website).toBe(
+        g.platform === 'android'
+          ? `https://game.tsumind.com/${g.id}/`
+          : `https://${g.id}.tsumind.com`
+      );
     }
+    expect(ECO_GAMES.filter((g) => g.platform === 'web').map((g) => g.id)).toEqual(['nuicam3d']);
   });
 
   it('repo private: không lộ link GitHub, không link studio sau Cloudflare Access', () => {

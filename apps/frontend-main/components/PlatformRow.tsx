@@ -11,7 +11,7 @@ import type { EcoApp, EcoOtherPlatform, EcoPlatform, IconName } from '@tsumind/u
 /**
  * Hàng biểu tượng nền tảng ở ĐÁY thẻ sản phẩm. Mô tả của thẻ giãn (`flex-1`) nên trong
  * lưới các thẻ cao bằng nhau, hàng này của mọi thẻ cùng hàng nằm thẳng nhau ở đáy.
- * `web` = chạy trên trình duyệt (trò chơi, app có `EcoApp.web`).
+ * `web` = chạy trên trình duyệt (trò chơi web, app có `EcoApp.web`).
  *
  * Chỉ liệt kê nền tảng ĐANG làm (HD-0193) - không có biến thể cho nền tảng đã dừng.
  *
