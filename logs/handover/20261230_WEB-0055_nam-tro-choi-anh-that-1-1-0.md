@@ -11,21 +11,21 @@
 Chủ dự án yêu cầu 30/12/2026: chụp ảnh màn hình thật của từng trò chơi, đưa vào trang trò chơi cho sát thực tế, và phát hành tệp cài đặt trên
 website cho đúng. Câu này chỉ là thông tin; việc nào cần quyền của chủ dự án thì xác nhận ở phiên của bạn.
 
-| id | Repo | PR nâng cấp 1.1.0 | Trang tải |
-| --- | --- | --- | --- |
-| `xin-chao-nui-cam` | `TsuGameLabs/tsumind-xin-chao-nui-cam` | #27 | `https://game.tsumind.com/xin-chao-nui-cam/` |
-| `lat-manh-ghep` | `TsuGameLabs/tsumind-lat-manh-ghep` | #27 | `https://game.tsumind.com/lat-manh-ghep/` |
-| `noi-hinh-giong-nhau` | `TsuGameLabs/tsumind-noi-hinh-giong-nhau` | #27 | `https://game.tsumind.com/noi-hinh-giong-nhau/` |
-| `chu-chim-vo-canh` | `TsuGameLabs/tsumind-chu-chim-vo-canh` | #27 | `https://game.tsumind.com/chu-chim-vo-canh/` |
-| `luyen-go-phim` | `TsuGameLabs/tsumind-luyen-go-phim` | #57 | `https://game.tsumind.com/luyen-go-phim/` |
+| id                    | Repo                                      | PR nâng cấp 1.1.0 | Trang tải                                       |
+| --------------------- | ----------------------------------------- | ----------------- | ----------------------------------------------- |
+| `xin-chao-nui-cam`    | `TsuGameLabs/tsumind-xin-chao-nui-cam`    | #27               | `https://game.tsumind.com/xin-chao-nui-cam/`    |
+| `lat-manh-ghep`       | `TsuGameLabs/tsumind-lat-manh-ghep`       | #27               | `https://game.tsumind.com/lat-manh-ghep/`       |
+| `noi-hinh-giong-nhau` | `TsuGameLabs/tsumind-noi-hinh-giong-nhau` | #27               | `https://game.tsumind.com/noi-hinh-giong-nhau/` |
+| `chu-chim-vo-canh`    | `TsuGameLabs/tsumind-chu-chim-vo-canh`    | #27               | `https://game.tsumind.com/chu-chim-vo-canh/`    |
+| `luyen-go-phim`       | `TsuGameLabs/tsumind-luyen-go-phim`       | #57               | `https://game.tsumind.com/luyen-go-phim/`       |
 
 Tính năng mới của từng game: mục 1.1.0 trong `CHANGELOG.md` của repo đó.
 
 ## 2. Nền tảng và tải về
 
-| Nền tảng | Trạng thái hiển thị | Phiên bản | Kênh tải |
-| --- | --- | --- | --- |
-| Android 7.0 trở lên | Có | 1.0.0; lên 1.1.0 khi chủ dự án ký và đăng xong | `game.tsumind.com/<id>/` |
+| Nền tảng            | Trạng thái hiển thị | Phiên bản                                      | Kênh tải                 |
+| ------------------- | ------------------- | ---------------------------------------------- | ------------------------ |
+| Android 7.0 trở lên | Có                  | 1.0.0; lên 1.1.0 khi chủ dự án ký và đăng xong | `game.tsumind.com/<id>/` |
 
 Tên tệp, dung lượng và SHA-256 đúng của mỗi APK: `games[].app.apk` trong `danh-muc.json` nhánh `main` của `tsumind-game-kit`.
 
