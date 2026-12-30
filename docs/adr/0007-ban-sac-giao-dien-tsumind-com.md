@@ -39,4 +39,6 @@ Hiện trạng (chủ dự án chốt 10-25/11/2026, bộ quy ước v6.0.0 tr�
 - (25/12/2026, SKY1, chủ dự án quyết) `tsumind.com` có nền thiên hà chuyển động: thiên hà xoay, tinh vân, sao chớp, sao xẹt, sao chổi, vụ nổ
   sao. Hoạ tiết chữ ký `quang-sang` vẫn tĩnh; thiên hà là lớp riêng nằm dưới nó. Trang đọc chữ hạ độ sáng, `id.` và `console.` giữ nền
   lưới tĩnh. Giảm chuyển động thì đứng yên.
+- (31/12/2026, chủ dự án quyết) Thiên hà chỉ dùng ở chế độ Tối. Chế độ Sáng dùng lưới bản vẽ trên nền vải lụa cuộn sóng chậm, không vẽ
+  quầng cong `quang-sang` ở đỉnh hero (phần tử vẫn còn trong trang). Giảm chuyển động thì vải đứng yên.
 - Đổi hướng sau này: đề xuất ở `tsumind-standards` (`docs/SYNC.md`), không sửa `packages/ui/src/tokens.css` tay.

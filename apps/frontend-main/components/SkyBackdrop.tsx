@@ -48,6 +48,9 @@ export default function SkyBackdrop({ full }: Props) {
     let w = 0;
     let h = 0;
 
+    // Chế độ Sáng không dùng thiên hà (nền vải, `SilkBackdrop.tsx`): không dựng luồng vẽ, đã dựng thì cho nghỉ.
+    const isLight = () => root.getAttribute('data-theme') === 'light';
+    const runs = () => !document.hidden && !isLight();
     const send = (m: SkyMessage, move: Transferable[] = []) => worker?.postMessage(m, move);
 
     /** Bề ngang đổi hoặc màn hình cao hơn phần đã vẽ thì mới tính là đổi cỡ. */
@@ -78,7 +81,7 @@ export default function SkyBackdrop({ full }: Props) {
           lite: touch,
         },
       });
-      send({ type: 'run', on: !document.hidden });
+      send({ type: 'run', on: runs() });
     };
 
     const boot = () => {
@@ -109,7 +112,7 @@ export default function SkyBackdrop({ full }: Props) {
     const onResize = () => {
       if (worker && measure()) send({ type: 'size', size: size() });
     };
-    const onVisible = () => send({ type: 'run', on: !document.hidden });
+    const onVisible = () => send({ type: 'run', on: runs() });
     const onInput = () => {
       if (!yielding) {
         send({ type: 'run', on: false });
@@ -151,7 +154,10 @@ export default function SkyBackdrop({ full }: Props) {
     let repaint = 0;
     const theme = new MutationObserver(() => {
       window.clearTimeout(repaint);
-      repaint = window.setTimeout(paint, 350);
+      repaint = window.setTimeout(() => {
+        if (!worker && !isLight()) boot();
+        else paint();
+      }, 350);
     });
     theme.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     motion.addEventListener('change', paint);
@@ -164,7 +170,9 @@ export default function SkyBackdrop({ full }: Props) {
     window.addEventListener('keydown', onInput, { passive: true, capture: true });
     onScroll();
     scene.current = paint;
-    timer = window.setTimeout(boot, 300);
+    timer = window.setTimeout(() => {
+      if (!isLight()) boot();
+    }, 300);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(repaint);

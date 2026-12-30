@@ -24,9 +24,19 @@ describe('nền thiên hà', () => {
 
   it('dừng khi tab ẩn và dọn sạch khi rời trang', () => {
     expect(shell).toMatch(/addEventListener\('visibilitychange', onVisible\)/);
-    expect(shell).toMatch(/type: 'run', on: !document\.hidden/);
+    expect(shell).toMatch(/const runs = \(\) => !document\.hidden && !isLight\(\)/);
+    expect(shell).toMatch(/type: 'run', on: runs\(\)/);
     expect(shell).toMatch(/worker\?\.terminate\(\)/);
     expect(engine).toMatch(/cancelAnimationFrame\(raf\)/);
+  });
+
+  // Chế độ Sáng dùng nền vải (silk.test.ts): không dựng luồng vẽ thiên hà.
+  it('chế độ Sáng không dùng thiên hà', () => {
+    expect(css).toMatch(/\[data-theme='light'\] \.tsu-sky,[^{}]*\{\s*display: none;/);
+    expect(css).toMatch(
+      /:root:not\(\[data-theme='light'\]\):has\(\.tsu-sky\[data-on\]\) \.tsu-backdrop/
+    );
+    expect(shell).toMatch(/if \(!isLight\(\)\) boot\(\)/);
   });
 
   // Vẽ ở luồng chính làm INP điện thoại tầm trung tăng từ 128 lên 248 ms (đo 25/12/2026, ngưỡng 200).
