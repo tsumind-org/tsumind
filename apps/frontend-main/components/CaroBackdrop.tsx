@@ -41,35 +41,71 @@ export default function CaroBackdrop({ full }: { full: boolean }) {
     const isAway = () => full && window.scrollY > 80;
     const runs = () => isLight() && !document.hidden && !isAway();
 
-    const draw = (d: string, kind: string) => {
-      const path = document.createElementNS(SVG, 'path');
-      path.setAttribute('d', d);
-      path.setAttribute('pathLength', '1');
-      path.setAttribute('class', kind);
-      svg.append(path);
+    const add = (parent: Element, tag: string, attrs: Record<string, string | number>) => {
+      const el = document.createElementNS(SVG, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      parent.append(el);
+      return el;
     };
     const middle = (p: Cell) => [(p.c + 0.5) * cell, (p.r + 0.5) * cell] as const;
+    // Một quân: ô bo góc, rồi ba lớp nét chồng nhau (cạnh dưới sẫm, thân, vệt sáng) cho ra khối nổi.
     const place = (index: number) => {
       const m = match?.moves[index];
       if (!m) return;
       const [x, y] = middle(m);
-      const s = cell * 0.23;
-      if (m.side === 'x') {
-        draw(`M${x - s} ${y - s}L${x + s} ${y + s}`, 'x');
-        draw(`M${x + s} ${y - s}L${x - s} ${y + s}`, 'x second');
-      } else {
-        const q = cell * 0.25;
-        draw(`M${x} ${y - q}a${q} ${q} 0 1 1 0 ${2 * q}a${q} ${q} 0 1 1 0 ${-2 * q}`, 'o');
-      }
+      const s = cell * 0.18;
+      const q = cell * 0.2;
+      const strokes =
+        m.side === 'x'
+          ? [`M${x - s} ${y - s}L${x + s} ${y + s}`, `M${x + s} ${y - s}L${x - s} ${y + s}`]
+          : [`M${x} ${y - q}a${q} ${q} 0 1 1 0 ${2 * q}a${q} ${q} 0 1 1 0 ${-2 * q}`];
+      const piece = add(svg, 'g', { class: `piece ${m.side}` });
+      const half = cell * 0.42;
+      add(piece, 'rect', {
+        x: x - half,
+        y: y - half,
+        width: half * 2,
+        height: half * 2,
+        rx: cell * 0.14,
+      });
+      const layers = [
+        ['edge', 0.13, 0.04],
+        ['body', 0.13, 0],
+        ['shine', 0.03, -0.025],
+      ] as const;
+      for (const [layer, thick, down] of layers)
+        strokes.forEach((d, i) =>
+          add(piece, 'path', {
+            d,
+            pathLength: 1,
+            class: i ? `${layer} second` : layer,
+            'stroke-width': cell * thick,
+            transform: `translate(0 ${cell * down})`,
+          })
+        );
     };
+    // Đủ hàng: gạch ngang, quân thắng nhún lần lượt dọc theo hàng, quân thua mờ đi.
     const strike = () => {
       if (!match) return;
-      const [x1, y1] = middle(match.line[0]);
-      const [x2, y2] = middle(match.line[1]);
-      const k = (cell * 0.36) / Math.hypot(x2 - x1, y2 - y1);
+      const { line, moves } = match;
+      const side = moves[0]?.side ?? 'x';
+      const [x1, y1] = middle(line[0]);
+      const [x2, y2] = middle(line[1]);
+      const k = (cell * 0.4) / Math.hypot(x2 - x1, y2 - y1);
       const dx = (x2 - x1) * k;
       const dy = (y2 - y1) * k;
-      draw(`M${x1 - dx} ${y1 - dy}L${x2 + dx} ${y2 + dy}`, 'win');
+      const pieces = svg.querySelectorAll<SVGGElement>('.piece');
+      moves.forEach((m, i) => {
+        const far = Math.max(Math.abs(m.c - line[0].c), Math.abs(m.r - line[0].r));
+        if (m.side === side) pieces[i]?.style.setProperty('--turn', String(far));
+      });
+      svg.setAttribute('data-won', side);
+      add(svg, 'path', {
+        d: `M${x1 - dx} ${y1 - dy}L${x2 + dx} ${y2 + dy}`,
+        pathLength: 1,
+        class: `win ${side}`,
+        'stroke-width': cell * 0.06,
+      });
     };
 
     /** Vùng được đặt quân, đo lại ở đầu mỗi ván vì logo và chữ có thể vừa đổi cỡ. */
@@ -102,6 +138,7 @@ export default function CaroBackdrop({ full }: { full: boolean }) {
       step = 0;
       svg.replaceChildren();
       svg.removeAttribute('data-clear');
+      svg.removeAttribute('data-won');
     };
 
     const wait = (ms: number) => {

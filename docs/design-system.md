@@ -148,7 +148,7 @@ và màu nhấn riêng, khai ở `.standards/tokens/products/tsumind.json` - KH�
   ứng và màu hai chế độ khai trong `lib/galaxy.ts`; độ sáng từng loại trang ở `.tsu-sky` (`globals.css`). `test/galaxy.test.ts` canh.
   Chuột đi qua vùng trống thì để lại bụi sao và nối nét tới các ngôi sao gần đó; lên trên chữ, thẻ hay nút thì tắt.
 - **Nền bàn cờ chế độ Sáng** (31/12/2026, ADR-0007): ô cờ là lưới tĩnh `.tsu-backdrop`, quân X và O do `components/CaroBackdrop.tsx` đặt, nước cờ ở
-  `lib/caro.ts`. Quân không nằm dưới chữ: trang chủ quanh logo ở màn đầu, trang con ở lề ngoài cột nội dung. Cỡ ô là `--caro-cell`.
+  `lib/caro.ts`. Quân không nằm dưới chữ: trang chủ quanh logo ở màn đầu, trang con ở lề ngoài cột nội dung. Cỡ ô là `--caro-cell`. Quân vẽ ba lớp nét trên ô bo góc: X dùng `--primary`, O dùng `--game-o`; thắng thì quân nhún lần lượt, bên thua mờ đi.
   `test/caro.test.ts` canh.
 - **Hoạ tiết `quang-sang`**: `.tsu-quang-sang` ở `styles/globals.css` - quầng sáng tĩnh ở đỉnh hero bằng
   `--glow` + `--accent` (pha ≤ 15%). Cùng hoạ tiết ở `og-image.png`:
