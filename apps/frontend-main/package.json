@@ -18,7 +18,7 @@
     "@tsumind/search": "*",
     "@tsumind/types": "*",
     "dotenv": "^18.0.10",
-    "marked": "18.4.2",
+    "marked": "18.4.4",
     "next": "16.5.3",
     "next-auth": "^4.24.15",
     "qrcode-generator": "^2.0.4",
