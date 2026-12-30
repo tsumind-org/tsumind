@@ -48,7 +48,7 @@ export default function SkyBackdrop({ full }: Props) {
     let w = 0;
     let h = 0;
 
-    // Chế độ Sáng không dùng thiên hà (nền vải, `SilkBackdrop.tsx`): không dựng luồng vẽ, đã dựng thì cho nghỉ.
+    // Chế độ Sáng không dùng thiên hà (nền bàn cờ, `CaroBackdrop.tsx`): không dựng luồng vẽ, đã dựng thì cho nghỉ.
     const isLight = () => root.getAttribute('data-theme') === 'light';
     const runs = () => !document.hidden && !isLight();
     const send = (m: SkyMessage, move: Transferable[] = []) => worker?.postMessage(m, move);

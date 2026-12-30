@@ -41,4 +41,6 @@ Hiện trạng (chủ dự án chốt 10-25/11/2026, bộ quy ước v6.0.0 tr�
   lưới tĩnh. Giảm chuyển động thì đứng yên.
 - (31/12/2026, chủ dự án quyết) Thiên hà chỉ dùng ở chế độ Tối. Chế độ Sáng dùng lưới bản vẽ trên nền vải lụa cuộn sóng chậm, không vẽ
   quầng cong `quang-sang` ở đỉnh hero (phần tử vẫn còn trong trang). Giảm chuyển động thì vải đứng yên.
+- (31/12/2026, chủ dự án quyết, thay nền vải ở mục trên) Nền vải bị chói vì mảng sáng lớn trôi khắp màn hình. Chế độ Sáng dùng bàn cờ ca rô:
+  nền tĩnh, X và O nét mảnh lần lượt đi như một ván thật, không chớp tắt. Giảm chuyển động thì vài quân đứng yên.
 - Đổi hướng sau này: đề xuất ở `tsumind-standards` (`docs/SYNC.md`), không sửa `packages/ui/src/tokens.css` tay.

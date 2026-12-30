@@ -30,7 +30,7 @@ describe('nền thiên hà', () => {
     expect(engine).toMatch(/cancelAnimationFrame\(raf\)/);
   });
 
-  // Chế độ Sáng dùng nền vải (silk.test.ts): không dựng luồng vẽ thiên hà.
+  // Chế độ Sáng dùng nền bàn cờ (caro.test.ts): không dựng luồng vẽ thiên hà.
   it('chế độ Sáng không dùng thiên hà', () => {
     expect(css).toMatch(/\[data-theme='light'\] \.tsu-sky,[^{}]*\{\s*display: none;/);
     expect(css).toMatch(
