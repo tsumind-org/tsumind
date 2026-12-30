@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 31/12/2026 - `deploy-2026.12.31.1` (chỉ `tsumind.com` `08eaf1d7`, #868): chế độ Sáng dùng nền vải cuộn sóng thay thiên hà, bỏ quầng cong ở đỉnh trang chủ;
+> chế độ Tối giữ nguyên. Đã đo trên trang thật: đổi Sáng/Tối, `/install`, giảm chuyển động đều đúng. Chưa đo tốc độ khung trên điện thoại thật.
+> `deploy-2026.12.30.3` (chỉ `tsumind.com`, #867): ảnh thật của năm trò chơi, WEB-0055 đóng.
+
 > 30/12/2026 - `deploy-2026.12.30.2` (`tsumind.com` `ae0b2991`, `id.` `dbe94892`, `console.` `1b852e10`, Render `c07304ad`; #862, #865, qua `duyet-pr.py`): nâng 13 thư viện,
 > gồm vá DOMPurify 3.5.2, `oidc-provider` 9.16.4, và `minimatch` 11.0.25 (cảnh báo #98). Đã đo: backend 200, OIDC discovery + JWKS 200, danh sách đăng nhập đúng, quét liên kết ĐẠT,
 > 0 PR và 0 cảnh báo Dependabot mở. Bài học: gói bị ghim trong `overrides` thì Dependabot không tự vá được, phải nâng ghim bằng tay.
