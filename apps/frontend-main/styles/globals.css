@@ -632,30 +632,70 @@ html:has(.tsu-intro) .tsu-reveal-cell {
 .tsu-caro[data-away] {
   opacity: 0;
 }
-.tsu-caro path {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 1 2;
-  animation: tsu-caro-draw 900ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
-}
+/* Quân cờ kiểu trò chơi: X xanh thương hiệu, O cam hổ phách, đều lấy từ token. */
 .tsu-caro .x {
-  stroke: var(--primary);
-  stroke-opacity: 0.42;
-  animation-duration: 550ms;
-}
-.tsu-caro .second {
-  animation-delay: 450ms;
+  --piece: var(--primary);
 }
 .tsu-caro .o {
-  stroke: var(--text-muted);
-  stroke-opacity: 0.36;
+  --piece: var(--game-o);
+}
+.tsu-caro .piece {
+  opacity: 0.72;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 900ms ease;
+  animation: tsu-caro-pop 620ms cubic-bezier(0.3, 0, 0.3, 1) backwards;
+}
+.tsu-caro rect {
+  fill: color-mix(in srgb, var(--piece) 10%, var(--bg-surface));
+  stroke: color-mix(in srgb, var(--piece) 30%, transparent);
+  stroke-width: 1;
+}
+.tsu-caro path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  animation: tsu-caro-draw 620ms 160ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+.tsu-caro .second {
+  animation-delay: 420ms;
+}
+.tsu-caro .edge {
+  stroke: color-mix(in srgb, var(--piece) 72%, var(--text-primary));
+}
+.tsu-caro .body {
+  stroke: color-mix(in srgb, var(--piece) 82%, var(--bg-surface));
+}
+.tsu-caro .shine {
+  stroke: color-mix(in srgb, var(--piece) 35%, var(--bg-surface));
 }
 .tsu-caro .win {
-  stroke: var(--primary);
-  stroke-opacity: 0.3;
-  stroke-width: 1.5;
-  animation-duration: 1400ms;
+  stroke: var(--piece);
+  stroke-opacity: 0.6;
+  animation-duration: 1200ms;
+}
+.tsu-caro[data-won='x'] .piece.x,
+.tsu-caro[data-won='o'] .piece.o {
+  opacity: 0.85;
+  animation: tsu-caro-hop 560ms calc(var(--turn, 0) * 140ms + 300ms) ease-in-out;
+}
+.tsu-caro[data-won='x'] .piece.o,
+.tsu-caro[data-won='o'] .piece.x {
+  opacity: 0.32;
+}
+@keyframes tsu-caro-pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.05);
+  }
+}
+@keyframes tsu-caro-hop {
+  40% {
+    transform: translateY(-8%) scale(1.06);
+  }
 }
 @keyframes tsu-caro-draw {
   0% {
@@ -672,6 +712,7 @@ html:has(.tsu-intro) .tsu-reveal-cell {
 }
 @media (prefers-reduced-motion: reduce) {
   .tsu-caro,
+  .tsu-caro .piece,
   .tsu-caro path {
     animation: none;
     transition: none;

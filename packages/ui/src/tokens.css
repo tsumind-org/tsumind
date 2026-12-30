@@ -90,6 +90,7 @@
   --ribbon-private-rim: #f87171;
   --ribbon-private-ink: #ffffff;
   --ribbon-gloss: rgba(255, 255, 255, 0.12);
+  --game-o: #f07a13;
 }
 
 /* Sáng - chỉ đến bằng lựa chọn thủ công hoặc "Hệ thống". */
@@ -160,6 +161,7 @@
   --ribbon-private-rim: #fca5a5;
   --ribbon-private-ink: #ffffff;
   --ribbon-gloss: rgba(255, 255, 255, 0.12);
+  --game-o: #f07a13;
 }
 
 /* ------------------------------------------------------------

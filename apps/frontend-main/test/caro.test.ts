@@ -72,7 +72,7 @@ describe('nền bàn cờ chế độ Sáng', () => {
 
   it('giảm chuyển động thì vài quân đứng yên; tab ẩn, chế độ Tối, đã cuộn thì dừng', () => {
     expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tsu-caro,\s*\.tsu-caro path \{\s*animation: none;\s*transition: none;/
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tsu-caro,\s*\.tsu-caro \.piece,\s*\.tsu-caro path \{\s*animation: none;\s*transition: none;/
     );
     expect(shell).toMatch(/if \(motion\.matches\) \{[^}]*place\(i\);\s*return;/);
     expect(shell).toMatch(/isLight\(\) && !document\.hidden && !isAway\(\)/);
@@ -80,12 +80,15 @@ describe('nền bàn cờ chế độ Sáng', () => {
   });
 
   // Chủ dự án chê nền vải chói: không để mảng sáng, chớp tắt hay vòng lặp vô hạn quay lại.
-  it('quân cờ nhạt, không chớp tắt', () => {
+  it('quân cờ lấy màu từ token, không chớp tắt', () => {
     const i = css.indexOf('\n.tsu-caro {');
     const rules = css.slice(i, css.indexOf('/* Khối kêu gọi cuối trang chủ', i));
-    expect(rules).not.toMatch(/infinite|#fff|white/);
-    for (const m of rules.matchAll(/stroke-opacity: ([\d.]+)/g))
-      expect(Number(m[1])).toBeLessThanOrEqual(0.45);
+    expect(rules).not.toMatch(/infinite|#[0-9a-f]{3,8}\b|white/i);
+    expect(rules).toMatch(/\.x \{\s*--piece: var\(--primary\)/);
+    expect(rules).toMatch(/\.o \{\s*--piece: var\(--game-o\)/);
+    // Thắng rồi thì gỡ dấu ở ván sau, không thì quân mới sinh ra đã nhún hoặc mờ.
+    expect(shell).toMatch(/setAttribute\('data-won'/);
+    expect(shell).toMatch(/removeAttribute\('data-won'\)/);
     expect(rules).toMatch(/z-index: -1/);
     expect(rules).toMatch(/pointer-events: none/);
     expect(shell).toMatch(/className="tsu-caro"[^>]*aria-hidden="true"/);
