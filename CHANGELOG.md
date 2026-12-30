@@ -15,6 +15,7 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.30.3 - 30/12/2026 - ảnh chụp thật của năm trò chơi ở trang chủ (#867)
 - deploy-2026.12.30.2 - 30/12/2026 - Nâng thư viện, vá bộ lọc HTML DOMPurify và cổng đăng nhập; lên cả ba cổng web và backend (#862, #865)
 - deploy-2026.12.30.1 - 30/12/2026 - Năm trò chơi ghi đúng là app Android, nút dẫn thẳng về trang tải ở game.tsumind.com (#859)
 - deploy-2026.12.27.1 - 27/12/2026 - đường nâng bản kê phiên bản nhận thêm token OIDC của GitHub Actions (XD-0113)

@@ -147,6 +147,9 @@ và màu nhấn riêng, khai ở `.standards/tokens/products/tsumind.json` - KH�
 - **Nền thiên hà** (25/12/2026, ADR-0007): `components/SkyBackdrop.tsx` + `lib/galaxy.ts`, gắn ở `pages/_app.tsx` của `frontend-main`. Nhịp hiệu
   ứng và màu hai chế độ khai trong `lib/galaxy.ts`; độ sáng từng loại trang ở `.tsu-sky` (`globals.css`). `test/galaxy.test.ts` canh.
   Chuột đi qua vùng trống thì để lại bụi sao và nối nét tới các ngôi sao gần đó; lên trên chữ, thẻ hay nút thì tắt.
+- **Nền vải chế độ Sáng** (31/12/2026, ADR-0007): `components/SilkBackdrop.tsx` + `lib/silk.ts` (WebGL 2, vẽ ở `lib/silk.worker.ts`), lớp `.tsu-silk`
+  ở `globals.css`. Thiên hà không dựng ở chế độ này. Không có WebGL 2 thì còn lưới tĩnh. Đổi `SHADE_MAX` thì `test/silk.test.ts` kiểm lại
+  tương phản chữ.
 - **Hoạ tiết `quang-sang`**: `.tsu-quang-sang` ở `styles/globals.css` - quầng sáng tĩnh ở đỉnh hero bằng
   `--glow` + `--accent` (pha ≤ 15%). Cùng hoạ tiết ở `og-image.png`:
   `node packages/brand/build-assets.js --chi-og` (đọc màu thẳng từ `tsumind.json`, chỉ sinh lại ảnh OG).
