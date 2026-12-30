@@ -18,7 +18,7 @@
     "@tsumind/search": "*",
     "@tsumind/types": "*",
     "dotenv": "^18.0.10",
-    "marked": "18.4.2",
+    "marked": "18.4.4",
     "next": "16.5.3",
     "next-auth": "^4.24.15",
     "qrcode-generator": "^2.0.4",
@@ -31,7 +31,7 @@
     "fast-check": "^4.11.1",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "jest": {
     "preset": "ts-jest",
