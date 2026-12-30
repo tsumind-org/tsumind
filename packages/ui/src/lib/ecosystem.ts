@@ -539,6 +539,11 @@ export type EcoGame = {
   logo?: string;
   /** Như `EcoApp.logoLight` - bản cho nền Sáng khi nét của `logo` chìm vào nền trắng. */
   logoLight?: string;
+  /**
+   * Ảnh chụp màn hình THẬT của bản đang phát hành (WebP 360x780, thu nhỏ từ `screencap`, không ghép, không sửa).
+   * Chỉ đổi khi bản tương ứng đã tải được, để người xem không thấy giao diện mới mà nhận bản cũ.
+   */
+  shot?: { src: string; alt: string };
   /** Như `EcoApp.tint` - nền ô khi chưa có `logo`. */
   tint: readonly [string, string];
   /** Đường vẽ SVG 24x24, nét 1.6 - cùng ngữ pháp với `EcoApp.icon`. */
@@ -558,6 +563,10 @@ export const ECO_GAMES: EcoGame[] = (
       openSource: false,
       logo: '/eco/game-xin-chao-nui-cam.webp',
       logoLight: '/eco/game-xin-chao-nui-cam-light.webp',
+      shot: {
+        src: '/eco/anh/game-xin-chao-nui-cam.webp',
+        alt: 'Ảnh chụp màn hình Xin Chào Núi Cấm: bảng ghép đang chơi, 660 điểm',
+      },
       tint: ['#16a34a', '#14532d'],
       icon: 'M3 19 9.5 8l4 6.5 2-3L21 19zM16.5 6a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
     },
@@ -572,6 +581,10 @@ export const ECO_GAMES: EcoGame[] = (
       openSource: false,
       logo: '/eco/game-chu-chim-vo-canh.webp',
       logoLight: '/eco/game-chu-chim-vo-canh-light.webp',
+      shot: {
+        src: '/eco/anh/game-chu-chim-vo-canh.webp',
+        alt: 'Ảnh chụp màn hình Chú Chim Vỗ Cánh: chim sáo bay giữa các vách đá, vừa nhặt trái thốt nốt',
+      },
       tint: ['#d97706', '#78350f'],
       icon: 'M3 11c3-4 6-4 9 0 3-4 6-4 9 0M12 11v4.5M9.5 18.5h5',
     },
@@ -585,6 +598,10 @@ export const ECO_GAMES: EcoGame[] = (
       platform: 'android',
       openSource: false,
       logo: '/eco/game-lat-manh-ghep.webp',
+      shot: {
+        src: '/eco/anh/game-lat-manh-ghep.webp',
+        alt: 'Ảnh chụp màn hình Lật Mảnh Ghép: ván hai người, bàn 5 x 4',
+      },
       tint: ['#c026d3', '#701a75'],
       icon: 'M3.5 6h8v12h-8zM14.5 7.5 20 6l2 11.5-5.5 1.5M7.5 10.5v3',
     },
@@ -598,6 +615,10 @@ export const ECO_GAMES: EcoGame[] = (
       platform: 'android',
       openSource: false,
       logo: '/eco/game-noi-hinh-giong-nhau.webp',
+      shot: {
+        src: '/eco/anh/game-noi-hinh-giong-nhau.webp',
+        alt: 'Ảnh chụp màn hình Nối Hình Giống Nhau: tuyến nối hai hình gấu ở cấp 3',
+      },
       tint: ['#0d9488', '#134e4a'],
       icon: 'M4 4h5v5H4zM15 15h5v5h-5zM6.5 9v8.5H15',
     },
@@ -614,6 +635,10 @@ export const ECO_GAMES: EcoGame[] = (
       openSource: false,
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
+      shot: {
+        src: '/eco/anh/game-luyen-go-phim.webp',
+        alt: 'Ảnh chụp màn hình Luyện Gõ Phím: đang gõ một đoạn văn tiếng Việt',
+      },
       tint: ['#4f46e5', '#1e1b4b'],
       icon: 'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M8 14h8',
     },

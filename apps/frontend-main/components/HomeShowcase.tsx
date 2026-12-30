@@ -117,44 +117,59 @@ function GameCarousel() {
       ))}
 
       <div className="relative flex h-full min-h-72 flex-col items-center justify-center gap-4 p-6 text-center">
-        <a
-          key={g.id}
-          href={g.website}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tsu-sc-pop relative z-10 block rounded-2xl outline-offset-4"
-        >
-          {g.logo ? (
+        <div className="flex items-center justify-center gap-5 md:gap-8">
+          <div className="flex min-w-0 flex-col items-center gap-4">
+            <a
+              key={g.id}
+              href={g.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tsu-sc-pop relative z-10 block rounded-2xl outline-offset-4"
+            >
+              {g.logo ? (
+                <img
+                  src={g.logo}
+                  alt={`Logo ${g.name}`}
+                  width={128}
+                  height={128}
+                  className="h-28 w-28 rounded-2xl bg-black/35 object-contain p-3 shadow-2xl ring-1 ring-white/20 backdrop-blur-sm md:h-32 md:w-32"
+                />
+              ) : (
+                <span className="flex h-28 w-28 items-center justify-center rounded-2xl bg-black/30 text-white">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="56"
+                    height="56"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d={g.icon} />
+                  </svg>
+                </span>
+              )}
+              <span className="sr-only"> - mở {g.name} (tab mới)</span>
+            </a>
+            <div
+              className="rounded-lg bg-black/45 px-3 py-1.5 text-white backdrop-blur-sm"
+              aria-live="polite"
+            >
+              <p className="text-sm font-semibold">{g.name}</p>
+              <p className="text-xs text-white/80">{g.genre}</p>
+            </div>
+          </div>
+          {g.shot && (
             <img
-              src={g.logo}
-              alt={`Logo ${g.name}`}
-              width={128}
-              height={128}
-              className="h-28 w-28 rounded-2xl bg-black/35 object-contain p-3 shadow-2xl ring-1 ring-white/20 backdrop-blur-sm md:h-32 md:w-32"
+              key={g.shot.src}
+              src={g.shot.src}
+              alt={g.shot.alt}
+              width={360}
+              height={780}
+              loading="lazy"
+              className="tsu-sc-pop h-60 w-auto shrink-0 rounded-2xl shadow-2xl ring-1 ring-white/25 md:h-72"
             />
-          ) : (
-            <span className="flex h-28 w-28 items-center justify-center rounded-2xl bg-black/30 text-white">
-              <svg
-                viewBox="0 0 24 24"
-                width="56"
-                height="56"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <path d={g.icon} />
-              </svg>
-            </span>
           )}
-          <span className="sr-only"> - mở {g.name} (tab mới)</span>
-        </a>
-        <div
-          className="rounded-lg bg-black/45 px-3 py-1.5 text-white backdrop-blur-sm"
-          aria-live="polite"
-        >
-          <p className="text-sm font-semibold">{g.name}</p>
-          <p className="text-xs text-white/80">{g.genre}</p>
         </div>
 
         <div className="relative z-10 flex items-center gap-3">
