@@ -1,9 +1,13 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 30/12/2026 - `deploy-2026.12.30.2` (`tsumind.com` `ae0b2991`, `id.` `dbe94892`, `console.` `1b852e10`, Render `c07304ad`; #862, #865, qua `duyet-pr.py`): nâng 13 thư viện,
+> gồm vá DOMPurify 3.5.2, `oidc-provider` 9.16.4, và `minimatch` 11.0.25 (cảnh báo #98). Đã đo: backend 200, OIDC discovery + JWKS 200, danh sách đăng nhập đúng, quét liên kết ĐẠT,
+> 0 PR và 0 cảnh báo Dependabot mở. Bài học: gói bị ghim trong `overrides` thì Dependabot không tự vá được, phải nâng ghim bằng tay.
+> KẾ TIẾP: phiếu WEB-0055 (ảnh thật và kiểm APK 1.1.0 của năm trò chơi), CHỜ phiên game-kit nhắn khi 5 PR nâng cấp đã gộp; dùng `~/tools/flutter` 3.50.3 và `~/tools/jdk-21`.
 > 30/12/2026 - `deploy-2026.12.30.1` (chỉ `tsumind.com` `149f3f7a`, #859, làn thường qua `duyet-pr.py`): năm trò chơi là app Android, nút "Tải cho Android" dẫn về
 > `game.tsumind.com/<id>/`. Trang đó (game-kit #54) phát APK từ chính website, chọn 64/32-bit theo máy; đủ 10 tệp khớp SHA-256. Quét liên kết `tsumind.com` và
 > `game.tsumind.com` đều ĐẠT. `/apps` còn trả bản cũ vài phút ngay sau deploy rồi tự hết: đo lại trước khi kết luận.
-> CÒN: thử cài APK trên máy Android thật; lấy lại logo gốc 512px của năm trò chơi trước khi chạy `build-eco-icons.js`; PR Dependabot #855, #856 chưa rà.
+> CÒN: thử cài APK trên máy Android thật; lấy lại logo gốc 512px của năm trò chơi trước khi chạy `build-eco-icons.js`.
 > Liên kết GitHub sót ở pkg, lotus, swico, tmylink thuộc phiếu HD-0248 của từng repo; tiêu đề Núi Cấm 3D thuộc phiếu TM7 mục B3.
 > 27/12/2026 - Chủ dự án: từ nay máy `vp` chỉ mở dự án UBND; repo này và hệ TsuMIND làm ở máy DELL hoặc LM, mỗi lúc một máy ghi (ADR-0055). Máy `vp` không còn việc dở hay nhánh chưa đẩy ở repo này.
 > Máy nhận: `git fetch`, kiểm theo ADR-0055 mục 2.1, đọc phiếu `BG-0045`; cần token thì chạy `tsu-kv kiem` trước.
