@@ -23,10 +23,11 @@ const ORG_TSUMIND = '354357974'
 const ORG_TMYLINK = '363902666'
 const ORG_GAMELABS = '355348049'
 
-type Repo = { repositoryId: string; ownerId: string }
+// `channels`: có thì repo chỉ nâng được các kênh đó, dù `VERSIONS_RAISE_TOKENS` không khai giới hạn.
+type Repo = { repositoryId: string; ownerId: string; channels?: readonly string[] }
 
 // Mã sản phẩm trên bản kê -> repo được nâng. Thêm sản phẩm: `gh api repos/<chủ>/<repo>` lấy `id` và `owner.id`.
-export const REPOS: ReadonlyMap<string, Repo> = new Map([
+export const REPOS: ReadonlyMap<string, Repo> = new Map<string, Repo>([
   ['compass', { repositoryId: '1436554526', ownerId: ORG_TSUMIND }], // app-la-ban
   ['lotus-share', { repositoryId: '1452208823', ownerId: ORG_TSUMIND }],
   ['qulythuchi', { repositoryId: '1460912048', ownerId: ORG_TSUMIND }],
@@ -45,7 +46,8 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map([
   // Trò chơi TsuGameLabs: đăng ký không khoá bản nào, chỉ lượt nâng `latest` đầu tiên mới có tác dụng.
   ['chu-chim-vo-canh', { repositoryId: '1454732084', ownerId: ORG_GAMELABS }],
   ['lat-manh-ghep', { repositoryId: '1454732186', ownerId: ORG_GAMELABS }],
-  ['luyen-go-phim', { repositoryId: '1454732441', ownerId: ORG_GAMELABS }],
+  // Chỉ còn bản Windows: nâng kênh `github` sẽ khoá app Android 1.1.1 mà không có gói để cập nhật.
+  ['luyen-go-phim', { repositoryId: '1454732441', ownerId: ORG_GAMELABS, channels: ['windows'] }],
   ['nuicam3d', { repositoryId: '1415677682', ownerId: ORG_GAMELABS }],
   ['noi-hinh-giong-nhau', { repositoryId: '1454732311', ownerId: ORG_GAMELABS }],
   ['xin-chao-nui-cam', { repositoryId: '1454731848', ownerId: ORG_GAMELABS }],
@@ -116,7 +118,7 @@ export async function checkRaiseOidc(
   if (typeof c.ref !== 'string' || !REF_RE.test(c.ref)) return bad('ref')
 
   const entry = raiseEntry(cfg, product)
-  if (entry?.channels && !entry.channels.includes(channel)) {
+  if ([entry?.channels, repo.channels].some((ds) => ds && !ds.includes(channel))) {
     return { ok: false, status: 403, error: 'channel_not_allowed' }
   }
   const run = typeof c.run_id === 'string' && /^\d{1,20}$/.test(c.run_id) ? c.run_id : '?'
