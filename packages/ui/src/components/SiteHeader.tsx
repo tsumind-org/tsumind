@@ -10,7 +10,7 @@ import { useDisclosure } from '../lib/useDisclosure';
 import { EcosystemMenu } from './EcosystemMenu';
 import { EcoMark } from './EcoMark';
 import { Drawer } from './Drawer';
-import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL, ECO_GAMES } from '../lib/ecosystem';
+import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL, ECO_GAMES, GAMES_HUB_URL } from '../lib/ecosystem';
 import type { EcoCategory } from '../lib/ecosystem';
 
 // Bảng lệnh nạp LƯỜI (TDD v2 PF-02): chunk riêng, chỉ tải khi người dùng mở lần đầu ⇒ JS tải ban đầu không tăng.
@@ -470,6 +470,9 @@ const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
               <span className="min-w-0 truncate">{g.name}</span>
             </a>
           ))}
+          <a href={GAMES_HUB_URL} className={MOBILE_ECO_ROW}>
+            Mọi trò chơi →
+          </a>
         </div>
       )}
       <a

@@ -31,7 +31,7 @@ const { SiteHeader } = require('../src/components/SiteHeader');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { EcosystemMenu } = require('../src/components/EcosystemMenu');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { ECOSYSTEM_APPS, ECO_GAMES } = require('../src/lib/ecosystem');
+const { ECOSYSTEM_APPS, ECO_GAMES, GAMES_HUB_URL } = require('../src/lib/ecosystem');
 
 const MAIN = 'https://tsumind.com';
 const render = (el: React.ReactElement) => renderToStaticMarkup(el);
@@ -67,6 +67,17 @@ describe('mega-menu khi mở (UI-02)', () => {
     for (const a of ECOSYSTEM_APPS) expect(html).toContain(a.name);
     for (const g of ECO_GAMES) expect(html).toContain(g.name);
     expect(html).toContain('href="/install"');
+  });
+
+  test('có lối vào danh mục trò chơi chung, cả mega-menu lẫn menu điện thoại', () => {
+    expect(hrefs(render(React.createElement(EcosystemMenu, { base: '' })))).toContain(
+      GAMES_HUB_URL
+    );
+    const header = readFileSync(
+      join(__dirname, '..', 'src', 'components', 'SiteHeader.tsx'),
+      'utf8'
+    );
+    expect(header).toContain('href={GAMES_HUB_URL}');
   });
 
   test('không có thẻ tiêu đề (header đứng trước h1 của trang - axe heading-order)', () => {
