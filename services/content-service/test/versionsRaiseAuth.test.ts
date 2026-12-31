@@ -89,6 +89,24 @@ describe('checkRaiseToken', () => {
     })
   })
 
+  test('mã mới tmylink dùng chung mục của tsutmylink; khai mục riêng cho mã mới thì bị bỏ', () => {
+    const c = a.parseRaiseConfig(
+      `tsutmylink:${sha(S_DISK)}:github; tmylink:${sha(S_FILES)}; tsufiles:${sha(S_FILES)}`
+    )
+    expect(c.errors).toHaveLength(1)
+    expect(c.errors[0]).toContain('tsutmylink')
+    expect(a.checkRaiseToken(c, 'tmylink', 'github', S_DISK)).toEqual({
+      ok: true,
+      actor: 'pipeline:tmylink',
+    })
+    expect(a.checkRaiseToken(c, 'tsutmylink', 'github', S_DISK).ok).toBe(true)
+    expect(a.checkRaiseToken(c, 'tmylink', 'scoop', S_DISK)).toMatchObject({ status: 403 })
+    expect(a.checkRaiseToken(c, 'tmylink', 'github', S_FILES)).toMatchObject({ status: 401 })
+    // Mã cũ bị vô hiệu ⇒ mã mới cũng không nâng được.
+    const v = a.parseRaiseConfig(`tsutmylink:${sha(S_DISK)}; tsutmylink:${sha(S_DISK)}`)
+    expect(a.checkRaiseToken(v, 'tmylink', 'github', S_DISK)).toMatchObject({ status: 401 })
+  })
+
   test('bí mật chung đã gỡ: không nâng được sản phẩm nào, có hay không có mục riêng', () => {
     for (const sp of ['tsudisk', 'tsufiles', 'tsuscan'])
       expect(a.checkRaiseToken(cfg, sp, 'github', S_CHUNG)).toMatchObject({ status: 401 })

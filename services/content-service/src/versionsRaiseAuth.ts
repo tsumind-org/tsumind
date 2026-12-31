@@ -24,6 +24,15 @@ export type RaiseConfig = {
 export type RaiseCheck =
   { ok: true; actor: string } | { ok: false; status: 401 | 403 | 503; error: string }
 
+// Sản phẩm đổi mã: mã mới -> mã cũ. Hai mã là MỘT sản phẩm nên dùng chung mục (bí mật, giới hạn kênh, trạng thái
+// VÔ HIỆU) khai ở mã cũ; tách ra thì thu hồi mã cũ mà mã mới vẫn nâng được. Mã cũ còn trên bản kê vì bản đã phát hành đọc nó.
+export const MA_CU: ReadonlyMap<string, string> = new Map([['tmylink', 'tsutmylink']])
+
+// Mục cấu hình áp cho sản phẩm - mọi đường nâng phải tra qua đây, không tra thẳng `perProduct`.
+export function raiseEntry(cfg: RaiseConfig, product: string): RaiseEntry | undefined {
+  return cfg.perProduct.get(MA_CU.get(product) ?? product)
+}
+
 export const MIN_SECRET = 32
 const MAX_SECRET = 512
 const HEX64 = /^[0-9a-f]{64}$/
@@ -39,6 +48,11 @@ export function parseRaiseConfig(perProductRaw: string): RaiseConfig {
     // Thông báo lỗi chỉ mang mã sản phẩm + vị trí - KHÔNG mang băm hay phần còn lại của mục.
     if (!PRODUCT_RE.test(product)) {
       errors.push('(mã sản phẩm sai): sai định dạng <sp>:<sha256>[:<kênh>,...] - bỏ mục')
+      continue
+    }
+    const maCu = MA_CU.get(product)
+    if (maCu) {
+      errors.push(`${product}: dùng chung mục của ${maCu}, khai ở đó - bỏ mục`)
       continue
     }
     // Mã sản phẩm hợp lệ nhưng phần còn lại sai ⇒ giữ mã ở trạng thái VÔ HIỆU, để mục khai trùng phía sau không thay được.
@@ -90,7 +104,7 @@ export function checkRaiseToken(
   if (typeof got !== 'string' || got.length < MIN_SECRET || got.length > MAX_SECRET) return bad
   const h = sha256(got)
 
-  const entry = cfg.perProduct.get(product)
+  const entry = raiseEntry(cfg, product)
   // Mục bị vô hiệu (khai trùng, sai định dạng) có băm rỗng ⇒ không bao giờ khớp.
   if (!entry || entry.hash.length !== h.length || !timingSafeEqual(entry.hash, h)) return bad
   if (entry.channels && !entry.channels.includes(channel)) {
