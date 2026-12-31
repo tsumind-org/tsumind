@@ -288,7 +288,7 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
 
   it('mọi `repo` là tsumind-org/* (hoặc đúng repo trong EXTRA_REPOS), không mang tên cũ đã chuyển', () => {
     // Repo ở tổ chức riêng của hệ, liệt kê từng repo - khớp EXTRA_REPOS của scripts/eco-contributors.js.
-    const EXTRA_REPOS = ['TsuTmyLINK/tsutmylink'];
+    const EXTRA_REPOS = ['TsuTmyLINK/tmylink'];
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('node:fs');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -355,7 +355,7 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
       'https://github.com/tsumind-org/tsufiles',
       'https://github.com/tsumind-org',
       'https://github.com/orgs/tsumind-org/repositories',
-      'https://www.github.com/TsuTmyLINK/tsutmylink/releases/latest',
+      'https://www.github.com/TsuTmyLINK/tmylink/releases/latest',
       'https://raw.githubusercontent.com/tsumind-org/x/main/a.png',
       'https://codeload.github.com/tsudev-tsudev/app-la-ban/zip/main', // TMNC-EXCEPTION: tên cũ, test cấm quay lại
       'https://tsumind-org.github.io/',

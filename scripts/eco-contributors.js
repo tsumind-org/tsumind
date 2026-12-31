@@ -45,7 +45,7 @@ const LOGIN_RE = /^[A-Za-z0-9-]{1,39}$/;
 
 /** Tài khoản GitHub của chủ dự án - hiện chung một chữ "TsuMIND", không tính là contributor. */
 // `tsumind-dev`: tài khoản làm việc (HD-0249). Tên cũ của nó KHÔNG ở đây: API trả tên mới, tên cũ không còn là người của hệ.
-// Tmy156: tài khoản của chủ dự án, người tạo repo gốc TsuTmyLINK/tsutmylink (chủ dự án xác nhận 03/12/2026).
+// Tmy156: tài khoản của chủ dự án, người tạo repo gốc TsuTmyLINK/tmylink (chủ dự án xác nhận 03/12/2026).
 const OWNER_LOGINS = ['nguyentrangtinhsu', 'tsudev-tsudev', 'tsumind-dev', 'b4djl1h', 'Tmy156']; // TMNC-EXCEPTION: tên GitHub cũ
 /** Tài khoản tự động không phải người (GitHub không gắn `type: Bot` cho chúng). */
 const AUTOMATION_LOGINS = [
@@ -66,7 +66,7 @@ const REPO_RE = /^tsumind-org\/[A-Za-z0-9._-]+$/;
 // Repo sản phẩm ở tổ chức RIÊNG của hệ (ngoài tsumind-org) - liệt kê TỪNG repo, không mở cả tổ chức. Thêm dòng chỉ
 // khi tài khoản tsumind-dev là admin của tổ chức đó (`gh api user/memberships/orgs/<tổ chức>`, đo 03/12/2026
 // TsuTmyLINK: admin, active). Đồng bộ với test packages/ui/test/ecosystem.test.ts.
-const EXTRA_REPOS = new Set(['TsuTmyLINK/tsutmylink']); // GHLINK-MAY: repo hỏi API GitHub khi chụp người đóng góp
+const EXTRA_REPOS = new Set(['TsuTmyLINK/tmylink']); // GHLINK-MAY: repo hỏi API GitHub khi chụp người đóng góp
 const OLD_NAMES = new Set([
   'tsudev', // TMNC-EXCEPTION: tên GitHub cũ
   'tsudev-files', // TMNC-EXCEPTION: tên GitHub cũ

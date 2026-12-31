@@ -1,6 +1,6 @@
 {
   "repos": {
-    "TsuTmyLINK/tsutmylink": 0,
+    "TsuTmyLINK/tmylink": 0,
     "tsumind-org/app-la-ban": 0,
     "tsumind-org/app-lich": 0,
     "tsumind-org/lotus-share": 254,
@@ -17,7 +17,7 @@
     "tsumind-org/tsutramon": 52
   },
   "visibility": {
-    "TsuTmyLINK/tsutmylink": "public",
+    "TsuTmyLINK/tmylink": "public",
     "tsumind-org/app-la-ban": "public",
     "tsumind-org/app-lich": "public",
     "tsumind-org/lotus-share": "public",

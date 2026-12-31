@@ -334,7 +334,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows', 'android'],
       website: 'https://tmylink.tsumind.com',
       // Trang Release, không link thẳng tệp có số phiên bản (WEB-0002 3c).
-      repo: 'TsuTmyLINK/tsutmylink', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
+      repo: 'TsuTmyLINK/tmylink', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/tmylink.svg',
       logoLight: '/eco/tmylink-light.svg',
       tint: ['#0148cb', '#012a7a'],
