@@ -7,6 +7,7 @@ import {
   EmptyState,
   ECOSYSTEM_APPS,
   ECO_GAMES,
+  GAMES_HUB_URL,
   ECO_PLATFORM_LABEL,
   ECO_CATEGORY_LABEL,
   CommandStrip,
@@ -257,6 +258,16 @@ export default function AppsPage() {
               ))}
             </div>
           )}
+          <a
+            href={GAMES_HUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex min-h-11 items-center rounded-md text-sm font-medium text-link underline-offset-2 hover:underline"
+          >
+            Mở trang trò chơi TsuMIND
+            <span className="sr-only"> (mở ở tab mới)</span>
+            <span aria-hidden="true">&nbsp;→</span>
+          </a>
         </section>
 
         {/* Bản RÚT GỌN của "Cài bằng lệnh" (bản đầy đủ + bộ dựng lệnh ở `/install`, PG-06). Giữ id `cai-bang-lenh`:

@@ -24,6 +24,7 @@ import { CONSOLE_URL, ID_URL, LEGACY_MAIN_URLS, MAIN_URL } from './lib/siteUrls'
 import { NavBaseProvider, useNavBase, withBase } from './lib/navBase';
 import {
   ECOSYSTEM_APPS,
+  GAMES_HUB_URL,
   ECO_GAMES,
   ECO_PLATFORM_LABEL,
   ADR0009_STOPPED,
@@ -50,6 +51,7 @@ export {
   LEGACY_MAIN_URLS,
   MAIN_URL,
   ECOSYSTEM_APPS,
+  GAMES_HUB_URL,
   ECO_GAMES,
   ECO_PLATFORM_LABEL,
   ADR0009_STOPPED,

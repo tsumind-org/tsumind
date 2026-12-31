@@ -550,6 +550,9 @@ export type EcoGame = {
   icon: string;
 };
 
+// Danh mục chung của mọi trò chơi, do repo game-kit phát hành; dữ liệu gốc của ECO_GAMES là danh-muc.json ở đó.
+export const GAMES_HUB_URL = 'https://game.tsumind.com/';
+
 export const ECO_GAMES: EcoGame[] = (
   [
     {
