@@ -69,6 +69,7 @@ const ALLOWED_HOSTS = [
   'apps.microsoft.com',
   'apps.apple.com',
   'tsumind.com',
+  'game.tsumind.com', // APK trò chơi (`/tai/<tệp có số bản>.apk`)
   'tsudev.com', // TMNC-EXCEPTION: bản phát hành cũ còn trỏ tên cũ (cầu nối tới TM11)
 ]
 /**

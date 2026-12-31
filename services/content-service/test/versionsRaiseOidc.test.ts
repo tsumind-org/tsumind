@@ -124,3 +124,21 @@ test('mỗi repo chỉ thuộc một sản phẩm; ID là chuỗi số', () => {
   expect(new Set(ds.map((r) => r.repositoryId)).size).toBe(ds.length)
   for (const r of ds) expect(`${r.repositoryId}/${r.ownerId}`).toMatch(/^\d+\/\d+$/)
 })
+
+test('năm trò chơi TsuGameLabs đăng ký đúng tổ chức, không trò nào nâng được bằng repo của trò khác', async () => {
+  const ma = [
+    'chu-chim-vo-canh',
+    'lat-manh-ghep',
+    'luyen-go-phim',
+    'noi-hinh-giong-nhau',
+    'xin-chao-nui-cam',
+  ]
+  for (const id of ma) expect(o.REPOS.get(id)?.ownerId).toBe('355348049')
+  const r = o.REPOS.get('lat-manh-ghep')
+  const token = await ky({ repository_id: r.repositoryId, repository_owner_id: r.ownerId })
+  expect(await check(token, 'lat-manh-ghep', 'github')).toMatchObject({ ok: true })
+  expect(await check(token, 'luyen-go-phim', 'github')).toMatchObject({
+    status: 401,
+    reason: 'repository',
+  })
+})
