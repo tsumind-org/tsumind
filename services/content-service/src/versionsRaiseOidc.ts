@@ -46,8 +46,11 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map<string, Repo>([
   // Trò chơi TsuGameLabs: đăng ký không khoá bản nào, chỉ lượt nâng `latest` đầu tiên mới có tác dụng.
   ['chu-chim-vo-canh', { repositoryId: '1454732084', ownerId: ORG_GAMELABS }],
   ['lat-manh-ghep', { repositoryId: '1454732186', ownerId: ORG_GAMELABS }],
-  // Chỉ còn bản Windows: nâng kênh `github` sẽ khoá app Android 1.1.1 mà không có gói để cập nhật.
-  ['luyen-go-phim', { repositoryId: '1454732441', ownerId: ORG_GAMELABS, channels: ['windows'] }],
+  // `github` = Android, `windows` = Windows, số bản đi riêng: chỉ nâng kênh khi gói của ĐÚNG nền tảng đã tải được.
+  [
+    'luyen-go-phim',
+    { repositoryId: '1454732441', ownerId: ORG_GAMELABS, channels: ['github', 'windows'] },
+  ],
   ['nuicam3d', { repositoryId: '1415677682', ownerId: ORG_GAMELABS }],
   ['noi-hinh-giong-nhau', { repositoryId: '1454732311', ownerId: ORG_GAMELABS }],
   ['xin-chao-nui-cam', { repositoryId: '1454731848', ownerId: ORG_GAMELABS }],

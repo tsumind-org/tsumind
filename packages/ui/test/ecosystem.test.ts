@@ -60,8 +60,8 @@ describe('mục Trò chơi (phiếu 20261112-02)', () => {
       );
     }
     expect(ECO_GAMES.filter((g) => g.platform === 'web').map((g) => g.id)).toEqual(['nuicam3d']);
-    expect(ECO_GAMES.filter((g) => g.platform === 'windows').map((g) => g.id)).toEqual([
-      'luyen-go-phim',
+    expect(ECO_GAMES.filter((g) => g.soon).map((g) => [g.id, g.platform, g.soon])).toEqual([
+      ['luyen-go-phim', 'android', 'windows'],
     ]);
   });
 
