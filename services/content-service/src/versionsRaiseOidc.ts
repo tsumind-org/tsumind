@@ -11,7 +11,7 @@
 //  3. Giới hạn kênh (và trạng thái VÔ HIỆU) của `VERSIONS_RAISE_TOKENS` áp cho cả đường này.
 //  4. Không lấy được khoá của GitHub ⇒ 503, không bao giờ cho qua.
 import { createRemoteJWKSet, errors, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose'
-import type { RaiseConfig } from './versionsRaiseAuth'
+import { raiseEntry, type RaiseConfig } from './versionsRaiseAuth'
 
 export const ISSUER = 'https://token.actions.githubusercontent.com'
 export const AUDIENCE = 'https://tsumind.com/api/versions/raise-oidc'
@@ -39,6 +39,7 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map([
   ['tsulich', { repositoryId: '1494504498', ownerId: ORG_TSUMIND }], // app-lich
   ['tsuscan', { repositoryId: '1461766636', ownerId: ORG_TSUMIND }],
   ['tsuswico', { repositoryId: '1338164150', ownerId: ORG_TSUMIND }],
+  ['tmylink', { repositoryId: '1292985292', ownerId: ORG_TMYLINK }], // mã mới của tsutmylink (`MA_CU`)
   ['tsutmylink', { repositoryId: '1292985292', ownerId: ORG_TMYLINK }],
   ['tsutramon', { repositoryId: '1450381650', ownerId: ORG_TSUMIND }],
   // Trò chơi TsuGameLabs: đăng ký không khoá bản nào, chỉ lượt nâng `latest` đầu tiên mới có tác dụng.
@@ -114,7 +115,7 @@ export async function checkRaiseOidc(
   if (c.environment !== ENVIRONMENT) return bad('environment')
   if (typeof c.ref !== 'string' || !REF_RE.test(c.ref)) return bad('ref')
 
-  const entry = cfg.perProduct.get(product)
+  const entry = raiseEntry(cfg, product)
   if (entry?.channels && !entry.channels.includes(channel)) {
     return { ok: false, status: 403, error: 'channel_not_allowed' }
   }

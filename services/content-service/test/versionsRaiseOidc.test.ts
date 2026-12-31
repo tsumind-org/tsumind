@@ -3,7 +3,7 @@ export {}
 const jose = require('jose')
 const { createHash } = require('crypto')
 const o = require('../src/versionsRaiseOidc')
-const { parseRaiseConfig } = require('../src/versionsRaiseAuth')
+const { MA_CU, parseRaiseConfig } = require('../src/versionsRaiseAuth')
 
 const EMPTY = parseRaiseConfig('')
 const DISK = o.REPOS.get('tsudisk')
@@ -119,8 +119,26 @@ test('không lấy được khoá GitHub ⇒ 503, log không chứa token', asyn
   log.mockRestore()
 })
 
-test('mỗi repo chỉ thuộc một sản phẩm; ID là chuỗi số', () => {
-  const ds = [...o.REPOS.values()] as { repositoryId: string; ownerId: string }[]
+test('mã mới tmylink: đúng repo của tsutmylink, chung giới hạn kênh và trạng thái VÔ HIỆU', async () => {
+  const r = o.REPOS.get('tsutmylink')
+  const token = await ky({ repository_id: r.repositoryId, repository_owner_id: r.ownerId })
+  expect((await check(token, 'tmylink')).ok).toBe(true)
+  expect(await check(await ky(), 'tmylink')).toMatchObject({ status: 401, reason: 'repository' })
+  const h = createHash('sha256').update('x').digest('hex')
+  const cfg = parseRaiseConfig(`tsutmylink:${h}:github`)
+  expect((await check(token, 'tmylink', 'github', cfg)).ok).toBe(true)
+  expect(await check(token, 'tmylink', 'scoop', cfg)).toMatchObject({ status: 403 })
+  const voHieu = parseRaiseConfig(`tsutmylink:${h}; tsutmylink:${h}`)
+  expect(await check(token, 'tmylink', 'github', voHieu)).toMatchObject({ status: 403 })
+})
+
+test('mỗi repo chỉ thuộc một sản phẩm (trừ mã mới khai ở MA_CU); ID là chuỗi số', () => {
+  for (const [moi, cu] of MA_CU) {
+    expect(o.REPOS.get(moi)).toBeDefined()
+    expect(o.REPOS.get(moi)).toEqual(o.REPOS.get(cu))
+  }
+  const ma = (Array.from(o.REPOS.keys()) as string[]).filter((m) => !MA_CU.has(m))
+  const ds = ma.map((m) => o.REPOS.get(m) as { repositoryId: string; ownerId: string })
   expect(new Set(ds.map((r) => r.repositoryId)).size).toBe(ds.length)
   for (const r of ds) expect(`${r.repositoryId}/${r.ownerId}`).toMatch(/^\d+\/\d+$/)
 })
