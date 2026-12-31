@@ -15,6 +15,8 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2026.12.31.5 - 31/12/2026 - Bấm nhanh vào menu Hệ sinh thái không còn đóng ngay menu vừa mở (#876); backend nhận sáu trò chơi vào bản kê phiên bản (#875)
+- deploy-2026.12.31.4 - 31/12/2026 - Lối vào trang trò chơi `game.tsumind.com` ở menu và trang Ứng dụng (#874)
 - deploy-2026.12.31.3 - 31/12/2026 - Quân X, O kiểu trò chơi ở nền bàn cờ chế độ Sáng (#872)
 - deploy-2026.12.31.2 - 31/12/2026 - Chế độ Sáng dùng nền bàn cờ ca rô thay nền vải bị chói (#870)
 - deploy-2026.12.31.1 - 31/12/2026 - Chế độ Sáng có nền vải cuộn sóng, bỏ quầng cong ở đỉnh trang chủ (#868)

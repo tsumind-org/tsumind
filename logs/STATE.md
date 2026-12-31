@@ -1,5 +1,11 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 31/12/2026 - `deploy-2026.12.31.5` (`tsumind.com` `ef588954`, `console.` `9836a745`, #876) và `deploy-2026.12.31.4` (#874), qua `duyet-pr.py`: lối vào `game.tsumind.com` ở menu
+> và `/apps`; sửa lỗi bấm nhanh vào menu Hệ sinh thái thì menu tự đóng. Đã đo trên trang thật ở máy tính và khổ điện thoại; menu trong `console.` chưa đo (sau Cloudflare Access).
+> Render `6d67112c` (#875): bản kê nhận OIDC của sáu trò chơi (so ID repo, không so tên) và host `game.tsumind.com`. Token giả bị 401; CHƯA có lượt nâng thật.
+> KẾ TIẾP: chờ phiên game-kit nhắn "1.1.1 đã tải được" rồi mới nâng `latest`. Chờ phiên Núi Cấm 3D nhắn khi APK tải được và `game.tsumind.com/nuicam3d/` trả 200, rồi đổi thẻ
+> `nuicam3d` sang Android ở `ecosystem.ts` cùng câu "chơi ngay trên trình duyệt" ở `HomeShowcase.tsx`, `apps.tsx`.
+
 > 31/12/2026 - `deploy-2026.12.31.3` (chỉ `tsumind.com` `a6ba1331`, #872, qua `duyet-pr.py`): quân X, O vẽ lại kiểu trò chơi, thêm token `game-o`. Đã đo trên
 > trang thật như bản trước, đều đúng. Chưa thử trên điện thoại thật.
 
