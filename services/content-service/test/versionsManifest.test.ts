@@ -95,6 +95,17 @@ describe('chữ ký tách + JWKS', () => {
 })
 
 describe('verifyDownload (chốt chặn theo kênh)', () => {
+  test('APK trò chơi ở game.tsumind.com: nhận tệp đúng số bản, từ chối số bản khác và tên miền con khác', async () => {
+    const apk = 'https://game.tsumind.com/tai/tsumind-luyen-go-phim-1.1.1-arm64-v8a.apk'
+    const f = fakeFetch({ [apk]: res(200) })
+    expect(await v.verifyDownload(apk, '1.1.1', 'github', f)).toEqual({ ok: true, finalUrl: apk })
+    expect((await v.verifyDownload(apk, '1.1.2', 'github', f)).ok).toBe(false)
+    const la = apk.replace('game.', 'game2.')
+    expect((await v.verifyDownload(la, '1.1.1', 'github', fakeFetch({ [la]: res(200) }))).ok).toBe(
+      false
+    )
+  })
+
   test('releases/latest → tag đúng phiên bản → 200 ⇒ đạt', async () => {
     const f = fakeFetch({ [LATEST]: res(302, TAG), [TAG]: res(200) })
     expect(await v.verifyDownload(LATEST, '26.11.2601', 'github', f)).toEqual({

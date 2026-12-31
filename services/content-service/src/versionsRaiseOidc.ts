@@ -21,6 +21,7 @@ const REF_RE = /^refs\/(heads\/main|tags\/v[0-9][0-9A-Za-z.-]*)$/
 
 const ORG_TSUMIND = '354357974'
 const ORG_TMYLINK = '363902666'
+const ORG_GAMELABS = '355348049'
 
 type Repo = { repositoryId: string; ownerId: string }
 
@@ -40,6 +41,13 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map([
   ['tsuswico', { repositoryId: '1338164150', ownerId: ORG_TSUMIND }],
   ['tsutmylink', { repositoryId: '1292985292', ownerId: ORG_TMYLINK }],
   ['tsutramon', { repositoryId: '1450381650', ownerId: ORG_TSUMIND }],
+  // Trò chơi TsuGameLabs: đăng ký không khoá bản nào, chỉ lượt nâng `latest` đầu tiên mới có tác dụng.
+  ['chu-chim-vo-canh', { repositoryId: '1454732084', ownerId: ORG_GAMELABS }],
+  ['lat-manh-ghep', { repositoryId: '1454732186', ownerId: ORG_GAMELABS }],
+  ['luyen-go-phim', { repositoryId: '1454732441', ownerId: ORG_GAMELABS }],
+  ['nuicam3d', { repositoryId: '1415677682', ownerId: ORG_GAMELABS }],
+  ['noi-hinh-giong-nhau', { repositoryId: '1454732311', ownerId: ORG_GAMELABS }],
+  ['xin-chao-nui-cam', { repositoryId: '1454731848', ownerId: ORG_GAMELABS }],
 ])
 
 export type OidcCheck =
