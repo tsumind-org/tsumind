@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, Badge } from '@tsumind/ui';
+import { Icon, Badge, ECO_PLATFORM_LABEL } from '@tsumind/ui';
 import type { EcoGame } from '@tsumind/ui';
 import EcoIcon from './EcoIcon';
 import InstallCommands from './InstallCommands';
@@ -12,8 +12,8 @@ import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
 /**
  * Thẻ một trò chơi của hệ sinh thái (mục "Trò chơi" ở /apps).
  *
- * App Android: nút chính mở trang tải ở game.tsumind.com (trang đó chọn tệp APK theo máy). Game web: nút
- * chính mở tab mới để chơi. Game đã có bản
+ * Bản cài (Android, Windows): nút chính mở trang tải ở game.tsumind.com; bản chưa phát hành (`soon`) thì nút
+ * chỉ mời xem giới thiệu. Game web: nút chính mở tab mới để chơi. Game đã có bản
  * cài máy tính trong kho pkg.tsumind.com (`pkg`) thì hiện thêm khối lệnh APT/DNF
  * (phiếu 20261113-01) và CHỌN ĐƯỢC như thẻ app để vào lệnh cài gộp. Không nhúng
  * iframe - game cấm đóng khung (`frame-ancestors 'self'`). Repo private ⇒ nhãn PRIVATE (ECO2,
@@ -25,8 +25,16 @@ type Props = {
   onToggle?: (id: string) => void;
 };
 
+const ACTION = {
+  android: { icon: 'download', label: 'Tải cho Android' },
+  windows: { icon: 'download', label: 'Tải cho Windows' },
+  web: { icon: 'play', label: 'Chơi ngay' },
+} as const;
+const SOON_ACTION = { icon: 'info', label: 'Xem giới thiệu' } as const;
+
 export default function EcoGameCard({ game, selected, onToggle }: Props) {
   const selectable = Boolean(game.pkg && onToggle);
+  const action = game.soon ? SOON_ACTION : ACTION[game.platform];
   return (
     // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài".
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
@@ -72,8 +80,8 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
           rel="noopener noreferrer"
           className="group inline-flex h-8 items-center gap-1.5 rounded-md border border-primary-hover bg-primary px-3 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover"
         >
-          <Icon name={game.platform === 'android' ? 'download' : 'play'} size={16} />
-          {game.platform === 'android' ? 'Tải cho Android' : 'Chơi ngay'}
+          <Icon name={action.icon} size={16} />
+          {action.label}
           <ExternalArrow />
           <span className="sr-only"> {game.name} (mở tab mới)</span>
         </a>
@@ -89,7 +97,20 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
         )}
       </div>
 
-      <PlatformRow platforms={game.pkg ? [game.platform, 'linux'] : [game.platform]} />
+      {game.soon && game.platform !== 'web' ? (
+        <PlatformRow
+          platforms={[]}
+          other={[
+            {
+              label: ECO_PLATFORM_LABEL[game.platform],
+              icons: [game.platform],
+              status: 'soon',
+            },
+          ]}
+        />
+      ) : (
+        <PlatformRow platforms={game.pkg ? [game.platform, 'linux'] : [game.platform]} />
+      )}
     </article>
   );
 }

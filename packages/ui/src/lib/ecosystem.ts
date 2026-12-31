@@ -522,8 +522,10 @@ export type EcoGame = {
   genre: string;
   tagline: string;
   website: string;
-  // Nơi chơi: `android` = cài APK từ trang `website`; `web` = mở `website` là chơi.
-  platform: 'android' | 'web';
+  // Nơi chơi: `android`/`windows` = tải bản cài từ trang `website`; `web` = mở `website` là chơi.
+  platform: 'android' | 'windows' | 'web';
+  // Bản cho `platform` chưa phát hành: thẻ ghi "sắp có" và không mời tải. Gỡ khi tệp cài đã tải được.
+  soon?: true;
   openSource: false;
   /**
    * Bản cài máy tính trong kho APT/RPM (Tauri, repo `TsuGameLabs/tsumind-<id>-releases`) -
@@ -632,16 +634,14 @@ export const ECO_GAMES: EcoGame[] = (
       // Lệch NGUYÊN VĂN danh-muc.json có chủ ý (ECO2): thẻ PRIVATE không được có chữ "mã nguồn mở"
       // (PRODUCT_POLICY 3.7.7) - câu gốc nói về dự án thượng nguồn, dễ đọc thành chính trò chơi này.
       tagline:
-        'Luyện gõ phím ngoại tuyến: đo WPM, độ chính xác, theo dõi tiến bộ cục bộ. Phát triển từ một dự án theo giấy phép MIT.',
+        'Luyện gõ mười ngón trên máy tính Windows: đo WPM, độ chính xác, chỉ ra phím hay gõ sai. Chạy ngoại tuyến. Phát triển từ một dự án theo giấy phép MIT.',
       website: 'https://game.tsumind.com/luyen-go-phim/',
-      platform: 'android',
+      // Chỉ còn bản Windows (ADR-0004 của game-kit). Chưa có `shot`: ảnh cũ là của bản Android.
+      platform: 'windows',
+      soon: true,
       openSource: false,
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
-      shot: {
-        src: '/eco/anh/game-luyen-go-phim.webp',
-        alt: 'Ảnh chụp màn hình Luyện Gõ Phím: đang gõ một đoạn văn tiếng Việt',
-      },
       tint: ['#4f46e5', '#1e1b4b'],
       icon: 'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M8 14h8',
     },

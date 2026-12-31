@@ -6,8 +6,9 @@ import { ECO_GAMES } from '../../../packages/ui/src/lib/ecosystem';
 describe('ảnh chụp trò chơi (WEB-0055)', () => {
   const games = ECO_GAMES.filter((g) => g.shot);
 
-  it('có đủ năm trò chơi', () => {
-    expect(games).toHaveLength(5);
+  it('mọi trò chơi Android đều có ảnh', () => {
+    const android = ECO_GAMES.filter((g) => g.platform === 'android');
+    expect(games.map((g) => g.id)).toEqual(android.map((g) => g.id));
   });
 
   it.each(games.map((g) => [g.id, g] as const))('%s: tệp có thật, nhẹ, có mô tả', (_id, g) => {
