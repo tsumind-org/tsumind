@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   ECOSYSTEM_APPS,
   ECO_GAMES,
+  GAMES_HUB_URL,
   ECO_CATEGORY_LABEL,
   type EcoApp,
   type EcoCategory,
@@ -142,6 +143,13 @@ export const EcosystemMenu = ({ base }: Props) => {
                     </li>
                   ))}
                 </ul>
+                <a
+                  href={GAMES_HUB_URL}
+                  onClick={close}
+                  className="mt-1 block px-2 py-1.5 rounded-md text-sm text-fg-secondary hover:bg-hovered hover:text-fg"
+                >
+                  Mọi trò chơi →
+                </a>
               </div>
               <div className="border-t border-line pt-4 space-y-1">
                 <a
