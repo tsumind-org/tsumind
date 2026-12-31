@@ -12,8 +12,8 @@ import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
 /**
  * Thẻ một trò chơi của hệ sinh thái (mục "Trò chơi" ở /apps).
  *
- * Bản cài (Android, Windows): nút chính mở trang tải ở game.tsumind.com; bản chưa phát hành (`soon`) thì nút
- * chỉ mời xem giới thiệu. Game web: nút chính mở tab mới để chơi. Game đã có bản
+ * Bản cài (Android, Windows): nút chính mở trang tải ở game.tsumind.com; nền tảng chưa phát hành (`soon`) chỉ
+ * ghi ở hàng nền tảng. Game web: nút chính mở tab mới để chơi. Game đã có bản
  * cài máy tính trong kho pkg.tsumind.com (`pkg`) thì hiện thêm khối lệnh APT/DNF
  * (phiếu 20261113-01) và CHỌN ĐƯỢC như thẻ app để vào lệnh cài gộp. Không nhúng
  * iframe - game cấm đóng khung (`frame-ancestors 'self'`). Repo private ⇒ nhãn PRIVATE (ECO2,
@@ -30,11 +30,10 @@ const ACTION = {
   windows: { icon: 'download', label: 'Tải cho Windows' },
   web: { icon: 'play', label: 'Chơi ngay' },
 } as const;
-const SOON_ACTION = { icon: 'info', label: 'Xem giới thiệu' } as const;
 
 export default function EcoGameCard({ game, selected, onToggle }: Props) {
   const selectable = Boolean(game.pkg && onToggle);
-  const action = game.soon ? SOON_ACTION : ACTION[game.platform];
+  const action = ACTION[game.platform];
   return (
     // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài".
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
@@ -97,20 +96,14 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
         )}
       </div>
 
-      {game.soon && game.platform !== 'web' ? (
-        <PlatformRow
-          platforms={[]}
-          other={[
-            {
-              label: ECO_PLATFORM_LABEL[game.platform],
-              icons: [game.platform],
-              status: 'soon',
-            },
-          ]}
-        />
-      ) : (
-        <PlatformRow platforms={game.pkg ? [game.platform, 'linux'] : [game.platform]} />
-      )}
+      <PlatformRow
+        platforms={game.pkg ? [game.platform, 'linux'] : [game.platform]}
+        other={
+          game.soon && [
+            { label: ECO_PLATFORM_LABEL[game.soon], icons: [game.soon], status: 'soon' },
+          ]
+        }
+      />
     </article>
   );
 }

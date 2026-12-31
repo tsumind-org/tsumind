@@ -162,13 +162,14 @@ test('sáu trò chơi TsuGameLabs đăng ký đúng tổ chức, không trò nà
   })
 })
 
-test('luyen-go-phim chỉ nâng được kênh windows: nâng github sẽ khoá app Android không còn gói cập nhật', async () => {
+test('luyen-go-phim chỉ nâng được kênh github (Android) và windows, kênh khác 403', async () => {
   const g = o.REPOS.get('luyen-go-phim')
   const token = await ky({ repository_id: g.repositoryId, repository_owner_id: g.ownerId })
-  expect(await check(token, 'luyen-go-phim', 'github')).toEqual({
+  expect(await check(token, 'luyen-go-phim', 'scoop')).toEqual({
     ok: false,
     status: 403,
     error: 'channel_not_allowed',
   })
+  expect((await check(token, 'luyen-go-phim', 'github')).ok).toBe(true)
   expect((await check(token, 'luyen-go-phim', 'windows')).ok).toBe(true)
 })
