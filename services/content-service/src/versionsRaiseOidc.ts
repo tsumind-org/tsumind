@@ -45,6 +45,7 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map([
   ['chu-chim-vo-canh', { repositoryId: '1454732084', ownerId: ORG_GAMELABS }],
   ['lat-manh-ghep', { repositoryId: '1454732186', ownerId: ORG_GAMELABS }],
   ['luyen-go-phim', { repositoryId: '1454732441', ownerId: ORG_GAMELABS }],
+  ['nuicam3d', { repositoryId: '1415677682', ownerId: ORG_GAMELABS }],
   ['noi-hinh-giong-nhau', { repositoryId: '1454732311', ownerId: ORG_GAMELABS }],
   ['xin-chao-nui-cam', { repositoryId: '1454731848', ownerId: ORG_GAMELABS }],
 ])

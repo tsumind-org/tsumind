@@ -125,12 +125,13 @@ test('mỗi repo chỉ thuộc một sản phẩm; ID là chuỗi số', () => {
   for (const r of ds) expect(`${r.repositoryId}/${r.ownerId}`).toMatch(/^\d+\/\d+$/)
 })
 
-test('năm trò chơi TsuGameLabs đăng ký đúng tổ chức, không trò nào nâng được bằng repo của trò khác', async () => {
+test('sáu trò chơi TsuGameLabs đăng ký đúng tổ chức, không trò nào nâng được bằng repo của trò khác', async () => {
   const ma = [
     'chu-chim-vo-canh',
     'lat-manh-ghep',
     'luyen-go-phim',
     'noi-hinh-giong-nhau',
+    'nuicam3d',
     'xin-chao-nui-cam',
   ]
   for (const id of ma) expect(o.REPOS.get(id)?.ownerId).toBe('355348049')
