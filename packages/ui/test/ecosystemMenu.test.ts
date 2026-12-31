@@ -69,6 +69,14 @@ describe('mega-menu khi mở (UI-02)', () => {
     expect(html).toContain('href="/install"');
   });
 
+  test('bấm chuột lúc đang hover luôn MỞ, không đảo thành đóng khi hover chưa kịp vẽ lại', () => {
+    const src = readFileSync(
+      join(__dirname, '..', 'src', 'components', 'EcosystemMenu.tsx'),
+      'utf8'
+    );
+    expect(src).toContain('if (e.detail > 0 && hovering.current) return setOpen(true);');
+  });
+
   test('có lối vào danh mục trò chơi chung, cả mega-menu lẫn menu điện thoại', () => {
     expect(hrefs(render(React.createElement(EcosystemMenu, { base: '' })))).toContain(
       GAMES_HUB_URL

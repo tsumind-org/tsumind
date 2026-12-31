@@ -61,8 +61,9 @@ export const EcosystemMenu = ({ base }: Props) => {
     timer.current = setTimeout(close, HOVER_CLOSE_MS);
   };
   const onClick = (e: React.MouseEvent) => {
-    // Bấm CHUỘT lúc đang mở vì hover ⇒ giữ mở. Enter/Space (`detail === 0`) luôn đảo trạng thái.
-    if (e.detail > 0 && hovering.current && open) return;
+    // Bấm CHUỘT lúc đang hover ⇒ luôn mở. Enter/Space (`detail === 0`) luôn đảo trạng thái.
+    // Không xét `open`: bấm nhanh thì hover chưa kịp vẽ lại, `open` còn là false và `toggle` sẽ đóng ngay menu vừa mở.
+    if (e.detail > 0 && hovering.current) return setOpen(true);
     toggle();
   };
 
