@@ -99,6 +99,9 @@ const SOURCES = {
     src: 'https://luyen-go-phim.tsumind.com/brand/mark-512.png',
     mode: 'cut-bg',
   },
+  // 01/01/2027: `brand/nguon/logo-goc.svg` của repo game, bỏ ô nền trời; bản Sáng đổi viên trắng sang xanh nền gốc.
+  'game-hop-nhat-hinh-tron': { src: 'source/eco/game-hop-nhat-hinh-tron.svg' },
+  'game-hop-nhat-hinh-tron-light': { src: 'source/eco/game-hop-nhat-hinh-tron-light.svg' },
   // nuicam3d vẫn dùng tệp gốc (biểu tượng + chữ) tới khi website của nó có /brand/mark-512.png.
   'game-nuicam3d': {
     src: 'source/eco/game-nuicam3d.png',

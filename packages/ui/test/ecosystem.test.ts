@@ -51,8 +51,8 @@ describe('lệnh cài từ kho APT/RPM pkg.tsumind.com', () => {
 });
 
 describe('mục Trò chơi (phiếu 20261112-02)', () => {
-  it('sáu game, id duy nhất; bản cài ở game.tsumind.com/<id>/, game web ở <id>.tsumind.com', () => {
-    expect(ECO_GAMES).toHaveLength(6);
+  it('bảy game, id duy nhất; bản cài ở game.tsumind.com/<id>/, game web ở <id>.tsumind.com', () => {
+    expect(ECO_GAMES).toHaveLength(7);
     expect(new Set(ECO_GAMES.map((g) => g.id)).size).toBe(ECO_GAMES.length);
     for (const g of ECO_GAMES) {
       expect(g.website).toBe(
@@ -62,6 +62,7 @@ describe('mục Trò chơi (phiếu 20261112-02)', () => {
     expect(ECO_GAMES.filter((g) => g.platform === 'web').map((g) => g.id)).toEqual(['nuicam3d']);
     expect(ECO_GAMES.filter((g) => g.soon).map((g) => [g.id, g.platform, g.soon])).toEqual([
       ['luyen-go-phim', 'android', 'windows'],
+      ['hop-nhat-hinh-tron', 'android', 'android'],
     ]);
   });
 
@@ -111,7 +112,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
     }
   });
 
-  it('sáu trò chơi đều có logo riêng (chủ dự án giao 13/11/2026)', () => {
+  it('mọi trò chơi đều có logo riêng (chủ dự án giao 13/11/2026)', () => {
     expect(ECO_GAMES.map((g) => g.logo)).toEqual(ECO_GAMES.map((g) => `/eco/game-${g.id}.webp`));
   });
 

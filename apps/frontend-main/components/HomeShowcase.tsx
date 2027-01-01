@@ -93,7 +93,7 @@ function GameCarousel() {
       onBlur={() => setPaused(false)}
       role="group"
       aria-roledescription="băng chuyền"
-      aria-label="Các trò chơi đang có"
+      aria-label="Các trò chơi của TsuMIND"
     >
       {/* Nền: màu PHẲNG của trò + lưới điểm ảnh vẽ bằng màu thứ hai của trò (Phase UX3-n bỏ dải chuyển
           sắc), chồng logo phóng to + làm mờ. Mọi lớp vẽ sẵn và chỉ đổi độ mờ ⇒ chuyển cảnh mượt. */}
@@ -156,7 +156,10 @@ function GameCarousel() {
               aria-live="polite"
             >
               <p className="text-sm font-semibold">{g.name}</p>
-              <p className="text-xs text-white/80">{g.genre}</p>
+              <p className="text-xs text-white/80">
+                {g.genre}
+                {g.soon === g.platform && ' · Sắp ra mắt'}
+              </p>
             </div>
           </div>
           {g.shot && (
