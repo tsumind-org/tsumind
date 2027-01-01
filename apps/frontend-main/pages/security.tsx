@@ -166,8 +166,9 @@ export default function SecurityPage() {
           <h3 className="mt-6 font-semibold text-fg">Tuyên bố đã ký theo từng sản phẩm</h3>
           <p className="mt-2 text-fg-secondary">
             Mỗi sản phẩm công bố một tệp nói rõ khoá ký không đổi, ký bằng chính khoá đó. Tải tệp và
-            chữ ký rồi kiểm bằng khoá công khai bạn đã có từ bản cũ. Sản phẩm chưa có trong danh
-            sách: tuyên bố đang chuẩn bị.
+            chữ ký rồi kiểm bằng khoá công khai bạn đã có từ bản cũ. Sản phẩm đã thay khoá thì ghi rõ
+            ở tên: tệp ký bằng khoá mới, kiểm thêm bằng Sigstore. Sản phẩm chưa có trong danh sách:
+            tuyên bố đang chuẩn bị.
           </p>
           <ul className="mt-3 space-y-4">
             {KEY_CONTINUITY.map((k) => {
