@@ -677,8 +677,7 @@ export const ECO_GAMES: EcoGame[] = (
       tagline:
         'Thả vật phẩm tròn, ghép hai vật giống nhau thành vật lớn hơn - từ Giọt Sương tới Đỉnh Núi Cấm - và đừng để chồng vật chạm vạch đỏ.',
       website: 'https://game.tsumind.com/hop-nhat-hinh-tron/',
-      platform: 'android',
-      soon: 'android',
+      platform: 'android', // 1.0.0, đã tải hai APK và so SHA-256 02/01/2027
       repo: 'TsuGameLabs/tsumind-hop-nhat-hinh-tron', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-hop-nhat-hinh-tron.webp',
       logoLight: '/eco/game-hop-nhat-hinh-tron-light.webp',
