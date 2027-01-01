@@ -592,7 +592,7 @@ export const ECO_GAMES: EcoGame[] = (
       logoLight: '/eco/game-xin-chao-nui-cam-light.webp',
       shot: {
         src: '/eco/anh/game-xin-chao-nui-cam.webp',
-        alt: 'Ảnh chụp màn hình Xin Chào Núi Cấm: bảng ghép đang chơi, 660 điểm',
+        alt: 'Ảnh chụp màn hình Xin Chào Núi Cấm: bảng ghép đang chơi, 60 điểm',
       },
       tint: ['#16a34a', '#14532d'],
       icon: 'M3 19 9.5 8l4 6.5 2-3L21 19zM16.5 6a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
@@ -610,7 +610,7 @@ export const ECO_GAMES: EcoGame[] = (
       logoLight: '/eco/game-chu-chim-vo-canh-light.webp',
       shot: {
         src: '/eco/anh/game-chu-chim-vo-canh.webp',
-        alt: 'Ảnh chụp màn hình Chú Chim Vỗ Cánh: chim sáo bay giữa các vách đá, vừa nhặt trái thốt nốt',
+        alt: 'Ảnh chụp màn hình Chú Chim Vỗ Cánh: chim sáo bay giữa các vách đá trên Hồ Thủy Liêm, phía trước có trái thốt nốt',
       },
       tint: ['#d97706', '#78350f'],
       icon: 'M3 11c3-4 6-4 9 0 3-4 6-4 9 0M12 11v4.5M9.5 18.5h5',
@@ -627,7 +627,7 @@ export const ECO_GAMES: EcoGame[] = (
       logo: '/eco/game-lat-manh-ghep.webp',
       shot: {
         src: '/eco/anh/game-lat-manh-ghep.webp',
-        alt: 'Ảnh chụp màn hình Lật Mảnh Ghép: ván hai người, bàn 5 x 4',
+        alt: 'Ảnh chụp màn hình Lật Mảnh Ghép: cấp 3, chủ đề Thiên nhiên Việt Nam',
       },
       tint: ['#c026d3', '#701a75'],
       icon: 'M3.5 6h8v12h-8zM14.5 7.5 20 6l2 11.5-5.5 1.5M7.5 10.5v3',
@@ -644,7 +644,7 @@ export const ECO_GAMES: EcoGame[] = (
       logo: '/eco/game-noi-hinh-giong-nhau.webp',
       shot: {
         src: '/eco/anh/game-noi-hinh-giong-nhau.webp',
-        alt: 'Ảnh chụp màn hình Nối Hình Giống Nhau: tuyến nối hai hình gấu ở cấp 3',
+        alt: 'Ảnh chụp màn hình Nối Hình Giống Nhau: đường nối hai hình giống nhau ở cấp 5, chủ đề Chợ nổi miền Tây',
       },
       tint: ['#0d9488', '#134e4a'],
       icon: 'M4 4h5v5H4zM15 15h5v5h-5zM6.5 9v8.5H15',
@@ -656,16 +656,16 @@ export const ECO_GAMES: EcoGame[] = (
       // Lệch NGUYÊN VĂN danh-muc.json có chủ ý (ECO2): thẻ trò chơi không dùng chữ "mã nguồn mở"
       // - câu gốc nói về dự án thượng nguồn, dễ đọc thành chính trò chơi này.
       tagline:
-        'Luyện gõ mười ngón: đo WPM, độ chính xác, chỉ ra phím hay gõ sai. Chạy ngoại tuyến. Phát triển từ một dự án theo giấy phép MIT.',
+        'Luyện gõ mười ngón trên điện thoại Android và máy tính Windows: đo WPM, độ chính xác, chỉ ra phím hay gõ sai. Chạy ngoại tuyến. Phát triển từ một dự án theo giấy phép MIT.',
       website: 'https://game.tsumind.com/luyen-go-phim/',
       platform: 'android',
-      windows: true, // 1.2.1, đã tải và so SHA-256 01/01/2027
+      windows: true, // 1.3.0, đã tải và so SHA-256 02/01/2027
       repo: 'TsuGameLabs/tsumind-luyen-go-phim', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
       shot: {
         src: '/eco/anh/game-luyen-go-phim.webp',
-        alt: 'Ảnh chụp màn hình Luyện Gõ Phím: đang gõ một đoạn văn tiếng Việt',
+        alt: 'Ảnh chụp màn hình Luyện Gõ Phím: đang gõ các câu tiếng Việt, hàng phím chỉ phím kế tiếp',
       },
       tint: ['#4f46e5', '#1e1b4b'],
       icon: 'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M8 14h8',
