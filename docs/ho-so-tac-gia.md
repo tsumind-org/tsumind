@@ -17,7 +17,7 @@
 ## 2. Giới thiệu ngắn (2-4 câu)
 
 TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt. Các sản
-phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ liệu người dùng ngay trên thiết bị.
+phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và ưu tiên giữ dữ liệu người dùng ngay trên thiết bị.
 
 ## 3. Câu chuyện TsuMIND (tuỳ chọn, 1 đoạn)
 
@@ -41,7 +41,7 @@ phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ 
 
 ## 5. Lĩnh vực / thế mạnh (3-6 gạch đầu dòng)
 
-- Phần mềm Windows và Android giữ dữ liệu trên thiết bị, không tài khoản, không telemetry
+- Phần mềm Windows và Android ưu tiên giữ dữ liệu trên thiết bị, không telemetry
 - Phát hành có chữ ký số và kiểm toàn vẹn (SHA-256 + Ed25519, bản kê phiên bản có ký)
 - Website tốc độ cao
 - Chờ cập nhật
