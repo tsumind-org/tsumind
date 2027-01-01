@@ -127,7 +127,7 @@
       ]
     },
     "sound-db": {
-      "description": "Sound Db - máy đo âm thanh chính xác (dB, phổ FFT, octave, cao độ) cho Android, iOS, Windows, macOS, Linux và web. Một sản phẩm của TsuMIND.",
+      "description": "Sound dB - máy đo âm thanh chính xác (dB, phổ FFT, octave, cao độ) cho Android, iOS, Windows, macOS, Linux và web. Một sản phẩm của TsuMIND.",
       "homepage": "https://tsumind.com/apps",
       "topics": [
         "cloudflare-workers",
