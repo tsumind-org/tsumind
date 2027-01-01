@@ -132,7 +132,7 @@ export default function AppsPage() {
       <Seo
         title="Danh sách ứng dụng"
         path="/apps"
-        description="Mọi ứng dụng và trò chơi của hệ sinh thái TsuMIND ở một chỗ: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều app một lượt bằng một lệnh cho Windows hay Linux."
+        description="Mọi ứng dụng và trò chơi của hệ sinh thái TsuMIND ở một nơi: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều ứng dụng bằng một lệnh trên Windows, Linux."
       />
       {/* Đầu trang (vụn bánh mì, tiêu đề lớn, đoạn mô tả) gỡ 15/12/2026 theo yêu cầu chủ dự án - trang mở thẳng vào
           thẻ danh mục + ô lọc. Tiêu đề giữ cho trình đọc màn hình (mỗi trang một h1). */}

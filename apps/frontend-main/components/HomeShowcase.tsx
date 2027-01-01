@@ -28,7 +28,7 @@ const ITEMS: Item[] = [
   {
     tone: 'apps',
     title: 'Danh sách ứng dụng',
-    desc: 'Mọi app của hệ sinh thái ở một chỗ - tìm, lọc theo nền tảng, mở website riêng hoặc cài nhiều app một lượt bằng một lệnh.',
+    desc: 'Toàn bộ ứng dụng của hệ sinh thái ở một nơi: tìm, lọc theo nền tảng, mở website sản phẩm hoặc cài nhiều ứng dụng bằng một lệnh.',
     href: '/apps',
     cta: 'Duyệt ứng dụng',
     icon: 'package',
@@ -44,7 +44,7 @@ const ITEMS: Item[] = [
   {
     tone: 'games',
     title: 'Trò chơi',
-    desc: 'Trò chơi nhẹ cho máy Android; Luyện Gõ Phím có cả bản Windows, Núi Cấm 3D và Hợp Nhất Hình Tròn sắp ra mắt. Bấm mũi tên để xem từng trò.',
+    desc: 'Trò chơi gọn nhẹ cho Android. Luyện Gõ Phím có cả bản Windows; Núi Cấm 3D và Hợp Nhất Hình Tròn sắp ra mắt.',
     href: '/apps#tro-choi',
     cta: 'Xem tất cả trò chơi',
     icon: 'play',

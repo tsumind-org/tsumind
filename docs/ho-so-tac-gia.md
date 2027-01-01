@@ -3,7 +3,8 @@
 > Chủ dự án điền vào các ô `...` bên dưới (xoá dòng nào không muốn công khai). Nội dung ở đây sẽ hiện CÔNG KHAI trên
 > tsumind.com - đừng ghi số điện thoại cá nhân, địa chỉ nhà, số CCCD, số tài khoản. Agent chỉ dùng đúng những gì được
 > điền, không tự thêm thông tin. (10/12/2026: chủ dự án đưa nội dung mục 1-3 và cho phép agent tinh chỉnh + bổ sung
-> mục 4-5 theo mã nguồn thật; ô chưa có ghi "Chờ cập nhật".)
+> mục 4-5 theo mã nguồn thật; ô chưa có ghi "Chờ cập nhật". 02/01/2027: chủ dự án
+> cho phép agent viết lại câu chữ mục 2 và 5.)
 
 ## 1. Danh tính
 
@@ -16,8 +17,8 @@
 
 ## 2. Giới thiệu ngắn (2-4 câu)
 
-TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt. Các sản
-phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ liệu người dùng ngay trên thiết bị.
+TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt. Mỗi sản
+phẩm bắt đầu từ một nhu cầu thực tế và xử lý dữ liệu ngay trên thiết bị khi tính năng cho phép.
 
 ## 3. Câu chuyện TsuMIND (tuỳ chọn, 1 đoạn)
 
@@ -41,9 +42,9 @@ phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ 
 
 ## 5. Lĩnh vực / thế mạnh (3-6 gạch đầu dòng)
 
-- Phần mềm Windows và Android giữ dữ liệu trên thiết bị, không tài khoản, không telemetry
-- Phát hành có chữ ký số và kiểm toàn vẹn (SHA-256 + Ed25519, bản kê phiên bản có ký)
-- Website tốc độ cao
+- Phát triển ứng dụng Windows và Android, ưu tiên xử lý dữ liệu trên thiết bị
+- Ký số và kiểm tra toàn vẹn bản phát hành bằng SHA-256 và Ed25519
+- Xây dựng website tải nhanh, hiển thị tốt trên điện thoại và máy tính
 - Chờ cập nhật
 
 ## 6. Con số nổi bật

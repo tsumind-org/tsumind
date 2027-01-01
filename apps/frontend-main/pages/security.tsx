@@ -41,7 +41,7 @@ export default function SecurityPage() {
       />
       <PageHeader
         title="An toàn & bằng chứng tin cậy"
-        description="Mọi mục dưới đây có liên kết tới trang kết quả do bên thứ ba lưu trữ - bạn bấm vào là tự kiểm được, không cần tin lời chúng tôi."
+        description="Mỗi mục dưới đây dẫn tới trang kết quả do bên thứ ba lưu trữ để bạn tự kiểm tra."
         crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'An toàn' }]}
       />
 

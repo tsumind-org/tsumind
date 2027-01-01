@@ -10,12 +10,12 @@ export const HO_SO_TAC_GIA = {
   title: 'Lập trình viên độc lập - xây dựng hệ sinh thái phần mềm TsuMIND',
   intro: [
     'TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt.',
-    'Các sản phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ liệu người dùng ngay trên thiết bị.',
+    'Mỗi sản phẩm bắt đầu từ một nhu cầu thực tế và xử lý dữ liệu ngay trên thiết bị khi tính năng cho phép.',
   ],
   strengths: [
-    'Phần mềm Windows và Android giữ dữ liệu trên thiết bị, không tài khoản, không telemetry',
-    'Phát hành có chữ ký số và kiểm toàn vẹn (SHA-256 + Ed25519, bản kê phiên bản có ký)',
-    'Website tốc độ cao',
+    'Phát triển ứng dụng Windows và Android, ưu tiên xử lý dữ liệu trên thiết bị',
+    'Ký số và kiểm tra toàn vẹn bản phát hành bằng SHA-256 và Ed25519',
+    'Xây dựng website tải nhanh, hiển thị tốt trên điện thoại và máy tính',
   ],
   tech: [
     { group: 'Ngôn ngữ', items: ['TypeScript', 'Rust', 'Dart', 'C#', 'C++'] },
