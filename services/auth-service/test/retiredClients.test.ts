@@ -71,7 +71,7 @@ test('mốc ngừng: đúng 00:00 ngày 25/01/2027 giờ Việt Nam', () => {
   expect(isRetired('tsudisk', SAU)).toBe(true)
 })
 
-test('Sound Db (HD-0273) ngừng cùng mốc, trước mốc vẫn đăng nhập được', () => {
+test('Sound dB (HD-0273) ngừng cùng mốc, trước mốc vẫn đăng nhập được', () => {
   expect(isRetired('sounddb', TRUOC)).toBe(false)
   expect(isRetired('sounddb', SAU)).toBe(true)
 })

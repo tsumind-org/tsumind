@@ -3,7 +3,7 @@
 Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Hàng đợi việc ngắn hạn vẫn ở `logs/STATE.md` và phiếu
 `logs/handover/`; tệp này giữ các Phase dài và điều kiện mở khoá.
 
-## Phase TD-NGUNG - Ngừng tài khoản của TsuDisk và Sound Db (phiếu XD-0017, HD-0273, 25/12/2026)
+## Phase TD-NGUNG - Ngừng tài khoản của TsuDisk và Sound dB (phiếu XD-0017, HD-0273, 25/12/2026)
 
 - [x] Thông báo ở `/privacy` và trang Ứng dụng kết nối (`lib/retiredApps.ts`); mã khoá đăng nhập và xoá dữ liệu theo ngày (`retiredClients.ts`)
 - [x] (25/12/2026, `deploy-2026.12.25.6`) Deploy, thông báo hiện ở `/privacy`
