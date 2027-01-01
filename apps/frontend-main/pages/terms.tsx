@@ -49,9 +49,8 @@ const SECTIONS = [
             truy cập passkey).
           </li>
         </ul>
-        <h3>Miễn phí cho người dùng cá nhân</h3>
+        <h3>Giấy phép và hợp tác</h3>
         <p>
-          Mọi ứng dụng TsuMIND đều miễn phí; bạn dùng được đầy đủ tính năng mà không phải trả tiền.
           Nhu cầu tích hợp, phân phối lại hoặc đăng ký bản quyền gửi qua trang{' '}
           <a href="/hop-tac">Liên hệ hợp tác</a>.
         </p>
@@ -169,10 +168,11 @@ const SECTIONS = [
           TsuMIND. Chúng tôi không yêu cầu chuyển giao quyền sở hữu.
         </p>
         <p>
-          Khi đăng nội dung công khai, bạn cấp cho chúng tôi một giấy phép không độc quyền, miễn phí
-          bản quyền, có phạm vi toàn cầu để lưu trữ, sao chép, hiển thị, phân phối và trình bày nội
-          dung đó trong khuôn khổ vận hành và quảng bá dịch vụ. Giấy phép này chấm dứt khi bạn gỡ
-          nội dung, trừ các bản sao lưu kỹ thuật và các phần đã được người khác trích dẫn hợp pháp.
+          Khi đăng nội dung công khai, bạn cấp cho chúng tôi một giấy phép không độc quyền, không
+          thu tiền bản quyền, có phạm vi toàn cầu để lưu trữ, sao chép, hiển thị, phân phối và trình
+          bày nội dung đó trong khuôn khổ vận hành và quảng bá dịch vụ. Giấy phép này chấm dứt khi
+          bạn gỡ nội dung, trừ các bản sao lưu kỹ thuật và các phần đã được người khác trích dẫn hợp
+          pháp.
         </p>
         <p>
           Bạn cam kết có đầy đủ quyền đối với nội dung mình đăng và nội dung đó không xâm phạm quyền
@@ -180,7 +180,7 @@ const SECTIONS = [
         </p>
         <p>
           Thương hiệu, logo, giao diện và mã nguồn của TsuMIND thuộc quyền sở hữu của chúng tôi, trừ
-          các thành phần mã nguồn mở được nêu rõ giấy phép riêng.
+          các thành phần của bên thứ ba có giấy phép riêng.
         </p>
         <h3>Báo cáo xâm phạm quyền</h3>
         <p>
@@ -222,8 +222,8 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Phần mềm phát hành trên TsuMIND được cung cấp <strong>miễn phí</strong>. Mỗi dự án ghi rõ
-          giấy phép áp dụng; việc sử dụng, sửa đổi và phân phối lại phần mềm tuân theo giấy phép đó.
+          Mỗi dự án phát hành trên TsuMIND ghi rõ giấy phép áp dụng; việc sử dụng, sửa đổi và phân
+          phối lại phần mềm tuân theo giấy phép đó.
         </p>
         <p>
           Mã SHA-256 do máy chủ của chúng tôi tự tính khi niêm phong tệp, và chữ ký Ed25519 kiểm

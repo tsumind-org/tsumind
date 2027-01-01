@@ -16,8 +16,8 @@
 
 ## 2. Giới thiệu ngắn (2-4 câu)
 
-TsuMIND là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở. Các sản phẩm TsuMIND ra đời từ
-nhu cầu thực tế hằng ngày, miễn phí, không quảng cáo và giữ dữ liệu người dùng ngay trên thiết bị.
+TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt. Các sản
+phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ liệu người dùng ngay trên thiết bị.
 
 ## 3. Câu chuyện TsuMIND (tuỳ chọn, 1 đoạn)
 

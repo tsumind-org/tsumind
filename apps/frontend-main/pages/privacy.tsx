@@ -455,7 +455,7 @@ const SECTIONS = [
           </li>
         </ul>
         <p>
-          Chúng tôi không đặt cookie quảng cáo của bên thứ ba và không theo dõi bạn trên các trang
+          Chúng tôi không đặt cookie tiếp thị của bên thứ ba và không theo dõi bạn trên các trang
           web khác. Bạn có thể xóa hoặc chặn cookie trong trình duyệt, nhưng khi đó chức năng đăng
           nhập sẽ không dùng được.
         </p>

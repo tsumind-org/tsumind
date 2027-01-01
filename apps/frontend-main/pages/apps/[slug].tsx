@@ -316,8 +316,8 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
               <div className="flex justify-between gap-4 py-2">
                 <dt className="text-fg-muted">Mã nguồn</dt>
                 <dd className="text-fg-secondary">
-                  {/* Không liên kết tới repo (PRODUCT_POLICY 3.7.7 + 3.10, HD-0220); repo Public ⇒ nói đúng là mã nguồn mở. */}
-                  {app.openSource ? 'Mã nguồn mở' : 'Không công bố'}
+                  {/* Không liên kết tới repo (PRODUCT_POLICY 3.7.7 + 3.10, HD-0220); chỉ nói trạng thái công khai. */}
+                  {app.openSource ? 'Công khai' : 'Không công khai'}
                 </dd>
               </div>
             </dl>

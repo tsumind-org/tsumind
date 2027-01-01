@@ -124,9 +124,8 @@ export default function GioiThieuPage() {
           </h2>
           <div className="mt-3 space-y-4 text-fg-secondary">
             <p>
-              <strong className="font-semibold text-fg">TsuMIND</strong> là một thành viên trong
-              cộng đồng lập trình của các dự án mã nguồn mở, xây dựng hệ sinh thái phần mềm phục vụ
-              công việc hằng ngày và tối ưu cho người Việt.
+              <strong className="font-semibold text-fg">TsuMIND</strong> xây dựng hệ sinh thái phần
+              mềm phục vụ công việc hằng ngày và tối ưu cho người Việt.
             </p>
             <p>
               Mỗi sản phẩm bắt đầu từ một nhu cầu có thật và được phát triển bằng 10 năm kinh nghiệm

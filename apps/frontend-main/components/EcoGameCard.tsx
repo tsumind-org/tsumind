@@ -7,7 +7,7 @@ import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
 import PlatformRow from './PlatformRow';
 import PartnerLink from './PartnerLink';
-import EcoRibbon, { gameRibbonSrLabel } from './EcoRibbon';
+import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
 
 /**
  * Thẻ một trò chơi của hệ sinh thái (mục "Trò chơi" ở /apps).
@@ -65,7 +65,7 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-fg text-base leading-snug">
             {game.name}
-            <span className="sr-only">{gameRibbonSrLabel(game.openSource)}</span>
+            <span className="sr-only">{ribbonSrLabel(game.openSource)}</span>
           </h3>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Badge tone="neutral">{game.genre}</Badge>

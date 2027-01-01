@@ -5,7 +5,7 @@ import { OPERATOR } from '../../lib/legal';
 // Chính sách riêng của TsuLich, địa chỉ khai ở hồ sơ Google Play (phiếu XD-0099, STORE_SUBMISSION mục 1). Bản Play mở đúng
 // địa chỉ này từ Cài đặt: KHÔNG đổi đường dẫn. Nội dung phải khớp `apps/web/src/pages/privacy.astro` của app-lich và tờ khai
 // An toàn dữ liệu; đã đối chiếu với mã app ngày 25/12/2026 (manifest, TaiVe.kt, KhoAnToan.kt).
-const UPDATED = '25/12/2026';
+const UPDATED = '01/01/2027';
 
 const SECTIONS = [
   {
@@ -15,7 +15,7 @@ const SECTIONS = [
       <>
         <p>
           <strong>TsuLich không thu thập và không chia sẻ dữ liệu cá nhân của bạn.</strong> Ứng dụng
-          không có tài khoản, không quảng cáo và không thống kê sử dụng.
+          không có tài khoản và không thống kê sử dụng.
         </p>
         <p>
           Chính sách này áp dụng cho ứng dụng TsuLich trên Android, do {OPERATOR.legalName} phát

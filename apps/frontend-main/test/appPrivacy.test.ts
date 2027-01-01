@@ -14,7 +14,7 @@ test('đủ các ý mà tờ khai An toàn dữ liệu của TsuLich dựa vào'
   const p = read('pages/privacy/tsulich.tsx');
   for (const y of [
     'không thu thập và không chia sẻ dữ liệu cá nhân',
-    'không có tài khoản, không quảng cáo và không thống kê',
+    'không có tài khoản và không thống kê',
     'Android Keystore',
     'gỡ ứng dụng để xoá tất cả',
     'danh sách phiên bản từ tsumind.com',
@@ -32,7 +32,7 @@ test('/privacy/compass còn đó và có trong sitemap', () => {
 test('đủ các ý mà tờ khai An toàn dữ liệu của La bàn dựa vào (XD-0105)', () => {
   const p = read('pages/privacy/compass.tsx');
   for (const y of [
-    'không có tài khoản, không quảng cáo, không thống kê sử dụng và không giám sát',
+    'không có tài khoản, không thống kê sử dụng và không giám sát',
     'Android Keystore',
     'Gỡ ứng dụng cũng xoá toàn bộ dữ liệu',
     'máy chủ bản đồ riêng của chúng tôi, thuộc tsumind.com',
