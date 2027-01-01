@@ -106,7 +106,7 @@ export type EcoApp = {
    */
   openSource: boolean;
   /**
-   * Repo GitHub chứa mã nguồn `<owner>/<tên>` (`tsumind-org/*`, hoặc đúng repo trong EXTRA_REPOS của
+   * Repo GitHub chứa mã nguồn `<owner>/<tên>` (`tsumind-org/*`, hoặc đúng repo trong GAME_REPOS của
    * `scripts/eco-contributors.js`) - nguồn của nhãn OPEN/PRIVATE và số contributors (`scripts/eco-contributors.js` đọc trường
    * này). KHÔNG BAO GIỜ trỏ tên cũ đã chuyển/đổi tên (test canh).
    */
@@ -324,7 +324,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'tmylink',
       // Ra mắt website 03/12/2026 (phiếu 20261203-WEB1 dựng mới, 20261203-WEB2 ra mắt; đo tmylink.tsumind.com 200,
-      // /en/ 200). Repo ở tổ chức RIÊNG `TsuTmyLINK` (ngoài tsumind-org), công khai. Release đầu v26.12.0401 (03/12/2026)
+      // /en/ 200). Repo công khai, chuyển về tsumind-org 01/01/2027. Release đầu v26.12.0401 (03/12/2026)
       // + gói Scoop `tsutmylink` (suy từ catalog) ⇒ Windows có bản tải (phiếu WEB-0002 3c/3d); winget chưa có (winget-pkgs
       // #496348 chờ duyệt). Android có bản tải từ v26.12.0803 (09/12/2026, phiếu WEB-0012: APK ký riêng trên Release, Google
       // Play sau). Danh mục "văn phòng / công việc" của phiếu
@@ -339,7 +339,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       platforms: ['windows', 'android'],
       website: 'https://tmylink.tsumind.com',
       // Trang Release, không link thẳng tệp có số phiên bản (WEB-0002 3c).
-      repo: 'TsuTmyLINK/tmylink', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
+      repo: 'tsumind-org/tmylink', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/tmylink.svg',
       logoLight: '/eco/tmylink-light.svg',
       tint: ['#0148cb', '#012a7a'],

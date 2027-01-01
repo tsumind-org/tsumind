@@ -45,7 +45,7 @@ const LOGIN_RE = /^[A-Za-z0-9-]{1,39}$/;
 
 /** Tài khoản GitHub của chủ dự án - hiện chung một chữ "TsuMIND", không tính là contributor. */
 // `tsumind-dev`: tài khoản làm việc (HD-0249). Tên cũ của nó KHÔNG ở đây: API trả tên mới, tên cũ không còn là người của hệ.
-// Tmy156: tài khoản của chủ dự án, người tạo repo gốc TsuTmyLINK/tmylink (chủ dự án xác nhận 03/12/2026).
+// Tmy156: tài khoản của chủ dự án, người tạo repo gốc của Tsu Tmy LINK (chủ dự án xác nhận 03/12/2026).
 const OWNER_LOGINS = ['nguyentrangtinhsu', 'tsudev-tsudev', 'tsumind-dev', 'b4djl1h', 'Tmy156']; // TMNC-EXCEPTION: tên GitHub cũ
 /** Tài khoản tự động không phải người (GitHub không gắn `type: Bot` cho chúng). */
 const AUTOMATION_LOGINS = [
@@ -63,10 +63,6 @@ const SKIP = new Set([...OWNER_LOGINS, ...AUTOMATION_LOGINS].map((l) => l.toLowe
 // Chỉ tsumind-org/* (repo cuối cùng dưới tài khoản cũ, app-la-ban, đã chuyển vào org) - và KHÔNG BAO GIỜ một
 // tên đã chuyển/đổi tên (chỉ sống nhờ chuyển hướng của GitHub, ~/.claude/CLAUDE.md).
 const REPO_RE = /^tsumind-org\/[A-Za-z0-9._-]+$/;
-// Repo sản phẩm ở tổ chức RIÊNG của hệ (ngoài tsumind-org) - liệt kê TỪNG repo, không mở cả tổ chức. Thêm dòng chỉ
-// khi tài khoản tsumind-dev là admin của tổ chức đó (`gh api user/memberships/orgs/<tổ chức>`, đo 03/12/2026
-// TsuTmyLINK: admin, active). Đồng bộ với test packages/ui/test/ecosystem.test.ts.
-const EXTRA_REPOS = new Set(['TsuTmyLINK/tmylink']); // GHLINK-MAY: repo hỏi API GitHub khi chụp người đóng góp
 // Repo trò chơi (TsuGameLabs, tsumind-dev là admin - đo 01/01/2027): CHỈ chụp `visibility` cho nhãn, KHÔNG đếm và không ghi
 // người đóng góp - thẻ trò chơi không hiện số này. Liệt kê TỪNG repo, khớp test packages/ui/test/ecosystem.test.ts.
 const GAME_REPOS = new Set([
@@ -97,14 +93,14 @@ function fail(msg) {
   process.exit(1);
 }
 
-/** Đọc mọi `repo: '...'` trong ecosystem.ts (chỉ chấp nhận repo trong tsumind-org + EXTRA_REPOS + GAME_REPOS). */
+/** Đọc mọi `repo: '...'` trong ecosystem.ts (chỉ chấp nhận repo trong tsumind-org + GAME_REPOS). */
 function readRepos() {
   const src = fs.readFileSync(ECOSYSTEM, 'utf8');
   const repos = [...src.matchAll(/^\s*repo:\s*'([^']+)'/gm)].map((m) => m[1]);
   if (repos.length === 0) fail('không thấy trường `repo:` nào trong ecosystem.ts');
   for (const r of repos) {
-    if (!REPO_RE.test(r) && !EXTRA_REPOS.has(r) && !GAME_REPOS.has(r))
-      fail(`repo không hợp lệ (phải tsumind-org/* hoặc trong EXTRA_REPOS, GAME_REPOS): ${r}`);
+    if (!REPO_RE.test(r) && !GAME_REPOS.has(r))
+      fail(`repo không hợp lệ (phải tsumind-org/* hoặc trong GAME_REPOS): ${r}`);
     if (OLD_NAMES.has(r.split('/')[1])) fail(`repo mang tên cũ đã chuyển: ${r}`);
   }
   return [...new Set(repos)].sort();
