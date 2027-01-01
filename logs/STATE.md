@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 01/01/2027 - `deploy-2027.01.01.5` (`tsumind.com`, #891), đã đo trên trang thật: thẻ Luyện Gõ Phím ghi Android và Windows (1.2.1, ba tệp đã tải và so SHA-256). Trò có thêm Windows thì đặt `windows: true`
+> ở `ECO_GAMES`. Hai kênh `github`, `windows` của bản kê do phiên trò chơi nâng.
+
 > 01/01/2027 - `deploy-2027.01.01.4` (`tsumind.com`, #888), đã đo trên trang thật: 22 thẻ OPEN, không còn thẻ PRIVATE, không liên kết GitHub. Chủ dự án chốt GIỮ PUBLIC toàn bộ repo `TsuGameLabs`.
 > Nhãn trò chơi suy từ `visibility` trong bản chụp; thêm trò chơi thì thêm repo vào `GAME_REPOS` của `scripts/eco-contributors.js` rồi chạy `npm run eco:contributors`. Nhãn đọc màn hình của trò chơi là
 > "mã nguồn công khai" (phần lớn giữ mọi quyền), lệch chữ "mã nguồn mở" ở PRODUCT_POLICY 3.7.7 có chủ ý.
@@ -11,7 +14,7 @@
 > 01/01/2027 - `deploy-2027.01.01.2` (`tsumind.com` `70ab54ac`, `console.` `9d117033`, #880, #882, #883, #884) và `deploy-2027.01.01.1` (#878, #879), qua `duyet-pr.py`; #884 đi làn bản quyền
 > vì thêm hai logo gốc ở `packages/brand/source/`. Bảy trò chơi: Luyện Gõ Phím tải được cho Android, Windows sắp có; Hợp Nhất Hình Tròn chưa phát hành, thẻ chỉ mời xem giới thiệu. Đã đo
 > trên trang thật. Bản kê: năm trò chơi đã nâng 1.1.1 ở kênh `github`; `luyen-go-phim` nâng được thêm kênh `windows`; mã `tmylink` ghi vào mục `tsutmylink`, chưa có lượt nâng thật.
-> KẾ TIẾP: có tệp Windows 1.2.1 thì đổi `soon` của `luyen-go-phim`; có APK của `hop-nhat-hinh-tron` thì bỏ `soon` và đăng ký ID repo ở `versionsRaiseOidc.ts`. Không nâng một kênh khi gói
+> KẾ TIẾP: có APK của `hop-nhat-hinh-tron` thì bỏ `soon` và đăng ký ID repo ở `versionsRaiseOidc.ts`. Không nâng một kênh khi gói
 > của đúng nền tảng đó chưa tải được. Núi Cấm 3D: giữ `web` tới khi APK tải được và `game.tsumind.com/nuicam3d/` trả 200.
 
 > 31/12/2026 - `deploy-2026.12.31.5` (`tsumind.com` `ef588954`, `console.` `9836a745`, #876) và `deploy-2026.12.31.4` (#874), qua `duyet-pr.py`: lối vào `game.tsumind.com` ở menu
