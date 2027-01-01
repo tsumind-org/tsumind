@@ -503,9 +503,9 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
   .map(withGithub);
 
 /**
- * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Sáu trò chơi là APP ANDROID (Hợp Nhất Hình Tròn
- * chưa phát hành), trang giới thiệu và tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026); riêng Núi Cấm 3D
- * chơi trên trình duyệt. Tách khỏi `ECOSYSTEM_APPS` vì trang tải tự chọn tệp theo thiết bị, không có lệnh cài.
+ * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Cả bảy là APP ANDROID (Hợp Nhất Hình Tròn, Núi Cấm 3D
+ * chưa phát hành), trang giới thiệu và tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026;
+ * riêng `nuicam3d.tsumind.com` vẫn là bản thử trên trình duyệt, đo 01/01/2027, website này không dẫn tới). Tách khỏi `ECOSYSTEM_APPS` vì trang tải tự chọn tệp theo thiết bị, không có lệnh cài.
  *
  * Nguồn sự thật: `danh-muc.json` của repo `TsuGameLabs/tsumind-game-kit` (phiếu
  * 20261112-02). `tagline` chép NGUYÊN VĂN `mo_ta` của tệp đó. Đã đo 12/11/2026: trang
@@ -543,11 +543,11 @@ export type EcoGame = {
   /** Như `EcoApp.logoLight` - bản cho nền Sáng khi nét của `logo` chìm vào nền trắng. */
   logoLight?: string;
   /**
-   * Ảnh chụp màn hình THẬT của bản đang phát hành (WebP 360x780, thu nhỏ từ `screencap`, không ghép, không sửa).
+   * Ảnh chụp màn hình THẬT của bản đang phát hành (WebP 360x780, trò màn hình ngang 780x360 kèm `landscape`, thu nhỏ từ `screencap`, không ghép, không sửa).
    * Chỉ đổi khi bản tương ứng đã tải được, để người xem không thấy giao diện mới mà nhận bản cũ.
    * Trò chưa phát hành (`soon` trùng `platform`) dùng ảnh đang đăng ở trang giới thiệu của nó.
    */
-  shot?: { src: string; alt: string };
+  shot?: { src: string; alt: string; landscape?: true };
   /** Như `EcoApp.tint` - nền ô khi chưa có `logo`. */
   tint: readonly [string, string];
   /** Đường vẽ SVG 24x24, nét 1.6 - cùng ngữ pháp với `EcoApp.icon`. */
@@ -674,12 +674,18 @@ export const ECO_GAMES: EcoGame[] = (
       name: 'Núi Cấm 3D',
       genre: 'Trò chơi thế giới mở 3D',
       tagline:
-        'Tham quan xã Núi Cấm trong thế giới 3D (three.js + Rapier), có studio World Editor riêng.',
-      website: 'https://nuicam3d.tsumind.com',
-      platform: 'web',
+        'Khám phá Núi Cấm trong thế giới 3D dựng từ địa hình thật: đi bộ, lái xe, đi cáp treo, ghé hồ Thủy Liêm và những ngôi chùa quanh núi.',
+      website: 'https://game.tsumind.com/nuicam3d/',
+      platform: 'android',
+      soon: 'android',
       openSource: false,
       logo: '/eco/game-nuicam3d.webp',
       logoLight: '/eco/game-nuicam3d-light.webp',
+      shot: {
+        src: '/eco/anh/game-nuicam3d.webp',
+        alt: 'Ảnh chụp màn hình Núi Cấm 3D: đứng giữa ruộng lúa trước ngôi chùa Khmer dưới chân núi',
+        landscape: true,
+      },
       tint: ['#ea580c', '#7c2d12'],
       icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
     },

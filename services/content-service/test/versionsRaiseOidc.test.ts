@@ -143,9 +143,10 @@ test('mỗi repo chỉ thuộc một sản phẩm (trừ mã mới khai ở MA_C
   for (const r of ds) expect(`${r.repositoryId}/${r.ownerId}`).toMatch(/^\d+\/\d+$/)
 })
 
-test('sáu trò chơi TsuGameLabs đăng ký đúng tổ chức, không trò nào nâng được bằng repo của trò khác', async () => {
+test('bảy trò chơi TsuGameLabs đăng ký đúng tổ chức, không trò nào nâng được bằng repo của trò khác', async () => {
   const ma = [
     'chu-chim-vo-canh',
+    'hop-nhat-hinh-tron',
     'lat-manh-ghep',
     'luyen-go-phim',
     'noi-hinh-giong-nhau',

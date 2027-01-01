@@ -44,7 +44,7 @@ const ITEMS: Item[] = [
   {
     tone: 'games',
     title: 'Trò chơi',
-    desc: 'Trò chơi nhẹ cho máy Android, không quảng cáo; Núi Cấm 3D chơi ngay trên trình duyệt, Luyện Gõ Phím sắp có cho Windows. Bấm mũi tên để xem từng trò.',
+    desc: 'Trò chơi nhẹ cho máy Android, không quảng cáo; Luyện Gõ Phím sắp có cho Windows, Núi Cấm 3D và Hợp Nhất Hình Tròn sắp ra mắt. Bấm mũi tên để xem từng trò.',
     href: '/apps#tro-choi',
     cta: 'Xem tất cả trò chơi',
     icon: 'play',
@@ -158,20 +158,27 @@ function GameCarousel() {
               <p className="text-sm font-semibold">{g.name}</p>
               <p className="text-xs text-white/80">
                 {g.genre}
-                {g.soon === g.platform && ' · Sắp ra mắt'}
+                {g.soon === g.platform && ' · Sắp\u00a0ra\u00a0mắt'}
               </p>
             </div>
           </div>
           {g.shot && (
-            <img
-              key={g.shot.src}
-              src={g.shot.src}
-              alt={g.shot.alt}
-              width={360}
-              height={780}
-              loading="lazy"
-              className="tsu-sc-pop h-60 w-auto shrink-0 rounded-2xl shadow-2xl ring-1 ring-white/25 md:h-72"
-            />
+            // Khung cao cố định: ảnh ngang hay dọc thì băng chuyền vẫn không đổi chiều cao khi chuyển trò.
+            <div className="flex h-60 min-w-0 items-center md:h-72">
+              <img
+                key={g.shot.src}
+                src={g.shot.src}
+                alt={g.shot.alt}
+                width={g.shot.landscape ? 780 : 360}
+                height={g.shot.landscape ? 360 : 780}
+                loading="lazy"
+                className={`tsu-sc-pop shadow-2xl ring-1 ring-white/25 ${
+                  g.shot.landscape
+                    ? 'h-auto w-40 min-w-0 rounded-lg md:w-60'
+                    : 'h-full w-auto shrink-0 rounded-2xl'
+                }`}
+              />
+            </div>
           )}
         </div>
 
