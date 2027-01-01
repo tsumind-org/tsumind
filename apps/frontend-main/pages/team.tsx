@@ -16,13 +16,13 @@ export default function Team({ people, failed }: TeamProps) {
       <Seo
         title="Người đóng góp"
         path="/team"
-        description="Tác giả và người đóng góp mã cho các ứng dụng TsuMIND (kể cả qua dự án gốc của ứng dụng fork), tự bật hồ sơ công khai."
+        description="Tác giả và người đóng góp mã cho các ứng dụng TsuMIND, kể cả người đóng góp cho dự án gốc, đã bật hồ sơ công khai."
         noindex={people.length === 0}
       />
       <PageHeader
         eyebrow="Đội ngũ"
         title="Người đóng góp"
-        description="Tác giả và người đóng góp mã, kể cả người đóng góp dự án gốc của ứng dụng fork (ghi rõ ở từng hồ sơ). Chỉ hiện những người tự bật hồ sơ công khai."
+        description="Tác giả và người đóng góp mã, kể cả người đóng góp cho dự án gốc (ghi rõ ở từng hồ sơ). Trang chỉ hiện người đã bật hồ sơ công khai."
       />
       <div className="max-w-6xl mx-auto px-4 py-10">
         {failed ? (

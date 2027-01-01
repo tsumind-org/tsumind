@@ -61,8 +61,8 @@ const HISTORY: { name: string; items: { time: string; text: string }[] }[] = [
 
 const PRINCIPLES = [
   {
-    title: 'Dữ liệu ở lại thiết bị',
-    text: 'Ứng dụng ưu tiên xử lý ngay trên máy của bạn.',
+    title: 'Ưu tiên xử lý trên thiết bị',
+    text: 'Ứng dụng xử lý dữ liệu ngay trên máy của bạn khi tính năng cho phép.',
   },
   {
     title: 'Kiểm chứng được',
@@ -114,7 +114,7 @@ export default function GioiThieuPage() {
       <PageHeader
         width="narrow"
         title="Giới thiệu TsuMIND"
-        description="Hệ sinh thái phần mềm phục vụ hiệu quả công việc hằng ngày, tối ưu nhất cho người Việt."
+        description="Hệ sinh thái phần mềm phục vụ công việc hằng ngày, tối ưu cho người Việt."
         crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Giới thiệu' }]}
       />
       <div className="mx-auto max-w-4xl space-y-12 px-4 py-8">
@@ -128,7 +128,7 @@ export default function GioiThieuPage() {
               mềm phục vụ công việc hằng ngày và tối ưu cho người Việt.
             </p>
             <p>
-              Mỗi sản phẩm bắt đầu từ một nhu cầu có thật và được phát triển bằng 10 năm kinh nghiệm
+              Mỗi sản phẩm bắt đầu từ một nhu cầu thực tế và được phát triển bằng 10 năm kinh nghiệm
               kết hợp với trí tuệ nhân tạo (AI). Tệp cài đặt trên website có chữ ký số để người dùng
               tự kiểm chứng.
             </p>
@@ -199,8 +199,8 @@ export default function GioiThieuPage() {
           </p>
         </section>
 
-        <section aria-labelledby="ma-nguon-mo">
-          <h2 id="ma-nguon-mo" className={h2}>
+        <section aria-labelledby="nguon-goc">
+          <h2 id="nguon-goc" className={h2}>
             Nguồn gốc ứng dụng
           </h2>
           <p className="mt-3 text-fg-secondary">

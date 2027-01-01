@@ -40,7 +40,7 @@ export default function Home({ projects, projectsFailed, downloads, downloadsFai
     <Layout active="/" bare>
       <Seo
         path="/"
-        description="Hệ sinh thái phần mềm TsuMIND: tìm, tải và cài ứng dụng cho Windows, Android - website riêng từng sản phẩm, winget, SHA-256 và chữ ký Ed25519."
+        description="Hệ sinh thái phần mềm TsuMIND cho người Việt: tìm, tải và cài ứng dụng Windows, Android, kèm mã SHA-256 và chữ ký số để tự kiểm tra tệp tải về."
       />
 
       {/* ---------- KHỐI GIỚI THIỆU ----------
