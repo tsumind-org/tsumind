@@ -77,18 +77,31 @@ describe('Tuyên bố liên tục khoá ký - bản nháp chờ ký', () => {
 });
 
 describe('kiem-khoa.sh (lệnh kiểm Sigstore ở /security)', () => {
-  test('danh tính chứng thư và nơi cấp khớp neo sigstore trong tuyên bố đã ký', () => {
-    const sh = fs.readFileSync(path.join(__dirname, '..', 'public', 'kiem-khoa.sh'), 'utf8');
-    const doc = JSON.parse(fs.readFileSync(path.join(PUBLISHED, 'tsumind.json'), 'utf8'));
+  const sh = fs.readFileSync(path.join(__dirname, '..', 'public', 'kiem-khoa.sh'), 'utf8');
+  const anchored = jsonIn(PUBLISHED).filter((f) =>
+    hasSigstoreAnchor(fs.readFileSync(path.join(PUBLISHED, f), 'utf8'))
+  );
+
+  test.each(anchored)('%s: danh tính chứng thư và nơi cấp khớp neo sigstore đã ký', (f) => {
+    const doc = JSON.parse(fs.readFileSync(path.join(PUBLISHED, f), 'utf8'));
     const neo = doc.trust_anchors.find((a: { type: string }) => a.type === 'sigstore');
-    expect(sh).toContain(`--certificate-identity '${neo.identity}'`);
+    expect(sh).toContain(`\n  ${doc.product}) danh_tinh='${neo.identity}' ;;\n`);
     expect(sh).toContain(`--certificate-oidc-issuer '${neo.issuer}'`);
   });
 
+  test('chỉ nhận đúng các tuyên bố có neo sigstore, mặc định tsumind', () => {
+    const names = Array.from(
+      sh.matchAll(/^ {2}([a-z0-9-]+)\) danh_tinh=/gm),
+      (m) => `${m[1]}.json`
+    );
+    expect(names.sort()).toEqual([...anchored].sort());
+    expect(sh).toContain('ten="${1:-tsumind}"');
+    expect(sh).toContain('--certificate-identity "$danh_tinh"');
+  });
+
   test('kiểm đúng tệp người dùng đang giữ, không tự tải lại bản khác', () => {
-    const sh = fs.readFileSync(path.join(__dirname, '..', 'public', 'kiem-khoa.sh'), 'utf8');
-    expect(sh).not.toMatch(/curl[^\n]*tsumind\.json" -o/);
-    expect(sh.trimEnd().split('\n').pop()?.trim()).toBe('tsumind.json');
+    expect(sh).not.toMatch(/curl[^\n]*\$ten\.json" -o/);
+    expect(sh.trimEnd().split('\n').pop()?.trim()).toBe('"$ten.json"');
   });
 
   test('không lệnh kiểm nào trên trang in địa chỉ nguồn (HD-0248)', () => {

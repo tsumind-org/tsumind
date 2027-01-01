@@ -51,15 +51,15 @@ export const KEY_CONTINUITY: readonly KeyContinuityEntry[] = [
       "$b=[Convert]::FromBase64String('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd6wff/VGVI01nwgKA80+DWbDGj9hj3sw2n6nBnj6UggzGd99dK7IMLX78y0T3bJHNaapYIw9n0BLcItu4DIKZQ=='); $q=New-Object Security.Cryptography.ECPoint; $q.X=[byte[]]$b[27..58]; $q.Y=[byte[]]$b[59..90]; $p=New-Object Security.Cryptography.ECParameters; $p.Curve=[Security.Cryptography.ECCurve]::CreateFromFriendlyName('nistP256'); $p.Q=$q; $k=[Security.Cryptography.ECDsa]::Create($p); $k.VerifyData([IO.File]::ReadAllBytes((Resolve-Path tsufiles.json).ProviderPath),[Convert]::FromBase64String((Get-Content tsufiles.json.tsufiles-updater.sig -Raw).Trim()),[Security.Cryptography.HashAlgorithmName]::SHA256)",
   },
   {
-    // Phiếu WEB-0045 (tsucwico, 17/12/2026): khoá updater Tauri (minisign), GIỮ NGUYÊN từ bản v26.8.19 (thẻ mang tên cũ). Chữ ký là
-    // base64 của tệp minisign (kiểu Tauri) nên giải mã ra `.minisig` trước; khoá công khai gõ thẳng trong lệnh (đã thử: đạt với
-    // tệp gốc, "Signature verification failed" khi sửa một byte) - test đối chiếu với `public_key` của tệp.
+    // XK3 (tsucwico, 01/01/2027): khuôn v2 - khoá updater cũ (WEB-0045) nghi lộ ĐÃ CÓ KHOÁ THAY, tệp chỉ ký bằng khoá mới + Sigstore
+    // keyless từ CI `main` của repo sản phẩm. Chữ ký là base64 của tệp minisign (kiểu Tauri) nên giải mã ra `.minisig` trước; khoá
+    // công khai gõ thẳng trong lệnh (test đối chiếu với `public_key`). `kiem-khoa.sh` kiểm bó Sigstore, neo không phụ thuộc khoá nào.
     product: 'tsucwico',
-    name: 'TsuCwico - khoá ký bản cập nhật (minisign, id khoá 3A05978E868BE7CE)',
-    keyId: 'tsucwico-updater',
-    fingerprint: 'sha256:092445811607d920d0de6b8cd6e800074f1a70e659665c89bb9d9685a25c61e0',
+    name: 'TsuCwico - khoá ký bản cập nhật (đã thay khoá nghi lộ; minisign, id khoá mới 83FEF23CFB6CD47A)',
+    keyId: 'tsucwico-updater-2026b',
+    fingerprint: 'sha256:65eaeb0936378f042ecf97ce92cb8d7bcac9a007ebd37f36e122d6873c201121',
     verify:
-      'base64 -d tsucwico.json.tsucwico-updater.sig > tsucwico.json.minisig && minisign -Vm tsucwico.json -x tsucwico.json.minisig -P RWTO54uGjpcFOowQSuCo3mhc5wj/j74C58tBZUHBGMZ6DecDGV9KMQJQ',
+      'base64 -d tsucwico.json.tsucwico-updater-2026b.sig > tsucwico.json.minisig && minisign -Vm tsucwico.json -x tsucwico.json.minisig -P RWR61Gz7PPL+gy5/IAoQVfOKhp5Gle6LQGhFqlnB1inL9RuZtjH0NI78\ncurl -fsSLO https://tsumind.com/kiem-khoa.sh\nsh kiem-khoa.sh tsucwico',
   },
   {
     // Phiếu WEB-0051 (tsutramon, 24/12/2026): khoá ký version_signed.xml của trình cập nhật (ECDSA P-256, chữ ký r||s), GIỮ NGUYÊN
