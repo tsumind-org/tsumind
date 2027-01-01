@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 02/01/2027 - `deploy-2027.01.02.4` (`tsumind.com`, #903), đã đo trên trang thật: tên hiển thị là "Sound dB", không còn cách viết cũ.
+> KẾ TIẾP: `description` của repo này trong `scripts/he-sinh-thai/metadata.json` còn cách viết cũ (đường dẫn bảo vệ, cần rà độc lập). Khoá khôi phục: chờ phiếu `agent-kb` #84.
+
 > 02/01/2027 - `deploy-2027.01.02.3` (`tsumind.com`, #902), đã đo trên trang thật: năm ảnh trò chơi khớp bản mới (Luyện Gõ Phím 1.3.0, bốn trò kia 1.2.0), mọi tệp cài đã tải và so SHA-256 với `danh-muc.json`.
 > Trò chơi ra bản đổi giao diện thì lấy ảnh ở `game.tsumind.com/<id>/anh/`, thu về 360x780, sửa `alt` trong `ECO_GAMES`.
 
