@@ -15,6 +15,7 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2027.01.01.6 - 01/01/2027 - Bỏ cụm "mã nguồn mở", "không quảng cáo", "miễn phí" khỏi nội dung giới thiệu, kèm `id.tsumind.com` (#895); tuyên bố khoá cập nhật mới của TsuCwico (#894)
 - deploy-2027.01.01.5 - 01/01/2027 - Luyện Gõ Phím 1.2.1 tải được cho Android và Windows (#891)
 - deploy-2027.01.01.4 - 01/01/2027 - Bảy trò chơi mang nhãn OPEN, suy từ trạng thái công khai của repo mã nguồn; Điều khoản nói rõ nghĩa của nhãn (#888)
 - deploy-2027.01.01.3 - 01/01/2027 - Núi Cấm 3D là app Android sắp ra mắt, băng chuyền nhận ảnh màn hình ngang; bản kê phiên bản nhận mã `hop-nhat-hinh-tron` (#886)
