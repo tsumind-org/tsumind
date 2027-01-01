@@ -17,12 +17,10 @@ export default function EcoRibbon({ open }: { open: boolean }) {
   );
 }
 
-/** Nhãn đọc màn hình của dải (PRODUCT_POLICY 3.7.7). */
+/**
+ * Nhãn đọc màn hình của dải, dùng chung cho app và trò chơi: chỉ nói trạng thái công khai của mã nguồn,
+ * không dùng cụm "mã nguồn mở" (chủ dự án 01/01/2027, `test/noiDungGioiThieu.test.ts` canh).
+ */
 export function ribbonSrLabel(open: boolean): string {
-  return open ? ' - mã nguồn mở' : ' - mã nguồn riêng tư';
-}
-
-/** Như trên cho trò chơi: mã nguồn công khai nhưng phần lớn giữ mọi quyền, không phải giấy phép mở. */
-export function gameRibbonSrLabel(open: boolean): string {
   return open ? ' - mã nguồn công khai' : ' - mã nguồn riêng tư';
 }

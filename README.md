@@ -13,7 +13,7 @@ hướng dẫn cài đặt và **xác thực**.
 
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
-Miễn phí, mã nguồn mở (AGPL-3.0). Hợp tác, tích hợp, đăng ký bản quyền:
+Hợp tác, tích hợp, đăng ký bản quyền:
 [tsumind.com/hop-tac](https://tsumind.com/hop-tac).
 
 **Hạng sản phẩm: A - Web có tài khoản** (`.standards/docs/AUTH_AND_ACCOUNT.md`
@@ -24,7 +24,7 @@ Monorepo npm workspaces. Đặc tả gốc: [`documents-tsumind.md`](documents-t
 
 ## English summary
 
-TsuMIND is the source of [tsumind.com](https://tsumind.com), the home of the TsuMIND open-source ecosystem: an app
+TsuMIND is the source of [tsumind.com](https://tsumind.com), the home of the TsuMIND software ecosystem: an app
 directory with one-command installers (winget, Scoop, Homebrew, APT/DNF), signed downloads (server-computed SHA-256 +
 Ed25519 signatures) and the shared account system (passwords hashed with Argon2id, TOTP and
 passkey 2FA, OpenID Connect sign-in for ecosystem apps). Licensed under [AGPL-3.0-only](LICENSE).

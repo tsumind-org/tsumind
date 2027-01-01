@@ -5,7 +5,7 @@ import { OPERATOR } from '../../lib/legal';
 // Chính sách riêng của La bàn, địa chỉ khai ở hồ sơ Google Play (phiếu XD-0105, STORE_SUBMISSION mục 1): KHÔNG đổi đường dẫn.
 // Nội dung phải khớp `web/landing/src/i18n/noi-dung.ts` mục `rieng` của app-la-ban và tờ khai An toàn dữ liệu; đã đối chiếu
 // với bản đó, network-egress.json và các AndroidManifest.xml ngày 26/12/2026.
-const UPDATED = '26/12/2026';
+const UPDATED = '01/01/2027';
 
 const SECTIONS = [
   {
@@ -15,8 +15,7 @@ const SECTIONS = [
       <>
         <p>
           <strong>
-            La bàn không có tài khoản, không quảng cáo, không thống kê sử dụng và không giám sát
-            thiết bị.
+            La bàn không có tài khoản, không thống kê sử dụng và không giám sát thiết bị.
           </strong>{' '}
           Điểm mốc và toạ độ chính xác của bạn nằm trong máy bạn.
         </p>
@@ -158,7 +157,7 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Chúng tôi không bán dữ liệu và không dùng dữ liệu để quảng cáo. Bạn có quyền được biết,
+          Chúng tôi không bán dữ liệu và không dùng dữ liệu để tiếp thị. Bạn có quyền được biết,
           truy cập, chỉnh sửa, xoá, hạn chế xử lý, rút lại đồng ý và khiếu nại theo Luật Bảo vệ dữ
           liệu cá nhân (91/2025/QH15) và Nghị định 356/2025/NĐ-CP. Ứng dụng dành cho người từ 13
           tuổi trở lên.

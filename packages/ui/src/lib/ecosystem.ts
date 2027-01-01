@@ -420,7 +420,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       id: 'compass',
       name: 'La bàn',
       tagline:
-        'La bàn thông minh: bắc thực theo mô hình từ trường WMM, toạ độ, độ cao, thước thuỷ - không quảng cáo theo dõi.',
+        'La bàn thông minh: bắc thực theo mô hình từ trường WMM, toạ độ, độ cao, thước thuỷ.',
       category: 'utility',
       platforms: ['android'],
       website: 'https://compass.tsumind.com',

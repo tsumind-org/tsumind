@@ -15,7 +15,7 @@ const SECTIONS = [
       <>
         <p>
           <strong>TsuLich không thu thập và không chia sẻ dữ liệu cá nhân của bạn.</strong> Ứng dụng
-          không có tài khoản, không quảng cáo và không thống kê sử dụng.
+          không có tài khoản và không thống kê sử dụng.
         </p>
         <p>
           Chính sách này áp dụng cho ứng dụng TsuLich trên Android, do {OPERATOR.legalName} phát

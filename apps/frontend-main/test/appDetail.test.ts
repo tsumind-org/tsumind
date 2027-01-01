@@ -25,7 +25,6 @@ describe('JSON-LD SoftwareApplication', () => {
       operatingSystem: 'Windows, Android',
       applicationCategory: 'UtilitiesApplication',
       softwareVersion: '1.2.3',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
       sameAs: ['https://disk.tsumind.com'],
     });
   });

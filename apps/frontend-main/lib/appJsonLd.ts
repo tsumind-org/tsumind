@@ -34,8 +34,6 @@ export function appJsonLd(
       ', '
     ),
     ...(version ? { softwareVersion: version } : {}),
-    // Miễn phí, không quảng cáo (PRODUCT_POLICY).
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
     author: { '@type': 'Organization', name: 'TsuMIND', url: baseUrl },
     ...(app.website ? { sameAs: [app.website] } : {}),
   };

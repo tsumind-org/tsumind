@@ -2,7 +2,7 @@
   "_ghi_chu": "Metadata GitHub của mọi repo công khai tsumind-org - NGUỒN DUY NHẤT. Sửa ở đây rồi `npm run he-sinh-thai:metadata -- --apply`; `--check` (mặc định) báo lệch. Mô tả: tiếng Anh trước (người đánh giá + tìm kiếm GitHub), tiếng Việt sau dấu ' · '. topics: chữ thường, nối bằng '-', tối đa 20. Script CHỈ THÊM topics, không xoá topic repo tự đặt.",
   "org": {
     "name": "TsuMIND",
-    "description": "Small, honest open-source tools for Windows, Linux, macOS and Android - Vietnamese-first, installable with one command.",
+    "description": "Small, honest tools for Windows, Linux, macOS and Android - Vietnamese-first, installable with one command.",
     "blog": "https://tsumind.com"
   },
   "discussions": ["lotus-share", "tsufiles"],
@@ -15,8 +15,7 @@
         "cloudflare-workers",
         "software-distribution",
         "package-manager",
-        "vietnamese",
-        "open-source-ecosystem"
+        "vietnamese"
       ]
     },
     "tsuswico": {

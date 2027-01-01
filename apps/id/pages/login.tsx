@@ -352,7 +352,7 @@ export default function LoginPage({ oauth }: LoginProps) {
             <span className="mt-0.5 shrink-0 text-fg">{method.icon}</span>
             <p>
               TsuMIND chỉ dùng tài khoản của bạn để đăng nhập các sản phẩm của hệ sinh thái, không
-              bán dữ liệu, không quảng cáo.
+              bán dữ liệu.
             </p>
           </div>
           <p className="mt-4 text-sm text-fg-muted">

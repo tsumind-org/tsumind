@@ -65,12 +65,10 @@ test('hướng dẫn SmartScreen nằm trong /install và có lối vào từ h�
   expect(read('components', 'DownloadModal.tsx')).toContain('href="/install#windows-canh-bao"');
 });
 
-test('tên thương hiệu là ảnh chữ TSUMIND; không nhắc tên cũ, chi phí, và chỉ một câu "mã nguồn mở"', () => {
+test('tên thương hiệu là ảnh chữ TSUMIND; không nhắc tên cũ, chi phí', () => {
   expect(read('components', 'AuthorProfile.tsx')).toContain('<Logo variant="wordmark"');
   const s = JSON.stringify(HO_SO_TAC_GIA);
   expect(s).not.toMatch(/trước đây|TsuDEV|chi phí|0 đồng/i); // TMNC-EXCEPTION: test cấm tên cũ
-  expect(s.match(/mã nguồn mở/gi)).toHaveLength(1);
-  expect(s).toContain('là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở');
 });
 
 test('không liên kết tới GitHub (HD-0220)', () => {

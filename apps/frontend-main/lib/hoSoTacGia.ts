@@ -9,8 +9,8 @@ export const HO_SO_TAC_GIA = {
   name: 'Nguyễn Trang Tình Sử',
   title: 'Lập trình viên độc lập - xây dựng hệ sinh thái phần mềm TsuMIND',
   intro: [
-    'TsuMIND là một thành viên trong cộng đồng lập trình của các dự án mã nguồn mở.',
-    'Các sản phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày, miễn phí, không quảng cáo và giữ dữ liệu người dùng ngay trên thiết bị.',
+    'TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt.',
+    'Các sản phẩm TsuMIND ra đời từ nhu cầu thực tế hằng ngày và giữ dữ liệu người dùng ngay trên thiết bị.',
   ],
   strengths: [
     'Phần mềm Windows và Android giữ dữ liệu trên thiết bị, không tài khoản, không telemetry',
