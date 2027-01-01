@@ -503,8 +503,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
   .map(withGithub);
 
 /**
- * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Sáu trò chơi là APP ANDROID, trang giới thiệu và
- * tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026); riêng Núi Cấm 3D
+ * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Sáu trò chơi là APP ANDROID (Hợp Nhất Hình Tròn
+ * chưa phát hành), trang giới thiệu và tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026); riêng Núi Cấm 3D
  * chơi trên trình duyệt. Tách khỏi `ECOSYSTEM_APPS` vì trang tải tự chọn tệp theo thiết bị, không có lệnh cài.
  *
  * Nguồn sự thật: `danh-muc.json` của repo `TsuGameLabs/tsumind-game-kit` (phiếu
@@ -545,6 +545,7 @@ export type EcoGame = {
   /**
    * Ảnh chụp màn hình THẬT của bản đang phát hành (WebP 360x780, thu nhỏ từ `screencap`, không ghép, không sửa).
    * Chỉ đổi khi bản tương ứng đã tải được, để người xem không thấy giao diện mới mà nhận bản cũ.
+   * Trò chưa phát hành (`soon` trùng `platform`) dùng ảnh đang đăng ở trang giới thiệu của nó.
    */
   shot?: { src: string; alt: string };
   /** Như `EcoApp.tint` - nền ô khi chưa có `logo`. */
