@@ -11,6 +11,7 @@ const THU_MUC = [
   'apps/id/pages',
   'apps/id/components',
   'apps/id/lib',
+  'apps/console/pages',
   'packages/ui/src',
 ];
 const CAM = /nguồn mở|open[- ]source|quảng cáo|miễn phí|ad-free|no ads/i;
@@ -21,13 +22,7 @@ const MIEN: [string, RegExp][] = [
 ];
 
 function tep(dir: string): string[] {
-  let ds;
-  try {
-    ds = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  return ds.flatMap((d) =>
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory()
       ? tep(join(dir, d.name))
       : /\.(tsx?|json)$/.test(d.name)
@@ -36,8 +31,13 @@ function tep(dir: string): string[] {
   );
 }
 
+// Bỏ dòng `//` TRƯỚC: chú thích chứa `/people/*` mà còn lại thì bị hiểu là mở khối, nuốt mất mã phía sau.
 const boChuThich = (s: string) =>
-  s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).replace(/(^|\s)\/\/.*$/gm, '$1');
+  s.replace(/(^|\s)\/\/.*$/gm, '$1').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''));
+
+test('chú thích có dấu /* không nuốt mã phía sau', () => {
+  expect(boChuThich("// tới /people/*\nconst a = 'miễn phí';\n/* x */")).toContain('miễn phí');
+});
 
 test('chữ hiển thị không nhắc mã nguồn mở, quảng cáo, miễn phí', () => {
   const ds = THU_MUC.flatMap((d) => tep(join(GOC, d)));
