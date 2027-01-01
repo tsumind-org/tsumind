@@ -205,16 +205,21 @@ export const ADR0009_CONTINUING: Readonly<Record<string, readonly EcoPlatform[]>
 /** Dữ liệu khai tay của một app - nhãn và số contributors KHÔNG nằm ở đây (suy ra). */
 type EcoAppInput = Omit<EcoApp, 'openSource' | 'contributors'>;
 
+/** Chỉ `public` trong bản chụp mới là công khai; không khai repo hoặc repo không đọc được ⇒ false. */
+function isPublicRepo(repo?: string): boolean {
+  const visibility: Record<string, string> = CONTRIBUTORS.visibility;
+  return Boolean(repo && visibility[repo] === 'public');
+}
+
 /**
  * Ghép từ bản chụp GitHub `contributors.json` (`npm run eco:contributors`) theo `repo`: nhãn OPEN khi và chỉ
  * khi repo `public` (PRODUCT_POLICY 3.7.7); repo không public thì 0 contributors. `repo` chỉ là khoá tra ở lớp máy -
  * giao diện KHÔNG BAO GIỜ dẫn tới nó (PRODUCT_POLICY 3.10, HD-0220).
  */
 function withGithub(app: EcoAppInput): EcoApp {
-  const visibility: Record<string, string> = CONTRIBUTORS.visibility;
   const counts: Record<string, number> = CONTRIBUTORS.repos;
-  const open = Boolean(app.repo && visibility[app.repo] === 'public');
-  if (open) return { ...app, openSource: true, contributors: counts[app.repo!] || 0 };
+  if (isPublicRepo(app.repo))
+    return { ...app, openSource: true, contributors: counts[app.repo!] || 0 };
   return { ...app, openSource: false, contributors: 0 };
 }
 
@@ -503,7 +508,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
   .map(withGithub);
 
 /**
- * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Cả bảy là APP ANDROID (Hợp Nhất Hình Tròn, Núi Cấm 3D
+ * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo công khai (chủ dự án chốt giữ Public 01/01/2027). Cả bảy là APP ANDROID (Hợp Nhất Hình Tròn, Núi Cấm 3D
  * chưa phát hành), trang giới thiệu và tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026;
  * riêng `nuicam3d.tsumind.com` vẫn là bản thử trên trình duyệt, đo 01/01/2027, website này không dẫn tới). Tách khỏi `ECOSYSTEM_APPS` vì trang tải tự chọn tệp theo thiết bị, không có lệnh cài.
  *
@@ -527,7 +532,13 @@ export type EcoGame = {
   // Nền tảng CHƯA có bản tải: thẻ chỉ ghi "sắp có". Trùng `platform` = trò chưa phát hành bản nào, thẻ không mời tải.
   // Tệp cài tải được rồi mới đổi.
   soon?: 'android' | 'windows';
-  openSource: false;
+  /**
+   * Nhãn OPEN (true) / PRIVATE (false) - KHÔNG gõ tay, suy từ `visibility` của `repo` như `EcoApp.openSource`. OPEN ở đây chỉ
+   * nghĩa là MÃ NGUỒN CÔNG KHAI: phần lớn trò chơi giữ mọi quyền, nên giao diện không được gọi trò chơi là "mã nguồn mở".
+   */
+  openSource: boolean;
+  /** Repo mã nguồn, liệt kê từng repo ở GAME_REPOS của `scripts/eco-contributors.js`. Khoá tra ở lớp máy, không hiển thị. */
+  repo?: string;
   /**
    * Bản cài máy tính trong kho APT/RPM (Tauri, repo `TsuGameLabs/tsumind-<id>-releases`) -
    * suy từ catalog của kho như `EcoApp.pkg`, KHÔNG gõ tay.
@@ -554,6 +565,13 @@ export type EcoGame = {
   icon: string;
 };
 
+/** Dữ liệu khai tay của một trò chơi - nhãn KHÔNG nằm ở đây (suy ra). */
+type EcoGameInput = Omit<EcoGame, 'openSource'>;
+
+function withSourceLabel(game: EcoGameInput): EcoGame {
+  return { ...game, openSource: isPublicRepo(game.repo) };
+}
+
 // Danh mục chung của mọi trò chơi, do repo game-kit phát hành; dữ liệu gốc của ECO_GAMES là danh-muc.json ở đó.
 export const GAMES_HUB_URL = 'https://game.tsumind.com/';
 
@@ -567,7 +585,7 @@ export const ECO_GAMES: EcoGame[] = (
         'Trò chơi khám phá vùng Núi Cấm (An Giang): ghép các ô cùng cấp trên lưới để nâng dần lên các biểu tượng của Núi Cấm. Phù hợp trẻ em, đồ hoạ tươi sáng, âm thanh nhẹ nhàng.',
       website: 'https://game.tsumind.com/xin-chao-nui-cam/',
       platform: 'android',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-xin-chao-nui-cam', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-xin-chao-nui-cam.webp',
       logoLight: '/eco/game-xin-chao-nui-cam-light.webp',
       shot: {
@@ -585,7 +603,7 @@ export const ECO_GAMES: EcoGame[] = (
         'Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.',
       website: 'https://game.tsumind.com/chu-chim-vo-canh/',
       platform: 'android',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-chu-chim-vo-canh', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-chu-chim-vo-canh.webp',
       logoLight: '/eco/game-chu-chim-vo-canh-light.webp',
       shot: {
@@ -603,7 +621,7 @@ export const ECO_GAMES: EcoGame[] = (
         'Lật thẻ tìm cặp hình giống nhau qua nhiều cấp độ và chủ đề - rèn trí nhớ, sự tập trung và tư duy logic.',
       website: 'https://game.tsumind.com/lat-manh-ghep/',
       platform: 'android',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-lat-manh-ghep', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-lat-manh-ghep.webp',
       shot: {
         src: '/eco/anh/game-lat-manh-ghep.webp',
@@ -620,7 +638,7 @@ export const ECO_GAMES: EcoGame[] = (
         'Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.',
       website: 'https://game.tsumind.com/noi-hinh-giong-nhau/',
       platform: 'android',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-noi-hinh-giong-nhau', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-noi-hinh-giong-nhau.webp',
       shot: {
         src: '/eco/anh/game-noi-hinh-giong-nhau.webp',
@@ -633,14 +651,14 @@ export const ECO_GAMES: EcoGame[] = (
       id: 'luyen-go-phim',
       name: 'Luyện Gõ Phím',
       genre: 'Công cụ luyện tập',
-      // Lệch NGUYÊN VĂN danh-muc.json có chủ ý (ECO2): thẻ PRIVATE không được có chữ "mã nguồn mở"
-      // (PRODUCT_POLICY 3.7.7) - câu gốc nói về dự án thượng nguồn, dễ đọc thành chính trò chơi này.
+      // Lệch NGUYÊN VĂN danh-muc.json có chủ ý (ECO2): thẻ trò chơi không dùng chữ "mã nguồn mở"
+      // - câu gốc nói về dự án thượng nguồn, dễ đọc thành chính trò chơi này.
       tagline:
         'Luyện gõ mười ngón: đo WPM, độ chính xác, chỉ ra phím hay gõ sai. Chạy ngoại tuyến. Phát triển từ một dự án theo giấy phép MIT.',
       website: 'https://game.tsumind.com/luyen-go-phim/',
       platform: 'android',
       soon: 'windows',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-luyen-go-phim', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
       shot: {
@@ -659,7 +677,7 @@ export const ECO_GAMES: EcoGame[] = (
       website: 'https://game.tsumind.com/hop-nhat-hinh-tron/',
       platform: 'android',
       soon: 'android',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-hop-nhat-hinh-tron', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-hop-nhat-hinh-tron.webp',
       logoLight: '/eco/game-hop-nhat-hinh-tron-light.webp',
       shot: {
@@ -678,7 +696,7 @@ export const ECO_GAMES: EcoGame[] = (
       website: 'https://game.tsumind.com/nuicam3d/',
       platform: 'android',
       soon: 'android',
-      openSource: false,
+      repo: 'TsuGameLabs/tsumind-nuicam3d', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-nuicam3d.webp',
       logoLight: '/eco/game-nuicam3d-light.webp',
       shot: {
@@ -689,8 +707,10 @@ export const ECO_GAMES: EcoGame[] = (
       tint: ['#ea580c', '#7c2d12'],
       icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
     },
-  ] as EcoGame[]
-).map(withCatalog);
+  ] as EcoGameInput[]
+)
+  .map(withCatalog)
+  .map(withSourceLabel);
 
 /**
  * Địa chỉ là repo/Org/tài khoản GitHub CỦA HỆ (PRODUCT_POLICY 3.10, ADR-0036, HD-0220) - giao diện ẩn mọi liên kết

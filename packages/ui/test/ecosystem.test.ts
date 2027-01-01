@@ -65,10 +65,22 @@ describe('mục Trò chơi (phiếu 20261112-02)', () => {
     ]);
   });
 
-  it('repo private: không lộ link GitHub, không link studio sau Cloudflare Access', () => {
-    const all = JSON.stringify(ECO_GAMES);
+  it('không lộ link GitHub, không link studio sau Cloudflare Access', () => {
+    // `repo` là khoá tra nhãn ở lớp máy, không vẽ ra giao diện.
+    const all = JSON.stringify(ECO_GAMES.map((g) => ({ ...g, repo: undefined })));
     expect(all).not.toMatch(/github\.com|TsuGameLabs|studio-/i);
-    for (const g of ECO_GAMES) expect(g.openSource).toBe(false);
+  });
+
+  it('nhãn suy từ bản chụp của đúng repo trò chơi; không ghi người đóng góp', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { readFileSync } = require('node:fs') as typeof import('node:fs');
+    const script = readFileSync(`${__dirname}/../../../scripts/eco-contributors.js`, 'utf8');
+    for (const g of ECO_GAMES) {
+      expect(g.repo).toBe(`TsuGameLabs/tsumind-${g.id}`);
+      expect(script).toContain(`'${g.repo}'`);
+      expect([g.id, g.openSource]).toEqual([g.id, CONTRIBUTORS.visibility[g.repo!] === 'public']);
+      expect(CONTRIBUTORS.repos).not.toHaveProperty([g.repo!]);
+    }
   });
 });
 
@@ -317,11 +329,11 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
 
   it('bản chụp có `visibility` cho mọi repo, chỉ nhận public/private', () => {
     expect(Object.keys(CONTRIBUTORS.visibility).sort()).toEqual(
-      Object.keys(CONTRIBUTORS.repos).sort()
+      [...Object.keys(CONTRIBUTORS.repos), ...ECO_GAMES.map((g) => g.repo!)].sort()
     );
     for (const [repo, v] of Object.entries(CONTRIBUTORS.visibility)) {
       expect({ repo, v }).toEqual({ repo, v: expect.stringMatching(/^(public|private)$/) });
-      if (v !== 'public') expect(CONTRIBUTORS.repos[repo]).toBe(0);
+      if (v !== 'public') expect(CONTRIBUTORS.repos[repo] ?? 0).toBe(0);
     }
   });
 
@@ -386,7 +398,7 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
       expect({ u, eco: isEcosystemGithubUrl(u) }).toEqual({ u, eco: false });
   });
 
-  it('PRIVATE: không liên kết repo nguồn, không contributors, không chữ "mã nguồn mở"', () => {
+  it('PRIVATE và trò chơi: không liên kết repo nguồn, không contributors, không chữ "mã nguồn mở"', () => {
     for (const app of ECOSYSTEM_APPS.filter((a) => !a.openSource)) {
       expect({ id: app.id, n: app.contributors }).toEqual({ id: app.id, n: 0 });
       const text = JSON.stringify({ ...app, repo: undefined });

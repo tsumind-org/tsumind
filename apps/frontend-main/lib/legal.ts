@@ -37,10 +37,11 @@ export const DOC_DATES = {
   updated: '24/12/2026',
 };
 
-/** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e); 15/12/2026: đổi email liên hệ. */
+/** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e); 15/12/2026: đổi email liên hệ;
+ * 01/01/2027: nhãn OPEN nghĩa là công khai mã nguồn, quyền dùng theo giấy phép từng dự án. */
 export const TERMS_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '24/12/2026',
+  updated: '01/01/2027',
 };
 
 // /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7

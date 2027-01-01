@@ -67,6 +67,17 @@ const REPO_RE = /^tsumind-org\/[A-Za-z0-9._-]+$/;
 // khi tài khoản tsumind-dev là admin của tổ chức đó (`gh api user/memberships/orgs/<tổ chức>`, đo 03/12/2026
 // TsuTmyLINK: admin, active). Đồng bộ với test packages/ui/test/ecosystem.test.ts.
 const EXTRA_REPOS = new Set(['TsuTmyLINK/tmylink']); // GHLINK-MAY: repo hỏi API GitHub khi chụp người đóng góp
+// Repo trò chơi (TsuGameLabs, tsumind-dev là admin - đo 01/01/2027): CHỈ chụp `visibility` cho nhãn, KHÔNG đếm và không ghi
+// người đóng góp - thẻ trò chơi không hiện số này. Liệt kê TỪNG repo, khớp test packages/ui/test/ecosystem.test.ts.
+const GAME_REPOS = new Set([
+  'TsuGameLabs/tsumind-chu-chim-vo-canh', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+  'TsuGameLabs/tsumind-hop-nhat-hinh-tron', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+  'TsuGameLabs/tsumind-lat-manh-ghep', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+  'TsuGameLabs/tsumind-luyen-go-phim', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+  'TsuGameLabs/tsumind-noi-hinh-giong-nhau', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+  'TsuGameLabs/tsumind-nuicam3d', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+  'TsuGameLabs/tsumind-xin-chao-nui-cam', // GHLINK-MAY: repo hỏi API GitHub khi chụp nhãn
+]);
 const OLD_NAMES = new Set([
   'tsudev', // TMNC-EXCEPTION: tên GitHub cũ
   'tsudev-files', // TMNC-EXCEPTION: tên GitHub cũ
@@ -86,14 +97,14 @@ function fail(msg) {
   process.exit(1);
 }
 
-/** Đọc mọi `repo: '...'` trong ecosystem.ts (chỉ chấp nhận repo trong tsumind-org + EXTRA_REPOS). */
+/** Đọc mọi `repo: '...'` trong ecosystem.ts (chỉ chấp nhận repo trong tsumind-org + EXTRA_REPOS + GAME_REPOS). */
 function readRepos() {
   const src = fs.readFileSync(ECOSYSTEM, 'utf8');
   const repos = [...src.matchAll(/^\s*repo:\s*'([^']+)'/gm)].map((m) => m[1]);
   if (repos.length === 0) fail('không thấy trường `repo:` nào trong ecosystem.ts');
   for (const r of repos) {
-    if (!REPO_RE.test(r) && !EXTRA_REPOS.has(r))
-      fail(`repo không hợp lệ (phải tsumind-org/* hoặc trong EXTRA_REPOS): ${r}`);
+    if (!REPO_RE.test(r) && !EXTRA_REPOS.has(r) && !GAME_REPOS.has(r))
+      fail(`repo không hợp lệ (phải tsumind-org/* hoặc trong EXTRA_REPOS, GAME_REPOS): ${r}`);
     if (OLD_NAMES.has(r.split('/')[1])) fail(`repo mang tên cũ đã chuyển: ${r}`);
   }
   return [...new Set(repos)].sort();
@@ -189,6 +200,10 @@ async function main() {
   const people = {};
   for (const repo of repos) {
     visibility[repo] = await fetchVisibility(repo);
+    if (GAME_REPOS.has(repo)) {
+      console.log(`${repo} [${visibility[repo]}]: trò chơi, chỉ chụp nhãn`);
+      continue;
+    }
     // Repo không public: không đếm, không in login (không lộ gì từ repo private).
     let logins = visibility[repo] === 'public' ? await fetchContributors(repo) : [];
     const up = upstreams[repo];

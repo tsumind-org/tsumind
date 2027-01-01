@@ -21,3 +21,8 @@ export default function EcoRibbon({ open }: { open: boolean }) {
 export function ribbonSrLabel(open: boolean): string {
   return open ? ' - mã nguồn mở' : ' - mã nguồn riêng tư';
 }
+
+/** Như trên cho trò chơi: mã nguồn công khai nhưng phần lớn giữ mọi quyền, không phải giấy phép mở. */
+export function gameRibbonSrLabel(open: boolean): string {
+  return open ? ' - mã nguồn công khai' : ' - mã nguồn riêng tư';
+}

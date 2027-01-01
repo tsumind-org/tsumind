@@ -7,7 +7,7 @@ import ExternalArrow from './ExternalArrow';
 import SelectCircle, { toggleOnCardClick } from './SelectCircle';
 import PlatformRow from './PlatformRow';
 import PartnerLink from './PartnerLink';
-import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
+import EcoRibbon, { gameRibbonSrLabel } from './EcoRibbon';
 
 /**
  * Thẻ một trò chơi của hệ sinh thái (mục "Trò chơi" ở /apps).
@@ -16,8 +16,8 @@ import EcoRibbon, { ribbonSrLabel } from './EcoRibbon';
  * ghi ở hàng nền tảng; trò chưa có bản nào thì nút mời xem giới thiệu. Game web: nút chính mở tab mới để chơi. Game đã có bản
  * cài máy tính trong kho pkg.tsumind.com (`pkg`) thì hiện thêm khối lệnh APT/DNF
  * (phiếu 20261113-01) và CHỌN ĐƯỢC như thẻ app để vào lệnh cài gộp. Không nhúng
- * iframe - game cấm đóng khung (`frame-ancestors 'self'`). Repo private ⇒ nhãn PRIVATE (ECO2,
- * PRODUCT_POLICY 3.7.7): chỉ giới thiệu, không link mã nguồn/tổ chức GitHub. Bố cục giống `EcoAppCard` (hàng nền tảng ở đáy thẻ).
+ * iframe - game cấm đóng khung (`frame-ancestors 'self'`). Nhãn suy từ repo (ECO2,
+ * PRODUCT_POLICY 3.7.7); nhãn nào cũng không link mã nguồn/tổ chức GitHub. Bố cục giống `EcoAppCard` (hàng nền tảng ở đáy thẻ).
  */
 type Props = {
   game: EcoGame;
@@ -58,7 +58,7 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-fg text-base leading-snug">
             {game.name}
-            <span className="sr-only">{ribbonSrLabel(game.openSource)}</span>
+            <span className="sr-only">{gameRibbonSrLabel(game.openSource)}</span>
           </h3>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Badge tone="neutral">{game.genre}</Badge>
