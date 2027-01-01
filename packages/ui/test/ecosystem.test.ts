@@ -299,16 +299,8 @@ describe('Author/Contributors trên thẻ app (ECO1-a)', () => {
     'swico',
   ];
 
-  it('mọi `repo` là tsumind-org/* (hoặc đúng repo trong EXTRA_REPOS), không mang tên cũ đã chuyển', () => {
-    // Repo ở tổ chức riêng của hệ, liệt kê từng repo - khớp EXTRA_REPOS của scripts/eco-contributors.js.
-    const EXTRA_REPOS = ['TsuTmyLINK/tmylink'];
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require('node:fs');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { join: noi } = require('node:path');
-    const src = fs.readFileSync(noi(__dirname, '../../../scripts/eco-contributors.js'), 'utf8');
-    for (const r of EXTRA_REPOS) expect(src).toContain(`'${r}'`);
-    for (const app of ECOSYSTEM_APPS.filter((a) => a.repo && !EXTRA_REPOS.includes(a.repo))) {
+  it('mọi `repo` là tsumind-org/*, không mang tên cũ đã chuyển', () => {
+    for (const app of ECOSYSTEM_APPS.filter((a) => a.repo)) {
       expect({ id: app.id, repo: app.repo }).toEqual({
         id: app.id,
         repo: expect.stringMatching(/^tsumind-org\/[A-Za-z0-9._-]+$/),
