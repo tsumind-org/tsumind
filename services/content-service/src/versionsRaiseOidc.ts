@@ -45,6 +45,7 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map<string, Repo>([
   ['tsutramon', { repositoryId: '1450381650', ownerId: ORG_TSUMIND }],
   // Trò chơi TsuGameLabs: đăng ký không khoá bản nào, chỉ lượt nâng `latest` đầu tiên mới có tác dụng.
   ['chu-chim-vo-canh', { repositoryId: '1454732084', ownerId: ORG_GAMELABS }],
+  ['hop-nhat-hinh-tron', { repositoryId: '1518532373', ownerId: ORG_GAMELABS }],
   ['lat-manh-ghep', { repositoryId: '1454732186', ownerId: ORG_GAMELABS }],
   // `github` = Android, `windows` = Windows, số bản đi riêng: chỉ nâng kênh khi gói của ĐÚNG nền tảng đã tải được.
   [

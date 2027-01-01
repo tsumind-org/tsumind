@@ -51,18 +51,17 @@ describe('lệnh cài từ kho APT/RPM pkg.tsumind.com', () => {
 });
 
 describe('mục Trò chơi (phiếu 20261112-02)', () => {
-  it('bảy game, id duy nhất; bản cài ở game.tsumind.com/<id>/, game web ở <id>.tsumind.com', () => {
+  it('bảy game, id duy nhất; đều là app Android, trang ở game.tsumind.com/<id>/', () => {
     expect(ECO_GAMES).toHaveLength(7);
     expect(new Set(ECO_GAMES.map((g) => g.id)).size).toBe(ECO_GAMES.length);
     for (const g of ECO_GAMES) {
-      expect(g.website).toBe(
-        g.platform === 'web' ? `https://${g.id}.tsumind.com` : `https://game.tsumind.com/${g.id}/`
-      );
+      expect([g.id, g.platform]).toEqual([g.id, 'android']);
+      expect(g.website).toBe(`https://game.tsumind.com/${g.id}/`);
     }
-    expect(ECO_GAMES.filter((g) => g.platform === 'web').map((g) => g.id)).toEqual(['nuicam3d']);
     expect(ECO_GAMES.filter((g) => g.soon).map((g) => [g.id, g.platform, g.soon])).toEqual([
       ['luyen-go-phim', 'android', 'windows'],
       ['hop-nhat-hinh-tron', 'android', 'android'],
+      ['nuicam3d', 'android', 'android'],
     ]);
   });
 
