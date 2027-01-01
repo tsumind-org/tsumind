@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 02/01/2027 - `deploy-2027.01.02.2` (`tsumind.com`, #900, phiếu `agent-kb` #78), đã đo trên trang thật: Hợp Nhất Hình Tròn 1.0.0 bỏ nhãn sắp ra mắt, hai APK đã tải và so SHA-256. Còn Núi Cấm 3D giữ `soon`.
+> KẾ TIẾP: kho khoá ký của máy `lm` chờ điều phối trả lời phiếu `agent-kb` #79.
+
 > 02/01/2027 - `deploy-2027.01.02.1` (`tsumind.com` `aa926820`, #897), đã đo 52 trang thật. Trò chơi sẽ có đăng nhập Google (chủ dự án) nên nội dung chung KHÔNG hứa "không tài khoản", "không telemetry",
 > "dữ liệu ở lại thiết bị"; viết "ưu tiên xử lý trên thiết bị". Mô tả từng sản phẩm giữ nguyên vì phải khớp website riêng.
 > KẾ TIẾP: phiên game-kit chốt thiết kế đăng nhập thì dựng trang quyền riêng tư và trang xoá tài khoản cho trò chơi, xong TRƯỚC ngày phát hành bản đó.

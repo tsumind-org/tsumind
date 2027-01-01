@@ -15,6 +15,7 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2027.01.02.2 - 02/01/2027 - Hợp Nhất Hình Tròn 1.0.0 tải được cho Android (#900)
 - deploy-2027.01.02.1 - 02/01/2027 - Viết lại phần giới thiệu, bỏ câu "không tài khoản" ở hồ sơ tác giả (#897)
 - deploy-2027.01.01.6 - 01/01/2027 - Bỏ cụm "mã nguồn mở", "không quảng cáo", "miễn phí" khỏi nội dung giới thiệu, kèm `id.tsumind.com` (#895); tuyên bố khoá cập nhật mới của TsuCwico (#894)
 - deploy-2027.01.01.5 - 01/01/2027 - Luyện Gõ Phím 1.2.1 tải được cho Android và Windows (#891)
