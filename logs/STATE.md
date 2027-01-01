@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 01/01/2027 - `deploy-2027.01.01.3` (`tsumind.com` `23e29121`, #886), đã đo trên trang thật. Núi Cấm 3D đổi từ trò chơi web sang app Android chưa phát hành, trang `game.tsumind.com/nuicam3d/`;
+> `nuicam3d.tsumind.com` vẫn chạy nhưng website không dẫn tới. `hop-nhat-hinh-tron` đã đăng ký ở `versionsRaiseOidc.ts`. Cả hai mã nâng bằng OIDC từ repo MÃ NGUỒN, không phải kho `-releases`.
+> KẾ TIẾP (thay phần tương ứng của mục dưới): APK của trò nào tải được thì bỏ `soon: 'android'` của trò đó và sửa `ecosystem.test.ts`; câu "sắp ra mắt" ở `HomeShowcase.tsx` sửa cùng lúc.
+
 > 01/01/2027 - `deploy-2027.01.01.2` (`tsumind.com` `70ab54ac`, `console.` `9d117033`, #880, #882, #883, #884) và `deploy-2027.01.01.1` (#878, #879), qua `duyet-pr.py`; #884 đi làn bản quyền
 > vì thêm hai logo gốc ở `packages/brand/source/`. Bảy trò chơi: Luyện Gõ Phím tải được cho Android, Windows sắp có; Hợp Nhất Hình Tròn chưa phát hành, thẻ chỉ mời xem giới thiệu. Đã đo
 > trên trang thật. Bản kê: năm trò chơi đã nâng 1.1.1 ở kênh `github`; `luyen-go-phim` nâng được thêm kênh `windows`; mã `tmylink` ghi vào mục `tsutmylink`, chưa có lượt nâng thật.

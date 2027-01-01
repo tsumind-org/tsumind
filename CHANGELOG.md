@@ -15,6 +15,7 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2027.01.01.3 - 01/01/2027 - Núi Cấm 3D là app Android sắp ra mắt, băng chuyền nhận ảnh màn hình ngang; bản kê phiên bản nhận mã `hop-nhat-hinh-tron` (#886)
 - deploy-2027.01.01.2 - 01/01/2027 - Thẻ Hợp Nhất Hình Tròn, sắp ra mắt (#884); Luyện Gõ Phím có bản tải Android, Windows sắp có (#882); vá các thư viện `glob`, `ws`, `js-yaml` (#880, #883)
 - deploy-2027.01.01.1 - 01/01/2027 - Thẻ Luyện Gõ Phím ghi Windows, sắp có (#879); bản kê phiên bản nhận mã `tmylink` (#878)
 - deploy-2026.12.31.5 - 31/12/2026 - Bấm nhanh vào menu Hệ sinh thái không còn đóng ngay menu vừa mở (#876); backend nhận sáu trò chơi vào bản kê phiên bản (#875)
