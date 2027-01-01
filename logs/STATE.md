@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 02/01/2027 - `deploy-2027.01.02.1` (`tsumind.com` `aa926820`, #897), đã đo 52 trang thật. Trò chơi sẽ có đăng nhập Google (chủ dự án) nên nội dung chung KHÔNG hứa "không tài khoản", "không telemetry",
+> "dữ liệu ở lại thiết bị"; viết "ưu tiên xử lý trên thiết bị". Mô tả từng sản phẩm giữ nguyên vì phải khớp website riêng.
+> KẾ TIẾP: phiên game-kit chốt thiết kế đăng nhập thì dựng trang quyền riêng tư và trang xoá tài khoản cho trò chơi, xong TRƯỚC ngày phát hành bản đó.
+
 > 01/01/2027 - `deploy-2027.01.01.6` (`tsumind.com`, `id.` `c1e0d56e`, #894, #895). Chủ dự án: nội dung giới thiệu KHÔNG dùng "mã nguồn mở", "không quảng cáo", "miễn phí". Đã đo 52 trang thật: chữ "quảng cáo"
 > chỉ còn ở nội quy cấm (`/terms`, `/rules`). Test `noiDungGioiThieu.test.ts` canh; chỗ hợp lệ thì thêm vào `MIEN`. Tiểu sử `tsumind` trong DB, mô tả tổ chức GitHub và topic cũng đã sửa. Giấy phép, NOTICE, hồ sơ OpenSSF giữ nguyên.
 > KẾ TIẾP: 14 website sản phẩm còn các cụm này, chờ điều phối bộ quy ước (`agent-kb` #68); có báo xong thì đo lại. `tmylink` chưa có mục trong `scripts/he-sinh-thai/metadata.json`.
