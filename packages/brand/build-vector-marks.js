@@ -7,7 +7,7 @@
  *   node packages/brand/build-vector-marks.js disk sounddb # chỉ vài id
  *   node packages/brand/build-vector-marks.js --check    # CI: tệp đã commit có khớp dây chuyền không
  *
- * Vì sao: bốn logo (TsuSwico, TsuDisk, Sound Db, TsuContact) được giao dạng PNG 441-1024 px vẽ trên ô nền
+ * Vì sao: bốn logo (TsuSwico, TsuDisk, Sound dB, TsuContact) được giao dạng PNG 441-1024 px vẽ trên ô nền
  * navy/than chì. Đặt lên trang Sáng thì thành một khối tối, và phóng to thì mờ. Dây chuyền này:
  *
  *   1. Tải ẢNH GỐC từ repo sản phẩm (nguồn sự thật - BRAND_ASSETS mục 15), đối chiếu SHA-256 đã ghi.
@@ -44,7 +44,7 @@ const MIN_CONTRAST = 3;
 /**
  * id (khớp `EcoApp.id`) → ảnh gốc ở repo sản phẩm.
  * `bg`: màu ô nền đo ở 4 góc ảnh gốc. `crop` [trái, trên, rộng, cao]: chỉ lấy biểu tượng (TsuDisk bỏ dòng chữ
- * "TsuDisk"; Sound Db bỏ dấu ✦ của công cụ tạo ảnh - cùng vùng với brand.json của repo đó). `colors`: số màu chủ đạo.
+ * "TsuDisk"; Sound dB bỏ dấu ✦ của công cụ tạo ảnh - cùng vùng với brand.json của repo đó). `colors`: số màu chủ đạo.
  */
 const MARKS = {
   disk: {

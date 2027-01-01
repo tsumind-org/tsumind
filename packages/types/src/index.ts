@@ -203,7 +203,7 @@ export const ECO_APP_NAMES: ReadonlyMap<string, string> = new Map([
   ['tmylink', 'Tsu Tmy LINK'],
   ['files', 'TsuFiles'],
   ['lotus', 'Lotus Share'],
-  ['sounddb', 'Sound Db'],
+  ['sounddb', 'Sound dB'],
   ['qulythuchi', 'Quly Thu Chi'],
   ['compass', 'La bàn'],
   ['contact', 'TsuContact'],
