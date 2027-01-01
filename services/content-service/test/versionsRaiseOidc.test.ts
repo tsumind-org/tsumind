@@ -124,6 +124,10 @@ test('mã mới tmylink: đúng repo của tsutmylink, chung giới hạn kênh 
   const token = await ky({ repository_id: r.repositoryId, repository_owner_id: r.ownerId })
   expect((await check(token, 'tmylink')).ok).toBe(true)
   expect(await check(await ky(), 'tmylink')).toMatchObject({ status: 401, reason: 'repository' })
+  // Repo đổi chủ 01/01/2027 (ID repo giữ nguyên): token mang chủ cũ (org TsuTmyLINK) phải bị từ chối.
+  const chuCu = await ky({ repository_id: r.repositoryId, repository_owner_id: '363902666' })
+  expect(r.ownerId).toBe('354357974')
+  expect((await check(chuCu, 'tmylink')).ok).toBe(false)
   const h = createHash('sha256').update('x').digest('hex')
   const cfg = parseRaiseConfig(`tsutmylink:${h}:github`)
   expect((await check(token, 'tmylink', 'github', cfg)).ok).toBe(true)
