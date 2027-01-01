@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 02/01/2027 - `deploy-2027.01.02.3` (`tsumind.com`, #902), đã đo trên trang thật: năm ảnh trò chơi khớp bản mới (Luyện Gõ Phím 1.3.0, bốn trò kia 1.2.0), mọi tệp cài đã tải và so SHA-256 với `danh-muc.json`.
+> Trò chơi ra bản đổi giao diện thì lấy ảnh ở `game.tsumind.com/<id>/anh/`, thu về 360x780, sửa `alt` trong `ECO_GAMES`.
+
 > 02/01/2027 - `deploy-2027.01.02.2` (`tsumind.com`, #900, phiếu `agent-kb` #78), đã đo trên trang thật: Hợp Nhất Hình Tròn 1.0.0 bỏ nhãn sắp ra mắt, hai APK đã tải và so SHA-256. Còn Núi Cấm 3D giữ `soon`.
 > KẾ TIẾP: kho khoá ký của máy `lm` chờ điều phối trả lời phiếu `agent-kb` #79.
 
