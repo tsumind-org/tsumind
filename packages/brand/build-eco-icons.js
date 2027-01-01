@@ -64,7 +64,7 @@ const SOURCES = {
   compass: { src: 'https://compass.tsumind.com/icon-512.png' },
   cwico: { src: 'https://cwico.tsumind.com/brand/logo-cwico.png' },
   // WEB-0053 (25/12/2026): Quly Thu Chi có logo không ô nền, nền Tối và nền Sáng là hai tệp riêng.
-  // TsuSwico, TsuDisk, Sound Db, TsuContact (logo trên ô nền tối) chuyển sang SVG xoá nền 24/11/2026:
+  // TsuSwico, TsuDisk, Sound dB, TsuContact (logo trên ô nền tối) chuyển sang SVG xoá nền 24/11/2026:
   // `build-vector-marks.js`.
   qulythuchi: { src: 'https://qulythuchi.tsumind.com/brand/logo-qulythuchi.png' },
   'qulythuchi-light': { src: 'https://qulythuchi.tsumind.com/brand/logo-qulythuchi-light.png' },
