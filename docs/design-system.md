@@ -196,7 +196,7 @@ thêm chữ HTML. Tải qua `<picture>`: AVIF, WebP rồi PNG; có bản riêng 
 **Biểu tượng app** trên `/apps` (`components/EcoIcon.tsx`): app có logo riêng dùng logo thật
 (`public/eco/*.webp`, sinh bằng `packages/brand/build-eco-icons.js` từ website của app hoặc từ
 `packages/brand/source/eco/` - chế độ `tile` giữ ô nền đặc, `no-white` xoá nền trắng); sản phẩm
-chưa có logo riêng (6 trò chơi) vẽ ô chuyển sắc `tint` + glyph trắng (ecosystem.ts). Test ở
+chưa có logo riêng (hiện không còn) vẽ ô chuyển sắc `tint` + glyph trắng (ecosystem.ts). Test ở
 `packages/ui/test/ecosystem.test.ts` canh: mỗi sản phẩm một màu, glyph >= 3:1, logo có tệp thật.
 
 ## Nhắc đăng nhập tự động - ĐÃ GỠ (CP4, 27/11/2026)

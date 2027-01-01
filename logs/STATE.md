@@ -1,5 +1,12 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 01/01/2027 - `deploy-2027.01.01.2` (`tsumind.com` `70ab54ac`, `console.` `9d117033`, #880, #882, #883, #884) và `deploy-2027.01.01.1` (#878, #879), qua `duyet-pr.py`; #884 đi làn bản quyền
+> vì thêm hai logo gốc ở `packages/brand/source/`. Bảy trò chơi: Luyện Gõ Phím tải được cho Android, Windows sắp có; Hợp Nhất Hình Tròn chưa phát hành, thẻ chỉ mời xem giới thiệu. Đã đo
+> trên trang thật. Bản kê: năm trò chơi đã nâng 1.1.1 ở kênh `github`; `luyen-go-phim` nâng được thêm kênh `windows`; mã `tmylink` ghi vào mục `tsutmylink`, chưa có lượt nâng thật.
+> KẾ TIẾP: có tệp Windows 1.2.0 thì đổi `soon` của `luyen-go-phim`; có APK của `hop-nhat-hinh-tron` thì bỏ `soon` và đăng ký ID repo ở `versionsRaiseOidc.ts`. Không nâng một kênh khi gói
+> của đúng nền tảng đó chưa tải được. Núi Cấm 3D: giữ `web` tới khi APK tải được và `game.tsumind.com/nuicam3d/` trả 200.
+> [OWNER] 14 repo `TsuGameLabs` đang công khai trên GitHub, trong khi thẻ trò chơi ghi PRIVATE: chọn để riêng tư hay sửa nhãn.
+
 > 31/12/2026 - `deploy-2026.12.31.5` (`tsumind.com` `ef588954`, `console.` `9836a745`, #876) và `deploy-2026.12.31.4` (#874), qua `duyet-pr.py`: lối vào `game.tsumind.com` ở menu
 > và `/apps`; sửa lỗi bấm nhanh vào menu Hệ sinh thái thì menu tự đóng. Đã đo trên trang thật ở máy tính và khổ điện thoại; menu trong `console.` chưa đo (sau Cloudflare Access).
 > Render `6d67112c` (#875): bản kê nhận OIDC của sáu trò chơi (so ID repo, không so tên) và host `game.tsumind.com`. Token giả bị 401; CHƯA có lượt nâng thật.
