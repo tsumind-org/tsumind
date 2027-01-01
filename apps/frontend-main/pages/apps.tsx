@@ -244,8 +244,7 @@ export default function AppsPage() {
               Trò chơi
             </h2>
             <p className="text-sm text-fg-muted">
-              {games.length} / {ECO_GAMES.length} trò chơi · cho Android, Windows hoặc chơi trên
-              trình duyệt
+              {games.length} / {ECO_GAMES.length} trò chơi · cho Android và Windows
             </p>
           </div>
           {games.length === 0 ? (

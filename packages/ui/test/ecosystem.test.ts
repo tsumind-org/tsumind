@@ -59,10 +59,11 @@ describe('mục Trò chơi (phiếu 20261112-02)', () => {
       expect(g.website).toBe(`https://game.tsumind.com/${g.id}/`);
     }
     expect(ECO_GAMES.filter((g) => g.soon).map((g) => [g.id, g.platform, g.soon])).toEqual([
-      ['luyen-go-phim', 'android', 'windows'],
       ['hop-nhat-hinh-tron', 'android', 'android'],
       ['nuicam3d', 'android', 'android'],
     ]);
+    // Chỉ thêm khi bộ cài Windows đã tải được ở trang của trò đó.
+    expect(ECO_GAMES.filter((g) => g.windows).map((g) => g.id)).toEqual(['luyen-go-phim']);
   });
 
   it('không lộ link GitHub, không link studio sau Cloudflare Access', () => {

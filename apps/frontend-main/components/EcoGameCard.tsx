@@ -30,12 +30,19 @@ const ACTION = {
   windows: { icon: 'download', label: 'Tải cho Windows' },
   web: { icon: 'play', label: 'Chơi ngay' },
 } as const;
+// Nhiều nền tảng: trang tải tự chọn tệp theo thiết bị, hàng đáy thẻ liệt kê nền tảng.
+const MULTI_ACTION = { icon: 'download', label: 'Tải về' } as const;
 const SOON_ACTION = { icon: 'info', label: 'Xem giới thiệu' } as const;
 
 export default function EcoGameCard({ game, selected, onToggle }: Props) {
   const selectable = Boolean(game.pkg && onToggle);
   const unreleased = game.soon === game.platform;
-  const action = unreleased ? SOON_ACTION : ACTION[game.platform];
+  const action = unreleased ? SOON_ACTION : game.windows ? MULTI_ACTION : ACTION[game.platform];
+  const platforms = [
+    game.platform,
+    ...(game.windows ? (['windows'] as const) : []),
+    ...(game.pkg ? (['linux'] as const) : []),
+  ];
   return (
     // Bấm chuột vào vùng trống chỉ là lối tắt; bàn phím dùng nút "Thêm vào lệnh cài".
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
@@ -99,7 +106,7 @@ export default function EcoGameCard({ game, selected, onToggle }: Props) {
       </div>
 
       <PlatformRow
-        platforms={unreleased ? [] : game.pkg ? [game.platform, 'linux'] : [game.platform]}
+        platforms={unreleased ? [] : platforms}
         other={
           game.soon && [
             { label: ECO_PLATFORM_LABEL[game.soon], icons: [game.soon], status: 'soon' },
