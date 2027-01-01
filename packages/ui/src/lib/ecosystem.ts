@@ -532,6 +532,8 @@ export type EcoGame = {
   // Nền tảng CHƯA có bản tải: thẻ chỉ ghi "sắp có". Trùng `platform` = trò chưa phát hành bản nào, thẻ không mời tải.
   // Tệp cài tải được rồi mới đổi.
   soon?: 'android' | 'windows';
+  // Trò Android có thêm bản cài Windows ĐÃ tải được ở cùng trang `website`.
+  windows?: true;
   /**
    * Nhãn OPEN (true) / PRIVATE (false) - KHÔNG gõ tay, suy từ `visibility` của `repo` như `EcoApp.openSource`. OPEN ở đây chỉ
    * nghĩa là MÃ NGUỒN CÔNG KHAI: phần lớn trò chơi giữ mọi quyền, nên giao diện không được gọi trò chơi là "mã nguồn mở".
@@ -657,7 +659,7 @@ export const ECO_GAMES: EcoGame[] = (
         'Luyện gõ mười ngón: đo WPM, độ chính xác, chỉ ra phím hay gõ sai. Chạy ngoại tuyến. Phát triển từ một dự án theo giấy phép MIT.',
       website: 'https://game.tsumind.com/luyen-go-phim/',
       platform: 'android',
-      soon: 'windows',
+      windows: true, // 1.2.1, đã tải và so SHA-256 01/01/2027
       repo: 'TsuGameLabs/tsumind-luyen-go-phim', // GHLINK-MAY: khoá tra nhãn, không hiển thị
       logo: '/eco/game-luyen-go-phim.webp',
       logoLight: '/eco/game-luyen-go-phim-light.webp',
