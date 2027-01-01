@@ -503,7 +503,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
   .map(withGithub);
 
 /**
- * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Năm trò chơi là APP ANDROID, trang giới thiệu và
+ * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo private. Sáu trò chơi là APP ANDROID, trang giới thiệu và
  * tải APK ở `game.tsumind.com/<id>/` (địa chỉ cũ `<id>.tsumind.com` trả 301 sang đó - đo 29/12/2026); riêng Núi Cấm 3D
  * chơi trên trình duyệt. Tách khỏi `ECOSYSTEM_APPS` vì trang tải tự chọn tệp theo thiết bị, không có lệnh cài.
  *
@@ -524,7 +524,8 @@ export type EcoGame = {
   website: string;
   // Nơi chơi: `android`/`windows` = tải bản cài từ trang `website`; `web` = mở `website` là chơi.
   platform: 'android' | 'windows' | 'web';
-  // Nền tảng thứ hai đang làm, CHƯA có bản tải: thẻ chỉ ghi "sắp có". Tệp cài tải được rồi mới đổi.
+  // Nền tảng CHƯA có bản tải: thẻ chỉ ghi "sắp có". Trùng `platform` = trò chưa phát hành bản nào, thẻ không mời tải.
+  // Tệp cài tải được rồi mới đổi.
   soon?: 'android' | 'windows';
   openSource: false;
   /**
@@ -647,6 +648,25 @@ export const ECO_GAMES: EcoGame[] = (
       },
       tint: ['#4f46e5', '#1e1b4b'],
       icon: 'M3 7h18v10H3zM6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M8 14h8',
+    },
+    {
+      id: 'hop-nhat-hinh-tron',
+      name: 'Hợp Nhất Hình Tròn',
+      genre: 'Trò chơi giải đố',
+      tagline:
+        'Thả vật phẩm tròn, ghép hai vật giống nhau thành vật lớn hơn - từ Giọt Sương tới Đỉnh Núi Cấm - và đừng để chồng vật chạm vạch đỏ.',
+      website: 'https://game.tsumind.com/hop-nhat-hinh-tron/',
+      platform: 'android',
+      soon: 'android',
+      openSource: false,
+      logo: '/eco/game-hop-nhat-hinh-tron.webp',
+      logoLight: '/eco/game-hop-nhat-hinh-tron-light.webp',
+      shot: {
+        src: '/eco/anh/game-hop-nhat-hinh-tron.webp',
+        alt: 'Ảnh chụp màn hình Hợp Nhất Hình Tròn: đang thả và ghép vật phẩm, 984 điểm',
+      },
+      tint: ['#2f77b5', '#1f4e3a'],
+      icon: 'M3.5 14a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0M12.5 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M8 9.5V6M16.5 10V7',
     },
     {
       id: 'nuicam3d',
