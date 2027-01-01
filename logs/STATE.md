@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 01/01/2027 - `deploy-2027.01.01.6` (`tsumind.com`, `id.` `c1e0d56e`, #894, #895). Chủ dự án: nội dung giới thiệu KHÔNG dùng "mã nguồn mở", "không quảng cáo", "miễn phí". Đã đo 52 trang thật: chữ "quảng cáo"
+> chỉ còn ở nội quy cấm (`/terms`, `/rules`). Test `noiDungGioiThieu.test.ts` canh; chỗ hợp lệ thì thêm vào `MIEN`. Tiểu sử `tsumind` trong DB, mô tả tổ chức GitHub và topic cũng đã sửa. Giấy phép, NOTICE, hồ sơ OpenSSF giữ nguyên.
+> KẾ TIẾP: 14 website sản phẩm còn các cụm này, chờ điều phối bộ quy ước (`agent-kb` #68); có báo xong thì đo lại. `tmylink` chưa có mục trong `scripts/he-sinh-thai/metadata.json`.
+
 > 01/01/2027 - `deploy-2027.01.01.5` (`tsumind.com`, #891), đã đo trên trang thật: thẻ Luyện Gõ Phím ghi Android và Windows (1.2.1, ba tệp đã tải và so SHA-256). Trò có thêm Windows thì đặt `windows: true`
 > ở `ECO_GAMES`. Hai kênh `github`, `windows` của bản kê do phiên trò chơi nâng.
 
