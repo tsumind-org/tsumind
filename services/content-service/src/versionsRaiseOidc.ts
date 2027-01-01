@@ -20,7 +20,6 @@ const MAX_TOKEN = 8192
 const REF_RE = /^refs\/(heads\/main|tags\/v[0-9][0-9A-Za-z.-]*)$/
 
 const ORG_TSUMIND = '354357974'
-const ORG_TMYLINK = '363902666'
 const ORG_GAMELABS = '355348049'
 
 // `channels`: có thì repo chỉ nâng được các kênh đó, dù `VERSIONS_RAISE_TOKENS` không khai giới hạn.
@@ -40,8 +39,8 @@ export const REPOS: ReadonlyMap<string, Repo> = new Map<string, Repo>([
   ['tsulich', { repositoryId: '1494504498', ownerId: ORG_TSUMIND }], // app-lich
   ['tsuscan', { repositoryId: '1461766636', ownerId: ORG_TSUMIND }],
   ['tsuswico', { repositoryId: '1338164150', ownerId: ORG_TSUMIND }],
-  ['tmylink', { repositoryId: '1292985292', ownerId: ORG_TMYLINK }], // mã mới của tsutmylink (`MA_CU`)
-  ['tsutmylink', { repositoryId: '1292985292', ownerId: ORG_TMYLINK }],
+  ['tmylink', { repositoryId: '1292985292', ownerId: ORG_TSUMIND }], // mã mới của tsutmylink (`MA_CU`)
+  ['tsutmylink', { repositoryId: '1292985292', ownerId: ORG_TSUMIND }],
   ['tsutramon', { repositoryId: '1450381650', ownerId: ORG_TSUMIND }],
   // Trò chơi TsuGameLabs: đăng ký không khoá bản nào, chỉ lượt nâng `latest` đầu tiên mới có tác dụng.
   ['chu-chim-vo-canh', { repositoryId: '1454732084', ownerId: ORG_GAMELABS }],
