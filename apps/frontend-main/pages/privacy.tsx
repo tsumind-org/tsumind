@@ -106,16 +106,23 @@ const SECTIONS = [
           ra tệp sao lưu do chính bạn giữ.
         </p>
         <p>
-          Ngoại lệ là những gì bạn chủ động gửi để đăng công khai trên website sản phẩm. Ví dụ, sổ
+          Có hai ngoại lệ, đều do bạn tự chọn. Thứ nhất, trò chơi có nút &quot;Đăng nhập bằng
+          Google&quot; lưu một bản sao tiến độ vào thư mục riêng của trò chơi trong Google Drive của
+          chính bạn. Dữ liệu đi thẳng từ máy của bạn tới Google, TsuMIND không nhận và không xem
+          được. Xem <a href="/privacy/hop-nhat-hinh-tron">chính sách của Hợp Nhất Hình Tròn</a>.
+        </p>
+        <p>
+          Thứ hai là những gì bạn chủ động gửi để đăng công khai trên website sản phẩm. Ví dụ, sổ
           lưu bút của Tsu 2015 hiện tên và lời bạn gửi qua thư, theo chính sách riêng đăng tại
           website đó.
         </p>
         <p>
           Đăng nhập tài khoản TsuMIND (trực tiếp hoặc qua Google/GitHub) là tuỳ chọn và chỉ phục vụ:
           (1) định danh bạn; (2) ghi nhận đóng góp; (3) ghi nhận sản phẩm TsuMIND bạn đã dùng; (4)
-          chống lạm dụng, tấn công và truy cập trái phép. Với Google và GitHub, chúng tôi chỉ xin
-          quyền đọc định danh cơ bản (tên, email, ảnh đại diện) - không xin quyền truy cập Drive,
-          ảnh, danh bạ hay kho mã của bạn.
+          chống lạm dụng, tấn công và truy cập trái phép. Với Google và GitHub, tài khoản TsuMIND
+          chỉ xin quyền đọc định danh cơ bản (tên, email, ảnh đại diện) - không xin quyền truy cập
+          Drive, ảnh, danh bạ hay kho mã của bạn. Đăng nhập Google trong trò chơi là việc riêng,
+          không tạo tài khoản TsuMIND.
         </p>
         <div className="overflow-x-auto">
           <table>
