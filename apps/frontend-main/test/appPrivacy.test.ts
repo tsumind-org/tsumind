@@ -47,3 +47,28 @@ test('đủ các ý mà tờ khai An toàn dữ liệu của La bàn dựa vào 
   ])
     expect(p).toContain(y);
 });
+
+test('/privacy/hop-nhat-hinh-tron còn đó, có trong sitemap và được /privacy dẫn tới', () => {
+  expect(existsSync(join(APP, 'pages/privacy/hop-nhat-hinh-tron.tsx'))).toBe(true);
+  expect(read('pages/sitemap.xml.ts')).toContain("path: '/privacy/hop-nhat-hinh-tron'");
+  expect(read('pages/privacy.tsx')).toContain('href="/privacy/hop-nhat-hinh-tron"');
+});
+
+test('đủ các ý mà màn hình xin quyền Google của Hợp Nhất Hình Tròn dựa vào (ADR-0070, ADR-0072)', () => {
+  const p = read('pages/privacy/hop-nhat-hinh-tron.tsx');
+  for (const y of [
+    'Đăng nhập là tuỳ chọn',
+    'trò chơi không gọi tới Google',
+    '<code>drive.appdata</code>',
+    'không xin email, tên hay ảnh',
+    'TsuMIND không có máy chủ nhận dữ liệu này và không xem được',
+    'Xoá bản sao lưu trên Drive:',
+    'Ngắt kết nối Google:',
+    'Xoá dữ liệu trên máy này:',
+    'myaccount.google.com/connections',
+    'developers.google.com/terms/api-services-user-data-policy',
+    'including the Limited Use requirements',
+    'OPERATOR.privacyEmail',
+  ])
+    expect(p).toContain(y);
+});
