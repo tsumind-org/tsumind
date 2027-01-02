@@ -176,12 +176,15 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
             Thương đòi có ở chân trang (phiếu DK2). Nguồn: OPERATOR trong
             apps/frontend-main/lib/legal.ts; test/footerOperator.test.ts canh hai nơi khớp. */}
           {/* Ngăn cách bằng thanh đứng `|` có khoảng đệm rộng (chủ dự án yêu cầu 25/11/2026) để mắt
-            tách từng mục. Khổ hẹp tự xuống dòng theo MỤC, không cắt giữa một mục. */}
-          <p className="mt-4 flex flex-wrap items-center gap-y-1 text-xs leading-relaxed text-fg-muted">
+            tách từng mục. Dưới 640px bỏ thanh đứng (nó rơi lẻ ở đầu dòng), chỉ xuống dòng theo MỤC. */}
+          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:gap-x-0 leading-relaxed text-fg-muted">
             {OPERATOR_PARTS.map((part, i) => (
               <React.Fragment key={part.label}>
                 {i > 0 && (
-                  <span className="mx-3 text-line-strong select-none" aria-hidden="true">
+                  <span
+                    className="mx-3 hidden text-line-strong select-none sm:inline"
+                    aria-hidden="true"
+                  >
                     |
                   </span>
                 )}

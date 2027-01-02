@@ -1,5 +1,6 @@
 import { ECOSYSTEM_APPS } from '@tsumind/ui';
-import { banGanDay } from '../components/HomeSections';
+import { banGanDay } from '../lib/banGanDay';
+jest.mock('@tsumind/ui', () => jest.requireActual('../../../packages/ui/src/lib/ecosystem'));
 
 describe('trang chủ: bản phát hành gần đây', () => {
   const [a, b, c] = ECOSYSTEM_APPS;

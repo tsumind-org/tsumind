@@ -332,7 +332,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html, 
               {quick && (
                 <CommandStrip
                   cmd={quick.cmd}
-                  label={quick.label}
+                  label={quick.cmd.startsWith(quick.label) ? undefined : quick.label}
                   copyLabel={`Sao chép lệnh cài ${app.name} (${quick.label})`}
                 />
               )}

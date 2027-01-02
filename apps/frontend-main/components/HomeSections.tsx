@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, Icon, SectionHeading, appPath, ECOSYSTEM_APPS, ECO_GAMES } from '@tsumind/ui';
 import type { IconName } from '@tsumind/ui';
 import { formatDateVN } from '../lib/format';
+import { banGanDay } from '../lib/banGanDay';
 import type { PhienBanMap } from '../lib/phienBan';
 import EcoGameCard from './EcoGameCard';
 
@@ -40,18 +41,6 @@ export function PlatformTiles() {
       ))}
     </ul>
   );
-}
-
-const SO_BAN = 5;
-
-/** Bản mới nhất của từng ứng dụng, mới nhất trước. */
-export function banGanDay(phienBan: PhienBanMap) {
-  return ECOSYSTEM_APPS.flatMap((app) => {
-    const ban = phienBan[app.id];
-    return ban?.date ? [{ app, version: ban.version, date: ban.date }] : [];
-  })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.app.name.localeCompare(b.app.name))
-    .slice(0, SO_BAN);
 }
 
 const CHECKS = [
