@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { revalidateProfile } from '../pages/api/account/[...path]';
 
-// 14/12/2026: bật hồ sơ công khai xong vẫn 404 + /team rỗng tới 1 giờ (bản ISR cũ). Lưu hồ sơ ⇒ dựng lại ngay.
+// 14/12/2026: bật hồ sơ công khai xong vẫn 404 + danh sách người đóng góp rỗng tới 1 giờ (bản ISR cũ). Lưu hồ sơ ⇒ dựng lại ngay.
 describe('revalidateProfile', () => {
   const mkRes = (fail = false) => {
     const calls: string[] = [];
@@ -15,10 +15,10 @@ describe('revalidateProfile', () => {
     return { res, calls };
   };
 
-  test('dựng lại /people/<username> và /team', async () => {
+  test('dựng lại /people/<username> và /gioi-thieu', async () => {
     const { res, calls } = mkRes();
     await revalidateProfile(res, { username: 'tsumind', affectsPublicProfile: true });
-    expect(calls.sort()).toEqual(['/people/tsumind', '/team']);
+    expect(calls.sort()).toEqual(['/gioi-thieu', '/people/tsumind']);
   });
 
   test('username lạ/thiếu ⇒ không gọi gì (không dựng đường do người gửi tự đặt)', async () => {

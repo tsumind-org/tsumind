@@ -19,7 +19,10 @@ const SCHEMA_OS: Record<EcoApp['platforms'][number], string> = {
 
 /** JSON-LD `SoftwareApplication` (thuần - có test). */
 export function appJsonLd(
-  app: Pick<EcoApp, 'id' | 'name' | 'tagline' | 'category' | 'platforms' | 'website' | 'web'>,
+  app: Pick<
+    EcoApp,
+    'id' | 'slug' | 'name' | 'tagline' | 'category' | 'platforms' | 'website' | 'web'
+  >,
   baseUrl: string,
   version?: string | null
 ): Record<string, unknown> {
@@ -28,7 +31,7 @@ export function appJsonLd(
     '@type': 'SoftwareApplication',
     name: app.name,
     description: app.tagline,
-    url: `${baseUrl}/apps/${app.id}`,
+    url: `${baseUrl}/apps/${app.slug ?? app.id}`,
     applicationCategory: SCHEMA_CATEGORY[app.category],
     operatingSystem: [...(app.web ? ['Web'] : []), ...app.platforms.map((p) => SCHEMA_OS[p])].join(
       ', '

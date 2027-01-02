@@ -5,6 +5,7 @@ import DownloadSection from '../components/DownloadSection';
 import EcoAppCard from '../components/EcoAppCard';
 import HomeShowcase from '../components/HomeShowcase';
 import HomeIntro from '../components/HomeIntro';
+import { HomeGames, PlatformTiles, ReleasesAndTrust } from '../components/HomeSections';
 import AuthorProfile from '../components/AuthorProfile';
 import { useScrollReveal } from '../lib/useScrollReveal';
 import RevealCell from '../components/RevealCell';
@@ -21,15 +22,24 @@ import { api } from '../lib/api';
 import { KIND_LABEL, STATUS_LABEL, copyrightMeta } from '../lib/projectLabels';
 import type { Project, ProjectWithReleases } from '../lib/types';
 import { keepStaleOnFailure } from '../lib/isr';
+import { docBanKe, nhipPhienBan, phienBanTu } from '../lib/phienBan';
+import type { PhienBanMap } from '../lib/phienBan';
 
 type HomeProps = {
   projects: Project[];
   projectsFailed: boolean;
   downloads: ProjectWithReleases[];
   downloadsFailed: boolean;
+  phienBan: PhienBanMap;
 };
 
-export default function Home({ projects, projectsFailed, downloads, downloadsFailed }: HomeProps) {
+export default function Home({
+  projects,
+  projectsFailed,
+  downloads,
+  downloadsFailed,
+  phienBan,
+}: HomeProps) {
   const retrying = useRecoverBuildPlaceholder(projectsFailed);
   // Bật scroll-reveal cho các khối mang class `reveal` bên dưới. Hook này tự tắt
   // dưới `prefers-reduced-motion` và KHÔNG ẩn gì khi JavaScript không chạy -
@@ -44,8 +54,8 @@ export default function Home({ projects, projectsFailed, downloads, downloadsFai
       />
 
       {/* ---------- KHỐI GIỚI THIỆU ----------
-          Chủ dự án 15/12/2026: bỏ hero chữ (tiêu đề, câu phụ, mô tả, ô tìm, cặp nút) - màn đầu chỉ còn cú lớn +
-          chữ TSUMIND có gạch chân, cuộn thì thu về logo header (components/HomeIntro.tsx). Tìm app vẫn có ở
+          Chủ dự án 15/12/2026: màn đầu là cú lớn + chữ TSUMIND có gạch chân, cuộn thì thu về logo header
+          (components/HomeIntro.tsx). 02/01/2027: thêm lại một câu mô tả + hai nút ngay dưới cú. Tìm app vẫn có ở
           Ctrl+K (header) và /apps. Nền vẫn là hoạ tiết `quang-sang` (tĩnh); KHÔNG hiệu ứng hiện dần (phiếu
           20261125-UX2). data-layout giữ để og-image và test nhận diện khối màn đầu. */}
       <section className="relative" data-layout="cong">
@@ -76,18 +86,22 @@ export default function Home({ projects, projectsFailed, downloads, downloadsFai
             {/* 6 thẻ đầu ló ra ở cuối màn đầu ⇒ logo tải ngay, không lazy. */}
             {ECOSYSTEM_APPS.map((a, i) => (
               <RevealCell key={a.id}>
-                <EcoAppCard app={a} hideInstall eager={i < 6} />
+                <EcoAppCard app={a} ban={phienBan[a.id]} eager={i < 6} />
               </RevealCell>
             ))}
           </div>
         </section>
 
-        {/* ---------- CÓ THỂ THỨ BẠN CẦN TÌM ĐANG Ở ĐÂY ----------
-            Ba thẻ lớn xếp ziczac (chủ dự án yêu cầu 19/11/2026) - xem components/HomeShowcase.tsx. */}
+        {/* ---------- KHÁM PHÁ ỨNG DỤNG ----------
+            Ô chọn theo nền tảng, rồi ba thẻ lớn xếp ziczac (chủ dự án yêu cầu 19/11/2026) - xem components/HomeShowcase.tsx. */}
         <section className="pt-16 pb-6">
-          <SectionHeading className="reveal" title="Có thể thứ bạn cần tìm đang ở đây" />
+          <SectionHeading className="reveal" title="Khám phá ứng dụng" />
+          <PlatformTiles />
           <HomeShowcase />
         </section>
+
+        <ReleasesAndTrust phienBan={phienBan} />
+        <HomeGames phienBan={phienBan} />
 
         {/* ---------- TẢI VỀ ----------
             Đặt TRƯỚC khu "Dự án": thứ người lạ vào tsumind.com muốn làm được
@@ -166,17 +180,18 @@ export default function Home({ projects, projectsFailed, downloads, downloadsFai
 
 export async function getStaticProps() {
   // Lấy đúng số mục trang này VẼ RA, không lấy cả danh sách chỉ để đếm.
-  const [rProjects, rDownloads] = await Promise.all([
+  const [rProjects, rDownloads, rKe] = await Promise.all([
     api.projects(3),
     // Trần 6: trang chủ vẽ tối đa hai hàng ba thẻ. Lấy 20 rồi cắt ở client là
     // trả tiền băng thông cho thứ không hiện ra - đúng lỗi mà khối số liệu hero
     // cũ đã mắc (lấy 100 dự án chỉ để đếm).
     api.releases(6),
+    docBanKe(),
   ]);
 
   // ISR (lib/isr.ts): dự án chết lúc dựng lại ⇒ GIỮ bản cache cũ. Khu tải về chết thì không chặn - trang vẫn có
   // giá trị, khu đó tự hiện trạng thái lỗi.
-  const revalidate = keepStaleOnFailure(rProjects.failed, '/');
+  const revalidate = nhipPhienBan(rKe.failed, keepStaleOnFailure(rProjects.failed, '/'));
   return {
     revalidate,
     props: {
@@ -184,6 +199,7 @@ export async function getStaticProps() {
       projectsFailed: rProjects.failed,
       downloads: rDownloads.data,
       downloadsFailed: rDownloads.failed,
+      phienBan: phienBanTu(rKe.ke),
     },
   };
 }

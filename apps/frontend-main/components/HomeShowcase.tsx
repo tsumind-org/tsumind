@@ -295,7 +295,7 @@ function DocsVisual() {
             <span className="text-link">$</span> winget install {DEMO_WINGET}
           </pre>
           <div className="flex items-center gap-2 text-xs text-fg-muted">
-            <Icon name="check-circle" size={14} /> SHA-256 · chữ ký Ed25519
+            <Icon name="check-circle" size={14} /> SHA-256 · chữ ký số (Ed25519)
           </div>
         </div>
       </div>

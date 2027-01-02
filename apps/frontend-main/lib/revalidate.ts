@@ -27,7 +27,7 @@ export const REVALIDATE_MAX_PATHS = 16;
 
 /** Khuôn slug của content-service (`SLUG_RE` ở services/content-service/src/index.ts). */
 const SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
-const LIST_PATHS = new Set(['/', '/projects', '/changelog']);
+const LIST_PATHS = new Set(['/', '/apps', '/projects', '/changelog']);
 const SLUG_PATH = new RegExp(`^/(?:projects|apps)/${SLUG}$`);
 
 /** Đường này có phải trang ISR được phép dựng lại theo yêu cầu không. */

@@ -56,8 +56,8 @@ describe('/apps/[slug]', () => {
   });
 
   test('vào sitemap; thẻ app dẫn tới trang chi tiết', () => {
-    expect(src('pages/sitemap.xml.ts')).toContain('path: `/apps/${a.id}`');
-    expect(src('components/EcoAppCard.tsx')).toContain('href={`/apps/${app.id}`}');
+    expect(src('pages/sitemap.xml.ts')).toContain('path: appPath(a)');
+    expect(src('components/EcoAppCard.tsx')).toContain('href={appPath(app)}');
   });
 });
 
@@ -84,16 +84,7 @@ describe('UX3-c3b: /apps/[slug] đủ khung TDD 7.4', () => {
   test('cột bên Cài nhanh: CommandStrip + SHA-256 + chữ ký', () => {
     expect(page).toContain('Cài nhanh');
     expect(page).toContain('cmd={sealed.sha256}');
-    expect(page).toContain('Chữ ký Ed25519');
+    expect(page).toContain('Chữ ký số (Ed25519)');
     expect(page).toContain('/install#tu-kiem');
-  });
-});
-
-describe('PG-05: nút chọn trên thẻ có nhãn hiện + aria-pressed (F-12)', () => {
-  const sc = src('components/SelectCircle.tsx');
-  test('là nút aria-pressed có nhãn hiện, không còn checkbox chỉ có aria-label', () => {
-    expect(sc).toContain('aria-pressed={checked}');
-    expect(sc).toContain("'Thêm vào lệnh cài'");
-    expect(sc).not.toContain('type="checkbox"');
   });
 });

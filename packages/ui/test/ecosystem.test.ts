@@ -6,6 +6,8 @@ import {
   isEcosystemGithubUrl,
   installCommands,
   installPlan,
+  appPath,
+  appBySlug,
   guessInstallTarget,
   INSTALL_TARGETS,
   ADR0009_STOPPED,
@@ -180,7 +182,7 @@ describe('biểu tượng phân biệt được từng sản phẩm (13/11/2026)
     expect(tm?.website).toBe('https://tramon.tsumind.com');
     // Gói Scoop `tsutramon` khai homepage tên mới (WEB-0004) ⇒ không cần tên cũ để ghép.
     expect(tm?.scoop).toBe('tsutramon');
-    expect(tm?.releases).toBeUndefined(); // HD-0220: không dẫn GitHub Releases - trang /apps/<id> là trang tải
+    expect(tm?.releases).toBe('https://tramon.tsumind.com/download/');
     expect(JSON.stringify(ECOSYSTEM_APPS)).not.toMatch(/TrafficMonitor-VN/i);
   });
 });
@@ -236,14 +238,14 @@ describe('gói APT/RPM suy từ catalog.json của kho, không gõ tay (phiếu 
 });
 
 describe('lệnh cài GỘP theo hệ điều hành (khay chọn nhiều ở /apps, 13/11/2026)', () => {
-  const a = { name: 'A', winget: 'tsumind.A', scoop: 'a', pkg: 'tsumind-a' };
+  const a = { name: 'A', winget: 'tsudev.cwico', scoop: 'tsucwico', pkg: 'tsumind-a' }; // TMNC-EXCEPTION: mã gói đã phát hành
   const b = { name: 'B', scoop: 'b', pkg: 'tsumind-b' };
   const c = { name: 'C' };
   const d = { name: 'D' };
 
   it('Windows: một dòng cho mọi gói, script tự chọn winget hay Scoop', () => {
     const p = installPlan([a, b, d], 'windows');
-    expect(p.cmd).toBe('irm https://tsumind.com/win/a+b | iex');
+    expect(p.cmd).toBe('irm https://tsumind.com/win/tsucwico+b | iex');
     expect(p.covered).toEqual([
       { name: 'A', channel: 'winget' },
       { name: 'B', channel: 'Scoop' },
@@ -490,27 +492,28 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
     }
   });
 
-  it('TsuDisk (WEB1, WEB2): website disk.tsumind.com, chỉ Windows + điện thoại không áp dụng', () => {
+  it('TsuDisk (WEB1, WEB2): website disk.tsumind.com, chỉ Windows', () => {
     const disk = ECOSYSTEM_APPS.find((a) => a.id === 'disk')!;
     expect(disk.website).toBe('https://disk.tsumind.com');
     expect(disk.platforms).toEqual(['windows']);
-    expect(disk.otherPlatforms?.map((o) => [o.label, o.status])).toEqual([['Android', 'na']]);
+    expect(disk.otherPlatforms).toBeUndefined();
   });
 
-  it('Tsu Guard (WEB-0050, WEB-0049): có trên Windows, Scoop từ catalog, chưa có winget', () => {
+  it('Tsu Guard (WEB-0050, WEB-0049): có trên Windows, Scoop từ catalog', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'guard')!;
     expect(t.website).toBe('https://guard.tsumind.com');
     expect(t.platforms).toEqual(['windows']);
     expect(t.releases).toBe('https://guard.tsumind.com/#tai-ve');
     expect(t.scoop).toBe('tsuguard');
-    expect(t.winget ?? t.pkg ?? t.otherPlatforms).toBeUndefined();
+    expect(t.winget).toBe('tsumind.TsuGuard');
+    expect(t.pkg ?? t.otherPlatforms).toBeUndefined();
   });
 
   it('Tsu Tmy LINK (WEB-0002, WEB-0012, WEB-0025): chỉ Windows + Android, Scoop từ catalog, không dẫn GitHub Releases (HD-0220)', () => {
     const t = ECOSYSTEM_APPS.find((a) => a.id === 'tmylink')!;
     expect(t.website).toBe('https://tmylink.tsumind.com');
     expect(t.platforms).toEqual(['windows', 'android']);
-    expect(t.releases).toBeUndefined();
+    expect(t.releases).toBe('https://tmylink.tsumind.com/tai-ve/');
     expect(t.scoop).toBe('tsutmylink');
     expect(t.winget ?? t.pkg).toBeUndefined();
     expect(t.otherPlatforms).toBeUndefined();
@@ -559,5 +562,18 @@ describe('ADR-0009 + HD-0193: giao diện không nhắc tới nền tảng đã 
         expect(adr).toMatch(new RegExp(`\\| ${app.name} \\| ${LABEL[p]} \\| \\d{2}/\\d{2}/\\d{4}`));
       }
     }
+  });
+});
+
+describe('mô tả ngắn và đường dẫn trang chi tiết', () => {
+  it('tagline không quá 120 ký tự', () => {
+    for (const a of ECOSYSTEM_APPS) expect([a.id, a.tagline.length <= 120]).toEqual([a.id, true]);
+  });
+
+  it('đường dẫn không trùng nhau và tra ngược ra đúng ứng dụng', () => {
+    const duong = ECOSYSTEM_APPS.map(appPath);
+    expect(new Set(duong).size).toBe(duong.length);
+    for (const a of ECOSYSTEM_APPS) expect(appBySlug(appPath(a).replace('/apps/', ''))).toBe(a);
+    expect(appPath(ECOSYSTEM_APPS.find((a) => a.id === 'trafficmonitor')!)).toBe('/apps/tramon');
   });
 });

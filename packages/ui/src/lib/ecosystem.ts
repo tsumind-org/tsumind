@@ -66,8 +66,10 @@ export const ECO_BETA_LABEL = 'Bản thử nghiệm';
 export type EcoApp = {
   /** Khoá ổn định - dùng cho React key và tham số chọn nhiều. */
   id: string;
+  /** Đường dẫn công khai `/apps/<slug>` khi khác `id` - luôn lấy qua `appPath()`/`appBySlug()`. */
+  slug?: string;
   name: string;
-  /** Một dòng, hiện trên thẻ. */
+  /** Một dòng, hiện trên thẻ: làm gì, cho ai; tối đa 120 ký tự, không tính từ tự khen (test canh). */
   tagline: string;
   category: EcoCategory;
   platforms: EcoPlatform[];
@@ -88,7 +90,10 @@ export type EcoApp = {
    * (PRODUCT_POLICY 3.10, ADR-0036, HD-0220 - test `ecosystem.test.ts` canh); không có ⇒ trang `/apps/<id>` là trang tải.
    */
   releases?: string;
-  /** Mã gói winget ĐÃ có trong microsoft/winget-pkgs. */
+  /** Giấy phép và dự án gốc - chỉ khai cho app phát triển từ dự án khác, hiện ở trang chi tiết. */
+  license?: string;
+  origin?: string;
+  /** Mã gói winget ĐÃ có trong microsoft/winget-pkgs (đo 02/01/2027). */
   winget?: string;
   /** Gói Scoop (bucket tsumind-org/scoop-bucket) - suy từ catalog của bucket, không gõ tay. */
   scoop?: string;
@@ -229,15 +234,17 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       id: 'trafficmonitor',
       // Tên sản phẩm TsuTramon từ 24/11/2026 (repo tsumind-org/tsutramon, phiếu 20261124-TM1).
       // GIỮ: id `trafficmonitor` (data-product, logo). Gói Scoop `tsutramon` từ 04/12/2026 (phiếu WEB-0004).
-      // winget CHƯA có: đích là `tsumind.TsuTramon` (HD-0217, NAMING_CONVENTION 21.4 - PR mã cũ
-      // `tsudev.TrafficMonitor` #477193 đóng, nộp lại mã mới); đừng thêm trường `winget` trước khi gói vào kho. (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuTramon',
-      tagline:
-        'Theo dõi tốc độ mạng, CPU, RAM trên thanh tác vụ Windows - bản Việt hoá, gia cố bảo mật của TrafficMonitor.',
+      tagline: 'Hiện tốc độ mạng, mức dùng CPU và RAM ngay trên thanh tác vụ Windows.',
       category: 'system',
       platforms: ['windows'],
       // Tên miền tsumind.com từ TM10 (đo 03/12/2026: tên miền cũ 301 sang đây).
       website: 'https://tramon.tsumind.com',
+      releases: 'https://tramon.tsumind.com/download/',
+      winget: 'tsumind.TsuTramon',
+      slug: 'tramon', // đường dẫn công khai; id giữ cho backend, logo
+      license: 'Anti 996 License',
+      origin: 'TrafficMonitor',
       repo: 'tsumind-org/tsutramon', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'zhongyang219/TrafficMonitor',
       logo: '/eco/trafficmonitor.webp',
@@ -250,10 +257,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // GIỮ: id `cwico`, logo. winget `tsudev.cwico` đổi sang `tsumind.TsuCwico` khi gói mới vào kho (HD-0217). (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuCwico',
       tagline:
-        'Rà quét sâu và gỡ phần mềm thừa trên Windows - chặn cứng thành phần hệ thống, tạo điểm khôi phục trước mỗi lần chạy.',
+        'Tìm và gỡ phần mềm thừa trên Windows, tạo điểm khôi phục và sao lưu Registry trước mỗi lần chạy.',
       category: 'system',
       platforms: ['windows'],
       website: 'https://cwico.tsumind.com',
+      releases: 'https://cwico.tsumind.com/download/',
       winget: 'tsudev.cwico', // TMNC-EXCEPTION: tsumind.TsuCwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
       repo: 'tsumind-org/tsucwico', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       // Logo riêng do chủ dự án giao 13/11/2026 (packages/brand/source/eco/) - repo cwico
@@ -268,10 +276,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // GIỮ: id `swico`, lệnh swico.exe. winget `tsudev.SWICO` đổi sang `tsumind.TsuSwico` khi gói mới vào kho (HD-0217). (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuSwico',
       tagline:
-        'Kiểm tra bản quyền Windows, Office và thu thập cấu hình phần cứng bằng một tệp .exe - dữ liệu không rời khỏi máy.',
+        'Kiểm tra trạng thái bản quyền Windows, Office và xem cấu hình phần cứng của máy tính.',
       category: 'system',
       platforms: ['windows'],
       website: 'https://swico.tsumind.com',
+      releases: 'https://swico.tsumind.com/download/',
       winget: 'tsudev.SWICO', // TMNC-EXCEPTION: tsumind.TsuSwico chưa có trong winget-pkgs (15/12/2026), hạn 31/01/2027
       repo: 'tsumind-org/tsuswico', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/swico.webp',
@@ -284,20 +293,12 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // 20261117-D2). Gói Scoop `tsudisk` từ 17/11/2026 (phiếu 20261117-D3) - tự lấy từ catalog, không khai tay.
       name: 'TsuDisk',
       tagline:
-        'Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi phân vùng Recovery chắn đường.',
+        'Mở rộng và sắp xếp phân vùng ổ cứng Windows, xem trước kế hoạch trước khi thực hiện.',
       category: 'system',
       platforms: ['windows'],
-      // Điện thoại không áp dụng (phiếu 20261203-WEB2, đo disk.tsumind.com 03/12/2026). Chỉ ghi Android: iOS thuộc nhóm
-      // đã dừng (ADR-0009) nên giao diện không nhắc tới, kể cả ở dòng "không áp dụng" (ECO-g, HD-0193).
-      otherPlatforms: [
-        {
-          label: 'Android',
-          icons: ['android'],
-          status: 'na',
-          reason: 'Điện thoại không cho ứng dụng quản lý phân vùng ổ đĩa',
-        },
-      ],
       website: 'https://disk.tsumind.com', // phiếu 20261203-WEB1; tên cũ vẫn 200
+      releases: 'https://disk.tsumind.com/download/',
+      winget: 'tsumind.TsuDisk',
       repo: 'tsumind-org/tsudisk', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/disk.svg',
       logoLight: '/eco/disk-light.svg',
@@ -307,13 +308,14 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'guard',
       // Bản đầu 26.12.2401 (phiếu WEB-0050, WEB-0049, repo tsumind-org/tsuguard). Đo 24/12/2026: guard.tsumind.com 200,
-      // bộ cài .exe ở #tai-ve, gói Scoop `tsuguard` tự lấy từ catalog. winget CHƯA có, đừng khai trước khi gói vào kho.
+      // bộ cài .exe ở #tai-ve, gói Scoop `tsuguard` tự lấy từ catalog.
       name: 'Tsu Guard',
       tagline:
-        'Chặn khoá API, token và khoá riêng trước khi chúng rời máy bạn qua commit, push, phát hành hay agent AI. Chạy trên máy, không tài khoản.',
+        'Giúp lập trình viên chặn khoá API, token và khoá riêng trước khi chúng rời máy qua commit, push hay agent AI.',
       category: 'system',
       platforms: ['windows'],
       website: 'https://guard.tsumind.com',
+      winget: 'tsumind.TsuGuard',
       releases: 'https://guard.tsumind.com/#tai-ve',
       repo: 'tsumind-org/tsuguard', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/guard.svg',
@@ -333,11 +335,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // `tokens/products/tmylink` bộ quy ước >= 13.77.0: xanh coban #0148CB) và chỉ còn Windows + Android - gỡ dòng
       // nền tảng đã dừng (PRODUCT_POLICY 5.1 điểm 4a, HD-0193).
       name: 'Tsu Tmy LINK',
-      tagline:
-        'Bàn làm việc số cho cán bộ xã, phường: mọi hệ thống, văn bản và hạn xử lý ở một chỗ; dữ liệu chỉ ở trên máy.',
+      tagline: 'Gom hệ thống, văn bản và hạn xử lý của cán bộ xã, phường vào một bàn làm việc số.',
       category: 'utility',
       platforms: ['windows', 'android'],
       website: 'https://tmylink.tsumind.com',
+      releases: 'https://tmylink.tsumind.com/tai-ve/',
       // Trang Release, không link thẳng tệp có số phiên bản (WEB-0002 3c).
       repo: 'tsumind-org/tmylink', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/tmylink.svg',
@@ -350,12 +352,15 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Tên sản phẩm TsuFiles từ 12/11/2026 (ADR-0003 repo tsumind-org/tsufiles). Gói Scoop/Homebrew `tsufiles` từ
       // 04/12/2026 (WEB-0004, LO-0011); gói APT/RPM vẫn `tsudev-files` - suy từ catalog, đừng gõ tay. (TMNC-EXCEPTION: tên cũ có thật)
       name: 'TsuFiles',
-      tagline:
-        'Chuyển đổi tệp ngoại tuyến bằng kéo thả - hơn 260 định dạng, không tải tệp lên mạng.',
+      tagline: 'Chuyển đổi hơn 260 định dạng tệp bằng kéo thả, xử lý ngay trên máy tính.',
       category: 'files',
       // Chỉ nền tảng đang làm (HD-0193, 11/12/2026): bản cuối của macOS/Linux vẫn ở Release, không dẫn từ giao diện.
       platforms: ['windows'],
       website: 'https://files.tsumind.com', // phiếu 20261202-WEB1
+      releases: 'https://files.tsumind.com/download/',
+      winget: 'tsumind.TsuFiles',
+      license: 'MIT',
+      origin: 'Filee',
       repo: 'tsumind-org/tsufiles', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'KnifeLemon/Filee',
       // Phiếu WEB-0022 (10/12/2026): SVG nền trong suốt của files.tsumind.com, một tệp cho cả Sáng/Tối.
@@ -372,10 +377,14 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // của website (bỏ "giao diện tiếng Việt" - mọi sản phẩm chỉ tiếng Việt, ADR-0021); chỉ liệt kê nền tảng đang làm (HD-0193).
       name: 'Lotus Share',
       tagline:
-        'Gửi tệp và tin nhắn giữa điện thoại, máy tính trong cùng mạng Wi-Fi, không cần Internet, mã hóa đầu cuối.',
+        'Gửi tệp và tin nhắn giữa điện thoại, máy tính trong cùng mạng Wi-Fi, không cần Internet.',
       category: 'network',
       platforms: ['windows', 'android', 'linux'],
       website: 'https://lotus.tsumind.com',
+      releases: 'https://lotus.tsumind.com/download/',
+      winget: 'tsumind.LotusShare',
+      license: 'Apache-2.0',
+      origin: 'LocalSend',
       repo: 'tsumind-org/lotus-share', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       upstream: 'localsend/localsend',
       logo: '/eco/lotus.webp',
@@ -387,11 +396,12 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Sản phẩm mới 17/11/2026 (phiếu 20261117-SD1, repo tsumind-org/sound-db, Apache-2.0). Đăng nhập bằng tài khoản
       // TsuMIND qua OIDC (client `sounddb`). Logo riêng từ 20/11/2026 (phiếu LG1, lấy từ website app). Bản đầu v26.11.1704 (17/11/2026) vào cả ba kho gói ⇒ ngoại lệ C4 tạm đã gỡ.
       name: 'Sound dB',
-      tagline: 'Máy đo âm thanh chính xác: dB, phổ FFT, octave, cao độ - có cả bản chạy trên web.',
+      tagline: 'Đo mức âm thanh (dB), phổ tần số, cao độ và liều tiếng ồn bằng micro của thiết bị.',
       category: 'utility',
       platforms: ['android', 'windows'],
       // Tên miền đổi 20/11/2026 (sound-db ADR-0007, phiếu SDB2); tên cũ giữ vĩnh viễn qua chuyển hướng.
       website: 'https://sound.tsumind.com', // đo 12/12/2026: canonical đã là tên mới; tên cũ vẫn 200
+      releases: 'https://sound.tsumind.com/download/',
       repo: 'tsumind-org/sound-db', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/sounddb.svg',
       logoLight: '/eco/sounddb-light.svg',
@@ -406,10 +416,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // Bản web /app/ dùng được ngay; bản cài ra ở P10 của repo đó ⇒ ngoại lệ C4 tạm (test/installChannels).
       name: 'Quly Thu Chi',
       tagline:
-        'Quản lý thu chi cá nhân, dữ liệu mã hóa và chỉ ở trên máy: không tài khoản, không máy chủ.',
+        'Ghi chép thu chi, đặt ngân sách và xem báo cáo tài chính cá nhân, dữ liệu mã hoá trên thiết bị.',
       category: 'utility',
       platforms: ['android', 'windows'],
       website: 'https://qulythuchi.tsumind.com',
+      releases: 'https://qulythuchi.tsumind.com/download/',
       repo: 'tsumind-org/qulythuchi', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/qulythuchi.webp',
       logoLight: '/eco/qulythuchi-light.webp',
@@ -420,10 +431,11 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       id: 'compass',
       name: 'La bàn',
       tagline:
-        'La bàn thông minh: bắc thực theo mô hình từ trường WMM, toạ độ, độ cao, thước thuỷ.',
+        'La bàn chỉ hướng bắc thực, kèm toạ độ, độ cao và thước thuỷ, dùng được khi không có mạng.',
       category: 'utility',
       platforms: ['android'],
       website: 'https://compass.tsumind.com',
+      releases: 'https://compass.tsumind.com/download/',
       // Repo PUBLIC ⇒ OPEN; đã chuyển vào org (đo 26/12/2026).
       repo: 'tsumind-org/app-la-ban', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/compass.webp',
@@ -433,14 +445,16 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
     {
       id: 'contact',
       // Tên sản phẩm TsuContact từ 16/11/2026 (repo tsumind-org/tsucontact, phiếu 20261116-C1).
-      // GIỮ: id `contact`. Winget chưa phát hành ⇒ chưa khai; đích `tsumind.TsuContact` (HD-0217).
+      // GIỮ: id `contact`.
       name: 'TsuContact',
       tagline:
-        'Chuyển danh bạ CSV sang vCard (.vcf) để nạp vào điện thoại, có xem trước từng trang.',
+        'Chuyển danh bạ từ tệp CSV sang vCard (.vcf) để nạp vào điện thoại, xem trước trước khi lưu.',
       category: 'files',
       platforms: ['windows'],
       // Website lên 10/11/2026 (phiếu 20261110-04 của repo tsucontact; đo 200 + <title>).
       website: 'https://contact.tsumind.com',
+      releases: 'https://contact.tsumind.com/download/',
+      winget: 'tsumind.TsuContact',
       repo: 'tsumind-org/tsucontact', // GHLINK-MAY: khoá tra bản chụp người đóng góp, không hiển thị
       logo: '/eco/contact.svg',
       logoLight: '/eco/contact-light.svg',
@@ -458,7 +472,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // WEB-0039 (15/12/2026): bản chính thức Android 26.12.1402 (Release 14/12, không Pre-release; website ghi
       // "Bản chính thức") ⇒ Android vào `platforms`, bỏ dòng "Bản thử nghiệm".
       name: 'TsuScan',
-      tagline: 'Quét giấy tờ, nhận dạng chữ tiếng Việt ngay trên máy, dữ liệu được mã hóa.',
+      tagline:
+        'Quét giấy tờ và nhận dạng chữ tiếng Việt ngay trên điện thoại, dữ liệu được mã hoá.',
       category: 'files',
       platforms: ['android'],
       website: 'https://scan.tsumind.com',
@@ -476,7 +491,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // chọn 12/12/2026), hai bản theo đúng hai màu chính Sáng/Tối của sản phẩm.
       name: 'TsuLich',
       tagline:
-        'Lịch âm dương Việt Nam: xem lịch tháng, đổi ngày 1900-2100, can chi, tiết khí, giờ hoàng đạo - tính ngay trên máy bạn.',
+        'Lịch âm dương Việt Nam: đổi ngày từ 1900 đến 2100, can chi, tiết khí và giờ hoàng đạo.',
       category: 'utility',
       platforms: ['android'],
       web: true,
@@ -493,7 +508,8 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // WEB-0048 (24/12/2026): website chạy trên trình duyệt, không có tệp cài. Chưa có logo riêng (favicon là con cú dùng
       // chung) nên thẻ dùng `icon`.
       name: 'Tsu 2015',
-      tagline: 'Ba website đồ án năm 2015.',
+      tagline:
+        'Ba website đồ án năm 2015 về cáp treo Núi Cấm, ngày Nhà giáo Việt Nam 20/11 và Núi Cấm THK5.',
       category: 'utility',
       platforms: [],
       web: true,
@@ -506,6 +522,14 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
 )
   .map(withCatalog)
   .map(withGithub);
+
+/** Đoạn đường dẫn công khai của app. */
+export const appSlug = (app: Pick<EcoApp, 'id' | 'slug'>): string => app.slug ?? app.id;
+/** Trang chi tiết của app trên tsumind.com - nơi DUY NHẤT dựng đường dẫn này. */
+export const appPath = (app: Pick<EcoApp, 'id' | 'slug'>): string => `/apps/${appSlug(app)}`;
+/** Tra app theo đường dẫn công khai. */
+export const appBySlug = (slug: string): EcoApp | undefined =>
+  ECOSYSTEM_APPS.find((a) => appSlug(a) === slug);
 
 /**
  * Trò chơi của hệ sinh thái (org GitHub `TsuGameLabs`), repo công khai (chủ dự án chốt giữ Public 01/01/2027). Cả bảy là APP ANDROID (Hợp Nhất Hình Tròn, Núi Cấm 3D
@@ -832,6 +856,9 @@ export type InstallPlan = {
 
 type Named = Installable & { name: string };
 
+/** Gói mà `install.ps1` cài bằng winget khi máy có winget; gói khác luôn đi qua Scoop. */
+export const GOI_QUA_WINGET = new Set(['tsucwico', 'tsuswico']);
+
 /**
  * Lệnh cài GỘP mọi sản phẩm đã chọn cho MỘT hệ điều hành - luôn là một dòng ngắn, script lo phần thêm nguồn.
  * Windows: script chọn winget hay Scoop theo từng gói, khoá bằng tên gói Scoop; app chỉ có winget thì gọi winget thẳng.
@@ -854,7 +881,10 @@ export function installPlan(items: Named[], target: InstallTarget): InstallPlan 
         missing.push(i.name);
         continue;
       }
-      covered.push({ name: i.name, channel: i.winget ? 'winget' : 'Scoop' });
+      covered.push({
+        name: i.name,
+        channel: i.winget && (!i.scoop || GOI_QUA_WINGET.has(i.scoop)) ? 'winget' : 'Scoop',
+      });
     }
     if (goi.length) steps.push(winCommand(goi));
     return { cmd: steps.join('; '), steps, covered, missing };

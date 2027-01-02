@@ -24,10 +24,6 @@ test('nhu cầu và giới hạn độ dài khớp auth-service', () => {
   );
 });
 
-test.each(['EcoAppCard.tsx', 'EcoGameCard.tsx'])('thẻ %s có nút Liên hệ hợp tác', (f) => {
-  expect(read('components', f)).toContain('<PartnerLink');
-});
-
 describe('BFF /api/hop-tac', () => {
   const realFetch = global.fetch;
   const goi = jest.fn();

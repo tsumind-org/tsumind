@@ -94,7 +94,11 @@ export default function PartnerPage({ id }: { id?: string }) {
               <h2 id="ht-nen-tang" className={h2}>
                 Nền tảng hỗ trợ
               </h2>
-              <PlatformRow platforms={platformsOf(app)} other={app.otherPlatforms} />
+              <PlatformRow
+                className="mt-4"
+                platforms={platformsOf(app)}
+                other={app.otherPlatforms}
+              />
             </section>
           )}
           <section aria-labelledby="ht-noi-dung-hop-tac">

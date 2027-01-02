@@ -1,4 +1,3 @@
-import { coGoiCai } from '../lib/goiCai';
 import React from 'react';
 import { Icon, ECOSYSTEM_APPS, ECO_GAMES, ECO_CATEGORY_LABEL } from '@tsumind/ui';
 import type { EcoCategory, IconName } from '@tsumind/ui';
@@ -77,13 +76,13 @@ function tiles(): Tile[] {
     icon: 'play',
     marks: ECO_GAMES,
   });
-  const installable = ECOSYSTEM_APPS.filter(coGoiCai);
+  const installable = ECOSYSTEM_APPS.filter((a) => a.winget || a.scoop || a.pkg);
   out.push({
     key: 'install',
     href: '/install',
     motion: 'type',
     title: 'Cài bằng một lệnh',
-    note: `${installable.length} app qua winget · Scoop · APT/DNF`,
+    note: `${installable.length} ứng dụng qua winget · Scoop · APT/DNF`,
     icon: 'code',
     marks: [],
   });

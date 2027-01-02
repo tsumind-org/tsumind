@@ -51,7 +51,7 @@ describe.each([
     );
     const all = hrefs(html);
     expect(all.length).toBeGreaterThan(15);
-    expect(all.filter((h) => !/^https?:\/\//.test(h))).toEqual([]);
+    expect(all.filter((h) => !/^(https?:\/\/|mailto:|tel:)/.test(h))).toEqual([]);
     for (const p of ['/', '/apps', '/gioi-thieu', '/install', '/privacy', '/terms']) {
       expect(all).toContain(`${MAIN}${p}`);
     }

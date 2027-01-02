@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-// UI-07 (UX3-b 5.6): thứ bậc tiêu đề chân trang + hàng biểu tượng hệ sinh thái.
+// UI-07 (UX3-b 5.6): thứ bậc tiêu đề chân trang và các cột liên kết.
 jest.mock('next-auth/react', () => ({
   useSession: () => ({ data: null, status: 'unauthenticated' }),
 }));
@@ -9,12 +9,11 @@ jest.mock('next-auth/react', () => ({
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { SiteFooter } = require('../src/components/SiteFooter');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { ECOSYSTEM_APPS } = require('../src/lib/ecosystem');
+const { ECO_CATEGORY_LABEL } = require('../src/lib/ecosystem');
 
 const MAIN = 'https://tsumind.com';
 const render = (navBase?: string) =>
   renderToStaticMarkup(React.createElement(SiteFooter, { navBase }));
-const withSite = ECOSYSTEM_APPS.filter((a: { website?: string }) => a.website);
 
 describe('SiteFooter', () => {
   test('một h2 ẩn rồi tới các h3, không nhảy bậc', () => {
@@ -25,23 +24,26 @@ describe('SiteFooter', () => {
     expect(html).toContain('<h2 class="sr-only">Liên kết chân trang</h2>');
   });
 
-  test('mỗi sản phẩm có website là một biểu tượng mang tên sản phẩm, mở tab mới', () => {
-    const html = render().replace(/&amp;/g, '&');
-    for (const a of withSite) {
-      expect(html).toContain(`href="${a.website}" target="_blank" rel="noopener noreferrer"`);
-      expect(html).toContain(`<span class="sr-only">${a.name} (mở tab mới)</span>`);
-    }
-    expect(html).toContain('href="/apps#tro-choi"');
-    expect(html).toContain('href="/apps"');
+  test('có lối tới danh sách ứng dụng, từng danh mục, trò chơi, hỗ trợ; không liệt kê từng ứng dụng', () => {
+    const html = render();
+    for (const h of ['/apps', '/apps#tro-choi', '/install', '/changelog', '/ho-tro', '/hop-tac'])
+      expect(html).toContain(`href="${h}"`);
+    for (const c of Object.keys(ECO_CATEGORY_LABEL))
+      expect(html).toContain(`href="/apps?nhom=${c}"`);
+    expect(html).not.toContain('<img src="/eco/');
   });
 
-  // 15/12/2026: chủ dự án báo hàng Hệ sinh thái ở id. chỉ có ô màu chung chung. Ảnh tương đối `/eco/` là của CHÍNH cổng
-  // (copy-shared-assets.js chép sang), không phải ảnh site chính - CSP `img-src 'self'` cho phép.
-  test('origin khác (cổng id.): logo thật của từng sản phẩm qua đường tương đối, liên kết nội bộ tuyệt đối', () => {
+  test('khối chủ sở hữu có nhãn từng mục; điện thoại và email bấm được', () => {
+    const html = render();
+    for (const l of ['Chủ sở hữu:', 'Mã số thuế:', 'Địa chỉ:', 'Điện thoại:', 'Email:'])
+      expect(html).toContain(l);
+    expect(html).toContain('href="tel:0329577500"');
+    expect(html).toContain('href="mailto:contact@tsumind.com"');
+  });
+
+  test('origin khác (cổng id.): liên kết nội bộ tuyệt đối', () => {
     const html = render(MAIN);
-    const row = html.slice(html.indexOf('tsu-footer-eco'));
-    expect(row).toContain('<img src="/eco/');
-    expect(row).not.toMatch(/<img src="https?:/);
     expect(html).toContain(`href="${MAIN}/apps"`);
+    expect(html).not.toContain('href="/');
   });
 });

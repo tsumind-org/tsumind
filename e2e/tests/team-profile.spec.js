@@ -4,7 +4,7 @@ const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 const { signIn } = require('./helpers/login');
 
 // Nghiệm thu Phase TEAM (docs/PLAN.md): hồ sơ công khai CHỈ TỰ BẬT, mặc định tắt, chỉ AUTHOR+.
-// Đi trọn vòng bằng đường của người dùng thật: /settings/profile → bật + lưu → /people/<u> 200 và có ở /team →
+// Đi trọn vòng bằng đường của người dùng thật: /settings/profile → bật + lưu → /people/<u> 200 và có ở /gioi-thieu →
 // tắt + lưu → /people/<u> 404 (không lộ sự tồn tại tài khoản). `next dev` chạy getStaticProps mỗi lượt nên ISR
 // 1 giờ của production không che kết quả ở đây; nhịp cache production canh bằng test/isrPages.test.ts.
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
@@ -66,7 +66,7 @@ test('MEMBER: công tắc vô hiệu, hồ sơ trả 404', async ({ browser }) =
   await ctx.close();
 });
 
-test('AUTHOR: bật ⇒ 200 + có ở /team (axe), tắt ⇒ 404', async ({ browser }) => {
+test('AUTHOR: bật ⇒ 200 + có ở /gioi-thieu (axe), tắt ⇒ 404', async ({ browser }) => {
   test.setTimeout(150 * 1000);
   const bio = `Giới thiệu E2E ${Date.now()}`;
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true });
@@ -79,14 +79,14 @@ test('AUTHOR: bật ⇒ 200 + có ở /team (axe), tắt ⇒ 404', async ({ brow
     expect(res.status()).toBe(200);
     await expect(page.getByText(bio)).toBeVisible();
 
-    await page.goto(`${MAIN}/team`, { waitUntil: 'networkidle' });
+    await page.goto(`${MAIN}/gioi-thieu`, { waitUntil: 'networkidle' });
     await expect(page.locator('a[href="/people/bob"]')).toBeVisible();
 
     for (const theme of THEMES) {
       const tctx = await browser.newContext({ ignoreHTTPSErrors: true });
       await applyTheme(tctx, theme);
       const tp = await tctx.newPage();
-      for (const path of ['/team', '/people/bob']) {
+      for (const path of ['/gioi-thieu', '/people/bob']) {
         await tp.goto(`${MAIN}${path}`, { waitUntil: 'networkidle' });
         expect(await axeSerious(tp), `${path} (${theme})`).toEqual([]);
       }
@@ -100,7 +100,7 @@ test('AUTHOR: bật ⇒ 200 + có ở /team (axe), tắt ⇒ 404', async ({ brow
     await saveProfile(page, { isPublic: false });
     const gone = await page.goto(`${MAIN}/people/bob`);
     expect(gone.status()).toBe(404);
-    await page.goto(`${MAIN}/team`, { waitUntil: 'networkidle' });
+    await page.goto(`${MAIN}/gioi-thieu`, { waitUntil: 'networkidle' });
     await expect(page.locator('a[href="/people/bob"]')).toHaveCount(0);
   } finally {
     // Trả bob về mặc định (tắt) dù test hỏng giữa chừng - các spec khác không được thấy hồ sơ bật.

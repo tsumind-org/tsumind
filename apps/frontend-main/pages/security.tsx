@@ -3,6 +3,7 @@ import { Layout, ECOSYSTEM_APPS } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
 import { formatDateVN } from '../lib/format';
+import { OPERATOR, SECURITY_DOC_DATES } from '../lib/legal';
 import trust from '../data/trust.json';
 import { KEY_CONTINUITY, KEY_CONTINUITY_PATH } from '../lib/keyContinuity';
 
@@ -43,6 +44,7 @@ export default function SecurityPage() {
         title="An toàn & bằng chứng tin cậy"
         description="Mỗi mục dưới đây dẫn tới trang kết quả do bên thứ ba lưu trữ để bạn tự kiểm tra."
         crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'An toàn' }]}
+        meta={`Chủ thể: ${OPERATOR.owner} · Công bố ${SECURITY_DOC_DATES.effective} · Cập nhật ${SECURITY_DOC_DATES.updated}`}
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-12 [&>section]:max-w-4xl">

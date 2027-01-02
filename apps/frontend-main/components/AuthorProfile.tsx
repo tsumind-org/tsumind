@@ -40,7 +40,7 @@ export default function AuthorProfile() {
             <h2 id="tac-gia" className="mt-1 text-xl font-semibold text-fg text-balance">
               {H.name}
             </h2>
-            {/* Cùng ảnh chữ TSUMIND với dòng "Tác giả" trên thẻ sản phẩm (EcoAppCard `AuthorLine`). */}
+            {/* Ảnh chữ TSUMIND của thương hiệu. */}
             <p className="mt-2 inline-flex">
               <Logo variant="wordmark" size={16} />
             </p>

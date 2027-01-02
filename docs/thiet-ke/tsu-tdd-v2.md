@@ -494,6 +494,7 @@ quản lý đồng ý - ngoài 0đ).
   tĩnh, đọc query phía trình duyệt.
 - Ô chọn trên thẻ (`SelectCircle`) có nhãn hiện "Thêm vào lệnh cài" + `aria-pressed` (F-12); khi ≥ 1 app được chọn,
   thanh nổi đáy (`InstallTray` có sẵn) hiện lệnh theo nền tảng đoán từ UA (`guessInstallTarget`) + nút Chép.
+  (Từ 02/01/2027: bộ chọn nhiều ứng dụng chuyển hẳn sang `/install?chon=`; thẻ không còn ô chọn, `SelectCircle` và `InstallTray` đã gỡ.)
 - Bấm thân thẻ → `/apps/[id]`; nút Website/GitHub là nút phụ mở tab mới, `rel="noopener noreferrer"`.
 - `/install`: toàn bộ khối "Cài bằng lệnh" + bộ dựng lệnh (hệ điều hành → kênh → app, dùng `installPlan()`), hướng dẫn
   kiểm khoá APT/RPM và SHA-256 từng bước. `/apps` giữ bản rút gọn + liên kết.

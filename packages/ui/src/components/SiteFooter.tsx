@@ -1,8 +1,7 @@
 import React from 'react';
 import { useSession } from 'next-auth/react';
 import { Logo } from './Logo';
-import { EcoMark } from './EcoMark';
-import { ECOSYSTEM_APPS } from '../lib/ecosystem';
+import { ECO_CATEGORY_LABEL, type EcoCategory } from '../lib/ecosystem';
 import { ThemeToggle } from './ThemeToggle';
 import { ID_URL } from '../lib/siteUrls';
 import { NavBaseProvider, useNavBase, withBase } from '../lib/navBase';
@@ -18,31 +17,42 @@ type Col = { title: string; links: FooterLink[] };
 
 // Thông tin chủ sở hữu (hồ sơ Bộ Công Thương, phiếu DK2). Nguồn: OPERATOR trong
 // apps/frontend-main/lib/legal.ts; test/footerOperator.test.ts canh hai nơi khớp.
-const OPERATOR_PARTS = [
-  'Chủ sở hữu: Nguyễn Trang Tình Sử',
-  'MST 8536310833',
-  'An Giang, Việt Nam',
-  'contact@tsumind.com',
-  '0329577500',
+const OPERATOR_PARTS: { label: string; value: string; href?: string }[] = [
+  { label: 'Chủ sở hữu', value: 'Nguyễn Trang Tình Sử' },
+  { label: 'Mã số thuế', value: '8536310833' },
+  { label: 'Địa chỉ', value: 'An Giang, Việt Nam' },
+  { label: 'Điện thoại', value: '0329 577 500', href: 'tel:0329577500' },
+  { label: 'Email', value: 'contact@tsumind.com', href: 'mailto:contact@tsumind.com' },
 ];
 
 const COLS: Col[] = [
   {
     title: 'Sản phẩm',
     links: [
-      eco('Danh sách ứng dụng', '/apps'),
-      eco('Hướng dẫn cài đặt', '/install'),
-      eco('Nhật ký phát hành', '/changelog'),
-      eco('Liên hệ hợp tác', '/hop-tac'),
+      eco('Tất cả ứng dụng', '/apps'),
+      ...(Object.keys(ECO_CATEGORY_LABEL) as EcoCategory[]).map((c) =>
+        eco(ECO_CATEGORY_LABEL[c], `/apps?nhom=${c}`)
+      ),
+      eco('Trò chơi', '/apps#tro-choi'),
     ],
   },
   {
-    title: 'Về TsuMIND',
+    title: 'Tài nguyên',
+    links: [
+      eco('Hướng dẫn cài đặt', '/install'),
+      eco('Nhật ký phát hành', '/changelog'),
+      eco('Hỗ trợ', '/ho-tro'),
+      eco('Kiểm tra tệp tải về', '/install#tu-kiem'),
+    ],
+  },
+  {
+    title: 'TsuMIND',
     links: [
       eco('Giới thiệu', '/gioi-thieu'),
-      // Lối vào DUY NHẤT tới /team (và từ đó /people/*): trước 14/12/2026 trang có từ #614 mà
-      // không liên kết nào trỏ tới - chủ dự án "không thấy Profile trên website".
-      eco('Người đóng góp', '/team'),
+      // Lối vào tới hồ sơ người đóng góp (/people/*); trang /team đã gộp vào đây.
+      eco('Người đóng góp', '/gioi-thieu#nguoi-dong-gop'),
+      eco('Hợp tác', '/hop-tac'),
+      eco('Liên hệ', '/ho-tro#lien-he'),
     ],
   },
   // Cột "Tài khoản" KHÔNG nằm trong bảng tĩnh này: nó đổi theo phiên (AccountCol).
@@ -123,46 +133,6 @@ const AccountCol = () => {
   );
 };
 
-// Hàng biểu tượng hệ sinh thái (UI-07, thay cột 11 dòng - F-14). Website RIÊNG của từng sản phẩm mở tab mới
-// (ECOSYSTEM_IDENTITY: mọi trang trong hệ liên kết qua lại); app chưa có website và trò chơi nằm ở /apps.
-// Biểu tượng không có chữ kèm ⇒ tên sản phẩm là tên truy cập của liên kết (`sr-only`) và `title`.
-// `EcoMark` vẽ logo thật của từng sản phẩm ở mọi origin (`id.`/`console.` có bản sao `eco/` riêng).
-const EcoRow = () => {
-  const base = useNavBase();
-  const more = 'inline-flex min-h-11 items-center text-sm text-fg-muted hover:text-fg';
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-4">
-      <h3 id="tsu-footer-eco" className="text-sm font-medium text-fg">
-        Hệ sinh thái
-      </h3>
-      <ul className="flex flex-wrap" aria-labelledby="tsu-footer-eco">
-        {ECOSYSTEM_APPS.filter((a) => a.website).map((a) => (
-          <li key={a.id}>
-            <a
-              href={a.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={a.name}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-hovered"
-            >
-              <EcoMark item={a} />
-              <span className="sr-only">{a.name} (mở tab mới)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div className="flex gap-x-4">
-        <a href={withBase(base, '/apps#tro-choi')} className={more}>
-          Trò chơi
-        </a>
-        <a href={withBase(base, '/apps')} className={more}>
-          Xem tất cả →
-        </a>
-      </div>
-    </div>
-  );
-};
-
 // Chân trang kiểu supabase.com: CÙNG NỀN với trang (không dải nền riêng - dải
 // nền khác màu ở cuối trang chính là "khung đứt đoạn" chủ dự án yêu cầu gỡ
 // 10/11/2026), ngăn bằng một đường hairline. Hàng cuối: "© TsuMIND" bên trái, bộ
@@ -174,10 +144,10 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
     <NavBaseProvider base={base}>
       <footer className="mt-24 border-t border-line">
         <h2 className="sr-only">Liên kết chân trang</h2>
-        <div className="max-w-6xl mx-auto px-4 pt-12 pb-10 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+        <div className="max-w-6xl mx-auto px-4 pt-12 pb-10 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 lg:grid-cols-[1.5fr_repeat(5,1fr)]">
           {/* Di động: lưới 2 cột cho các cột liên kết (trước 13/11/2026 là MỘT cột, chân
             trang dài hơn cả nội dung trang đăng nhập); khối giới thiệu chiếm trọn hàng. */}
-          <div className="col-span-2 sm:col-span-4 lg:col-span-1">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Logo size={56} />
             {/*
             Câu mô tả hệ sinh thái do chủ dự án chốt 25/11/2026 - nay là BẢN MÔ TẢ CHUẨN, chép
@@ -189,16 +159,12 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
               ứng dụng, tiện ích và công cụ số đa nền tảng.
             </p>
           </div>
-          {COLS.slice(0, 2).map((c) => (
+          {COLS.map((c) => (
             <FooterCol key={c.title} col={c} />
           ))}
           <AccountCol />
-          {COLS.slice(2).map((c) => (
-            <FooterCol key={c.title} col={c} />
-          ))}
         </div>
         <div className="max-w-6xl mx-auto px-4 pb-10">
-          <EcoRow />
           {/* MỘT hàng ở mọi khổ màn hình: "© TsuMIND" trái, bộ chọn giao diện phải - như
             tramon.tsumind.com. Trước 13/11/2026 khổ di động xếp cột ngược nên bộ chọn
             nằm TRÊN dòng bản quyền và giãn hết bề ngang. */}
@@ -210,16 +176,28 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
             Thương đòi có ở chân trang (phiếu DK2). Nguồn: OPERATOR trong
             apps/frontend-main/lib/legal.ts; test/footerOperator.test.ts canh hai nơi khớp. */}
           {/* Ngăn cách bằng thanh đứng `|` có khoảng đệm rộng (chủ dự án yêu cầu 25/11/2026) để mắt
-            tách từng mục. Khổ hẹp tự xuống dòng theo MỤC, không cắt giữa một mục. */}
-          <p className="mt-4 flex flex-wrap items-center gap-y-1 text-xs leading-relaxed text-fg-muted">
+            tách từng mục. Dưới 640px bỏ thanh đứng (nó rơi lẻ ở đầu dòng), chỉ xuống dòng theo MỤC. */}
+          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:gap-x-0 leading-relaxed text-fg-muted">
             {OPERATOR_PARTS.map((part, i) => (
-              <React.Fragment key={part}>
+              <React.Fragment key={part.label}>
                 {i > 0 && (
-                  <span className="mx-3 text-line-strong select-none" aria-hidden="true">
+                  <span
+                    className="mx-3 hidden text-line-strong select-none sm:inline"
+                    aria-hidden="true"
+                  >
                     |
                   </span>
                 )}
-                <span className="whitespace-nowrap">{part}</span>
+                <span className="whitespace-nowrap">
+                  {part.label}:{' '}
+                  {part.href ? (
+                    <a href={part.href} className="hover:text-fg transition-colors">
+                      {part.value}
+                    </a>
+                  ) : (
+                    part.value
+                  )}
+                </span>
               </React.Fragment>
             ))}
           </p>

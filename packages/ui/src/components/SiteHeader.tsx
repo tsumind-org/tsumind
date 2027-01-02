@@ -10,7 +10,13 @@ import { useDisclosure } from '../lib/useDisclosure';
 import { EcosystemMenu } from './EcosystemMenu';
 import { EcoMark } from './EcoMark';
 import { Drawer } from './Drawer';
-import { ECOSYSTEM_APPS, ECO_CATEGORY_LABEL, ECO_GAMES, GAMES_HUB_URL } from '../lib/ecosystem';
+import {
+  appPath,
+  ECOSYSTEM_APPS,
+  ECO_CATEGORY_LABEL,
+  ECO_GAMES,
+  GAMES_HUB_URL,
+} from '../lib/ecosystem';
 import type { EcoCategory } from '../lib/ecosystem';
 
 // Bảng lệnh nạp LƯỜI (TDD v2 PF-02): chunk riêng, chỉ tải khi người dùng mở lần đầu ⇒ JS tải ban đầu không tăng.
@@ -28,19 +34,18 @@ type NavItem = {
   key: string;
   path: string;
   label: string;
+  /** Chỉ hiện từ khổ `lg`. */
+  wide?: boolean;
 };
 
 const NAV: NavItem[] = [
-  // "Trang chủ" rời menu từ UX3-a 5.2a (F-08, TDD v2 mục 6.2): logo đã là lối về. "Hệ sinh thái" là mega-menu
-  // (`EcosystemMenu`) đứng TRƯỚC các mục dưới đây, không phải một mục NAV.
-  // "Ứng dụng" trở lại menu 25/12/2026 (chủ dự án: cần lối vào /apps dễ thấy; trước đó gỡ 15/12, chỉ còn trong
-  // mega-menu và "Xem tất cả").
-  { key: 'apps', path: '/apps', label: 'Ứng dụng' },
+  // Logo là lối về trang chủ. "Sản phẩm" là mega-menu (`EcosystemMenu`) đứng TRƯỚC các mục dưới đây, không phải một mục
+  // NAV; lối tới /apps là nút "Xem tất cả ứng dụng" trong đó.
+  { key: 'install', path: '/install', label: 'Cài đặt' },
+  // Ẩn ở khổ 768-1023 px cho thanh không tràn; vẫn có ở menu điện thoại, chân trang và bảng lệnh.
+  { key: 'changelog', path: '/changelog', label: 'Nhật ký phát hành', wide: true },
+  { key: 'support', path: '/ho-tro', label: 'Hỗ trợ' },
   { key: 'about', path: '/gioi-thieu', label: 'Giới thiệu' },
-  // "Dự án" (/projects) gỡ khỏi menu 13/11/2026: danh sách đó trống trên production
-  // và mọi app thật nằm ở /apps. /projects tự chuyển về /apps khi trống.
-  // Blog và Tài liệu gỡ 24/12/2026 (chủ dự án): phần còn giá trị gộp vào /install.
-  { key: 'install', path: '/install', label: 'Hướng dẫn cài đặt' },
 ];
 
 // Trang truyền `active` theo đường dẫn ('/apps') hoặc theo khoá ('home').
@@ -133,13 +138,13 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             <Logo variant="emblem" size={52} />
           </a>
           <nav className="hidden md:flex items-center gap-1" role="navigation" aria-label="Chính">
-            <EcosystemMenu base={base} />
+            <EcosystemMenu base={base} active={active?.startsWith('/apps')} />
             {NAV.map((n) => (
               <a
                 key={n.key}
                 href={to(n.path)}
                 aria-current={isActive(n, active) ? 'page' : undefined}
-                className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-fast ${
+                className={`${n.wide ? 'hidden lg:block ' : ''}px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-fast ${
                   isActive(n, active) ? 'text-fg' : 'text-fg-secondary hover:text-fg'
                 }`}
               >
@@ -158,7 +163,8 @@ export const SiteHeader = ({ active = '/', navBase }: SiteHeaderProps) => {
             className="hidden md:inline-flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-md border border-line bg-surface text-sm text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
           >
             <SearchIcon />
-            <span className="lg:w-24">Tìm…</span>
+            <span className="lg:hidden">Tìm…</span>
+            <span className="hidden lg:inline">Tìm ứng dụng…</span>
             <kbd className="hidden lg:inline rounded border border-line px-1.5 font-mono text-xs">
               Ctrl K
             </kbd>
@@ -427,7 +433,7 @@ const MOBILE_ECO_ROW =
 const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
   <details className="group">
     <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2.5 rounded-md text-sm text-fg-secondary hover:bg-subtle">
-      Hệ sinh thái
+      Sản phẩm
       <svg
         width="12"
         height="12"
@@ -453,7 +459,7 @@ const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
           <div key={c} className="mt-2">
             <p className="px-2 pb-1 text-xs font-medium text-fg-muted">{ECO_CATEGORY_LABEL[c]}</p>
             {apps.map((a) => (
-              <a key={a.id} href={a.website || to('/apps')} className={MOBILE_ECO_ROW}>
+              <a key={a.id} href={a.website || to(appPath(a))} className={MOBILE_ECO_ROW}>
                 <EcoMark item={a} size={24} />
                 <span className="min-w-0 truncate">{a.name}</span>
               </a>
@@ -479,7 +485,7 @@ const MobileEcosystem = ({ to }: { to: (path: string) => string }) => (
         href={to('/apps')}
         className="mt-2 flex min-h-11 items-center px-2 py-2 rounded-md text-sm font-medium text-fg hover:bg-subtle"
       >
-        Xem mọi ứng dụng →
+        Xem tất cả ứng dụng →
       </a>
     </div>
   </details>

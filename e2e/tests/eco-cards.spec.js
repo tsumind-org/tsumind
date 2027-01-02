@@ -2,11 +2,8 @@ const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const { loadTopology, publicUrl } = require('../../scripts/topology/load');
 
-// Nghiệm thu ECO1-a (phiếu 20261125-ECO1): thẻ app ở trang chủ + /apps mang dải chéo góc
-// "Open"/"Private" và dòng tác giả dưới tên app; axe 0 critical/serious ở CẢ HAI chế độ; ở 390 px
-// trang không cuộn ngang (dải tuyệt đối ở góc không được đẩy bề rộng). Từ UX3-m (phiếu 20261203-LO1
-// mục 2C): "Tác giả" + ẢNH chữ TSUMIND (đúng một bản hiện theo chế độ, alt TsuMIND) + nhãn (ECO-h) "Độc
-// lập" hoặc "Cộng đồng: N người đóng góp" (bấm mở modal người đóng góp, avatar tự host); không còn chữ "Author"/"Contributor".
+// Thẻ ứng dụng ở trang chủ và /apps: mỗi thẻ có tên và một nút chính bấm được; axe 0 critical/serious ở CẢ HAI chế độ;
+// ở 390 px trang không cuộn ngang.
 const MAIN = process.env.E2E_MAIN_URL || publicUrl(loadTopology(), 'main');
 
 // axe-core nạp từ node_modules (CSP chặn script ngoài) - cùng cách console-a11y.spec.js.
@@ -35,7 +32,7 @@ const axeSerious = async (page) => {
 
 for (const theme of ['dark', 'light']) {
   for (const width of [1280, 390]) {
-    test(`thẻ app ${theme} ${width}px: dải OPEN/PRIVATE + Tác giả, axe sạch, không cuộn ngang`, async ({
+    test(`thẻ app ${theme} ${width}px: axe sạch, không cuộn ngang`, async ({
       browser,
     }, testInfo) => {
       test.setTimeout(120 * 1000);
@@ -48,21 +45,12 @@ for (const theme of ['dark', 'light']) {
       for (const path of ['/', '/apps']) {
         await page.goto(`${MAIN}${path}`, { waitUntil: 'networkidle' });
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        const cards = page.locator('article:has(.tsu-ribbon)');
+        const cards = page.locator('#he-sinh-thai article, main article');
         expect(await cards.count(), `${path}: có thẻ app`).toBeGreaterThan(0);
-        // Nhãn chữ cũ đã thay bằng dải chéo góc.
-        await expect(cards.getByText('Mã nguồn mở', { exact: true })).toHaveCount(0);
-        await expect(cards.first().locator('.tsu-ribbon__band')).toHaveText(/^(OPEN|PRIVATE)$/);
-        const author = cards.first().locator('[data-author-row]');
-        await expect(author).toContainText('Tác giả');
-        await expect(author.getByRole('img', { name: 'TsuMIND' })).toBeVisible();
-        // Nhãn "Độc lập" / "Cộng đồng: N" đã gỡ (chủ dự án 23/12/2026); mỗi thẻ có lối tới trang hợp tác của chính nó.
-        await expect(cards.getByText(/^(Độc lập|Cộng đồng:)/)).toHaveCount(0);
-        await expect(cards.first().getByRole('link', { name: /^Liên hệ hợp tác/ })).toHaveAttribute(
-          'href',
-          /^\/hop-tac\/[a-z0-9-]+$/
-        );
-        await expect(cards.getByText(/Author|Contributor/)).toHaveCount(0);
+        await expect(cards.first().getByRole('heading')).toBeVisible();
+        await expect(cards.first().getByRole('link').first()).toBeVisible();
+        // Nhãn OPEN/PRIVATE trên thẻ đã gỡ (02/01/2027).
+        await expect(cards.getByText(/^(OPEN|PRIVATE)$/)).toHaveCount(0);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
         );

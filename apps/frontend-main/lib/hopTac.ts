@@ -1,4 +1,4 @@
-import { ECOSYSTEM_APPS, ECO_GAMES, ECO_CATEGORY_LABEL } from '@tsumind/ui';
+import { appPath, ECOSYSTEM_APPS, ECO_GAMES, ECO_CATEGORY_LABEL } from '@tsumind/ui';
 
 /** Trang "Liên hệ hợp tác" (chủ dự án 23/12/2026): `/hop-tac` chung và `/hop-tac/<id>` cho từng sản phẩm trong danh bạ. */
 export type PartnerProduct = {
@@ -20,7 +20,7 @@ export const PARTNER_PRODUCTS: readonly PartnerProduct[] = [
     tagline: a.tagline,
     kind: ECO_CATEGORY_LABEL[a.category],
     website: a.website,
-    detail: `/apps/${a.id}`,
+    detail: appPath(a),
     derived: Boolean(a.upstream),
   })),
   ...ECO_GAMES.map((g) => ({

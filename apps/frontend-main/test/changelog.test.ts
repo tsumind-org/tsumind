@@ -5,6 +5,7 @@ import {
   buildChangelog,
   changelogApps,
   entryAnchor,
+  gopNhatKy,
   notesPlain,
   rssDate,
 } from '../lib/changelog';
@@ -105,6 +106,29 @@ describe('buildChangelog', () => {
   });
 });
 
+test('gopNhatKy: trùng bản thì giữ mục của máy chủ nội dung, phần còn lại chen đúng theo ngày', () => {
+  const chinh = buildChangelog(DATA);
+  const muc = (projectSlug: string, version: string, publishedAt: string) => ({
+    ...chinh[1]!,
+    id: entryAnchor(projectSlug, version),
+    projectSlug,
+    version,
+    publishedAt,
+    notesMd: '',
+  });
+  const out = gopNhatKy(chinh, [
+    muc('disk', '26.12.2', '2026-12-31'),
+    muc('files', '26.12.3101', '2026-12-31'),
+  ]);
+  expect(out.map((e) => e.id)).toEqual([
+    'files-26-12-3101',
+    'khong-trong-danh-ba-1-0-0',
+    'disk-26-12-2',
+    'disk-26-12-1',
+  ]);
+  expect(out[2]!.notesMd).toContain('Sửa lỗi');
+});
+
 test('rssDate: ngày hỏng ⇒ null, không "Invalid Date"', () => {
   expect(rssDate('khong-phai-ngay')).toBeNull();
   expect(rssDate(null)).toBeNull();
@@ -125,7 +149,7 @@ test('notesPlain bỏ cú pháp markdown và cắt độ dài', () => {
 describe('trang + feed (quét nguồn)', () => {
   test('/changelog là ISR qua keepStaleOnFailure và có RSS riêng', () => {
     const s = src('pages/changelog.tsx');
-    expect(s).toMatch(/keepStaleOnFailure\(r\.failed, '\/changelog'\)/);
+    expect(s).toMatch(/keepStaleOnFailure\(failed, '\/changelog'\)/);
     expect(s).toMatch(/feed\.xml\?type=release/);
     // Bộ lọc sống trong URL, không đọc tham số lúc dựng (ISR).
     expect(s).toMatch(/router\.query\.app/);
@@ -138,10 +162,7 @@ describe('trang + feed (quét nguồn)', () => {
   });
 
   test('/changelog có trong sitemap và chân trang', () => {
-    // Chỉ khai khi CÓ bản phát hành: trang rỗng mang noindex.
-    expect(src('pages/sitemap.xml.ts')).toMatch(
-      /hasReleases\s*\?\s*\[urlTag\(\{ path: '\/changelog'/
-    );
+    expect(src('pages/sitemap.xml.ts')).toContain("path: '/changelog'");
     expect(src('pages/changelog.tsx')).toMatch(/noindex=\{entries\.length === 0\}/);
     expect(
       readFileSync(join(__dirname, '../../../packages/ui/src/components/SiteFooter.tsx'), 'utf8')

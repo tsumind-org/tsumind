@@ -71,6 +71,13 @@ const SECTIONS = [
           </li>
         </ul>
         <p>Cài đặt và âm lượng không được sao lưu.</p>
+        <h3>Khi Drive trống mà máy còn tiến độ</h3>
+        <p>
+          Nếu trên máy còn tiến độ của một tài khoản từng đăng nhập, trò chơi hỏi bạn muốn dùng lại
+          hay bắt đầu mới. Để bạn nhận ra tiến độ của mình, máy lưu ngày giờ dùng cuối của từng phần
+          tiến độ. Thông tin này chỉ nằm trên máy và mất khi bạn bấm &quot;Xoá dữ liệu trên máy
+          này&quot;.
+        </p>
         <h3>Nơi lưu và quyền truy cập</h3>
         <p>
           Bản sao lưu nằm trong thư mục riêng của trò chơi ở Google Drive của bạn. Trò chơi chỉ xin
@@ -121,8 +128,10 @@ const SECTIONS = [
         </p>
         <ul>
           <li>
-            <strong>Xoá bản sao lưu trên Drive:</strong> xoá bản sao lưu của trò chơi và ngừng sao
-            lưu. Tiến độ trên máy vẫn còn.
+            <strong>Xoá bản sao lưu trên Drive:</strong> xoá tiến độ và kỷ lục đã sao lưu, rồi ngừng
+            sao lưu. Tiến độ trên máy vẫn còn. Drive còn giữ mã ngẫu nhiên của bản sao lưu, không
+            chứa thông tin về bạn, để lần đăng nhập sau mở đúng tiến độ trên máy. Chọn{' '}
+            <strong>Xoá cả mã này</strong> trong hộp xác nhận thì Drive không còn gì của trò chơi.
           </li>
           <li>
             <strong>Ngắt kết nối Google:</strong> thu hồi quyền đã cấp cho trò chơi. Muốn xoá cả bản

@@ -8,6 +8,9 @@ import {
   Icon,
   CommandStrip,
   ECOSYSTEM_APPS,
+  appBySlug,
+  appPath,
+  appSlug,
   INSTALL_TARGETS,
   installCommands,
   installPlan,
@@ -18,14 +21,12 @@ import type { EcoApp, InstallTarget } from '@tsumind/ui';
 import type { GetStaticPropsContext } from 'next';
 import Seo from '../../components/Seo';
 import PageHeader from '../../components/PageHeader';
-import PartnerLink from '../../components/PartnerLink';
 import EcoIcon from '../../components/EcoIcon';
 import InstallCommands from '../../components/InstallCommands';
-import PlatformRow, { platformsOf } from '../../components/PlatformRow';
+import { BangNenTang } from '../../components/PlatformRow';
 import ExternalArrow from '../../components/ExternalArrow';
 import DownloadModal from '../../components/DownloadModal';
-import { installNote } from '../../components/EcoAppCard';
-import { ribbonSrLabel } from '../../components/EcoRibbon';
+import { NEW_TAB, hanhDongChinh, installNote } from '../../components/EcoAppCard';
 import { api } from '../../lib/api';
 import { renderMarkdown } from '../../lib/md';
 import { routeParam } from '../../lib/identity';
@@ -36,9 +37,11 @@ import { useRecoverBuildPlaceholder } from '../../lib/useRecoverBuildPlaceholder
 import type { Project, ProjectRelease, ReleasePlatform } from '../../lib/types';
 import { appJsonLd } from '../../lib/appJsonLd';
 import { useGuessedTarget } from '../../lib/useGuessedTarget';
+import { docBanKe, nhipPhienBan, phienBanTu } from '../../lib/phienBan';
+import type { PhienBan } from '../../lib/phienBan';
 
 /**
- * Chi tiết một ứng dụng (TDD v2 mục 7.4, PG-07). `slug` = `EcoApp.id`.
+ * Chi tiết một ứng dụng (TDD v2 mục 7.4, PG-07). `slug` = `appSlug(app)`.
  *
  * Phần TĨNH (tên, mô tả, nền tảng, kênh cài, website) từ `ECOSYSTEM_APPS` - luôn có, kể cả khi backend
  * chết. Phần ĐỘNG: nếu có `Project` cùng slug thì lấy mô tả Markdown + bản phát hành đã niêm phong qua đúng
@@ -47,8 +50,6 @@ import { useGuessedTarget } from '../../lib/useGuessedTarget';
  *
  * ISR (AR-04): slug lạ ⇒ 404 cache 7 ngày; lỗi backend lúc chạy ⇒ `keepStaleOnFailure` NÉM để giữ bản tốt.
  */
-
-const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 const TABS = [
   { id: 'tong-quan', label: 'Tổng quan' },
@@ -69,9 +70,10 @@ type Props = {
   releases: ProjectRelease[];
   failed: boolean;
   html: string;
+  ban: PhienBan | null;
 };
 
-export default function AppDetail({ id, project, releases: tatCa, failed, html }: Props) {
+export default function AppDetail({ id, project, releases: tatCa, failed, html, ban }: Props) {
   const retrying = useRecoverBuildPlaceholder(failed);
   const [moTai, setMoTai] = useState(false);
   // `id` luôn có trong danh mục: slug lạ đã 404 ở getStaticProps.
@@ -96,15 +98,29 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
       ? { cmd: firstChannel.cmd, label: firstChannel.channel }
       : null;
   // Tổng kiểm của bản được gợi ý, không thì bản niêm phong mới nhất (danh sách đã xếp mới trước).
+  const chinh = hanhDongChinh(app);
+  const phienBan = ban?.version ?? project?.version;
   const sealed = suggested?.sha256 ? suggested : releases.find((r) => r.sha256);
+
+  // Trường nào không có dữ liệu thì không hiện dòng đó.
+  const thongTin = (
+    [
+      ['Phát triển bởi', 'TsuMIND'],
+      ['Phiên bản', phienBan ? `v${phienBan}` : webOnly ? 'Bản web' : null],
+      ['Ngày phát hành', ban?.date && ban.version === phienBan ? formatDateVN(ban.date) : null],
+      ['Nhóm', ECO_CATEGORY_LABEL[app.category]],
+      ['Giấy phép', app.license],
+      ['Dự án gốc', app.origin],
+    ] as [string, string | null | undefined][]
+  ).filter((d): d is [string, string] => Boolean(d[1]));
 
   return (
     <Layout active="/apps" bare>
       <Seo
         title={app.name}
-        path={`/apps/${app.id}`}
+        path={appPath(app)}
         description={app.tagline}
-        jsonLd={appJsonLd(app, MAIN_URL, project?.version)}
+        jsonLd={appJsonLd(app, MAIN_URL, phienBan)}
       />
       <PageHeader
         crumbs={[
@@ -125,15 +141,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
         }
         title={app.name}
         description={app.tagline}
-        meta={
-          <>
-            <Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>
-            <Badge tone={app.openSource ? 'success' : 'outline'}>
-              {app.openSource ? 'OPEN' : 'PRIVATE'}
-            </Badge>
-            <span className="sr-only">{ribbonSrLabel(app.openSource)}</span>
-          </>
-        }
+        meta={<Badge tone="neutral">{ECO_CATEGORY_LABEL[app.category]}</Badge>}
         actions={
           <>
             {suggested?.downloadPath ? (
@@ -149,26 +157,28 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
                   </Button>
                 )}
               </>
+            ) : releases.length > 0 ? (
+              <Button onClick={() => setMoTai(true)}>
+                <Icon name="download" size={16} />
+                Tải về · {releases.length} bản
+              </Button>
             ) : (
-              releases.length > 0 && (
-                <Button onClick={() => setMoTai(true)}>
-                  <Icon name="download" size={16} />
-                  Tải về · {releases.length} bản
+              chinh && (
+                <Button as="a" href={chinh.href} {...NEW_TAB}>
+                  <Icon name={chinh.icon} size={16} />
+                  {chinh.label}
+                  {chinh.icon === 'download' && phienBan && (
+                    <span className="font-mono text-xs">v{phienBan}</span>
+                  )}
+                  <ExternalArrow />
+                  <span className="sr-only"> (mở tab mới)</span>
                 </Button>
               )
             )}
-            {app.website && (
+            {app.website && app.website !== chinh?.href && (
               <Button as="a" href={app.website} variant="ghost" {...NEW_TAB}>
-                Website
+                Trang sản phẩm
                 <ExternalArrow />
-                <span className="sr-only"> (mở tab mới)</span>
-              </Button>
-            )}
-            <PartnerLink id={app.id} name={app.name} />
-            {app.releases && (
-              <Button as="a" href={app.releases} variant="ghost" {...NEW_TAB}>
-                <Icon name="download" size={16} />
-                Tải bản mới nhất
                 <span className="sr-only"> (mở tab mới)</span>
               </Button>
             )}
@@ -219,7 +229,6 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
               Thấy nội dung sai hoặc vi phạm?{' '}
               <ReportButton targetType="APP" targetSlug={app.id} targetTitle={app.name} />
             </p>
-            <PlatformRow platforms={platformsOf(app)} other={app.otherPlatforms} />
           </section>
 
           <section id="cai-dat" aria-labelledby="h-cai-dat" className="scroll-mt-32">
@@ -237,12 +246,15 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
               </p>
             )}
             <InstallCommands name={app.name} item={app} note={installNote(app)} />
-            <p className="mt-4 text-sm text-fg-secondary">
-              Cài nhiều ứng dụng một lượt hoặc tự kiểm tệp tải về:{' '}
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              {quick && (
+                <a className="text-link underline" href={`/install?chon=${app.id}#dung-lenh`}>
+                  Thêm vào lệnh cài nhiều ứng dụng
+                </a>
+              )}
               <a className="text-link underline" href="/install">
                 Hướng dẫn cài đặt
               </a>
-              .
             </p>
           </section>
 
@@ -295,32 +307,24 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
           </section>
         </div>
 
-        <aside className="min-w-0 space-y-4">
+        <aside className="min-w-0 space-y-4 md:sticky md:top-32">
           <Card className="p-5">
             <h2 className="text-sm font-semibold text-fg mb-2">Thông tin</h2>
             <dl className="text-sm">
-              <div className="flex justify-between gap-4 py-2 border-b border-line">
-                <dt className="text-fg-muted">Phiên bản</dt>
-                <dd className="font-mono text-fg-secondary">
-                  {project?.version
-                    ? `v${project.version}`
-                    : webOnly
-                      ? 'Bản web'
-                      : 'Xem trang phát hành'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 py-2 border-b border-line">
-                <dt className="text-fg-muted">Nhóm</dt>
-                <dd className="text-fg-secondary">{ECO_CATEGORY_LABEL[app.category]}</dd>
-              </div>
-              <div className="flex justify-between gap-4 py-2">
-                <dt className="text-fg-muted">Mã nguồn</dt>
-                <dd className="text-fg-secondary">
-                  {/* Không liên kết tới repo (PRODUCT_POLICY 3.7.7 + 3.10, HD-0220); chỉ nói trạng thái công khai. */}
-                  {app.openSource ? 'Công khai' : 'Không công khai'}
-                </dd>
-              </div>
+              {thongTin.map(([nhan, giaTri]) => (
+                <div
+                  key={nhan}
+                  className="flex justify-between gap-4 border-b border-line py-2 last:border-b-0"
+                >
+                  <dt className="shrink-0 text-fg-muted">{nhan}</dt>
+                  <dd className="text-right text-fg-secondary">{giaTri}</dd>
+                </div>
+              ))}
             </dl>
+          </Card>
+          <Card className="p-5">
+            <h2 className="mb-2 text-sm font-semibold text-fg">Nền tảng</h2>
+            <BangNenTang app={app} />
           </Card>
           {(quick || sealed) && (
             <Card className="p-5 space-y-3">
@@ -328,7 +332,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
               {quick && (
                 <CommandStrip
                   cmd={quick.cmd}
-                  label={quick.label}
+                  label={quick.cmd.startsWith(quick.label) ? undefined : quick.label}
                   copyLabel={`Sao chép lệnh cài ${app.name} (${quick.label})`}
                 />
               )}
@@ -345,7 +349,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
                     </span>
                     {sealed.signature && (
                       <Badge tone="success" icon={<Icon name="check" size={12} />}>
-                        Chữ ký Ed25519
+                        Chữ ký số (Ed25519)
                       </Badge>
                     )}
                   </p>
@@ -366,27 +370,34 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html }
 
 // Dựng trước mọi app trong danh mục lúc build; slug lạ dựng theo yêu cầu rồi 404 (cache 7 ngày).
 export async function getStaticPaths() {
-  return { paths: ECOSYSTEM_APPS.map((a) => ({ params: { slug: a.id } })), fallback: 'blocking' };
+  return {
+    paths: ECOSYSTEM_APPS.map((a) => ({ params: { slug: appSlug(a) } })),
+    fallback: 'blocking',
+  };
 }
 
 export async function getStaticProps({ params }: GetStaticPropsContext) {
-  const slug = routeParam(params, 'slug');
-  const app = ECOSYSTEM_APPS.find((a) => a.id === slug);
+  const app = appBySlug(routeParam(params, 'slug'));
   if (!app) return notFoundResult();
-  const [r, rRel] = await Promise.all([api.project(slug), api.projectReleases(slug)]);
+  const [r, rRel, banKe] = await Promise.all([
+    api.project(app.id),
+    api.projectReleases(app.id),
+    docBanKe(),
+  ]);
   // Không có Project cùng slug là BÌNH THƯỜNG (app phát hành qua website sản phẩm) - không 404.
   const failed = r.failed || (Boolean(r.data) && rRel.failed);
   const revalidate = keepStaleOnFailure(failed, '/apps/[slug]');
   const project = r.data ?? null;
   const html = project?.descriptionMd ? renderMarkdown(project.descriptionMd) : '';
   return {
-    revalidate,
+    revalidate: nhipPhienBan(banKe.failed, revalidate),
     props: {
       id: app.id,
       project,
       releases: project ? rRel.data : [],
       failed,
       html,
+      ban: phienBanTu(banKe.ke)[app.id] ?? null,
     },
   };
 }

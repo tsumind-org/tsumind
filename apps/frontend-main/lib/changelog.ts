@@ -1,4 +1,4 @@
-import { ECOSYSTEM_APPS } from '@tsumind/ui';
+import { ECOSYSTEM_APPS, appPath } from '@tsumind/ui';
 import { isStoppedRelease } from './releasePlatform';
 import type { ProjectWithReleases, ReleasePlatform } from './types';
 
@@ -18,7 +18,7 @@ export type ChangelogEntry = {
   id: string;
   projectSlug: string;
   projectName: string;
-  /** `/apps/<id>` khi app có trong danh bạ hệ sinh thái, không thì `/projects/<slug>`. */
+  /** Trang `/apps/...` khi app có trong danh bạ hệ sinh thái, không thì `/projects/<slug>`. */
   href: string;
   version: string;
   /** ISO; null khi mọi bản của phiên bản thiếu ngày (dữ liệu cũ). */
@@ -33,10 +33,10 @@ export type ChangelogEntry = {
 /** Trần số mục: trang và feed đều vẽ hết, không phân trang. */
 export const CHANGELOG_LIMIT = 100;
 
-const ECO_IDS = new Set(ECOSYSTEM_APPS.map((a) => a.id));
+const ECO_PATHS = new Map(ECOSYSTEM_APPS.map((a) => [a.id, appPath(a)]));
 
 export const appHref = (slug: string): string =>
-  ECO_IDS.has(slug) ? `/apps/${slug}` : `/projects/${encodeURIComponent(slug)}`;
+  ECO_PATHS.get(slug) ?? `/projects/${encodeURIComponent(slug)}`;
 
 export const entryAnchor = (slug: string, version: string): string =>
   `${slug}-${version}`
@@ -89,14 +89,24 @@ export function buildChangelog(groups: ProjectWithReleases[]): ChangelogEntry[] 
       out.push(e);
     }
   }
-  // Mới nhất trước; cùng ngày thì theo tên app rồi phiên bản để thứ tự ổn định giữa các lần dựng.
-  out.sort(
+  return xepNhatKy(out);
+}
+
+/** Mới nhất trước; cùng ngày thì theo tên app rồi phiên bản để thứ tự ổn định giữa các lần dựng. */
+function xepNhatKy(list: ChangelogEntry[]): ChangelogEntry[] {
+  const out = [...list].sort(
     (a, b) =>
       time(b.publishedAt) - time(a.publishedAt) ||
       a.projectName.localeCompare(b.projectName, 'vi') ||
       b.version.localeCompare(a.version, 'en', { numeric: true })
   );
   return out.slice(0, CHANGELOG_LIMIT);
+}
+
+/** Gộp nhật ký của máy chủ nội dung với mục suy từ bản kê phiên bản; trùng `id` thì giữ mục có ghi chú. */
+export function gopNhatKy(chinh: ChangelogEntry[], them: ChangelogEntry[]): ChangelogEntry[] {
+  const co = new Set(chinh.map((e) => e.id));
+  return xepNhatKy([...chinh, ...them.filter((e) => !co.has(e.id))]);
 }
 
 /** App có ít nhất một mục - dùng cho chip lọc (không hiện chip dẫn tới danh sách rỗng). */

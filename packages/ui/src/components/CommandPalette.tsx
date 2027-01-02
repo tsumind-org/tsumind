@@ -88,7 +88,13 @@ export const CommandPalette = ({
       label: 'Đổi giao diện',
       href: to('/settings/appearance'),
     });
-    cmds.push({ key: 'apps-all', group: 'commands', label: 'Xem mọi ứng dụng', href: to('/apps') });
+    for (const [key, label, path] of [
+      ['apps-all', 'Xem tất cả ứng dụng', '/apps'],
+      ['install', 'Hướng dẫn cài đặt', '/install'],
+      ['changelog', 'Nhật ký phát hành', '/changelog'],
+      ['support', 'Hỗ trợ', '/ho-tro'],
+    ] as const)
+      cmds.push({ key, group: 'commands', label, href: to(path) });
     if (signedIn)
       cmds.push({ key: 'logout', group: 'commands', label: 'Đăng xuất', run: onLogout });
     else
@@ -185,8 +191,14 @@ export const CommandPalette = ({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain p-2">
-          <div id={LIST_ID} role="listbox" aria-label="Kết quả bảng lệnh">
+        <div className="flex min-h-0 flex-1 flex-col">
+          {/* Vùng cuộn phải là chính listbox: ô combobox cuộn nó bằng phím mũi tên. */}
+          <div
+            id={LIST_ID}
+            role="listbox"
+            aria-label="Kết quả bảng lệnh"
+            className="min-h-0 overflow-y-auto overscroll-contain p-2"
+          >
             {groups.map((g) => {
               const rows = items.map((it, i) => ({ it, i })).filter((r) => r.it.group === g);
               if (rows.length === 0) return null;
@@ -222,7 +234,7 @@ export const CommandPalette = ({
             })}
           </div>
           {items.length === 0 && (
-            <p className="px-3 py-2 text-sm text-fg-muted" role="status">
+            <p className="px-5 pb-4 text-sm text-fg-muted" role="status">
               Không có ứng dụng hay lệnh nào khớp.
             </p>
           )}

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useRouter } from 'next/router';
 import {
   Layout,
   Icon,
@@ -17,11 +18,13 @@ import { CHANNELS, ONE_LINERS } from '../lib/installChannels';
 import { useGuessedTarget } from '../lib/useGuessedTarget';
 
 // `/install` - cài bằng một lệnh (PG-06, UX3-c2, TDD v2 mục 7.3). Trang TĨNH: dữ liệu là danh mục trong `@tsumind/ui`,
-// không gọi backend. Bộ dựng lệnh: hệ điều hành → chọn app → `installPlan()` (cùng hàm với khay ở `/apps`).
+// không gọi backend. Bộ dựng lệnh: hệ điều hành → chọn app → `installPlan()`.
 // Đích mặc định đoán theo User-Agent (`lib/useGuessedTarget.ts`): máy chủ luôn vẽ "windows", trình duyệt đổi sau hydrat
 // mà không lệch hydrat và không cần setState trong effect.
+// `?chon=<id>,<id>` chọn sẵn ứng dụng (liên kết "Thêm vào lệnh cài" ở trang chi tiết); người dùng bấm thì lựa chọn đó thắng.
 type Item = Installable & { id: string; name: string };
 
+const MA_GOI_CU = 'tsudev.*'; // TMNC-EXCEPTION: mã gói cũ đã phát hành
 const ITEMS: Item[] = [...ECOSYSTEM_APPS, ...ECO_GAMES]
   .map((a) => a as unknown as Item)
   .filter((a) => installCommands(a).length > 0);
@@ -41,16 +44,21 @@ const card = 'rounded-lg border border-line bg-surface p-6 md:p-8';
 export default function InstallPage() {
   const guessed = useGuessedTarget();
   const [chosen, setChosen] = useState<InstallTarget | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
+  const { chon } = useRouter().query;
+  const [bam, setBam] = useState<string[] | null>(null);
+  const picked = useMemo(
+    () => bam ?? (typeof chon === 'string' ? chon.split(',') : []),
+    [bam, chon]
+  );
   const target = chosen ?? guessed;
   const selected = useMemo(() => ITEMS.filter((i) => picked.includes(i.id)), [picked]);
   const plan = installPlan(selected, target);
   const meta = INSTALL_TARGETS.find((t) => t.id === target)!;
   const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+    setBam(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
 
   return (
-    <Layout>
+    <Layout active="/install">
       <Seo
         title="Hướng dẫn cài đặt"
         path="/install"
@@ -199,6 +207,10 @@ export default function InstallPage() {
           <h2 id="kenh-goi" className={h2}>
             Thêm nguồn từng kênh
           </h2>
+          <p className="mt-2 text-sm text-fg-secondary">
+            Mã gói <code className="font-mono">{MA_GOI_CU}</code> cũ vẫn hoạt động cho các bản đã
+            cài.
+          </p>
           <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {CHANNELS.map((c) => (
               <li key={c.name} className="min-w-0">
@@ -294,8 +306,8 @@ export default function InstallPage() {
               />
               <p className="mt-2">
                 Ứng dụng không công bố mã thì đừng chạy tệp tải tay: cài bằng winget, Scoop, APT
-                hoặc DNF, các công cụ này tự kiểm mã. Tệp tải từ tsumind.com còn có chữ ký Ed25519,
-                cách kiểm ở trang{' '}
+                hoặc DNF, các công cụ này tự kiểm mã. Tệp tải từ tsumind.com còn có chữ ký số
+                (Ed25519), cách kiểm ở trang{' '}
                 <a className="text-link underline" href="/security">
                   An toàn
                 </a>

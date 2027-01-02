@@ -38,10 +38,11 @@ export const DOC_DATES = {
 };
 
 /** Ngày của /terms - tách riêng. 11/12/2026: gỡ mục Gói TsuMIND Pro (ADR-0030, ECO-e); 15/12/2026: đổi email liên hệ;
- * 01/01/2027: nhãn OPEN nghĩa là công khai mã nguồn, quyền dùng theo giấy phép từng dự án; bỏ câu giới thiệu về giá. */
+ * 01/01/2027: nhãn OPEN nghĩa là công khai mã nguồn, quyền dùng theo giấy phép từng dự án; bỏ câu giới thiệu về giá;
+ * 02/01/2027: viết lại câu về mã nguồn, không nhắc nhãn đã gỡ khỏi giao diện. */
 export const TERMS_DOC_DATES = {
   effective: '05/11/2026',
-  updated: '01/01/2027',
+  updated: '02/01/2027',
 };
 
 // /privacy: thêm mục "Đăng nhập tài khoản và dữ liệu trong ứng dụng" theo PRODUCT_POLICY 7.7
@@ -51,7 +52,8 @@ export const TERMS_DOC_DATES = {
 // 25/12/2026: thời hạn thực hiện quyền theo Điều 5 NĐ 356 (thay mốc 72 giờ của NĐ 13 đã hết hiệu lực); nhật ký 90 ngày.
 // 25/12/2026: bảng mục Đăng nhập tách nhật ký bảo mật của tài khoản (90 ngày) khỏi nhật ký kiểm tra ứng dụng (12 tháng).
 // 01/01/2027: câu về cookie bên thứ ba viết lại, không đổi cách xử lý dữ liệu.
-// 02/01/2027: nêu ngoại lệ sao lưu tiến độ trò chơi vào Google Drive của người chơi (ADR-0070, ADR-0072).
+// 02/01/2027: nêu ngoại lệ sao lưu tiến độ trò chơi vào Google Drive của người chơi (ADR-0070, ADR-0072);
+// ghi rõ tên miền áp dụng và số liệu truy cập chỉ ở tầng hạ tầng mạng.
 export const PRIVACY_DOC_DATES = {
   effective: '05/11/2026',
   updated: '02/01/2027',
@@ -90,3 +92,9 @@ export const LEGAL_BASIS = [
     note: 'Áp dụng cho quyền nhân thân, quyền tác giả và quyền liên quan.',
   },
 ];
+
+/** Ngày của /security (trang có từ 25/11/2026). */
+export const SECURITY_DOC_DATES = {
+  effective: '25/11/2026',
+  updated: '02/01/2027',
+};

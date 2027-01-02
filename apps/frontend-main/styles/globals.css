@@ -792,115 +792,6 @@ html:has(.tsu-intro) .tsu-reveal-cell {
   border-color: color-mix(in srgb, var(--sp) 60%, var(--border));
 }
 
-/* Nhãn OPEN / PRIVATE góc TRÊN PHẢI của thẻ app/trò chơi (ECO1-a; ECO2 25/11/2026 - tsumind-standards
-   PRODUCT_POLICY 3.7.7): OPEN = repo GitHub công khai, PRIVATE = repo riêng tư (suy từ bản chụp
-   `visibility`, không khai tay). Tam giác PHỦ KÍN tới sát góc thẻ (clip-path), chữ chạy chéo 45°. Khung tự
-   cắt nên thẻ không phải overflow:hidden - focus ring và quầng bóng của thẻ giữ nguyên; góc bo theo thẻ.
-   Vị trí tuyệt đối, kích thước cố định ⇒ không gây CLS; không hoạt ảnh, không JS. Hàng đầu thẻ chừa `pr-12`.
-   Hình học: cạnh 5.5rem, tâm dải chữ cách góc 2.5rem theo đường chéo ⇒ mép trong dải chữ rộng ~3.9rem
-   (đủ "PRIVATE"), mép ngoài 3.06rem < cạnh huyền 3.89rem.
-   Kính bóng: nền = chuyển sắc -from → -to + viền sáng -rim dọc cạnh huyền; `::after` phủ ánh sáng mặt trên
-   (--ribbon-gloss, mạnh nhất ở góc rồi tắt dần); dải chữ có hai đường sáng/tối mảnh như mép kính và
-   text-shadow nhẹ. Chữ TRẮNG đạt 4.5:1 tại MỌI điểm SAU khi trộn lớp bóng (contrast.test.ts) - đừng tăng
-   alpha lớp bóng hay thêm vệt sáng lướt qua chữ mà không đo lại. */
-.tsu-ribbon {
-  --rb-from: var(--ribbon-open-from);
-  --rb-to: var(--ribbon-open-to);
-  --rb-rim: var(--ribbon-open-rim);
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 5.5rem;
-  height: 5.5rem;
-  overflow: hidden;
-  pointer-events: none;
-  border-top-right-radius: inherit;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  color: var(--ribbon-open-ink);
-  /* Lớp trên: viền sáng 1.5px nằm ngay trong cạnh huyền (đường chéo của ô vuông = 50% theo hướng
-     "to top right"). Lớp dưới: chuyển sắc dọc theo dải, đậm dần về phía cạnh huyền. */
-  background:
-    linear-gradient(
-      to top right,
-      transparent 50%,
-      var(--rb-rim) 50%,
-      var(--rb-rim) calc(50% + 1.5px),
-      transparent calc(50% + 1.5px)
-    ),
-    linear-gradient(225deg, var(--rb-from) 25%, var(--rb-to) 75%);
-}
-.tsu-ribbon::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(225deg, var(--ribbon-gloss) 0%, transparent 55%);
-}
-.tsu-ribbon__band {
-  position: absolute;
-  z-index: 1;
-  top: 1.205rem;
-  right: -1.732rem;
-  width: 7rem;
-  transform: rotate(45deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  height: 1.125rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    inset 0 -1px 0 rgb(0 0 0 / 0.25);
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
-}
-.tsu-ribbon--open .tsu-ribbon__band::before {
-  content: '';
-  width: 0;
-  height: 0;
-  border-left: 0.25rem solid transparent;
-  border-right: 0.25rem solid transparent;
-  border-bottom: 0.375rem solid currentColor;
-}
-.tsu-ribbon--private {
-  --rb-from: var(--ribbon-private-from);
-  --rb-to: var(--ribbon-private-to);
-  --rb-rim: var(--ribbon-private-rim);
-  color: var(--ribbon-private-ink);
-}
-/* Trợ năng (ACCESSIBILITY.md, PRODUCT_POLICY 3.7.7): người xin giảm trong suốt / tăng tương phản nhận nền
-   ĐẶC màu đậm, chữ trắng, không kính, không bóng chữ. Nhãn không có chuyển động nên reduced-motion không
-   phải tắt gì - giữ như vậy. Chế độ màu cưỡng bức: nền hệ thống + chữ + viền CanvasText. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .tsu-ribbon {
-    background: var(--rb-to);
-  }
-  .tsu-ribbon::after {
-    display: none;
-  }
-  .tsu-ribbon__band {
-    box-shadow: none;
-    text-shadow: none;
-  }
-}
-@media (forced-colors: active) {
-  .tsu-ribbon {
-    background: Canvas;
-    color: CanvasText;
-  }
-  .tsu-ribbon::after {
-    display: none;
-  }
-  .tsu-ribbon__band {
-    box-shadow: none;
-    text-shadow: none;
-    border-block: 1px solid CanvasText;
-  }
-}
-
 /* Hoạ tiết lưới mờ dần về cuối khối - dùng cùng .tsu-grid. */
 .tsu-grid-fade {
   mask-image: radial-gradient(70% 60% at 50% 0%, #000 20%, transparent 70%);
@@ -1744,7 +1635,9 @@ html[data-auth='in'] .tsu-auth-out {
    trang (chủ dự án 16/12/2026). `.tsu-intro-ruler` giữ chiều cao lúc mở để HomeIntro đo (ResizeObserver) không đổi
    theo lúc co giãn. */
 .tsu-intro {
-  --intro-open: max(calc(78svh - 4rem), 26rem);
+  --intro-open: max(calc(84svh - 4rem), 32rem);
+  /* Chỗ dành cho câu mô tả + hai nút ở đáy màn mở; cú và chữ căn giữa phần còn lại. */
+  --intro-text: 9.5rem;
   position: relative;
   height: var(--intro-open);
 }
@@ -1777,9 +1670,24 @@ html:has(.tsu-intro) body {
   overflow-y: hidden;
   scrollbar-gutter: stable;
 }
+/* Neo theo chiều cao lúc MỞ (không theo đáy khối) để khối co lại không kéo chữ chạy lên. */
+.tsu-intro-text {
+  position: absolute;
+  inset: calc(var(--intro-open) - var(--intro-text)) 0 auto;
+  padding-inline: 1rem;
+  text-align: center;
+  transition:
+    opacity 160ms linear,
+    visibility 160ms;
+}
+:root[data-tsu-intro='docked'] .tsu-intro[data-live] .tsu-intro-text {
+  opacity: 0;
+  visibility: hidden;
+}
 .tsu-intro-stage {
   position: absolute;
   inset: 0;
+  padding-bottom: var(--intro-text);
   display: flex;
   flex-direction: column;
   align-items: center;

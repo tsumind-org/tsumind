@@ -91,6 +91,8 @@ const nextConfig = {
       { source: '/docs/:path*', destination: '/install', permanent: true },
       { source: '/blog/:path*', destination: '/', permanent: true },
       { source: '/search', destination: '/apps', permanent: true },
+      // 02/01/2027: trang Đội ngũ gộp vào trang Giới thiệu; hồ sơ /people/* giữ nguyên.
+      { source: '/team', destination: '/gioi-thieu#nguoi-dong-gop', permanent: true },
       // HD-0248: lệnh cài dùng địa chỉ của tsumind.com thay vì GitHub. `git` theo chuyển hướng ở lượt gọi ĐẦU (`info/refs`)
       // rồi tự gọi tiếp tới đích. Phải đủ hai đoạn `/git/<kho>`: Scoop từ chối URL một đoạn. GIỮ VÔ THỜI HẠN - máy đã thêm
       // nguồn gọi lại mỗi lần cập nhật. 307 chứ không 308 để đổi nơi chứa kho được. Mở bằng trình duyệt thì về /apps.
@@ -109,6 +111,7 @@ const nextConfig = {
       { source: '/:he(win|linux)', destination: '/install', permanent: false },
       // Mã sản phẩm là `lich`; phiếu và bản kê gọi là `tsulich` (WEB-0047).
       { source: '/apps/tsulich', destination: '/apps/lich', permanent: false },
+      { source: '/apps/trafficmonitor', destination: '/apps/tramon', permanent: true },
       { source: '/apps/tsuguard', destination: '/apps/guard', permanent: false },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true }, // TMNC-EXCEPTION: đường dẫn cũ đã phát hành
       { source: '/about', destination: '/gioi-thieu', permanent: true },

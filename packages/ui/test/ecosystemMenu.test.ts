@@ -44,12 +44,12 @@ afterEach(() => {
   sessionState = { data: null, status: 'unauthenticated' };
 });
 
-describe('header: NAV + nút Hệ sinh thái (UI-01)', () => {
-  test('không còn mục "Trang chủ"; nút Hệ sinh thái là disclosure đóng sẵn', () => {
+describe('header: NAV + nút Sản phẩm (UI-01)', () => {
+  test('không còn mục "Trang chủ"; nút Sản phẩm là disclosure đóng sẵn', () => {
     const html = render(React.createElement(SiteHeader, {}));
     expect(html).not.toContain('>Trang chủ<');
     expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="tsu-eco-menu"/);
-    expect(html).toContain('Hệ sinh thái');
+    expect(html).toContain('Sản phẩm');
     // Đóng ⇒ không vẽ khối, không tải logo nào ở lần vẽ đầu.
     expect(html).not.toContain('id="tsu-eco-menu"');
     expect(html).not.toContain('/eco/');

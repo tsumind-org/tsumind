@@ -68,8 +68,8 @@ const ALLOWED = new Set([
   // `apps/console`; backend cũng từ chối khẳng định vùng công khai ở các route đó.
 ]);
 
-// Hồ sơ công khai vừa bật/tắt/sửa ⇒ dựng lại NGAY `/people/<username>` và `/team` (ISR 1 giờ). Trước 14/12/2026
-// chủ dự án bật hồ sơ xong vẫn thấy 404 + /team rỗng tới một giờ, vì bản 404 dựng trước đó nằm trong cache.
+// Hồ sơ công khai vừa bật/tắt/sửa ⇒ dựng lại NGAY `/people/<username>` và `/gioi-thieu` (ISR 1 giờ). Trước 14/12/2026
+// chủ dự án bật hồ sơ xong vẫn thấy 404 + danh sách rỗng tới một giờ, vì bản 404 dựng trước đó nằm trong cache.
 // `username` lấy từ phản hồi auth-service (đọc DB), KHÔNG từ body người gửi. Lỗi dựng lại không làm hỏng lượt lưu:
 // trang vẫn tự dựng lại theo nhịp ISR.
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,64}$/;
@@ -81,7 +81,7 @@ export async function revalidateProfile(
   if (data.affectsPublicProfile !== true) return;
   const username = typeof data.username === 'string' ? data.username : '';
   if (!USERNAME_RE.test(username)) return;
-  await Promise.allSettled([res.revalidate(`/people/${username}`), res.revalidate('/team')]);
+  await Promise.allSettled([res.revalidate(`/people/${username}`), res.revalidate('/gioi-thieu')]);
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

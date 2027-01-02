@@ -119,7 +119,7 @@ export default function DownloadSection({ items, failed }: DownloadSectionProps)
                   ))}
                   {releases.some((r) => r.sha256) && (
                     <Badge tone="teal" icon={<Icon name="signature" size={12} />}>
-                      có checksum
+                      Có mã SHA-256
                     </Badge>
                   )}
                 </div>
