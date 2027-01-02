@@ -24,6 +24,7 @@ import { useGuessedTarget } from '../lib/useGuessedTarget';
 // `?chon=<id>,<id>` chọn sẵn ứng dụng (liên kết "Thêm vào lệnh cài" ở trang chi tiết); người dùng bấm thì lựa chọn đó thắng.
 type Item = Installable & { id: string; name: string };
 
+const MA_GOI_CU = 'tsudev.*'; // TMNC-EXCEPTION: mã gói cũ đã phát hành
 const ITEMS: Item[] = [...ECOSYSTEM_APPS, ...ECO_GAMES]
   .map((a) => a as unknown as Item)
   .filter((a) => installCommands(a).length > 0);
@@ -207,8 +208,8 @@ export default function InstallPage() {
             Thêm nguồn từng kênh
           </h2>
           <p className="mt-2 text-sm text-fg-secondary">
-            Mã gói <code className="font-mono">tsudev.*</code> cũ vẫn hoạt động cho các bản đã cài.{' '}
-            {/* TMNC-EXCEPTION: mã gói cũ đã phát hành */}
+            Mã gói <code className="font-mono">{MA_GOI_CU}</code> cũ vẫn hoạt động cho các bản đã
+            cài.
           </p>
           <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {CHANNELS.map((c) => (
