@@ -1,5 +1,8 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 02/01/2027 - `deploy-2027.01.02.5` (`tsumind.com`, #907), đã đo trên trang thật: `/privacy/hop-nhat-hinh-tron` là địa chỉ khai ở màn hình xin quyền của Google, KHÔNG đổi. Nội dung khớp `TsuGameLabs/tsumind-hop-nhat-hinh-tron#23`.
+> Trò chơi đổi dữ liệu sao lưu hoặc mở xếp hạng thì sửa trang này TRƯỚC khi phát hành. Địa chỉ Google ghi bằng chữ vì liên kết cần dòng duyệt ở ADR-0054. Hết mục "dựng trang quyền riêng tư" của `deploy-2027.01.02.1`.
+
 > 02/01/2027 - `deploy-2027.01.02.4` (`tsumind.com`, #903), đã đo trên trang thật: tên hiển thị là "Sound dB", không còn cách viết cũ.
 > KẾ TIẾP: `description` của repo này trong `scripts/he-sinh-thai/metadata.json` còn cách viết cũ (đường dẫn bảo vệ, cần rà độc lập). Khoá khôi phục: chờ phiếu `agent-kb` #84.
 

@@ -15,6 +15,7 @@ phiên bản app của hệ); các thẻ `vYYYY.MM.DD.N` cũ giữ nguyên. Nộ
 <https://github.com/tsumind-org/tsumind/tags>. Mỗi thẻ một dòng dưới đây. _English: every production deployment is
 tagged; the tag message lists the merged pull requests, and each line below summarises one tagged deployment._
 
+- deploy-2027.01.02.5 - 02/01/2027 - Trang quyền riêng tư của Hợp Nhất Hình Tròn cho đăng nhập Google tuỳ chọn (#907)
 - deploy-2027.01.02.4 - 02/01/2027 - Đổi cách viết tên Sound dB (#903)
 - deploy-2027.01.02.3 - 02/01/2027 - Ảnh chụp bản mới của năm trò chơi, mô tả Luyện Gõ Phím ghi rõ Android và Windows (#902)
 - deploy-2027.01.02.2 - 02/01/2027 - Hợp Nhất Hình Tròn 1.0.0 tải được cho Android (#900)
