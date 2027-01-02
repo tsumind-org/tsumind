@@ -149,7 +149,7 @@ test('notesPlain bỏ cú pháp markdown và cắt độ dài', () => {
 describe('trang + feed (quét nguồn)', () => {
   test('/changelog là ISR qua keepStaleOnFailure và có RSS riêng', () => {
     const s = src('pages/changelog.tsx');
-    expect(s).toMatch(/keepStaleOnFailure\(r\.failed, '\/changelog'\)/);
+    expect(s).toMatch(/keepStaleOnFailure\(failed, '\/changelog'\)/);
     expect(s).toMatch(/feed\.xml\?type=release/);
     // Bộ lọc sống trong URL, không đọc tham số lúc dựng (ISR).
     expect(s).toMatch(/router\.query\.app/);

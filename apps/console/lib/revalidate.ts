@@ -21,6 +21,8 @@ import {
 
 export const PROJECT_HINT_HEADER = 'x-tsu-project';
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Trang /apps/<slug> khác slug dự án trong DB (`slug` khác `id` ở danh bạ ứng dụng; test canh hai nơi khớp).
+export const APP_SLUG: Readonly<Record<string, string>> = { trafficmonitor: 'tramon' };
 const slugOf = (v: unknown): string | null =>
   typeof v === 'string' && v.length <= 120 && SLUG_RE.test(v) ? v : null;
 
@@ -45,7 +47,7 @@ export function pathsForWrite(w: WriteInfo): string[] {
   const slugs = (prefix: string, ...vals: unknown[]) => {
     for (const v of vals) {
       const s = slugOf(v);
-      if (s) out.push(`${prefix}/${s}`);
+      if (s) out.push(`${prefix}/${prefix === '/apps' ? (APP_SLUG[s] ?? s) : s}`);
     }
   };
   const newSlug = field(w.data, 'slug');

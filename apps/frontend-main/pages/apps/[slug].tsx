@@ -99,7 +99,7 @@ export default function AppDetail({ id, project, releases: tatCa, failed, html, 
       : null;
   // Tổng kiểm của bản được gợi ý, không thì bản niêm phong mới nhất (danh sách đã xếp mới trước).
   const chinh = hanhDongChinh(app);
-  const phienBan = project?.version ?? ban?.version;
+  const phienBan = ban?.version ?? project?.version;
   const sealed = suggested?.sha256 ? suggested : releases.find((r) => r.sha256);
 
   // Trường nào không có dữ liệu thì không hiện dòng đó.

@@ -5,7 +5,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { pathsForWrite, revalidateRequest } from '../lib/revalidate';
+import { APP_SLUG, pathsForWrite, revalidateRequest } from '../lib/revalidate';
 import { REVALIDATE_HEADER, verifyRevalidate } from '../../frontend-main/lib/revalidate';
 
 const w = (method: string, path: string, extra: Record<string, unknown> = {}) =>
@@ -85,4 +85,15 @@ test('proxy chỉ dựng lại sau lượt GHI THÀNH CÔNG', () => {
 test('wrangler.jsonc của console có service binding tới Worker tsumind', () => {
   const src = readFileSync(join(__dirname, '..', 'wrangler.jsonc'), 'utf8');
   expect(src).toMatch(/"binding":\s*"TSUMIND_WEB",\s*"service":\s*"tsumind"/);
+});
+
+test('dự án có đường dẫn công khai khác slug DB: dựng lại đúng trang /apps, khớp danh bạ', () => {
+  const { ECOSYSTEM_APPS } = jest.requireActual('../../../packages/ui/src/lib/ecosystem') as {
+    ECOSYSTEM_APPS: { id: string; slug?: string }[];
+  };
+  const lech = ECOSYSTEM_APPS.filter((a) => a.slug && a.slug !== a.id).map((a) => [a.id, a.slug]);
+  expect(APP_SLUG).toEqual(Object.fromEntries(lech));
+  const paths = pathsForWrite({ method: 'PUT', parts: ['admin', 'projects', 'trafficmonitor'] });
+  expect(paths).toContain('/apps/tramon');
+  expect(paths).toContain('/projects/trafficmonitor');
 });

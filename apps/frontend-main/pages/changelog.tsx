@@ -175,11 +175,13 @@ export async function getStaticProps() {
   // Trần 50 dự án (trần của content-service); mỗi dự án trả MỌI bản đang công bố của kênh STABLE.
   // Ứng dụng tải từ website riêng không có bản ghi ở đó ⇒ bổ sung từ bản kê phiên bản (lib/phienBan.ts).
   const [r, rKe] = await Promise.all([api.releases(50), docBanKe()]);
-  const revalidate = nhipPhienBan(rKe.failed, keepStaleOnFailure(r.failed, '/changelog'));
   const list = gopNhatKy(buildChangelog(r.data), nhatKyTu(rKe.ke));
+  // Bản kê hỏng mà danh sách rỗng thì là LỖI, không phải "chưa có bản phát hành nào".
+  const failed = r.failed || (rKe.failed && list.length === 0);
+  const revalidate = nhipPhienBan(rKe.failed, keepStaleOnFailure(failed, '/changelog'));
   const entries: Entry[] = list.map((e) => ({
     ...e,
     notesHtml: e.notesMd ? renderMarkdown(e.notesMd) : '',
   }));
-  return { revalidate, props: { entries, apps: changelogApps(list), failed: r.failed } };
+  return { revalidate, props: { entries, apps: changelogApps(list), failed } };
 }
