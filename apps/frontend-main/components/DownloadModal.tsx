@@ -22,7 +22,7 @@ import { isStoppedRelease, nextTab } from '../lib/releasePlatform';
  * không phải nếu nó nằm trong một trang tài liệu nào đó.
  *
  * Hạ tầng: `@tsumind/trust-crypto` ký Ed25519 (thừa kế từ Con dấu tín nhiệm đã
- * gỡ), khoá công khai ở `/.well-known/tsudev-release-jwks.json`.
+ * gỡ), khoá công khai ở `/.well-known/tsumind-release-jwks.json`.
  */
 
 /** Nhãn và icon của từng nền tảng. Icon lấy từ hệ thống, không vẽ inline. */
@@ -148,7 +148,7 @@ function OChecksum({ r }: { r: ProjectRelease }) {
           <p className="mt-1.5 text-xs text-fg-muted">
             Máy chủ TsuMIND tự đọc lại tệp trong kho, tính SHA-256 ở trên rồi ký nó cùng phiên bản,
             nền tảng và tên tệp. Chữ ký là một JWS (EdDSA); khoá công khai để kiểm nằm ở{' '}
-            <a href="/.well-known/tsudev-release-jwks.json" className="text-link hover:underline">
+            <a href="/.well-known/tsumind-release-jwks.json" className="text-link hover:underline">
               JWKS của TsuMIND
             </a>
             .

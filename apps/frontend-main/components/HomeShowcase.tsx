@@ -28,7 +28,7 @@ const ITEMS: Item[] = [
   {
     tone: 'apps',
     title: 'Danh sách ứng dụng',
-    desc: 'Toàn bộ ứng dụng của hệ sinh thái ở một nơi: tìm, lọc theo nền tảng, mở website sản phẩm hoặc cài nhiều ứng dụng bằng một lệnh.',
+    desc: 'Toàn bộ ứng dụng của TsuMIND ở một nơi: tìm, lọc theo nền tảng, mở website sản phẩm hoặc cài nhiều ứng dụng bằng một lệnh.',
     href: '/apps',
     cta: 'Duyệt ứng dụng',
     icon: 'package',

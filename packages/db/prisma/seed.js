@@ -36,7 +36,7 @@ async function main() {
       // Email giả cục bộ (ACC1): repo Public, không đặt hộp thư thật của OWNER vào đây.
       // Nhánh `update` không chạm email nên DB đã có giữ nguyên.
       email: 'tsumind@tsumind.localhost',
-      displayName: 'Nguyễn Trang Tình Sử',
+      displayName: 'TsuMIND',
       role: 'OWNER',
       emailVerifiedAt: new Date(),
       bio: 'Founder của TsuMIND - Decoding the Future, One Commit at a Time.',
@@ -136,7 +136,7 @@ async function main() {
       version: '0.1.0',
       license: 'MIT',
       copyrightStatus: 'PENDING',
-      copyrightOwner: 'Nguyễn Trang Tình Sử',
+      copyrightOwner: 'TsuMIND',
       featured: true,
       sortOrder: 1,
     },
@@ -154,7 +154,7 @@ async function main() {
       copyrightStatus: 'REGISTERED',
       copyrightNo: 'TSD-2026-0001',
       copyrightAt: new Date('2026-03-14'),
-      copyrightOwner: 'Nguyễn Trang Tình Sử',
+      copyrightOwner: 'TsuMIND',
       featured: true,
       sortOrder: 2,
     },

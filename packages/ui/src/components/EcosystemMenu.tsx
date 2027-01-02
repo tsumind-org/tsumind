@@ -4,6 +4,7 @@ import {
   ECO_GAMES,
   GAMES_HUB_URL,
   ECO_CATEGORY_LABEL,
+  ECO_CATEGORY_ORDER,
   appPath,
   type EcoApp,
   type EcoCategory,
@@ -30,7 +31,7 @@ import { EcoMark } from './EcoMark';
 /** Trễ đóng khi chuột rời - đủ để kéo chuột từ chữ xuống bảng qua khe ~12px mà không chớp đóng. */
 const HOVER_CLOSE_MS = 160;
 
-const CATEGORY_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
+const CATEGORY_ORDER: EcoCategory[] = ECO_CATEGORY_ORDER;
 
 type Props = {
   /** Gốc URL site chính (`useNavBase`); trống = tương đối. */
@@ -113,7 +114,7 @@ export const EcosystemMenu = ({ base, active = false }: Props) => {
           className="absolute inset-x-0 top-full border-b border-line-strong bg-surface shadow-lg z-50"
         >
           <div className="max-w-6xl mx-auto px-4 py-6 grid gap-6 lg:grid-cols-[1fr_15rem]">
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {groups.map((g) => (
                 <div key={g.key}>
                   <p

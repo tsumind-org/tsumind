@@ -7,7 +7,7 @@ import { join } from 'path';
 /** Tên lớp hoạ tiết (`.tsu-pt-<loại>`) - tên hình hoặc danh mục `ecosystem.ts`. */
 type PatternKind = string;
 const KINDS = ['circuit', 'ruled', 'quote', 'pixel', 'nodes'];
-const CATEGORIES = ['system', 'files', 'network', 'utility'];
+const CATEGORIES = ['system', 'files', 'network', 'work', 'measure', 'archive'];
 
 /**
  * Phase UX3-n: hoạ tiết theo thể loại thay nền dải chuyển sắc.

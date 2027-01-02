@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSession } from 'next-auth/react';
 import { Logo } from './Logo';
-import { ECO_CATEGORY_LABEL, type EcoCategory } from '../lib/ecosystem';
+import { ECO_CATEGORY_LABEL, ECO_CATEGORY_ORDER } from '../lib/ecosystem';
 import { ThemeToggle } from './ThemeToggle';
 import { ID_URL } from '../lib/siteUrls';
 import { NavBaseProvider, useNavBase, withBase } from '../lib/navBase';
@@ -15,22 +15,13 @@ const eco = (label: string, path: string): FooterLink => [label, path];
 
 type Col = { title: string; links: FooterLink[] };
 
-// Thông tin chủ sở hữu (hồ sơ Bộ Công Thương, phiếu DK2). Nguồn: OPERATOR trong
-// apps/frontend-main/lib/legal.ts; test/footerOperator.test.ts canh hai nơi khớp.
-const OPERATOR_PARTS: { label: string; value: string; href?: string }[] = [
-  { label: 'Chủ sở hữu', value: 'Nguyễn Trang Tình Sử' },
-  { label: 'Mã số thuế', value: '8536310833' },
-  { label: 'Địa chỉ', value: 'An Giang, Việt Nam' },
-  { label: 'Điện thoại', value: '0329 577 500', href: 'tel:0329577500' },
-  { label: 'Email', value: 'contact@tsumind.com', href: 'mailto:contact@tsumind.com' },
-];
-
 const COLS: Col[] = [
   {
     title: 'Sản phẩm',
     links: [
       eco('Tất cả ứng dụng', '/apps'),
-      ...(Object.keys(ECO_CATEGORY_LABEL) as EcoCategory[]).map((c) =>
+      // Nhóm "Lưu trữ" (sản phẩm đã ngừng phát triển) không đưa ra chân trang; vẫn lọc được ở /apps.
+      ...ECO_CATEGORY_ORDER.filter((c) => c !== 'archive').map((c) =>
         eco(ECO_CATEGORY_LABEL[c], `/apps?nhom=${c}`)
       ),
       eco('Trò chơi', '/apps#tro-choi'),
@@ -137,7 +128,7 @@ const AccountCol = () => {
 // nền khác màu ở cuối trang chính là "khung đứt đoạn" chủ dự án yêu cầu gỡ
 // 10/11/2026), ngăn bằng một đường hairline. Hàng cuối: "© TsuMIND" bên trái, bộ
 // chọn giao diện Sáng / Tối / Hệ thống bên phải - bố cục chung cho MỌI website
-// trong hệ sinh thái (phiếu 20261110-05).
+// của TsuMIND (phiếu 20261110-05).
 export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
   const base = useNavBase(navBase);
   return (
@@ -150,13 +141,13 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Logo size={56} />
             {/*
-            Câu mô tả hệ sinh thái do chủ dự án chốt 25/11/2026 - nay là BẢN MÔ TẢ CHUẨN, chép
-            nguyên văn từ `.standards/docs/ECOSYSTEM_IDENTITY.md` mục 1 (v6.0.0). Đổi câu này thì đổi
-            ở repo quy ước trung tâm trước, đừng sửa tại chỗ.
+            Câu mô tả TsuMIND. Chủ dự án chốt 02/01/2027 cách gọi "nền tảng cung cấp các giải pháp
+            phần mềm" thay cho cách gọi cũ; `.standards/docs/ECOSYSTEM_IDENTITY.md` mục 1 sửa theo
+            (phiếu gửi điều phối). Chân trang chỉ ghi tên TsuMIND, không ghi thông tin cá nhân.
           */}
             <p className="mt-3 text-sm text-fg-muted max-w-xs leading-relaxed">
-              <strong className="font-semibold text-fg-secondary">TsuMIND</strong> là hệ sinh thái
-              ứng dụng, tiện ích và công cụ số đa nền tảng.
+              <strong className="font-semibold text-fg-secondary">TsuMIND</strong> là nền tảng cung
+              cấp các giải pháp phần mềm: ứng dụng, tiện ích và công cụ số đa nền tảng.
             </p>
           </div>
           {COLS.map((c) => (
@@ -172,35 +163,6 @@ export const SiteFooter = ({ navBase }: { navBase?: string } = {}) => {
             <span className="text-sm text-fg-muted">© TsuMIND</span>
             <ThemeToggle />
           </div>
-          {/* Thông tin chủ sở hữu ở MỌI trang - hồ sơ thông báo website TMĐT với Bộ Công
-            Thương đòi có ở chân trang (phiếu DK2). Nguồn: OPERATOR trong
-            apps/frontend-main/lib/legal.ts; test/footerOperator.test.ts canh hai nơi khớp. */}
-          {/* Ngăn cách bằng thanh đứng `|` có khoảng đệm rộng (chủ dự án yêu cầu 25/11/2026) để mắt
-            tách từng mục. Dưới 640px bỏ thanh đứng (nó rơi lẻ ở đầu dòng), chỉ xuống dòng theo MỤC. */}
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:gap-x-0 leading-relaxed text-fg-muted">
-            {OPERATOR_PARTS.map((part, i) => (
-              <React.Fragment key={part.label}>
-                {i > 0 && (
-                  <span
-                    className="mx-3 hidden text-line-strong select-none sm:inline"
-                    aria-hidden="true"
-                  >
-                    |
-                  </span>
-                )}
-                <span className="whitespace-nowrap">
-                  {part.label}:{' '}
-                  {part.href ? (
-                    <a href={part.href} className="hover:text-fg transition-colors">
-                      {part.value}
-                    </a>
-                  ) : (
-                    part.value
-                  )}
-                </span>
-              </React.Fragment>
-            ))}
-          </p>
         </div>
       </footer>
     </NavBaseProvider>

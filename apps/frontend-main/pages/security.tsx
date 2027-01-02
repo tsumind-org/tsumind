@@ -27,8 +27,6 @@ const RELEASE_KEY = trust.releaseKey;
 
 const link = 'text-link underline-offset-2 hover:underline';
 // Liên kết nằm giữa đoạn văn phải gạch chân sẵn, không chỉ phân biệt bằng màu (axe link-in-text-block).
-const TEN_CU = 'TsuDEV'; // TMNC-EXCEPTION: tuyên bố đổi tên
-const MIEN_CU = 'tsudev.com'; // TMNC-EXCEPTION: tên miền cũ còn phục vụ JWKS
 const inText = 'text-link underline underline-offset-2';
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
@@ -44,7 +42,7 @@ export default function SecurityPage() {
         title="An toàn & bằng chứng tin cậy"
         description="Mỗi mục dưới đây dẫn tới trang kết quả do bên thứ ba lưu trữ để bạn tự kiểm tra."
         crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'An toàn' }]}
-        meta={`Chủ thể: ${OPERATOR.owner} · Công bố ${SECURITY_DOC_DATES.effective} · Cập nhật ${SECURITY_DOC_DATES.updated}`}
+        meta={`Chủ thể: ${OPERATOR.name} · Công bố ${SECURITY_DOC_DATES.effective} · Cập nhật ${SECURITY_DOC_DATES.updated}`}
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-12 [&>section]:max-w-4xl">
@@ -124,8 +122,8 @@ export default function SecurityPage() {
           </pre>
           <p className="mt-3 text-fg-secondary">
             Khoá công khai để kiểm chữ ký:{' '}
-            <a className={inText} href="/.well-known/tsudev-release-jwks.json">
-              /.well-known/tsudev-release-jwks.json
+            <a className={inText} href="/.well-known/tsumind-release-jwks.json">
+              /.well-known/tsumind-release-jwks.json
             </a>
             . Hướng dẫn chi tiết ở{' '}
             <a className={inText} href="/install#tu-kiem">
@@ -140,12 +138,10 @@ export default function SecurityPage() {
             Tuyên bố liên tục khoá ký
           </h2>
           <p className="mt-3 text-fg-secondary">
-            Hệ sinh thái đổi tên từ {TEN_CU} thành TsuMIND (tên miền <code>{MIEN_CU}</code> chuyển
-            sang <code>tsumind.com</code>). Cùng đợt này khoá ký bản phát hành cũ{' '}
-            <code>tsu-2026-08-efdb94</code> bị coi là <strong>có thể đã lộ</strong> và được THAY từ
-            05/12/2026 bằng khoá dưới đây: chữ ký bằng khoá cũ kể từ ngày đó là không chính thức.
-            Bản phát hành có chữ ký không khớp khoá nào trong danh sách công bố dưới đây thì đừng
-            cài.
+            Khoá ký bản phát hành cũ <code>tsu-2026-08-efdb94</code> bị coi là{' '}
+            <strong>có thể đã lộ</strong> và được THAY từ 05/12/2026 bằng khoá dưới đây: chữ ký bằng
+            khoá cũ kể từ ngày đó là không chính thức. Bản phát hành có chữ ký không khớp khoá nào
+            trong danh sách công bố dưới đây thì đừng cài.
           </p>
           <dl className="mt-4 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
             <dt className="text-fg-muted">Khoá ký bản phát hành (kid)</dt>
@@ -157,13 +153,13 @@ export default function SecurityPage() {
           </dl>
           <p className="mt-3 text-fg-secondary">
             Cách kiểm: mở{' '}
-            <a className={inText} href="/.well-known/tsudev-release-jwks.json">
-              /.well-known/tsudev-release-jwks.json
+            <a className={inText} href="/.well-known/tsumind-release-jwks.json">
+              /.well-known/tsumind-release-jwks.json
             </a>{' '}
-            trên cả <code>tsumind.com</code> và <code>{MIEN_CU}</code> - hai nơi phải trả cùng{' '}
-            <code>kid</code> và <code>x</code> như trên (kiểm ngày{' '}
-            {formatDateVN(RELEASE_KEY.measured)}). Khi xoay khoá theo kế hoạch, khoá cũ vẫn ở lại
-            danh sách để kiểm bản phát hành cũ; khoá nghi lộ thì bị gỡ khỏi danh sách ngay.
+            trên <code>tsumind.com</code> - tệp phải có đúng <code>kid</code> và <code>x</code> như
+            trên (kiểm ngày {formatDateVN(RELEASE_KEY.measured)}). Khi xoay khoá theo kế hoạch, khoá
+            cũ vẫn ở lại danh sách để kiểm bản phát hành cũ; khoá nghi lộ thì bị gỡ khỏi danh sách
+            ngay.
           </p>
           <h3 className="mt-6 font-semibold text-fg">Tuyên bố đã ký theo từng sản phẩm</h3>
           <p className="mt-2 text-fg-secondary">
@@ -212,7 +208,7 @@ ${k.verify}`}</code>
 
         <section aria-labelledby="toan-he">
           <h2 id="toan-he" className="text-xl font-semibold text-fg">
-            Các sản phẩm trong hệ sinh thái
+            Các sản phẩm của TsuMIND
           </h2>
           <p className="mt-2 text-sm text-fg-muted">
             Mỗi sản phẩm tự đo và công bố bằng chứng trên trang An toàn của mình. Trạng thái kiểm

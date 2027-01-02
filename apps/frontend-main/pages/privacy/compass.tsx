@@ -20,9 +20,9 @@ const SECTIONS = [
           Điểm mốc và toạ độ chính xác của bạn nằm trong máy bạn.
         </p>
         <p>
-          Chính sách này áp dụng cho ứng dụng La bàn trên Android, do {OPERATOR.legalName} phát
-          triển dưới tên {OPERATOR.name}. Một số bản thử nghiệm cũ có gửi dữ liệu bảo mật kỹ thuật,
-          xem mục <a href="#ban-thu-cu">Các bản thử nghiệm cũ</a>. Website của ứng dụng có{' '}
+          Chính sách này áp dụng cho ứng dụng La bàn trên Android, do {OPERATOR.name} phát triển.
+          Một số bản thử nghiệm cũ có gửi dữ liệu bảo mật kỹ thuật, xem mục{' '}
+          <a href="#ban-thu-cu">Các bản thử nghiệm cũ</a>. Website của ứng dụng có{' '}
           <a href="https://compass.tsumind.com/privacy/">chính sách đầy đủ</a>, gồm cả phần dành cho
           website đó.
         </p>

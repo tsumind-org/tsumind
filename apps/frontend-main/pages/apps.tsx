@@ -25,7 +25,7 @@ import type { PhienBanMap } from '../lib/phienBan';
 import { revalidateFor } from '../lib/isr';
 
 /**
- * Danh sách ứng dụng của hệ sinh thái TsuMIND: tìm nhanh (bỏ dấu tiếng Việt, khớp tên + mô tả), lọc theo nhóm và
+ * Danh sách ứng dụng của TsuMIND: tìm nhanh (bỏ dấu tiếng Việt, khớp tên + mô tả), lọc theo nhóm và
  * nền tảng, sắp xếp. Gộp nhiều ứng dụng vào MỘT lệnh cài là việc của bộ dựng lệnh ở `/install`.
  *
  * Danh mục là `ECOSYSTEM_APPS` trong @tsumind/ui; chỉ phiên bản đọc từ bản kê lúc dựng (lib/phienBan.ts) và thiếu nó
@@ -154,7 +154,7 @@ export default function AppsPage({ phienBan }: { phienBan: PhienBanMap }) {
       <Seo
         title="Danh sách ứng dụng"
         path="/apps"
-        description="Mọi ứng dụng và trò chơi của hệ sinh thái TsuMIND ở một nơi: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều ứng dụng bằng một lệnh trên Windows, Linux."
+        description="Mọi ứng dụng và trò chơi của TsuMIND ở một nơi: tìm, lọc theo nền tảng, mở website sản phẩm, tải bản mới nhất hoặc cài nhiều ứng dụng bằng một lệnh trên Windows, Linux."
       />
       {/* Đầu trang (vụn bánh mì, tiêu đề lớn, đoạn mô tả) gỡ 15/12/2026 theo yêu cầu chủ dự án - trang mở thẳng vào
           thẻ danh mục + ô lọc. Tiêu đề giữ cho trình đọc màn hình (mỗi trang một h1). */}

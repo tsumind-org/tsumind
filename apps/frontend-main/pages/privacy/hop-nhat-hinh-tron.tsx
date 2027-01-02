@@ -22,10 +22,9 @@ const SECTIONS = [
           TsuMIND không có máy chủ nhận dữ liệu này và không xem được nó.
         </p>
         <p>
-          Chính sách này áp dụng cho trò chơi Hợp Nhất Hình Tròn trên Android, do{' '}
-          {OPERATOR.legalName} phát triển dưới tên {OPERATOR.name}. Các phần nói về Google áp dụng
-          cho phiên bản có nút &quot;Đăng nhập bằng Google&quot;. Phiên bản không có nút này không
-          kết nối với Google Drive.
+          Chính sách này áp dụng cho trò chơi Hợp Nhất Hình Tròn trên Android, do {OPERATOR.name}{' '}
+          phát triển. Các phần nói về Google áp dụng cho phiên bản có nút &quot;Đăng nhập bằng
+          Google&quot;. Phiên bản không có nút này không kết nối với Google Drive.
         </p>
       </>
     ),

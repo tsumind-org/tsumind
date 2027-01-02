@@ -21,10 +21,9 @@ const SECTIONS = [
           theo văn bản này.
         </p>
         <p>
-          Bên Kiểm soát dữ liệu cá nhân là <strong>{OPERATOR.legalName}</strong> (mã số{' '}
-          {OPERATOR.taxCode}), địa chỉ {OPERATOR.address}
-          {OPERATOR.owner !== OPERATOR.legalName ? `, do ${OPERATOR.owner} đại diện` : ''}. Mọi yêu
-          cầu liên quan đến dữ liệu cá nhân xin gửi tới <strong>{OPERATOR.privacyEmail}</strong>.
+          Bên Kiểm soát dữ liệu cá nhân là <strong>{OPERATOR.name}</strong>, bên vận hành các
+          website này. Mọi yêu cầu liên quan đến dữ liệu cá nhân xin gửi tới{' '}
+          <strong>{OPERATOR.privacyEmail}</strong>.
         </p>
         <p>
           Chính sách được xây dựng trên cơ sở Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực
@@ -489,8 +488,7 @@ const SECTIONS = [
           hoặc thông báo trong sản phẩm, và xin lại sự đồng ý nếu pháp luật yêu cầu.
         </p>
         <p>
-          Đầu mối bảo vệ dữ liệu cá nhân: <strong>{OPERATOR.privacyEmail}</strong> - điện thoại{' '}
-          {OPERATOR.phone} - địa chỉ {OPERATOR.address}.
+          Đầu mối bảo vệ dữ liệu cá nhân: <strong>{OPERATOR.privacyEmail}</strong>.
         </p>
         <p>
           Nếu cho rằng quyền của mình bị xâm phạm, bạn có quyền khiếu nại trực tiếp với chúng tôi,

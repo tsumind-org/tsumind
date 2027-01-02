@@ -18,6 +18,6 @@ describe('tieuDeDayDu - tiêu đề tab không lặp tên site', () => {
     expect(tieuDeDayDu('Cài tsufiles')).toBe('Cài tsufiles - TsuMIND');
   });
   test('không có tiêu đề -> tiêu đề trang chủ', () => {
-    expect(tieuDeDayDu()).toBe('TsuMIND - Hệ sinh thái phần mềm cho người Việt');
+    expect(tieuDeDayDu()).toBe('TsuMIND - Nền tảng phần mềm cho người Việt');
   });
 });

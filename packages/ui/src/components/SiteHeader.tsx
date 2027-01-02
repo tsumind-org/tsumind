@@ -14,6 +14,7 @@ import {
   appPath,
   ECOSYSTEM_APPS,
   ECO_CATEGORY_LABEL,
+  ECO_CATEGORY_ORDER,
   ECO_GAMES,
   GAMES_HUB_URL,
 } from '../lib/ecosystem';
@@ -420,7 +421,7 @@ const SearchIcon = () => (
   </svg>
 );
 
-const ECO_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
+const ECO_ORDER: EcoCategory[] = ECO_CATEGORY_ORDER;
 
 /**
  * Hệ sinh thái trong menu di động: accordion `<details>` (TDD v2 mục 6.6) - mở/đóng bằng phần tử gốc của trình duyệt,

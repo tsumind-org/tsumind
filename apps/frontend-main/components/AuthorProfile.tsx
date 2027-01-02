@@ -3,7 +3,7 @@ import { Logo } from '@tsumind/ui';
 import { HO_SO_TAC_GIA as H } from '../lib/hoSoTacGia';
 
 /**
- * Hồ sơ tác giả ở cuối trang chủ (ECO-c) - thay khối "Tải về rồi mà Windows cảnh báo?" (hướng dẫn đó nay ở
+ * Khối giới thiệu TsuMIND ở cuối trang chủ (ECO-c; từ 02/01/2027 không giới thiệu cá nhân) - thay khối "Tải về rồi mà Windows cảnh báo?" (hướng dẫn đó nay ở
  * `/install#windows-canh-bao`). Nội dung chỉ từ `lib/hoSoTacGia.ts` (chép từ `docs/ho-so-tac-gia.md`).
  *
  * Ảnh do chủ dự án giao 23/12/2026, đã tách nền (WebP trong suốt, đúng cả hai chế độ), phục vụ từ chính tên miền
@@ -18,7 +18,7 @@ export function AuthorAvatar({ size = 128 }: { size?: number }) {
       sizes={`${size}px`}
       width={size}
       height={size}
-      alt={`Ảnh đại diện ${H.name}`}
+      alt="Hình minh hoạ của TsuMIND"
       loading="lazy"
       decoding="async"
       className="tsu-author-avatar shrink-0 rounded-full"
@@ -35,15 +35,13 @@ export default function AuthorProfile() {
           <div className="flex flex-col items-center text-center md:items-start md:text-left">
             <AuthorAvatar />
             <p className="mt-5 text-xs font-medium uppercase tracking-[var(--ls-caps-label)] text-fg-muted">
-              Tác giả
+              Giới thiệu
             </p>
-            <h2 id="tac-gia" className="mt-1 text-xl font-semibold text-fg text-balance">
-              {H.name}
+            {/* Tên hiện bằng ảnh chữ TSUMIND của thương hiệu; chữ thường cho trình đọc màn hình. */}
+            <h2 id="tac-gia" className="mt-2 inline-flex">
+              <span className="sr-only">Về {H.name}</span>
+              <Logo variant="wordmark" size={18} />
             </h2>
-            {/* Ảnh chữ TSUMIND của thương hiệu. */}
-            <p className="mt-2 inline-flex">
-              <Logo variant="wordmark" size={16} />
-            </p>
             <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm md:justify-start">
               {H.links.map((l) => (
                 <li key={l.href}>

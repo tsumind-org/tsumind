@@ -40,14 +40,18 @@ const CATEGORY_MOTION: Record<EcoCategory, string> = {
   system: 'spin',
   files: 'lift',
   network: 'ping',
-  utility: 'pop',
+  work: 'pop',
+  measure: 'spin',
+  archive: 'lift',
 };
 
 const CATEGORY_ICON: Record<EcoCategory, IconName> = {
   system: 'settings',
   files: 'folder',
   network: 'globe',
-  utility: 'grid',
+  work: 'calendar',
+  measure: 'activity',
+  archive: 'database',
 };
 
 function tiles(): Tile[] {
