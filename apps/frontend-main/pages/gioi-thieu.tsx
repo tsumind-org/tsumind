@@ -1,12 +1,17 @@
 import React from 'react';
-import { Layout, ECOSYSTEM_APPS, MAIN_URL } from '@tsumind/ui';
+import { Layout, Card, Avatar, ECOSYSTEM_APPS, MAIN_URL } from '@tsumind/ui';
 import Seo from '../components/Seo';
 import PageHeader from '../components/PageHeader';
+import { api } from '../lib/api';
+import { keepStaleOnFailure } from '../lib/isr';
 import { OPERATOR } from '../lib/legal';
+import { useRecoverBuildPlaceholder } from '../lib/useRecoverBuildPlaceholder';
+import type { PublicProfile } from '../lib/types';
 
 // `/gioi-thieu` (chủ dự án yêu cầu 15/12/2026): TsuMIND là ai, các tên gọi trước đây, mốc đổi tên. Nội dung về
 // danh tính do chủ dự án cung cấp (bản 15/12/2026 tối: `gioi-thieu-tsumind.txt`) - đừng tự thêm thành tích, năm
-// hoạt động hay tên cộng đồng. Trang TĨNH; số ứng dụng suy từ `ecosystem.ts`, không gõ tay.
+// hoạt động hay tên cộng đồng. Số ứng dụng suy từ `ecosystem.ts`, không gõ tay.
+// Trang ISR từ 02/01/2027: mục "Người đóng góp" (trước là trang /team riêng) đọc hồ sơ công khai từ máy chủ.
 const FORMER_NAMES = ['tsudev', 'b4djl1h', 'yiaoling', 'Bảo Di Linh']; // TMNC-EXCEPTION: tên gọi trước đây
 
 const DESCRIPTION =
@@ -77,7 +82,10 @@ const PRINCIPLES = [
 const h2 = 'text-xl font-semibold text-fg';
 const link = 'text-link underline';
 
-export default function GioiThieuPage() {
+type Props = { people: PublicProfile[]; failed: boolean };
+
+export default function GioiThieuPage({ people, failed }: Props) {
+  const retrying = useRecoverBuildPlaceholder(failed);
   const facts: [string, React.ReactNode][] = [
     ['Tên gọi chính thức', 'TsuMIND'],
     ['Người sáng lập', OPERATOR.owner],
@@ -225,7 +233,55 @@ export default function GioiThieuPage() {
             ))}
           </dl>
         </section>
+
+        {(failed || people.length > 0) && (
+          <section aria-labelledby="nguoi-dong-gop">
+            <h2 id="nguoi-dong-gop" className={`scroll-mt-24 ${h2}`}>
+              Người đóng góp
+            </h2>
+            <p className="mt-3 text-fg-secondary">
+              Tác giả và người đóng góp mã, kể cả người đóng góp cho dự án gốc (ghi rõ ở từng hồ
+              sơ). Chỉ hiện người đã bật hồ sơ công khai.
+            </p>
+            {failed ? (
+              <p role="status" className="mt-4 text-sm text-fg-muted">
+                {retrying
+                  ? 'Đang cập nhật nội dung…'
+                  : 'Chưa tải được danh sách người đóng góp. Vui lòng thử lại sau ít phút.'}
+              </p>
+            ) : (
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {people.map((p) => (
+                  <li key={p.username}>
+                    <a href={`/people/${encodeURIComponent(p.username)}`} className="block h-full">
+                      <Card className="h-full">
+                        <div className="flex items-start gap-3">
+                          <Avatar name={p.username} size={48} />
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-fg">{p.displayName}</p>
+                            <p className="text-xs text-fg-muted">@{p.username}</p>
+                            {p.bio && (
+                              <p className="mt-2 line-clamp-3 break-words text-sm text-fg-secondary">
+                                {p.bio}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
     </Layout>
   );
+}
+
+export async function getStaticProps() {
+  const r = await api.people();
+  const revalidate = keepStaleOnFailure(r.failed, '/gioi-thieu');
+  return { revalidate, props: { people: r.data, failed: r.failed } };
 }

@@ -86,8 +86,8 @@ const PHEP_DO = [
     ghiChu: 'rỗng = tự xin gỡ dự án và hồ sơ khỏi chỉ mục Google',
   },
   {
-    ten: '/team',
-    duong: '/team',
+    ten: '/gioi-thieu',
+    duong: '/gioi-thieu',
     // Trang ISR: canh thứ NGƯỜI ĐỌC thấy, khác sitemap (dựng mỗi lượt).
     dem: (t) => new Set(t.match(/href="\/people\/[^"]+"/g) || []).size,
     toiThieu: 1,

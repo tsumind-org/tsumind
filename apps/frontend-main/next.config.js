@@ -91,6 +91,8 @@ const nextConfig = {
       { source: '/docs/:path*', destination: '/install', permanent: true },
       { source: '/blog/:path*', destination: '/', permanent: true },
       { source: '/search', destination: '/apps', permanent: true },
+      // 02/01/2027: trang Đội ngũ gộp vào trang Giới thiệu; hồ sơ /people/* giữ nguyên.
+      { source: '/team', destination: '/gioi-thieu#nguoi-dong-gop', permanent: true },
       // HD-0248: lệnh cài dùng địa chỉ của tsumind.com thay vì GitHub. `git` theo chuyển hướng ở lượt gọi ĐẦU (`info/refs`)
       // rồi tự gọi tiếp tới đích. Phải đủ hai đoạn `/git/<kho>`: Scoop từ chối URL một đoạn. GIỮ VÔ THỜI HẠN - máy đã thêm
       // nguồn gọi lại mỗi lần cập nhật. 307 chứ không 308 để đổi nơi chứa kho được. Mở bằng trình duyệt thì về /apps.

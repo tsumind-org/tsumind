@@ -1635,7 +1635,9 @@ html[data-auth='in'] .tsu-auth-out {
    trang (chủ dự án 16/12/2026). `.tsu-intro-ruler` giữ chiều cao lúc mở để HomeIntro đo (ResizeObserver) không đổi
    theo lúc co giãn. */
 .tsu-intro {
-  --intro-open: max(calc(78svh - 4rem), 26rem);
+  --intro-open: max(calc(84svh - 4rem), 32rem);
+  /* Chỗ dành cho câu mô tả + hai nút ở đáy màn mở; cú và chữ căn giữa phần còn lại. */
+  --intro-text: 9.5rem;
   position: relative;
   height: var(--intro-open);
 }
@@ -1668,9 +1670,24 @@ html:has(.tsu-intro) body {
   overflow-y: hidden;
   scrollbar-gutter: stable;
 }
+/* Neo theo chiều cao lúc MỞ (không theo đáy khối) để khối co lại không kéo chữ chạy lên. */
+.tsu-intro-text {
+  position: absolute;
+  inset: calc(var(--intro-open) - var(--intro-text)) 0 auto;
+  padding-inline: 1rem;
+  text-align: center;
+  transition:
+    opacity 160ms linear,
+    visibility 160ms;
+}
+:root[data-tsu-intro='docked'] .tsu-intro[data-live] .tsu-intro-text {
+  opacity: 0;
+  visibility: hidden;
+}
 .tsu-intro-stage {
   position: absolute;
   inset: 0;
+  padding-bottom: var(--intro-text);
   display: flex;
   flex-direction: column;
   align-items: center;

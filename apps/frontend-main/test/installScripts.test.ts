@@ -7,7 +7,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { scriptCai } from '../lib/lenhCai';
-import { ECOSYSTEM_APPS, PKG_REPO } from '../../../packages/ui/src/lib/ecosystem';
+import { ECOSYSTEM_APPS, GOI_QUA_WINGET, PKG_REPO } from '../../../packages/ui/src/lib/ecosystem';
 
 const pub = (f: string) => join(__dirname, '..', 'public', f);
 const sh = readFileSync(pub('install.sh'), 'utf8');
@@ -70,17 +70,13 @@ describe('install.sh / install.ps1', () => {
     expect(body).toContain("-cnotmatch '^[a-z][a-z0-9-]+$'");
   });
 
-  test('mã winget trong install.ps1 = mã winget ĐÃ có trong danh bạ /apps', () => {
+  test('gói install.ps1 cài qua winget = GOI_QUA_WINGET, mã khớp danh bạ', () => {
     const rows = [...ps.matchAll(/^\s*'(tsu[a-z0-9-]+)' = '([^']+)'/gm)];
-    const inScript = rows.map((m) => m[2]).sort();
     // Tên gói (khoá) = tên gói Scoop của chính app đó (WEB-0004) - người dùng gõ cùng một tên cho cả hai kênh.
     for (const [, name, id] of rows) {
       expect(ECOSYSTEM_APPS.find((a) => a.winget === id)?.scoop).toBe(name);
     }
-    const inData = ECOSYSTEM_APPS.map((a) => a.winget)
-      .filter((x): x is string => Boolean(x))
-      .sort();
-    expect(inScript).toEqual(inData);
+    expect(rows.map((m) => m[1]).sort()).toEqual([...GOI_QUA_WINGET].sort());
   });
 
   test('hai script không dẫn người dùng tới GitHub; kho Scoop cũ chỉ để nhận ra mà thay (HD-0248)', () => {

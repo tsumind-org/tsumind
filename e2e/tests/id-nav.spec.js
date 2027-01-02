@@ -11,9 +11,9 @@ const ID = (process.env.E2E_ID_URL || publicUrl(topo, 'id')).replace(/\/+$/, '')
 
 const TARGETS = [
   ['logo', (page) => page.getByRole('link', { name: 'TsuMIND trang chủ' }), '/'],
-  // "Trang chủ" rời NAV từ UX3-a 5.2a (logo là lối về). Mega-menu Hệ sinh thái thay chỗ: phải mở bằng bấm trước.
+  // "Trang chủ" rời NAV từ UX3-a 5.2a (logo là lối về). Mega-menu Sản phẩm thay chỗ: phải mở bằng bấm trước.
   [
-    'Hệ sinh thái › Xem tất cả ứng dụng',
+    'Sản phẩm › Xem tất cả ứng dụng',
     (page) => page.locator('#tsu-eco-menu').getByRole('link', { name: 'Xem tất cả ứng dụng' }),
     '/apps',
     // Nút là React (`useDisclosure`): bấm trước khi hydrate thì không có gì xảy ra ⇒ bấm lại tới khi khối hiện.
@@ -21,18 +21,15 @@ const TARGETS = [
       expect(async () => {
         await page
           .getByRole('navigation', { name: 'Chính' })
-          .getByRole('button', { name: 'Hệ sinh thái' })
+          .getByRole('button', { name: 'Sản phẩm' })
           .click();
         await expect(page.locator('#tsu-eco-menu')).toBeVisible({ timeout: 1000 });
       }).toPass({ timeout: 15000 }),
   ],
   [
-    'Ứng dụng',
-    (page) =>
-      page
-        .getByRole('navigation', { name: 'Chính' })
-        .getByRole('link', { name: 'Ứng dụng', exact: true }),
-    '/apps',
+    'Hỗ trợ',
+    (page) => page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Hỗ trợ' }),
+    '/ho-tro',
   ],
   [
     'Giới thiệu',
@@ -41,11 +38,9 @@ const TARGETS = [
     '/gioi-thieu',
   ],
   [
-    'Hướng dẫn cài đặt',
+    'Cài đặt',
     (page) =>
-      page
-        .getByRole('navigation', { name: 'Chính' })
-        .getByRole('link', { name: 'Hướng dẫn cài đặt' }),
+      page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name: 'Cài đặt' }),
     '/install',
   ],
 ];

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Logo, WORDMARK_LINE_RATIO } from '@tsumind/ui';
+import { Button, Logo, WORDMARK_LINE_RATIO } from '@tsumind/ui';
 import {
   collapse,
   flight,
@@ -247,6 +247,20 @@ export default function HomeIntro() {
         <div ref={wordRef} className="tsu-intro-piece mt-5">
           <Logo variant="wordmark-line" size={56} />
         </div>
+      </div>
+      <div className="tsu-intro-text">
+        <p className="mx-auto max-w-xl text-balance text-fg-secondary">
+          Ứng dụng Windows, Android và Linux cho công việc hằng ngày, kèm mã SHA-256 để tự kiểm tra
+          tệp tải về.
+        </p>
+        <p className="mt-4 flex flex-wrap justify-center gap-3">
+          <Button as="a" href="/apps">
+            Duyệt ứng dụng
+          </Button>
+          <Button as="a" href="/install" variant="secondary">
+            Hướng dẫn cài đặt
+          </Button>
+        </p>
       </div>
     </div>
   );

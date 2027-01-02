@@ -8,7 +8,8 @@ import { api } from '../lib/api';
 import { keepStaleOnFailure } from '../lib/isr';
 import { renderMarkdown } from '../lib/md';
 import { formatDateVN } from '../lib/format';
-import { buildChangelog, changelogApps, type ChangelogEntry } from '../lib/changelog';
+import { buildChangelog, changelogApps, gopNhatKy, type ChangelogEntry } from '../lib/changelog';
+import { docBanKe, nhatKyTu, nhipPhienBan } from '../lib/phienBan';
 import type { ReleasePlatform } from '../lib/types';
 
 /**
@@ -54,14 +55,14 @@ export default function Changelog({ entries, apps, failed }: Props) {
       <Seo
         title="Nhật ký phát hành"
         path="/changelog"
-        description="Mọi bản phát hành đã công bố của các ứng dụng TsuMIND: phiên bản, ngày, nền tảng và ghi chú thay đổi. Tệp có SHA-256 và chữ ký Ed25519 do máy chủ tạo."
+        description="Mọi bản phát hành đã công bố của các ứng dụng TsuMIND: phiên bản, ngày phát hành và ghi chú thay đổi."
         noindex={entries.length === 0}
       />
       <PageHeader
         width="narrow"
         eyebrow="Phát hành"
         title="Nhật ký phát hành"
-        description="Bản phát hành đã công bố, mới nhất trước. Mỗi tệp tải về có SHA-256 và chữ ký Ed25519 do máy chủ tạo."
+        description="Phiên bản đã công bố của từng ứng dụng, mới nhất trước."
         actions={
           <a
             href="/feed.xml?type=release"
@@ -73,7 +74,7 @@ export default function Changelog({ entries, apps, failed }: Props) {
         }
       />
       <div className="max-w-4xl mx-auto px-4 pb-16">
-        {failed ? (
+        {failed && entries.length === 0 ? (
           <EmptyState
             kind="failed"
             icon="warning"
@@ -138,30 +139,26 @@ export default function Changelog({ entries, apps, failed }: Props) {
                       </time>
                     )}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
                     {e.platforms.map((p) => (
                       <Badge key={p}>{PLATFORM_LABEL[p]}</Badge>
                     ))}
                     {e.signed && (
                       <span className="inline-flex items-center gap-1 text-xs text-fg-secondary">
                         <Icon name="shield" size={14} />
-                        Đã ký Ed25519
+                        Chữ ký số (Ed25519)
                       </span>
                     )}
                   </div>
-                  {e.notesHtml ? (
+                  {e.notesHtml && (
                     <div
                       className="prose-tsu mt-3 min-w-0 break-words"
                       dangerouslySetInnerHTML={{ __html: e.notesHtml }}
                     />
-                  ) : (
-                    <p className="mt-3 text-sm text-fg-secondary">
-                      Bản này không có ghi chú phát hành.
-                    </p>
                   )}
                   <p className="mt-3 text-sm">
                     <a className="text-link underline" href={e.href}>
-                      Tải về và kiểm chữ ký
+                      Xem chi tiết và tải về
                     </a>
                   </p>
                 </li>
@@ -176,9 +173,10 @@ export default function Changelog({ entries, apps, failed }: Props) {
 
 export async function getStaticProps() {
   // Trần 50 dự án (trần của content-service); mỗi dự án trả MỌI bản đang công bố của kênh STABLE.
-  const r = await api.releases(50);
-  const revalidate = keepStaleOnFailure(r.failed, '/changelog');
-  const list = buildChangelog(r.data);
+  // Ứng dụng tải từ website riêng không có bản ghi ở đó ⇒ bổ sung từ bản kê phiên bản (lib/phienBan.ts).
+  const [r, rKe] = await Promise.all([api.releases(50), docBanKe()]);
+  const revalidate = nhipPhienBan(rKe.failed, keepStaleOnFailure(r.failed, '/changelog'));
+  const list = gopNhatKy(buildChangelog(r.data), nhatKyTu(rKe.ke));
   const entries: Entry[] = list.map((e) => ({
     ...e,
     notesHtml: e.notesMd ? renderMarkdown(e.notesMd) : '',

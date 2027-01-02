@@ -857,7 +857,7 @@ export type InstallPlan = {
 type Named = Installable & { name: string };
 
 /** Gói mà `install.ps1` cài bằng winget khi máy có winget; gói khác luôn đi qua Scoop. */
-const GOI_QUA_WINGET = new Set(['tsucwico', 'tsuswico']);
+export const GOI_QUA_WINGET = new Set(['tsucwico', 'tsuswico']);
 
 /**
  * Lệnh cài GỘP mọi sản phẩm đã chọn cho MỘT hệ điều hành - luôn là một dòng ngắn, script lo phần thêm nguồn.

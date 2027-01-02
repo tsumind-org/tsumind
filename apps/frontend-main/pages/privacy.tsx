@@ -16,6 +16,11 @@ const SECTIONS = [
           mềm, hướng dẫn cài đặt và tài khoản người dùng.
         </p>
         <p>
+          Chính sách áp dụng cho <strong>tsumind.com</strong> và <strong>id.tsumind.com</strong>.
+          Website sản phẩm hoặc ứng dụng có chính sách riêng thì theo chính sách đó; không có thì
+          theo văn bản này.
+        </p>
+        <p>
           Bên Kiểm soát dữ liệu cá nhân là <strong>{OPERATOR.legalName}</strong> (mã số{' '}
           {OPERATOR.taxCode}), địa chỉ {OPERATOR.address}
           {OPERATOR.owner !== OPERATOR.legalName ? `, do ${OPERATOR.owner} đại diện` : ''}. Mọi yêu
@@ -230,8 +235,8 @@ const SECTIONS = [
             pháp luật và xử lý tài khoản vi phạm Nội quy.
           </li>
           <li>
-            <strong>Cải thiện sản phẩm:</strong> phân tích tổng hợp, ẩn danh về mức độ sử dụng nhằm
-            nâng cao chất lượng dịch vụ.
+            <strong>Cải thiện sản phẩm:</strong> xem số liệu truy cập tổng hợp, không gắn với từng
+            người, ở tầng hạ tầng mạng (Cloudflare) nhằm nâng cao chất lượng dịch vụ.
           </li>
           <li>
             <strong>Liên lạc:</strong> gửi thông báo về tài khoản, thay đổi điều khoản, cảnh báo bảo
@@ -465,6 +470,10 @@ const SECTIONS = [
           Chúng tôi không đặt cookie tiếp thị của bên thứ ba và không theo dõi bạn trên các trang
           web khác. Bạn có thể xóa hoặc chặn cookie trong trình duyệt, nhưng khi đó chức năng đăng
           nhập sẽ không dùng được.
+        </p>
+        <p>
+          Website không gắn công cụ phân tích truy cập của bên thứ ba. Chúng tôi chỉ xem số liệu
+          tổng hợp do hạ tầng mạng Cloudflare cung cấp.
         </p>
       </>
     ),

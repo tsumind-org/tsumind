@@ -5,7 +5,7 @@ export const SITE_NAME = 'TsuMIND';
  * đọc "Nội quy TsuMIND - TsuMIND" (công cụ quét giao diện của phiếu 20261113-07 bắt lỗi "tiêu đề lặp").
  */
 export function tieuDeDayDu(title?: string): string {
-  if (!title) return `${SITE_NAME} - Phát hành ứng dụng tự phát triển`;
+  if (!title) return `${SITE_NAME} - Hệ sinh thái phần mềm cho người Việt`;
   const t = title.trim();
   return new RegExp(`(^|\\s)${SITE_NAME}$`, 'i').test(t) ? t : `${t} - ${SITE_NAME}`;
 }

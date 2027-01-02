@@ -55,10 +55,10 @@ const SECTIONS = [
           <a href="/hop-tac">Liên hệ hợp tác</a>.
         </p>
         <p>
-          Dự án gắn nhãn OPEN công khai mã nguồn; bạn được dùng mã nguồn tới đâu là theo giấy phép
-          ghi ở từng dự án, riêng các trò chơi phần lớn giữ mọi quyền. Dự án gắn nhãn PRIVATE không
-          công khai mã nguồn. Bản phái sinh (fork) do bên khác phát hành không được dùng tên TsuMIND
-          và không được dùng tài khoản của tsumind.com để phục vụ người dùng của họ.
+          Với dự án công khai mã nguồn, bạn được dùng mã nguồn tới đâu là theo giấy phép ghi ở từng
+          dự án, riêng các trò chơi phần lớn giữ mọi quyền. Dự án khác không công khai mã nguồn. Bản
+          phái sinh (fork) do bên khác phát hành không được dùng tên TsuMIND và không được dùng tài
+          khoản của tsumind.com để phục vụ người dùng của họ.
         </p>
         <p>
           Chúng tôi có quyền bổ sung, thay đổi hoặc ngừng cung cấp một phần dịch vụ. Với thay đổi

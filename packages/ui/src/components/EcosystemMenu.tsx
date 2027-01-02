@@ -4,6 +4,7 @@ import {
   ECO_GAMES,
   GAMES_HUB_URL,
   ECO_CATEGORY_LABEL,
+  appPath,
   type EcoApp,
   type EcoCategory,
   type EcoGame,
@@ -13,11 +14,11 @@ import { useDisclosure } from '../lib/useDisclosure';
 import { EcoMark } from './EcoMark';
 
 /**
- * Mega-menu "Hệ sinh thái" của header (TDD v2 mục 6.2, UI-02, MD-02 - UX3-a 5.2a).
+ * Mega-menu "Sản phẩm" của header (TDD v2 mục 6.2, UI-02, MD-02 - UX3-a 5.2a).
  *
  * - Dữ liệu TĨNH từ `ECOSYSTEM_APPS` + `ECO_GAMES` (không gọi API); nhãn là TÊN SẢN PHẨM (`name`), không tên repo.
  * - Disclosure (`useDisclosure`): Esc trả focus về nút, bấm ngoài/focus rời thì đóng. Từ 15/12/2026 (chủ dự án) CHUỘT
- *   đưa vào chữ "Hệ sinh thái" là mở, rời khỏi chữ VÀ bảng là đóng (trễ `HOVER_CLOSE_MS` để đi qua khe giữa nút và
+ *   đưa vào chữ "Sản phẩm" là mở, rời khỏi chữ VÀ bảng là đóng (trễ `HOVER_CLOSE_MS` để đi qua khe giữa nút và
  *   bảng). Chỉ với `pointerType === 'mouse'`: cảm ứng/bút vẫn bấm-để-mở (hover giả trên cảm ứng mở rồi đóng ngay).
  *   Bàn phím vẫn Enter/Space.
  * - Tên nhóm là `<p>` gắn `aria-labelledby` cho danh sách, KHÔNG `h2`: header đứng trước `h1` của trang, tiêu đề ở
@@ -34,9 +35,11 @@ const CATEGORY_ORDER: EcoCategory[] = ['system', 'files', 'network', 'utility'];
 type Props = {
   /** Gốc URL site chính (`useNavBase`); trống = tương đối. */
   base: string;
+  /** Đang ở danh mục ứng dụng: tô đậm nút như mục đang mở. */
+  active?: boolean;
 };
 
-export const EcosystemMenu = ({ base }: Props) => {
+export const EcosystemMenu = ({ base, active = false }: Props) => {
   const to = (path: string) => withBase(base, path);
   const { open, setOpen, toggle, box, btn, onBlur } = useDisclosure();
   const close = () => setOpen(false);
@@ -82,10 +85,10 @@ export const EcosystemMenu = ({ base }: Props) => {
         aria-controls="tsu-eco-menu"
         onClick={onClick}
         className={`inline-flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-fast ${
-          open ? 'text-fg' : 'text-fg-secondary hover:text-fg'
+          open || active ? 'text-fg' : 'text-fg-secondary hover:text-fg'
         }`}
       >
-        Hệ sinh thái
+        Sản phẩm
         <svg
           width="12"
           height="12"
@@ -122,7 +125,7 @@ export const EcosystemMenu = ({ base }: Props) => {
                   <ul className="space-y-0.5" aria-labelledby={`tsu-eco-${g.key}`}>
                     {g.apps.map((a) => (
                       <li key={a.id}>
-                        <EcoLink href={a.website || to('/apps')} item={a} onClick={close} />
+                        <EcoLink href={a.website || to(appPath(a))} item={a} onClick={close} />
                       </li>
                     ))}
                   </ul>
@@ -152,22 +155,22 @@ export const EcosystemMenu = ({ base }: Props) => {
                   Mọi trò chơi →
                 </a>
               </div>
-              <div className="border-t border-line pt-4 space-y-1">
-                <a
-                  href={to('/install')}
-                  onClick={close}
-                  className="block px-2 py-1.5 rounded-md text-sm font-medium text-fg hover:bg-hovered"
-                >
-                  Cài bằng một lệnh →
-                </a>
-                <a
-                  href={to('/apps')}
-                  onClick={close}
-                  className="block px-2 py-1.5 rounded-md text-sm text-fg-secondary hover:bg-hovered hover:text-fg"
-                >
-                  Xem tất cả ứng dụng
-                </a>
-              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 lg:col-span-2">
+              <a
+                href={to('/apps')}
+                onClick={close}
+                className="inline-flex min-h-11 items-center px-2 rounded-md text-sm font-semibold text-link hover:bg-hovered"
+              >
+                Xem tất cả ứng dụng →
+              </a>
+              <a
+                href={to('/install')}
+                onClick={close}
+                className="inline-flex min-h-11 items-center px-2 rounded-md text-sm text-fg-secondary hover:bg-hovered hover:text-fg"
+              >
+                Cài bằng một lệnh
+              </a>
             </div>
           </div>
         </div>

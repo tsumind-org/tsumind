@@ -60,7 +60,7 @@ for (const theme of ['dark', 'light']) {
       (u) => u.hostname === 'files.tsumind.com',
       (r) => r.fulfill({ contentType: 'text/html', body: '<title>x</title>' })
     );
-    const trigger = page.getByRole('banner').getByRole('link', { name: /Tìm…/ });
+    const trigger = page.getByRole('banner').getByRole('link', { name: /Tìm/ });
     await trigger.click();
     const dialog = page.getByRole('dialog', { name: 'Bảng lệnh' });
     await expect(dialog).toBeVisible();
@@ -121,9 +121,9 @@ for (const theme of ['dark', 'light']) {
     const drawer = page.getByRole('dialog', { name: 'Menu' });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole('navigation', { name: 'Chính - di động' })).toBeVisible();
-    // Accordion Hệ sinh thái mở được và có app.
-    await drawer.getByText('Hệ sinh thái', { exact: true }).click();
-    await expect(drawer.getByRole('link', { name: 'Xem mọi ứng dụng →' })).toBeVisible();
+    // Accordion Sản phẩm mở được và có app.
+    await drawer.getByText('Sản phẩm', { exact: true }).click();
+    await expect(drawer.getByRole('link', { name: 'Xem tất cả ứng dụng →' })).toBeVisible();
     expect(await axeSerious(page), `Drawer mở (${theme})`).toEqual([]);
     // Tab xoay vòng TRONG ngăn kéo - 60 lần là quá số mục, nếu bẫy hỏng thì focus đã ra trang phía sau.
     for (let i = 0; i < 60; i += 1) {

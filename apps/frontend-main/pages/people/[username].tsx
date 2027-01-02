@@ -33,33 +33,33 @@ export default function Person({ person, failed, username }: PersonProps) {
   const retrying = useRecoverBuildPlaceholder(failed);
   if (failed)
     return (
-      <Layout active="/team">
+      <Layout active="/gioi-thieu">
         <EmptyState
           kind="failed"
           icon="warning"
           title={retrying ? 'Đang cập nhật nội dung…' : 'Không tải được hồ sơ'}
           explain="Lượt gọi tới máy chủ nội dung đã thất bại. Thử tải lại sau ít phút."
-          action={{ label: 'Về trang Đội ngũ', href: '/team' }}
+          action={{ label: 'Về trang Giới thiệu', href: '/gioi-thieu#nguoi-dong-gop' }}
           className="my-10"
         />
       </Layout>
     );
   if (!person)
     return (
-      <Layout active="/team">
+      <Layout active="/gioi-thieu">
         <Seo title="Không tìm thấy hồ sơ" path={`/people/${username}`} noindex />
         <EmptyState
           icon="users"
           title="Không tìm thấy hồ sơ"
           explain="Hồ sơ này không tồn tại hoặc chủ hồ sơ không công khai."
-          action={{ label: 'Về trang Đội ngũ', href: '/team' }}
+          action={{ label: 'Về trang Giới thiệu', href: '/gioi-thieu#nguoi-dong-gop' }}
           className="my-10"
         />
       </Layout>
     );
   const apps = contributedApps(person.repos ?? []);
   return (
-    <Layout active="/team">
+    <Layout active="/gioi-thieu">
       <Seo
         title={person.displayName}
         path={`/people/${username}`}
@@ -124,7 +124,7 @@ export default function Person({ person, failed, username }: PersonProps) {
           )}
         </Card>
         <p className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm">
-          <a className="text-link underline" href="/team">
+          <a className="text-link underline" href="/gioi-thieu#nguoi-dong-gop">
             Tất cả người đóng góp
           </a>
           <ReportButton

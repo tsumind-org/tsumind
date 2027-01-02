@@ -18,7 +18,7 @@ import { CHANNELS, ONE_LINERS } from '../lib/installChannels';
 import { useGuessedTarget } from '../lib/useGuessedTarget';
 
 // `/install` - cài bằng một lệnh (PG-06, UX3-c2, TDD v2 mục 7.3). Trang TĨNH: dữ liệu là danh mục trong `@tsumind/ui`,
-// không gọi backend. Bộ dựng lệnh: hệ điều hành → chọn app → `installPlan()` (cùng hàm với khay ở `/apps`).
+// không gọi backend. Bộ dựng lệnh: hệ điều hành → chọn app → `installPlan()`.
 // Đích mặc định đoán theo User-Agent (`lib/useGuessedTarget.ts`): máy chủ luôn vẽ "windows", trình duyệt đổi sau hydrat
 // mà không lệch hydrat và không cần setState trong effect.
 // `?chon=<id>,<id>` chọn sẵn ứng dụng (liên kết "Thêm vào lệnh cài" ở trang chi tiết); người dùng bấm thì lựa chọn đó thắng.
@@ -57,7 +57,7 @@ export default function InstallPage() {
     setBam(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
 
   return (
-    <Layout>
+    <Layout active="/install">
       <Seo
         title="Hướng dẫn cài đặt"
         path="/install"
@@ -206,6 +206,10 @@ export default function InstallPage() {
           <h2 id="kenh-goi" className={h2}>
             Thêm nguồn từng kênh
           </h2>
+          <p className="mt-2 text-sm text-fg-secondary">
+            Mã gói <code className="font-mono">tsudev.*</code> cũ vẫn hoạt động cho các bản đã cài.{' '}
+            {/* TMNC-EXCEPTION: mã gói cũ đã phát hành */}
+          </p>
           <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {CHANNELS.map((c) => (
               <li key={c.name} className="min-w-0">
@@ -301,8 +305,8 @@ export default function InstallPage() {
               />
               <p className="mt-2">
                 Ứng dụng không công bố mã thì đừng chạy tệp tải tay: cài bằng winget, Scoop, APT
-                hoặc DNF, các công cụ này tự kiểm mã. Tệp tải từ tsumind.com còn có chữ ký Ed25519,
-                cách kiểm ở trang{' '}
+                hoặc DNF, các công cụ này tự kiểm mã. Tệp tải từ tsumind.com còn có chữ ký số
+                (Ed25519), cách kiểm ở trang{' '}
                 <a className="text-link underline" href="/security">
                   An toàn
                 </a>

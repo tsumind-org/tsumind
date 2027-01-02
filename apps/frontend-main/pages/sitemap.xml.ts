@@ -13,7 +13,9 @@ const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/apps', priority: '0.9', changefreq: 'weekly' },
   { path: '/install', priority: '0.8', changefreq: 'monthly' },
+  { path: '/changelog', priority: '0.6', changefreq: 'weekly' },
   { path: '/gioi-thieu', priority: '0.6', changefreq: 'monthly' },
+  { path: '/ho-tro', priority: '0.6', changefreq: 'monthly' },
   { path: '/toa-soan-ai', priority: '0.3', changefreq: 'yearly' },
   { path: '/hop-tac', priority: '0.6', changefreq: 'monthly' },
   { path: '/terms', priority: '0.3', changefreq: 'yearly' },
@@ -73,15 +75,9 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
   // Crawler hiểu 5xx là "thử lại sau" và KHÔNG gỡ gì. Nó không có cách nào hiểu
   // một file 7 URL như vậy. Nên ở đây thà ném.
   //
-  const [rProjects, rPeople, rReleases] = await Promise.all([
-    api.projects(100),
-    api.people(),
-    // Trần 1: chỉ cần biết CÓ bản phát hành nào không (xem /changelog bên dưới).
-    api.releases(1),
-  ]);
+  const [rProjects, rPeople] = await Promise.all([api.projects(100), api.people()]);
   const projects = orThrow(rProjects, 'danh sách dự án');
   const people = orThrow(rPeople, 'danh sách hồ sơ công khai');
-  const hasReleases = orThrow(rReleases, 'danh sách bản phát hành').length > 0;
 
   const entries = [
     ...STATIC_ROUTES.map((r) => urlTag(r)),
@@ -96,23 +92,14 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
     ...(projects.length
       ? [urlTag({ path: '/projects', priority: '0.9', changefreq: 'weekly' })]
       : []),
-    // /team mang `noindex` khi chưa ai bật hồ sơ công khai ⇒ chỉ khai khi có người, cùng
-    // các /people/<username> (hồ sơ tắt trả 404 nên không bao giờ nằm trong danh sách này).
-    ...(people.length
-      ? [
-          urlTag({ path: '/team', priority: '0.5', changefreq: 'weekly' }),
-          ...people.map((u) =>
-            urlTag({
-              path: `/people/${encodeURIComponent(u.username)}`,
-              priority: '0.4',
-              changefreq: 'monthly',
-            })
-          ),
-        ]
-      : []),
-    // /changelog mang `noindex` khi chưa có bản phát hành nào (PG-11) ⇒ chỉ khai khi có - khai
-    // một URL noindex là Search Console báo "URL đã gửi bị đánh dấu noindex" (đo production 14/12/2026).
-    ...(hasReleases ? [urlTag({ path: '/changelog', priority: '0.6', changefreq: 'weekly' })] : []),
+    // Hồ sơ tắt trả 404 nên không bao giờ nằm trong danh sách này.
+    ...people.map((u) =>
+      urlTag({
+        path: `/people/${encodeURIComponent(u.username)}`,
+        priority: '0.4',
+        changefreq: 'monthly',
+      })
+    ),
     ...projects.map((p) =>
       urlTag({
         path: `/projects/${p.slug}`,

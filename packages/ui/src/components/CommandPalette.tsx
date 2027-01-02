@@ -88,7 +88,13 @@ export const CommandPalette = ({
       label: 'Đổi giao diện',
       href: to('/settings/appearance'),
     });
-    cmds.push({ key: 'apps-all', group: 'commands', label: 'Xem mọi ứng dụng', href: to('/apps') });
+    for (const [key, label, path] of [
+      ['apps-all', 'Xem tất cả ứng dụng', '/apps'],
+      ['install', 'Hướng dẫn cài đặt', '/install'],
+      ['changelog', 'Nhật ký phát hành', '/changelog'],
+      ['support', 'Hỗ trợ', '/ho-tro'],
+    ] as const)
+      cmds.push({ key, group: 'commands', label, href: to(path) });
     if (signedIn)
       cmds.push({ key: 'logout', group: 'commands', label: 'Đăng xuất', run: onLogout });
     else
