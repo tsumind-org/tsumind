@@ -1,5 +1,9 @@
 # STATE.md - Trạng thái project (agent đọc đầu phiên, cập nhật cuối phiên)
 
+> 02/01/2027 - `deploy-2027.01.02.6` (`tsumind.com`, `id.`, `console.` `c8d88560`, #909), đã đo trên trang thật ở 390 và 1280; trong `console.` chưa đo (sau Cloudflare Access). Menu: Sản phẩm, Cài đặt, Nhật ký phát hành, Hỗ trợ, Giới thiệu.
+> Phiên bản và nhật ký lấy từ bản kê ký (`lib/phienBan.ts`); bản kê hỏng mà danh sách rỗng thì giữ trang cũ. `/team` chuyển về `/gioi-thieu`. App có `slug` khác `id` thì thêm vào `APP_SLUG` (`apps/console/lib/revalidate.ts`, test canh).
+> KẾ TIẾP: PRODUCT_POLICY 3.7.7 còn đòi nhãn OPEN/PRIVATE trên thẻ, đã gỡ theo chủ dự án (phiếu cho điều phối).
+
 > 02/01/2027 - `deploy-2027.01.02.5` (`tsumind.com`, #907), đã đo trên trang thật: `/privacy/hop-nhat-hinh-tron` là địa chỉ khai ở màn hình xin quyền của Google, KHÔNG đổi. Nội dung khớp `TsuGameLabs/tsumind-hop-nhat-hinh-tron#23`.
 > Trò chơi đổi dữ liệu sao lưu hoặc mở xếp hạng thì sửa trang này TRƯỚC khi phát hành. Địa chỉ Google ghi bằng chữ vì liên kết cần dòng duyệt ở ADR-0054. Hết mục "dựng trang quyền riêng tư" của `deploy-2027.01.02.1`.
 
