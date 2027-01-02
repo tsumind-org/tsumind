@@ -76,7 +76,7 @@ export default function Home({ projects, projectsFailed, downloads, downloadsFai
             {/* 6 thẻ đầu ló ra ở cuối màn đầu ⇒ logo tải ngay, không lazy. */}
             {ECOSYSTEM_APPS.map((a, i) => (
               <RevealCell key={a.id}>
-                <EcoAppCard app={a} hideInstall eager={i < 6} />
+                <EcoAppCard app={a} eager={i < 6} />
               </RevealCell>
             ))}
           </div>

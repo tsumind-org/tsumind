@@ -1,4 +1,4 @@
-import { ECOSYSTEM_APPS } from '@tsumind/ui';
+import { ECOSYSTEM_APPS, appPath } from '@tsumind/ui';
 import { isStoppedRelease } from './releasePlatform';
 import type { ProjectWithReleases, ReleasePlatform } from './types';
 
@@ -18,7 +18,7 @@ export type ChangelogEntry = {
   id: string;
   projectSlug: string;
   projectName: string;
-  /** `/apps/<id>` khi app có trong danh bạ hệ sinh thái, không thì `/projects/<slug>`. */
+  /** Trang `/apps/...` khi app có trong danh bạ hệ sinh thái, không thì `/projects/<slug>`. */
   href: string;
   version: string;
   /** ISO; null khi mọi bản của phiên bản thiếu ngày (dữ liệu cũ). */
@@ -33,10 +33,10 @@ export type ChangelogEntry = {
 /** Trần số mục: trang và feed đều vẽ hết, không phân trang. */
 export const CHANGELOG_LIMIT = 100;
 
-const ECO_IDS = new Set(ECOSYSTEM_APPS.map((a) => a.id));
+const ECO_PATHS = new Map(ECOSYSTEM_APPS.map((a) => [a.id, appPath(a)]));
 
 export const appHref = (slug: string): string =>
-  ECO_IDS.has(slug) ? `/apps/${slug}` : `/projects/${encodeURIComponent(slug)}`;
+  ECO_PATHS.get(slug) ?? `/projects/${encodeURIComponent(slug)}`;
 
 export const entryAnchor = (slug: string, version: string): string =>
   `${slug}-${version}`

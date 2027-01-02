@@ -1,4 +1,4 @@
-import { MAIN_URL, ECOSYSTEM_APPS } from '@tsumind/ui';
+import { appPath, MAIN_URL, ECOSYSTEM_APPS } from '@tsumind/ui';
 import { api, orThrow } from '../lib/api';
 import { PARTNER_PRODUCTS, partnerPath } from '../lib/hopTac';
 import type { GetServerSidePropsContext } from 'next';
@@ -87,7 +87,7 @@ export async function getServerSideProps({ res }: GetServerSidePropsContext) {
     ...STATIC_ROUTES.map((r) => urlTag(r)),
     // Trang chi tiết mọi app trong danh mục (PG-07) - phần tĩnh luôn có, không phụ thuộc backend.
     ...ECOSYSTEM_APPS.map((a) =>
-      urlTag({ path: `/apps/${a.id}`, priority: '0.8', changefreq: 'weekly' })
+      urlTag({ path: appPath(a), priority: '0.8', changefreq: 'weekly' })
     ),
     ...PARTNER_PRODUCTS.map((p) =>
       urlTag({ path: partnerPath(p.id), priority: '0.4', changefreq: 'monthly' })

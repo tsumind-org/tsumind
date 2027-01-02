@@ -16,7 +16,7 @@ import { jsonLdText } from '../lib/appJsonLd';
 //    link bỏ qua trong im lặng, và không có cách nào biết ngoài việc đi thử.
 
 const DEFAULT_DESCRIPTION =
-  'Tải ứng dụng do TsuMIND tự phát triển cho Windows, Android, macOS, Linux - kèm SHA-256, chữ ký Ed25519 và hướng dẫn cài đặt.';
+  'Tải ứng dụng do TsuMIND tự phát triển cho Windows, Android, Linux - kèm mã SHA-256, chữ ký số và hướng dẫn cài đặt.';
 const DEFAULT_IMAGE = '/og-image.png';
 
 type SeoProps = {

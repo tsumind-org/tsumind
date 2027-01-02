@@ -109,6 +109,7 @@ const nextConfig = {
       { source: '/:he(win|linux)', destination: '/install', permanent: false },
       // Mã sản phẩm là `lich`; phiếu và bản kê gọi là `tsulich` (WEB-0047).
       { source: '/apps/tsulich', destination: '/apps/lich', permanent: false },
+      { source: '/apps/trafficmonitor', destination: '/apps/tramon', permanent: true },
       { source: '/apps/tsuguard', destination: '/apps/guard', permanent: false },
       { source: '/people/tsudev', destination: '/people/tsumind', permanent: true }, // TMNC-EXCEPTION: đường dẫn cũ đã phát hành
       { source: '/about', destination: '/gioi-thieu', permanent: true },

@@ -17,20 +17,19 @@ import Seo from '../components/Seo';
 import EcoAppCard from '../components/EcoAppCard';
 import CategoryTiles from '../components/CategoryTiles';
 import EcoGameCard from '../components/EcoGameCard';
-import InstallTray from '../components/InstallTray';
 import RevealCell from '../components/RevealCell';
 import { useScrollReveal } from '../lib/useScrollReveal';
 import { ONE_LINERS } from '../lib/installChannels';
+import { docBanKe, nhipPhienBan, phienBanTu } from '../lib/phienBan';
+import type { PhienBanMap } from '../lib/phienBan';
+import { revalidateFor } from '../lib/isr';
 
 /**
- * Danh sách ứng dụng của hệ sinh thái TsuMIND - học theo winstall.app:
- *   - tìm nhanh (bỏ dấu tiếng Việt, khớp tên + mô tả) và lọc theo nền tảng/nhóm;
- *   - chọn NHIỀU app/game (ô tròn hoặc bấm vùng trống của thẻ) rồi lấy MỘT lệnh cài
- *     gộp cho từng hệ điều hành (InstallTray) - winget không bao giờ chung dòng với apt/dnf;
- *   - mỗi thẻ có nút mở website riêng của sản phẩm / trang tải ở TAB MỚI.
+ * Danh sách ứng dụng của hệ sinh thái TsuMIND: tìm nhanh (bỏ dấu tiếng Việt, khớp tên + mô tả), lọc theo nhóm và
+ * nền tảng, sắp xếp. Gộp nhiều ứng dụng vào MỘT lệnh cài là việc của bộ dựng lệnh ở `/install`.
  *
- * Trang TĨNH (không getStaticProps/ISR): dữ liệu là danh mục `ECOSYSTEM_APPS`
- * trong @tsumind/ui, không gọi backend, nên không có nhánh "máy chủ chết".
+ * Danh mục là `ECOSYSTEM_APPS` trong @tsumind/ui; chỉ phiên bản đọc từ bản kê lúc dựng (lib/phienBan.ts) và thiếu nó
+ * trang vẫn đủ nội dung, nên không có nhánh "máy chủ chết" (không ném lỗi, chỉ hẹn dựng lại sớm).
  * Mục "Cài bằng lệnh" (#cai-bang-lenh) là bản rút gọn; bản đầy đủ ở `/install`.
  *
  * Tham số `?q=` (ô tìm ở trang chủ gửi tới) được đọc từ router SAU hydrat; ô
@@ -39,17 +38,25 @@ import { ONE_LINERS } from '../lib/installChannels';
  */
 
 // Chỉ nền tảng đang làm (HD-0193). Thêm phần tử khi nền tảng mới bắt đầu được làm.
-const PLATFORMS: EcoPlatform[] = ['windows', 'android', 'linux'];
+type NenTang = EcoPlatform | 'web';
+const PLATFORMS: NenTang[] = ['windows', 'android', 'linux', 'web'];
+const nhanNenTang = (p: NenTang) => (p === 'web' ? 'Trình duyệt' : ECO_PLATFORM_LABEL[p]);
+type SapXep = '' | 'moi' | 'ten';
+const SAP_XEP: [SapXep, string][] = [
+  ['', 'Mặc định'],
+  ['moi', 'Mới cập nhật'],
+  ['ten', 'Tên A-Z'],
+];
 const CATEGORIES = Object.keys(ECO_CATEGORY_LABEL) as EcoCategory[];
 
 const chip = (on: boolean) =>
-  `inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
+  `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
     on
       ? 'border-primary bg-primary text-on-primary'
       : 'border-line bg-surface text-fg-secondary hover:border-line-strong hover:text-fg'
   }`;
 
-export default function AppsPage() {
+export default function AppsPage({ phienBan }: { phienBan: PhienBanMap }) {
   const router = useRouter();
   // ECO-b: thẻ hiện dần khi cuộn (RevealCell). Thẻ mới sinh ra khi đổi bộ lọc do MutationObserver của hook nhận.
   useScrollReveal();
@@ -60,9 +67,9 @@ export default function AppsPage() {
   const urlPlatform =
     typeof router.query['nen-tang'] === 'string' &&
     (PLATFORMS as string[]).includes(router.query['nen-tang'])
-      ? (router.query['nen-tang'] as EcoPlatform)
+      ? (router.query['nen-tang'] as NenTang)
       : null;
-  const [pickedPlatform, setPickedPlatform] = useState<EcoPlatform | null | undefined>(undefined);
+  const [pickedPlatform, setPickedPlatform] = useState<NenTang | null | undefined>(undefined);
   const platform = pickedPlatform === undefined ? urlPlatform : pickedPlatform;
   // `?nhom=<nhóm>` (liên kết cũ từ trang chủ / bên ngoài) chọn sẵn thẻ nhóm. Như `q`: giá trị
   // URL chỉ là MẶC ĐỊNH, bấm chip thì lựa chọn của người dùng thắng (undefined = chưa bấm).
@@ -72,23 +79,27 @@ export default function AppsPage() {
       : null;
   const [pickedCat, setPickedCat] = useState<EcoCategory | null | undefined>(undefined);
   const category = pickedCat === undefined ? urlCat : pickedCat;
+  const urlSap = SAP_XEP.find(([v]) => v === router.query['sap-xep'])?.[0] ?? '';
+  const [pickedSap, setPickedSap] = useState<SapXep | undefined>(undefined);
+  const sapXep = pickedSap ?? urlSap;
 
   // Ghi bộ lọc vào URL bằng `replace` nông (không thêm mục lịch sử mỗi phím gõ, không chạy lại dữ liệu -
   // trang tĩnh). Ghép từ giá trị HIỆN TẠI + phần đổi, bỏ tham số rỗng.
   const writeUrl = (patch: {
     q?: string;
     nhom?: EcoCategory | null;
-    'nen-tang'?: EcoPlatform | null;
+    'nen-tang'?: NenTang | null;
+    'sap-xep'?: SapXep;
   }) => {
     const next: Record<string, string> = {};
-    const merged = { q, nhom: category, 'nen-tang': platform, ...patch };
+    const merged = { q, nhom: category, 'nen-tang': platform, 'sap-xep': sapXep, ...patch };
     for (const [k, v] of Object.entries(merged)) if (v) next[k] = v;
     void router.replace({ pathname: '/apps', query: next }, undefined, {
       shallow: true,
       scroll: false,
     });
   };
-  const setPlatform = (p: EcoPlatform | null) => {
+  const setPlatform = (p: NenTang | null) => {
     setPickedPlatform(p);
     writeUrl({ 'nen-tang': p });
   };
@@ -100,17 +111,34 @@ export default function AppsPage() {
     setTypedRaw(v);
     writeUrl({ q: v });
   };
-  const [picked, setPicked] = useState<string[]>([]);
+  const setSapXep = (v: SapXep) => {
+    setPickedSap(v);
+    writeUrl({ 'sap-xep': v });
+  };
+  const xoaBoLoc = () => {
+    setTypedRaw('');
+    setPickedPlatform(null);
+    setPickedCat(null);
+    writeUrl({ q: '', nhom: null, 'nen-tang': null });
+  };
+  const dangLoc = Boolean(q || platform || category);
 
   const list = useMemo(() => {
     const nq = viNormalizeText(q);
-    return ECOSYSTEM_APPS.filter(
+    const loc = ECOSYSTEM_APPS.filter(
       (a) =>
-        (!platform || a.platforms.includes(platform)) &&
+        (!platform || (platform === 'web' ? a.web : a.platforms.includes(platform))) &&
         (!category || a.category === category) &&
         (!nq || viNormalizeText(`${a.name} ${a.tagline}`).includes(nq))
     );
-  }, [q, platform, category]);
+    if (sapXep === 'ten') return [...loc].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    if (sapXep === 'moi') {
+      // Chưa rõ ngày thì xuống cuối, giữ thứ tự danh mục.
+      const ngay = (id: string) => phienBan[id]?.date ?? '';
+      return [...loc].sort((a, b) => ngay(b.id).localeCompare(ngay(a.id)));
+    }
+    return loc;
+  }, [q, platform, category, sapXep, phienBan]);
 
   // Trò chơi (bản cài hoặc chơi trên trình duyệt) - chỉ ô tìm áp lên mục này;
   // chip nền tảng / nhóm là bộ lọc của app cài đặt.
@@ -120,12 +148,6 @@ export default function AppsPage() {
       (g) => !nq || viNormalizeText(`${g.name} ${g.genre} ${g.tagline}`).includes(nq)
     );
   }, [q]);
-
-  const toggle = (id: string) =>
-    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
-
-  // Sản phẩm đã chọn, theo thứ tự danh sách (app trước, game có bản cài sau).
-  const pickedItems = [...ECOSYSTEM_APPS, ...ECO_GAMES].filter((x) => picked.includes(x.id));
 
   return (
     <Layout active="/apps" bare>
@@ -138,7 +160,7 @@ export default function AppsPage() {
           thẻ danh mục + ô lọc. Tiêu đề giữ cho trình đọc màn hình (mỗi trang một h1). */}
       <h1 className="sr-only">Danh sách ứng dụng TsuMIND</h1>
 
-      <div className="max-w-6xl mx-auto px-4 pt-8 pb-32">
+      <div className="max-w-6xl mx-auto px-4 pt-8 pb-16">
         {/* Sáu thẻ danh mục (dời từ trang chủ 25/11/2026). Bốn thẻ nhóm là bộ lọc nhóm DUY NHẤT -
             hàng chip nhóm trong thanh lọc đã gỡ vì trùng chức năng. */}
         <CategoryTiles active={category} onPick={setCategory} />
@@ -187,16 +209,32 @@ export default function AppsPage() {
                   onClick={() => setPlatform(platform === p ? null : p)}
                   aria-pressed={platform === p}
                 >
-                  <Icon name={p} size={14} />
-                  {ECO_PLATFORM_LABEL[p]}
+                  <Icon name={p === 'web' ? 'globe' : p} size={14} />
+                  {nhanNenTang(p)}
                 </button>
               ))}
+              <label className="inline-flex shrink-0 items-center gap-2 text-sm text-fg-secondary sm:ml-auto">
+                Sắp xếp
+                <select
+                  value={sapXep}
+                  onChange={(e) => setSapXep(e.target.value as SapXep)}
+                  className="h-9 rounded-md border border-line-strong bg-surface px-2 text-sm text-fg"
+                >
+                  {SAP_XEP.map(([v, nhan]) => (
+                    <option key={v} value={v}>
+                      {nhan}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </form>
         </div>
 
         <p className="mt-3 text-sm text-fg-muted" aria-live="polite">
-          {list.length} / {ECOSYSTEM_APPS.length} ứng dụng
+          {dangLoc
+            ? `${list.length} / ${ECOSYSTEM_APPS.length} ứng dụng`
+            : `${ECOSYSTEM_APPS.length} ứng dụng · ${ECO_GAMES.length} trò chơi`}
           {category && (
             <>
               {' '}
@@ -219,20 +257,15 @@ export default function AppsPage() {
             <EmptyState
               icon="search"
               title="Không có ứng dụng nào khớp"
-              explain="Thử bỏ bớt bộ lọc hoặc gõ từ khoá ngắn hơn - tìm kiếm đã bỏ dấu tiếng Việt."
+              explain="Thử bỏ bớt bộ lọc hoặc gõ từ khoá ngắn hơn - gõ không dấu vẫn tìm được."
+              action={{ label: 'Xoá bộ lọc', onClick: xoaBoLoc }}
             />
           </div>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {list.map((a, i) => (
               <RevealCell key={a.id}>
-                <EcoAppCard
-                  app={a}
-                  eager={i < 3}
-                  selectable
-                  selected={picked.includes(a.id)}
-                  onToggle={toggle}
-                />
+                <EcoAppCard app={a} ban={phienBan[a.id]} eager={i < 3} />
               </RevealCell>
             ))}
           </div>
@@ -244,7 +277,7 @@ export default function AppsPage() {
               Trò chơi
             </h2>
             <p className="text-sm text-fg-muted">
-              {games.length} / {ECO_GAMES.length} trò chơi · cho Android và Windows
+              {games.length} / {ECO_GAMES.length} trò chơi
             </p>
           </div>
           {games.length === 0 ? (
@@ -253,7 +286,7 @@ export default function AppsPage() {
             <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {games.map((g) => (
                 <RevealCell key={g.id}>
-                  <EcoGameCard game={g} selected={picked.includes(g.id)} onToggle={toggle} />
+                  <EcoGameCard game={g} ban={phienBan[g.id]} />
                 </RevealCell>
               ))}
             </div>
@@ -304,9 +337,14 @@ export default function AppsPage() {
           </a>
         </section>
       </div>
-
-      {/* Khay chọn nhiều - kiểu "pack" của winstall: một lệnh cài gộp cho mỗi hệ điều hành. */}
-      {pickedItems.length > 0 && <InstallTray items={pickedItems} onClear={() => setPicked([])} />}
     </Layout>
   );
+}
+
+export async function getStaticProps() {
+  const { ke, failed } = await docBanKe();
+  return {
+    revalidate: nhipPhienBan(failed, revalidateFor('/apps')),
+    props: { phienBan: phienBanTu(ke) },
+  };
 }

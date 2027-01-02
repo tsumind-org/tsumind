@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useRouter } from 'next/router';
 import {
   Layout,
   Icon,
@@ -20,6 +21,7 @@ import { useGuessedTarget } from '../lib/useGuessedTarget';
 // không gọi backend. Bộ dựng lệnh: hệ điều hành → chọn app → `installPlan()` (cùng hàm với khay ở `/apps`).
 // Đích mặc định đoán theo User-Agent (`lib/useGuessedTarget.ts`): máy chủ luôn vẽ "windows", trình duyệt đổi sau hydrat
 // mà không lệch hydrat và không cần setState trong effect.
+// `?chon=<id>,<id>` chọn sẵn ứng dụng (liên kết "Thêm vào lệnh cài" ở trang chi tiết); người dùng bấm thì lựa chọn đó thắng.
 type Item = Installable & { id: string; name: string };
 
 const ITEMS: Item[] = [...ECOSYSTEM_APPS, ...ECO_GAMES]
@@ -41,13 +43,18 @@ const card = 'rounded-lg border border-line bg-surface p-6 md:p-8';
 export default function InstallPage() {
   const guessed = useGuessedTarget();
   const [chosen, setChosen] = useState<InstallTarget | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
+  const { chon } = useRouter().query;
+  const [bam, setBam] = useState<string[] | null>(null);
+  const picked = useMemo(
+    () => bam ?? (typeof chon === 'string' ? chon.split(',') : []),
+    [bam, chon]
+  );
   const target = chosen ?? guessed;
   const selected = useMemo(() => ITEMS.filter((i) => picked.includes(i.id)), [picked]);
   const plan = installPlan(selected, target);
   const meta = INSTALL_TARGETS.find((t) => t.id === target)!;
   const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+    setBam(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
 
   return (
     <Layout>
