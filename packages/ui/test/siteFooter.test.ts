@@ -10,6 +10,7 @@ jest.mock('next-auth/react', () => ({
 const { SiteFooter } = require('../src/components/SiteFooter');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { ECO_CATEGORY_LABEL } = require('../src/lib/ecosystem');
+const NHOM_CHAN_TRANG = Object.keys(ECO_CATEGORY_LABEL).filter((c) => c !== 'archive');
 
 const MAIN = 'https://tsumind.com';
 const render = (navBase?: string) =>
@@ -28,17 +29,18 @@ describe('SiteFooter', () => {
     const html = render();
     for (const h of ['/apps', '/apps#tro-choi', '/install', '/changelog', '/ho-tro', '/hop-tac'])
       expect(html).toContain(`href="${h}"`);
-    for (const c of Object.keys(ECO_CATEGORY_LABEL))
-      expect(html).toContain(`href="/apps?nhom=${c}"`);
+    for (const c of NHOM_CHAN_TRANG) expect(html).toContain(`href="/apps?nhom=${c}"`);
     expect(html).not.toContain('<img src="/eco/');
   });
 
-  test('khối chủ sở hữu có nhãn từng mục; điện thoại và email bấm được', () => {
+  // Chủ dự án chốt 02/01/2027: chân trang chỉ ghi tên TsuMIND, không ghi thông tin cá nhân.
+  test('không có khối thông tin cá nhân; dòng bản quyền và câu mô tả dùng tên TsuMIND', () => {
     const html = render();
-    for (const l of ['Chủ sở hữu:', 'Mã số thuế:', 'Địa chỉ:', 'Điện thoại:', 'Email:'])
-      expect(html).toContain(l);
-    expect(html).toContain('href="tel:0329577500"');
-    expect(html).toContain('href="mailto:contact@tsumind.com"');
+    for (const l of ['Chủ sở hữu', 'Mã số thuế', 'Địa chỉ:', 'Điện thoại', 'href="tel:'])
+      expect(html).not.toContain(l);
+    expect(html).toContain('© TsuMIND');
+    expect(html).toContain('nền tảng cung cấp các giải pháp phần mềm');
+    expect(html.toLowerCase()).not.toContain('hệ sinh thái');
   });
 
   test('origin khác (cổng id.): liên kết nội bộ tuyệt đối', () => {

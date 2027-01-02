@@ -3,12 +3,14 @@ import type { EcoApp } from '@tsumind/ui';
 // JSON-LD của `/apps/[slug]` (TDD v2 mục 7.4, PG-07). Tách khỏi trang và chỉ import KIỂU từ @tsumind/ui để
 // jest của frontend-main nạp được (nó không dựng TSX/@tsumind/ui); `baseUrl` = MAIN_URL do trang truyền vào.
 
-// schema.org `applicationCategory` - mọi nhóm hiện tại đều là tiện ích hệ thống/tệp/mạng.
+// schema.org `applicationCategory` theo nhóm của `ecosystem.ts`.
 const SCHEMA_CATEGORY: Record<EcoApp['category'], string> = {
   system: 'UtilitiesApplication',
   files: 'UtilitiesApplication',
   network: 'UtilitiesApplication',
-  utility: 'UtilitiesApplication',
+  work: 'BusinessApplication',
+  measure: 'UtilitiesApplication',
+  archive: 'UtilitiesApplication',
 };
 const SCHEMA_OS: Record<EcoApp['platforms'][number], string> = {
   windows: 'Windows',

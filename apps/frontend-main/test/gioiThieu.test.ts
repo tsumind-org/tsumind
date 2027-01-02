@@ -26,3 +26,12 @@ test('đường dẫn hồ sơ cũ chuyển hướng sang tên mới', () => {
     "{ source: '/people/tsudev', destination: '/people/tsumind', permanent: true }" // TMNC-EXCEPTION: đường dẫn cũ đã phát hành
   );
 });
+
+// Chủ dự án chốt 02/01/2027: một tên duy nhất TsuMIND, không giới thiệu cá nhân.
+test('trang Giới thiệu chỉ dùng tên TsuMIND, không tiểu sử, không thông tin cá nhân', () => {
+  const src = read('pages', 'gioi-thieu.tsx');
+  expect(src).not.toMatch(/tsudev|b4djl1h|yiaoling|Bảo Di Linh/i); // TMNC-EXCEPTION: test cấm tên cũ
+  expect(src).not.toMatch(/tên gọi (đã dùng )?trước|alternateName|Người sáng lập|Nơi hoạt động/i);
+  expect(src).not.toMatch(/OPERATOR\.(owner|legalName|address|phone|taxCode)/);
+  expect(src).toContain("'@type': 'Organization'");
+});

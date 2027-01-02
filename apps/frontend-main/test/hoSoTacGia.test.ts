@@ -1,5 +1,5 @@
 /**
- * ECO-c: hồ sơ tác giả ở trang chủ chỉ dùng nội dung trong `docs/ho-so-tac-gia.md` (không tự thêm), ô "Chờ cập
+ * ECO-c: khối giới thiệu TsuMIND ở trang chủ chỉ dùng nội dung trong `docs/ho-so-tac-gia.md` (không tự thêm), ô "Chờ cập
  * nhật" không hiện; ảnh đại diện và linh vật là tệp WebP trong suốt của chính site; hướng dẫn SmartScreen sống ở `/install#windows-canh-bao`
  * và có lối vào từ hộp tải về.
  */
@@ -65,10 +65,13 @@ test('hướng dẫn SmartScreen nằm trong /install và có lối vào từ h�
   expect(read('components', 'DownloadModal.tsx')).toContain('href="/install#windows-canh-bao"');
 });
 
-test('tên thương hiệu là ảnh chữ TSUMIND; không nhắc tên cũ, chi phí', () => {
+test('tên thương hiệu là ảnh chữ TSUMIND; không nhắc tên cũ, chi phí, tên cá nhân', () => {
   expect(read('components', 'AuthorProfile.tsx')).toContain('<Logo variant="wordmark"');
   const s = JSON.stringify(HO_SO_TAC_GIA);
   expect(s).not.toMatch(/trước đây|TsuDEV|chi phí|0 đồng/i); // TMNC-EXCEPTION: test cấm tên cũ
+  expect(HO_SO_TAC_GIA.name).toBe('TsuMIND');
+  expect(s).not.toMatch(/lập trình viên độc lập|hệ sinh thái/i);
+  expect(read('components', 'AuthorProfile.tsx')).not.toMatch(/Tác giả\s*</);
 });
 
 test('không liên kết tới GitHub (HD-0220)', () => {

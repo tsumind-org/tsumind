@@ -44,7 +44,7 @@ export function parsePartnerInquiry(
 ): { ok: true; value: PartnerInquiry } | { ok: false; error: string } {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>
   const v: PartnerInquiry = {
-    product: clean(b.product) || 'Toàn hệ sinh thái TsuMIND',
+    product: clean(b.product) || 'Tất cả sản phẩm TsuMIND',
     topic: clean(b.topic),
     name: clean(b.name),
     organization: clean(b.organization),

@@ -9,9 +9,8 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Điều khoản sử dụng này là thỏa thuận giữa bạn và <strong>{OPERATOR.legalName}</strong> (mã
-          số {OPERATOR.taxCode}), địa chỉ {OPERATOR.address}, bên vận hành website TsuMIND - sau đây
-          gọi là “chúng tôi”.
+          Điều khoản sử dụng này là thỏa thuận giữa bạn và <strong>{OPERATOR.name}</strong>, bên vận
+          hành website tsumind.com - sau đây gọi là “chúng tôi”.
         </p>
         <p>
           Bằng việc truy cập hoặc sử dụng bất kỳ dịch vụ nào của TsuMIND, bạn xác nhận đã đọc, hiểu
@@ -288,8 +287,7 @@ const SECTIONS = [
           lực.
         </p>
         <p>
-          Liên hệ: <strong>{OPERATOR.email}</strong> - điện thoại {OPERATOR.phone} - địa chỉ{' '}
-          {OPERATOR.address}. Người chịu trách nhiệm quản lý nội dung: {OPERATOR.owner}.
+          Liên hệ: <strong>{OPERATOR.email}</strong>.
         </p>
         <h3>Cơ sở pháp lý</h3>
         <ul>

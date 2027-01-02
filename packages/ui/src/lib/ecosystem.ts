@@ -30,14 +30,21 @@ export const ECO_PLATFORM_LABEL: Record<EcoPlatform, string> = {
   linux: 'Linux',
 };
 
-export type EcoCategory = 'system' | 'files' | 'network' | 'utility';
+// Phân nhóm theo VIỆC người dùng cần làm (chủ dự án chốt 02/01/2027). Thứ tự khoá ở đây là thứ tự hiển thị ở mọi nơi.
+// `archive` = sản phẩm đã ngừng phát triển, giữ lại để tra cứu: không xếp chung với sản phẩm đang phát triển.
+export type EcoCategory = 'system' | 'files' | 'network' | 'work' | 'measure' | 'archive';
 
 export const ECO_CATEGORY_LABEL: Record<EcoCategory, string> = {
   system: 'Hệ thống',
-  files: 'Tệp & dữ liệu',
+  files: 'Tệp & tài liệu',
   network: 'Mạng & chia sẻ',
-  utility: 'Tiện ích',
+  work: 'Công việc & cá nhân',
+  measure: 'Đo lường',
+  archive: 'Lưu trữ',
 };
+
+// Thứ tự hiển thị nhóm ở menu, lưới nhóm, bộ lọc.
+export const ECO_CATEGORY_ORDER = Object.keys(ECO_CATEGORY_LABEL) as EcoCategory[];
 
 /** Một dòng trạng thái nền tảng chưa phát hành - xem `EcoApp.otherPlatforms`. */
 export type EcoOtherPlatform = {
@@ -336,7 +343,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // nền tảng đã dừng (PRODUCT_POLICY 5.1 điểm 4a, HD-0193).
       name: 'Tsu Tmy LINK',
       tagline: 'Gom hệ thống, văn bản và hạn xử lý của cán bộ xã, phường vào một bàn làm việc số.',
-      category: 'utility',
+      category: 'work',
       platforms: ['windows', 'android'],
       website: 'https://tmylink.tsumind.com',
       releases: 'https://tmylink.tsumind.com/tai-ve/',
@@ -397,7 +404,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       // TsuMIND qua OIDC (client `sounddb`). Logo riêng từ 20/11/2026 (phiếu LG1, lấy từ website app). Bản đầu v26.11.1704 (17/11/2026) vào cả ba kho gói ⇒ ngoại lệ C4 tạm đã gỡ.
       name: 'Sound dB',
       tagline: 'Đo mức âm thanh (dB), phổ tần số, cao độ và liều tiếng ồn bằng micro của thiết bị.',
-      category: 'utility',
+      category: 'measure',
       platforms: ['android', 'windows'],
       // Tên miền đổi 20/11/2026 (sound-db ADR-0007, phiếu SDB2); tên cũ giữ vĩnh viễn qua chuyển hướng.
       website: 'https://sound.tsumind.com', // đo 12/12/2026: canonical đã là tên mới; tên cũ vẫn 200
@@ -417,7 +424,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       name: 'Quly Thu Chi',
       tagline:
         'Ghi chép thu chi, đặt ngân sách và xem báo cáo tài chính cá nhân, dữ liệu mã hoá trên thiết bị.',
-      category: 'utility',
+      category: 'work',
       platforms: ['android', 'windows'],
       website: 'https://qulythuchi.tsumind.com',
       releases: 'https://qulythuchi.tsumind.com/download/',
@@ -432,7 +439,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       name: 'La bàn',
       tagline:
         'La bàn chỉ hướng bắc thực, kèm toạ độ, độ cao và thước thuỷ, dùng được khi không có mạng.',
-      category: 'utility',
+      category: 'measure',
       platforms: ['android'],
       website: 'https://compass.tsumind.com',
       releases: 'https://compass.tsumind.com/download/',
@@ -492,7 +499,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       name: 'TsuLich',
       tagline:
         'Lịch âm dương Việt Nam: đổi ngày từ 1900 đến 2100, can chi, tiết khí và giờ hoàng đạo.',
-      category: 'utility',
+      category: 'work',
       platforms: ['android'],
       web: true,
       website: 'https://lich.tsumind.com',
@@ -510,7 +517,7 @@ export const ECOSYSTEM_APPS: EcoApp[] = (
       name: 'Tsu 2015',
       tagline:
         'Ba website đồ án năm 2015 về cáp treo Núi Cấm, ngày Nhà giáo Việt Nam 20/11 và Núi Cấm THK5.',
-      category: 'utility',
+      category: 'archive',
       platforms: [],
       web: true,
       website: 'https://2015.tsumind.com',

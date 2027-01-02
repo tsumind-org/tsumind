@@ -50,7 +50,7 @@ export default function Home({
     <Layout active="/" bare>
       <Seo
         path="/"
-        description="Hệ sinh thái phần mềm TsuMIND cho người Việt: tìm, tải và cài ứng dụng Windows, Android, kèm mã SHA-256 và chữ ký số để tự kiểm tra tệp tải về."
+        description="TsuMIND - nền tảng cung cấp các giải pháp phần mềm cho người Việt: tìm, tải và cài ứng dụng Windows, Android, kèm mã SHA-256 và chữ ký số để tự kiểm tra tệp tải về."
       />
 
       {/* ---------- KHỐI GIỚI THIỆU ----------
@@ -64,7 +64,7 @@ export default function Home({
       </section>
 
       <div className="max-w-6xl mx-auto px-4">
-        {/* ---------- HỆ SINH THÁI ----------
+        {/* ---------- SẢN PHẨM ----------
             Mỗi thẻ mở WEBSITE RIÊNG của sản phẩm (*.tsumind.com) ở tab mới - đó là
             nơi giới thiệu đầy đủ và tải bản cài đặt của từng app. */}
         {/* Lưới 6 thẻ danh mục đã dời sang /apps (chủ dự án 25/11/2026) - trang chủ gọn: hero

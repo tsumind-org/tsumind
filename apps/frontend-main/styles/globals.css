@@ -1104,7 +1104,7 @@ html[data-auth='in'] .tsu-auth-out {
    HOẠ TIẾT THEO THỂ LOẠI (Phase UX3-n, 05/12/2026) - thay mọi nền dải chuyển sắc
    ============================================================
    Thêm `tsu-pt tsu-pt-<loại>` vào CHÍNH phần tử cha (đã `position: relative`); loại = tên hình, hoặc danh
-   mục `ecosystem.ts` (system/files/network/utility); thẻ trang chủ `.tsu-sc-<tone>.tsu-pt` tự chọn. Hoạ tiết
+   mục `ecosystem.ts` (system/files/network/work/measure/archive); thẻ trang chủ `.tsu-sc-<tone>.tsu-pt` tự chọn. Hoạ tiết
    vẽ ở `::before` (lề đỏ giấy kẻ dòng ở `::after`), KHÔNG thêm phần tử, KHÔNG JavaScript: ô lặp là SVG data
    URI làm MASK, màu là nền token `--pt-color` (nơi gọi đổi được - vd. `tint` sản phẩm) ⇒ không mã hex,
    không ảnh ngoài (CSP `img-src` đã có `data:`), `budget:js` không đổi (đo byte gzip 05/12/2026).
@@ -1169,16 +1169,18 @@ html[data-auth='in'] .tsu-auth-out {
   --pt-step: 28px;
   --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 27.5h28' stroke='black'/%3E%3C/svg%3E");
 }
-/* vân chữ - sọc chéo mảnh kiểu giấy báo */
-.tsu-pt-quote {
+/* vân chữ - sọc chéo mảnh kiểu giấy báo (Công việc & cá nhân / Lưu trữ) */
+.tsu-pt-quote,
+.tsu-pt-work,
+.tsu-pt-archive {
   --pt-color: var(--accent);
   --pt-a: 0.16;
   --pt-step: 12px;
   --pt-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 12L12 0M-3 3l6-6M9 15l6-6' stroke='black'/%3E%3C/svg%3E");
 }
-/* lưới điểm ảnh - bàn cờ ô vuông (Trò chơi / Tiện ích) */
+/* lưới điểm ảnh - bàn cờ ô vuông (Trò chơi / Đo lường) */
 .tsu-pt-pixel,
-.tsu-pt-utility,
+.tsu-pt-measure,
 .tsu-sc-games.tsu-pt {
   --pt-color: var(--warning);
   --pt-a: 0.12;

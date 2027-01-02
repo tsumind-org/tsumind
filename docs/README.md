@@ -17,6 +17,7 @@ token trả tiền mà không dùng đến.
 | _(hồ sơ đã đóng)_ cây thư mục monorepo                      | [structure-upstream-proposal.md](structure-upstream-proposal.md)                   |
 | Đưa lên production, biến môi trường, CI                     | [deployment.md](deployment.md)                                                     |
 | Trạm điều hành `console.`: lớp khoá, dựng, đo, sự cố        | [console-access.md](console-access.md)                                             |
+| Tên gọi, bảng tên sản phẩm, phân nhóm, nội dung giới thiệu  | [nhan-dien-tsumind.md](nhan-dien-tsumind.md)                                       |
 | Hạn mức gói miễn phí, van chi phí                           | [free-tier.md](free-tier.md)                                                       |
 | Nhận báo động khi site hỏng (Telegram)                      | [alerting.md](alerting.md)                                                         |
 | Token API Cloudflare: tạo, sửa, lưu tệp, kiểm               | [cloudflare-tokens.md](cloudflare-tokens.md)                                       |

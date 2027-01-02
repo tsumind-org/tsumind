@@ -86,7 +86,7 @@ export default function PartnerForm({ product = '' }: { product?: string }) {
             value={f.product}
             onChange={set('product')}
           >
-            <option value="">Toàn hệ sinh thái TsuMIND</option>
+            <option value="">Tất cả sản phẩm TsuMIND</option>
             {PARTNER_PRODUCTS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}

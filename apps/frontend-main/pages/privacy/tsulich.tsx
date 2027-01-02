@@ -18,8 +18,8 @@ const SECTIONS = [
           không có tài khoản và không thống kê sử dụng.
         </p>
         <p>
-          Chính sách này áp dụng cho ứng dụng TsuLich trên Android, do {OPERATOR.legalName} phát
-          triển dưới tên {OPERATOR.name}. Có hai bản: bản cài từ Google Play và bản tải trực tiếp từ{' '}
+          Chính sách này áp dụng cho ứng dụng TsuLich trên Android, do {OPERATOR.name} phát triển.
+          Có hai bản: bản cài từ Google Play và bản tải trực tiếp từ{' '}
           <a href="https://lich.tsumind.com">lich.tsumind.com</a>. Chỗ nào hai bản khác nhau, chúng
           tôi ghi rõ.
         </p>

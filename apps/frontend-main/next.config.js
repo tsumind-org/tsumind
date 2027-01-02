@@ -158,7 +158,9 @@ const nextConfig = {
       afterFiles: [
         // Lệnh cài ngắn (lib/lenhCai.ts). GIỮ VÔ THỜI HẠN: người dùng chép lệnh vào tài liệu riêng của họ.
         { source: '/:he(win|linux)/:goi', destination: '/api/cai/:he/:goi' },
-        { source: '/.well-known/tsudev-release-jwks.json', destination: '/api/releases/jwks' },
+        // Địa chỉ công bố trên giao diện từ 02/01/2027. Địa chỉ ngay dưới GIỮ VÔ THỜI HẠN: bản đã cài và công cụ cũ đọc nó.
+        { source: '/.well-known/tsumind-release-jwks.json', destination: '/api/releases/jwks' },
+        { source: '/.well-known/tsudev-release-jwks.json', destination: '/api/releases/jwks' }, // TMNC-EXCEPTION: địa chỉ cũ đã phát hành
         // TM5b (ADR-0006): Related Origin Requests cho passkey rpID cũ - phục vụ ở tên cũ (đường miễn trừ).
         { source: '/.well-known/webauthn', destination: '/api/well-known/webauthn' },
         // INT1-a: bản kê phiên bản có chữ ký + khoá công khai (pipeline nâng qua /api/versions/raise/*).

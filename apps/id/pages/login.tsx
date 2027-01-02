@@ -351,8 +351,8 @@ export default function LoginPage({ oauth }: LoginProps) {
           <div className="flex items-start gap-3 rounded-lg border border-line bg-subtle p-4 text-sm text-fg-secondary">
             <span className="mt-0.5 shrink-0 text-fg">{method.icon}</span>
             <p>
-              TsuMIND chỉ dùng tài khoản của bạn để đăng nhập các sản phẩm của hệ sinh thái, không
-              bán dữ liệu.
+              TsuMIND chỉ dùng tài khoản của bạn để đăng nhập các sản phẩm của TsuMIND, không bán dữ
+              liệu.
             </p>
           </div>
           <p className="mt-4 text-sm text-fg-muted">

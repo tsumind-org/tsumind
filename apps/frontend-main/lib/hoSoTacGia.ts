@@ -1,4 +1,4 @@
-// Hồ sơ tác giả ở trang chủ (ECO-c, phiếu `20261125-ECO1`). Nguồn sự thật DUY NHẤT là `docs/ho-so-tac-gia.md`
+// Khối giới thiệu TsuMIND ở cuối trang chủ (ECO-c, phiếu `20261125-ECO1`; 02/01/2027: giới thiệu TsuMIND, không giới thiệu cá nhân). Nguồn sự thật DUY NHẤT là `docs/ho-so-tac-gia.md`
 // (chủ dự án đưa 10/12/2026): mọi chuỗi dưới đây chép NGUYÊN VĂN từ tệp đó, ô "Chờ cập nhật" không đưa vào.
 // Không liên kết GitHub (HD-0220, PRODUCT_POLICY 3.10) dù tệp nguồn có ghi.
 // `test/hoSoTacGia.test.ts` canh: chuỗi nào không có trong tệp nguồn ⇒ đỏ. Đừng tự thêm thành tích, năm, con số.
@@ -6,10 +6,10 @@
 export type HoSoLienKet = { label: string; href: string; external?: boolean };
 
 export const HO_SO_TAC_GIA = {
-  name: 'Nguyễn Trang Tình Sử',
-  title: 'Lập trình viên độc lập - xây dựng hệ sinh thái phần mềm TsuMIND',
+  name: 'TsuMIND',
+  title: 'Nền tảng cung cấp các giải pháp phần mềm cho người Việt',
   intro: [
-    'TsuMIND xây dựng hệ sinh thái phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt.',
+    'TsuMIND phát triển các giải pháp phần mềm phục vụ công việc hằng ngày và tối ưu cho người Việt.',
     'Mỗi sản phẩm bắt đầu từ một nhu cầu thực tế và xử lý dữ liệu ngay trên thiết bị khi tính năng cho phép.',
   ],
   strengths: [

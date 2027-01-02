@@ -33,7 +33,7 @@ export default function PartnerPage({ id }: { id?: string }) {
         description={
           p
             ? `Liên hệ TsuMIND về bản quyền, tích hợp và triển khai ${p.name}. ${p.tagline}`
-            : 'Liên hệ TsuMIND về bản quyền, tích hợp, triển khai và phân phối các sản phẩm trong hệ sinh thái.'
+            : 'Liên hệ TsuMIND về bản quyền, tích hợp, triển khai và phân phối các sản phẩm của TsuMIND.'
         }
       />
       <PageHeader

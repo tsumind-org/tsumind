@@ -1,24 +1,11 @@
-// Thông tin định danh của bên vận hành, dùng chung cho /terms, /privacy, /rules.
+// Thông tin của bên vận hành, dùng chung cho /terms, /privacy, /rules và các trang chính sách của ứng dụng.
 //
-// Nghị định 147/2024/NĐ-CP buộc trang thông tin điện tử phải công bố tên tổ
-// chức/cá nhân quản lý, đầu mối liên hệ và số điện thoại; Luật Bảo vệ dữ liệu
-// cá nhân 2025 buộc công bố đầu mối tiếp nhận yêu cầu của chủ thể dữ liệu.
-//
-// MỌI GIÁ TRỊ Ở ĐÂY ĐỀU HIỂN THỊ CÔNG KHAI trên /terms, /privacy, /rules. Đừng
-// để chuỗi giữ chỗ dạng "[…]" lọt vào - nó render nguyên văn ra trang pháp lý,
-// vừa sai vừa trông như hỏng. Đã từng xảy ra với "[số ĐKKD]".
-//
-// TsuMIND do một CÁ NHÂN vận hành, không phải pháp nhân: `legalName` trùng
-// `owner`, và `taxCode` là mã số thuế cá nhân, không có số ĐKKD. Các trang pháp
-// lý đã xử lý trường hợp này (không lặp "do X đại diện" khi X chính là bên vận
-// hành). Nếu sau này đăng ký hộ kinh doanh/doanh nghiệp thì cập nhật ở đây, các
-// trang tự đổi theo.
+// MỌI GIÁ TRỊ Ở ĐÂY ĐỀU HIỂN THỊ CÔNG KHAI. Chủ dự án chốt 02/01/2027: website chỉ ghi tên TsuMIND và các hộp
+// thư chung, không ghi họ tên, mã số thuế, số điện thoại hay địa chỉ của cá nhân. Thông tin tổ chức chỉ bổ sung
+// khi đã có giấy đăng ký; trước đó không ghi "công ty", "doanh nghiệp" hay mã số nào.
+// `test/footerOperator.test.ts` canh: không trường cá nhân nào mọc lại ở đây hay ở chân trang.
 export const OPERATOR = {
   name: 'TsuMIND',
-  legalName: 'Nguyễn Trang Tình Sử',
-  taxCode: '8536310833',
-  address: 'An Giang, Việt Nam',
-  owner: 'Nguyễn Trang Tình Sử',
   // Ba địa chỉ này chỉ nhận được thư khi Cloudflare Email Routing của zone
   // tương ứng đã bật và có route chuyển tiếp. Công bố địa chỉ chưa định tuyến
   // còn tệ hơn để trống: người dùng gửi khiếu nại và thư dội ngược trong im lặng.
@@ -27,7 +14,6 @@ export const OPERATOR = {
   email: 'contact@tsumind.com',
   privacyEmail: 'privacy@tsumind.com',
   securityEmail: 'security@tsumind.com',
-  phone: '0329577500',
 };
 
 // Ngày ban hành/hiệu lực của chính các văn bản này trên website - không phải
