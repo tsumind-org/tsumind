@@ -81,7 +81,7 @@ const SECTIONS = [
           Dữ liệu đi thẳng từ máy của bạn tới Google qua kết nối mã hoá. Mã truy cập do dịch vụ
           Google trên máy giữ; trò chơi không ghi mã này ra tệp hay nhật ký. Google xử lý việc đăng
           nhập và lưu trữ theo chính sách quyền riêng tư của Google (
-          <code>policies.google.com/privacy</code>) , và có thể lưu dữ liệu ở ngoài Việt Nam.
+          <code>policies.google.com/privacy</code>), và có thể lưu dữ liệu ở ngoài Việt Nam.
         </p>
       </>
     ),
@@ -99,7 +99,7 @@ const SECTIONS = [
         <p>
           Việc sử dụng và chuyển thông tin nhận từ API của Google tuân theo Chính sách dữ liệu người
           dùng của Dịch vụ API Google (
-          <code>developers.google.com/terms/api-services-user-data-policy</code>) , gồm cả các yêu
+          <code>developers.google.com/terms/api-services-user-data-policy</code>), gồm cả các yêu
           cầu về Sử dụng hạn chế (Limited Use).
         </p>
         <p lang="en">
