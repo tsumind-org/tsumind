@@ -5,6 +5,7 @@ import { OPERATOR } from '../../lib/legal';
 // Chính sách riêng của Hợp Nhất Hình Tròn, địa chỉ khai ở màn hình xin quyền của Google (ADR-0070, ADR-0072 của bộ quy ước):
 // KHÔNG đổi đường dẫn. Nội dung phải khớp mã đăng nhập, `network-egress.json` và `docs/adr/0003` của trò chơi; đã đối chiếu với
 // TsuGameLabs/tsumind-hop-nhat-hinh-tron#23 ngày 02/01/2027. Mở xếp hạng trên máy chủ thì phải viết lại trang này trước.
+// Địa chỉ của Google ghi bằng chữ, không đặt liên kết: các máy chủ đó chưa có ở bảng duyệt của ADR-0054.
 const UPDATED = '02/01/2027';
 
 const SECTIONS = [
@@ -79,11 +80,8 @@ const SECTIONS = [
         <p>
           Dữ liệu đi thẳng từ máy của bạn tới Google qua kết nối mã hoá. Mã truy cập do dịch vụ
           Google trên máy giữ; trò chơi không ghi mã này ra tệp hay nhật ký. Google xử lý việc đăng
-          nhập và lưu trữ theo{' '}
-          <a href="https://policies.google.com/privacy?hl=vi">
-            chính sách quyền riêng tư của Google
-          </a>
-          , và có thể lưu dữ liệu ở ngoài Việt Nam.
+          nhập và lưu trữ theo chính sách quyền riêng tư của Google (
+          <code>policies.google.com/privacy</code>) , và có thể lưu dữ liệu ở ngoài Việt Nam.
         </p>
       </>
     ),
@@ -99,11 +97,10 @@ const SECTIONS = [
           chuyển cho bên nào khác.
         </p>
         <p>
-          Việc sử dụng và chuyển thông tin nhận từ API của Google tuân theo{' '}
-          <a href="https://developers.google.com/terms/api-services-user-data-policy">
-            Chính sách dữ liệu người dùng của Dịch vụ API Google
-          </a>
-          , gồm cả các yêu cầu về Sử dụng hạn chế (Limited Use).
+          Việc sử dụng và chuyển thông tin nhận từ API của Google tuân theo Chính sách dữ liệu người
+          dùng của Dịch vụ API Google (
+          <code>developers.google.com/terms/api-services-user-data-policy</code>) , gồm cả các yêu
+          cầu về Sử dụng hạn chế (Limited Use).
         </p>
         <p lang="en">
           Hợp Nhất Hình Tròn&apos;s use and transfer to any other app of information received from
@@ -142,16 +139,13 @@ const SECTIONS = [
         <h3>Khi không còn cài trò chơi</h3>
         <ul>
           <li>
-            <strong>Xoá bản sao lưu:</strong> mở <a href="https://drive.google.com">Google Drive</a>{' '}
-            trên trình duyệt máy tính, vào Cài đặt &gt; Quản lý ứng dụng, tìm trò chơi rồi chọn xoá
-            dữ liệu ẩn của ứng dụng.
+            <strong>Xoá bản sao lưu:</strong> mở <code>drive.google.com</code> trên trình duyệt máy
+            tính, vào Cài đặt &gt; Quản lý ứng dụng, tìm trò chơi rồi chọn xoá dữ liệu ẩn của ứng
+            dụng.
           </li>
           <li>
-            <strong>Thu hồi quyền:</strong> mở{' '}
-            <a href="https://myaccount.google.com/connections">
-              trang kết nối của Tài khoản Google
-            </a>
-            , chọn trò chơi rồi xoá kết nối.
+            <strong>Thu hồi quyền:</strong> mở <code>myaccount.google.com/connections</code>, chọn
+            trò chơi rồi xoá kết nối.
           </li>
         </ul>
         <p>

@@ -65,8 +65,8 @@ test('đủ các ý mà màn hình xin quyền Google của Hợp Nhất Hình T
     'Xoá bản sao lưu trên Drive:',
     'Ngắt kết nối Google:',
     'Xoá dữ liệu trên máy này:',
-    'https://myaccount.google.com/connections',
-    'https://developers.google.com/terms/api-services-user-data-policy',
+    'myaccount.google.com/connections',
+    'developers.google.com/terms/api-services-user-data-policy',
     'including the Limited Use requirements',
     'OPERATOR.privacyEmail',
   ])
